@@ -1,0 +1,14 @@
+---
+paths:
+  - "backend/**/*.py"
+  - "backend/**/*.html"
+---
+- Each Django app has: `models.py`, `services.py`, `views.py` (templates), `api/` (serializers, views, urls), `tests/`.
+- Views and API views stay thin: validate input, call one service function, render or serialize the result.
+- Services take plain arguments (not `request`) and raise domain exceptions; views translate them to messages or HTTP errors.
+- Wrap multi-step money or status changes in `transaction.atomic()`.
+- Use DRF + drf-spectacular; annotate API views so the generated schema is accurate.
+- API is session-authenticated and `IsAuthenticated` by default; mark public endpoints with `AllowAny` explicitly.
+- Run everything through `uv run` (e.g. `uv run pytest`); add packages with `uv add`.
+- Templates extend `templates/base.html` and use classes from `static/css/tokens.css` (built from `docs/DESIGN.md`).
+- Tests use pytest + pytest-django; test services directly, then one happy-path and one failure test per endpoint.

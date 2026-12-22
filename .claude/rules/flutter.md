@@ -1,0 +1,12 @@
+---
+paths:
+  - "mobile/**/*.dart"
+---
+- State management: flutter_riverpod 3, plain providers (no codegen). No setState for shared state, no other state libraries.
+- Riverpod 3 notes: `Override` is imported from `package:flutter_riverpod/misc.dart`; failed providers auto-retry, so tests that expect an error state need `ProviderScope(retry: (_, _) => null)`.
+- HTTP goes through `core/api/api_client.dart` (`apiClientProvider`); colours/spacing from `core/theme/tokens.dart`; shared widgets in `core/widgets/`.
+- Folder structure per feature: `lib/features/<feature>/{data,domain,presentation}`.
+- API calls go through a repository in `data/`, never from widgets. Models mirror `docs/openapi.yaml`.
+- Money arrives as a string; never parse it to `double`.
+- Colours, spacing, text styles and status names come from the theme built from `docs/DESIGN.md`; no hard-coded values in widgets.
+- Every new screen gets at least one widget test.
