@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import reverse
 
+from cde.models import Decision, Rule, RuleSet
 from core.models import AuditLog, DemoClock, IdempotencyRecord, PlatformSetting
 from integrations.models import (
     Consent,
@@ -30,6 +31,23 @@ MAKE = {
     PlatformSetting: None,
     Consent: None,
     ServiceCall: None,
+    RuleSet: None,
+    Rule: None,
+    Decision: lambda user: {
+        "user": user,
+        "rule_set": RuleSet.objects.get(),
+        "made_on": TODAY,
+        "amount": 50000,
+        "term_months": 12,
+        "scenario": "LEGAL_CAP",
+        "facts": {},
+        "limits": {},
+        "rules": [],
+        "result": "APPROVE",
+        "points": 80,
+        "grade": "B",
+        "reasons": [],
+    },
     IdempotencyRecord: lambda user: {"scope": "public", "key": "k" * 16},
     DemoClock: lambda user: {"date": TODAY},
     OutboxItem: lambda user: {"key": "k", "action": "escrow.deposit", "payload": {}},

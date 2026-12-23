@@ -20,6 +20,7 @@
         {% with here=request.resolver_match.url_name open=menu %}
         {% if "users" in open %}<a href="{% url 'portal:users' %}"{% if here|slice:":4" == "user" %} aria-current="true"{% endif %}>{% icon "group" %} Users</a>{% endif %}
         {% if "mifos" in open %}<a href="{% url 'portal:mifos' %}"{% if here == "mifos" %} aria-current="true"{% endif %}>{% icon "bank" %} Mifos</a>{% endif %}
+        {% if "rules" in open %}<a href="{% url 'portal:rules' %}"{% if here|slice:":5" == "rules" %} aria-current="true"{% endif %}>{% icon "rule" %} Rules</a>{% endif %}
         {% if "settings" in open %}<a href="{% url 'portal:settings' %}"{% if here == "settings" %} aria-current="true"{% endif %}>{% icon "tune" %} Settings</a>{% endif %}
         {% if "audit" in open %}<a href="{% url 'portal:audit' %}"{% if here == "audit" %} aria-current="true"{% endif %}>{% icon "history" %} Audit log</a>{% endif %}
         {% if "staff" in open %}<a href="{% url 'portal:staff' %}"{% if here|slice:":5" == "staff" %} aria-current="true"{% endif %}>{% icon "manage_accounts" %} Staff</a>{% endif %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Version {{ rule_set.version }} · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:rules' %}">{% icon "back" %} Rules</a>
+<div class="row spread"><h1>Rules, version {{ rule_set.version }}</h1>{% status_badge rule_set.status %}</div>
+<p class="help">A version never changes. Every decision keeps the version it was made with.</p>
+{% endblock %}
+{% block content %}
+<section class="card">
+  <dl>
+    <div><dt>In use from</dt><dd>{{ rule_set.decided_at|date:"j M Y, H:i" }}</dd></div>
+    <div><dt>What changed</dt><dd>{% for line in rule_set.changes %}{{ line }}<br>{% empty %}Nothing, it was the first{% endfor %}</dd></div>
+    <div><dt>Why</dt><dd>{{ rule_set.note }}</dd></div>
+    <div><dt>Asked for by</dt><dd>{{ rule_set.asked_by.username|default:"System" }}</dd></div>
+    <div><dt>Approved by</dt><dd>{{ rule_set.decided_by.username|default:"System" }}</dd></div>
+  </dl>
+</section>
+<p class="muted">Limits that come from the settings are shown as they are today.</p>
+{% for key, title, rows in groups %}
+<h2 class="section-title">{{ title }}</h2>
+{% include "portal/includes/rules_table.html" %}
+{% endfor %}
+{% endblock %}

@@ -126,6 +126,51 @@ class StaffForm(BaseUserCreationForm):
     roles = roles_field(STAFF_ROLES)
 
 
+class RuleForm(forms.Form):
+    """The numbers of one rule. cde.services checks them."""
+
+    active = forms.BooleanField(label="This rule is on", required=False)
+
+    def __init__(self, *args, rule, numbers, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["active"].initial = rule.active
+        self.names = [number.name for number in numbers]
+        for number in numbers:
+            self.fields[number.name] = forms.CharField(
+                label=number.label,
+                initial=number.value,
+                max_length=20,
+                widget=forms.TextInput(attrs={"inputmode": "decimal"}),
+            )
+        self.fields["note"] = forms.CharField(label="Why is this needed?", max_length=500)
+
+    def numbers(self):
+        return {name: self.cleaned_data[name] for name in self.names}
+
+    def show(self, error: DomainError):
+        self.add_error(error.field if error.field in self.fields else None, error.message)
+
+
+class TryForm(forms.Form):
+    person = forms.ChoiceField(label="Demo borrower")
+    scenario = forms.ChoiceField(label="Scenario")
+    amount = forms.DecimalField(
+        label="Amount (NPR), empty for what they ask for",
+        min_value=1,
+        max_value=10_000_000,
+        decimal_places=2,
+        required=False,
+    )
+    term_months = forms.IntegerField(
+        label="Months, empty for what they ask for", min_value=1, max_value=60, required=False
+    )
+
+    def __init__(self, *args, people, scenarios, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["person"].choices = people
+        self.fields["scenario"].choices = scenarios
+
+
 MODE_LABELS = {"WHEN_NEEDED": "Only when needed", "ALWAYS": "Always"}
 
 

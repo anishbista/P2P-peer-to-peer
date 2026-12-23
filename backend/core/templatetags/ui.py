@@ -2,6 +2,8 @@ from django import template
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
+from cde.engine import plain
+
 register = template.Library()
 
 # Material Icons code points; the same icons as the mobile app.
@@ -31,6 +33,7 @@ ICONS = {
     "phone": 0xF290,
     "receipt": 0xF2EF,
     "refresh": 0xE514,
+    "rule": 0xE547,
     "science": 0xE55A,
     "search": 0xE567,
     "tune": 0xE683,
@@ -49,6 +52,18 @@ STATUS = {
     "waiting": ("pending", "Waiting"),
     "sent": ("completed", "Sent"),
     "refused": ("failed", "Refused"),
+    # Credit decisions: versions of the rules, one rule, and the answer
+    "active": ("completed", "In use"),
+    "old": ("muted", "Old"),
+    "on": ("completed", "On"),
+    "off": ("muted", "Off"),
+    "passed": ("completed", "Passed"),
+    "STOP": ("failed", "Failed: decline"),
+    "REVIEW": ("pending", "Failed: ask staff"),
+    "skipped": ("muted", "Skipped"),
+    "result_APPROVE": ("completed", "Approve"),
+    "result_REVIEW": ("pending", "Staff review"),
+    "result_DECLINE": ("failed", "Decline"),
 }
 
 
@@ -62,6 +77,21 @@ def icon(name):
 def status_badge(status):
     css, label = STATUS[status]
     return format_html('<span class="badge badge-{}">{}</span>', css, label)
+
+
+@register.filter
+def result_badge(result):
+    return status_badge(f"result_{result}")
+
+
+@register.filter
+def fact(value):
+    """A fact as staff read it: 10.00 is 10, and nothing is "Unknown"."""
+    if value is None:
+        return "Unknown"
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    return plain(value)
 
 
 @register.simple_tag

@@ -4,6 +4,13 @@ Newest change first.
 
 ## 2026-12-23
 
+- **Step 5:** The credit decision engine: 25 rules with versions, points, grade, rate, limit and reasons. Every decision is saved with all it was based on and can never be changed.
+- **Step 5:** Added the "Rules" page. One Admin asks for a change and another approves it, after seeing what it does to the demo borrowers.
+- **Step 5:** Added "Try a person": all 25 results for a demo borrower, without saving anything.
+- **Step 5:** The reasons people read now take their numbers from the limits in force.
+- **Step 5:** A user with a credit decision can no longer be deleted, only deactivated.
+- **Step 5:** `setup_mifos` creates one more product, "P2P Preview". Run it again if you use the real Mifos.
+- **Step 5:** "Reset demo" also brings back the first rules and removes the decisions of demo people.
 - **Step 4:** The sign-up compares the National ID details with a register (mock), after the user agrees. New messages in the app in English and Nepali.
 - **Step 4:** Mocks for the credit bureau, income, bank, wallet and SMS codes. Every check of a person needs a saved consent and is recorded.
 - **Step 4:** 319 demo people. New command `load_demo`.

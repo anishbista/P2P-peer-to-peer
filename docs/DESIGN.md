@@ -72,6 +72,8 @@ Applications use the same colours: in progress = muted, submitted (Waiting for r
 
 Mifos page (staff only, so web only): Connected = success, Not connected = danger. Changes in the outbox: Waiting = warning, Sent = success, Refused = danger.
 
+Rules pages (staff only, so web only): Approve, Passed, In use and On = success. Staff review, "Failed: ask staff" and Waiting = warning. Decline, "Failed: decline" and Rejected = danger. Skipped, Off and Old = muted.
+
 ## Components
 - **Demo strip:** the first thing on every page and screen, above the field header. One centred line on night: a small copper diamond, then "Demo" (डेमो) in copper, caption size, weight 600. While the "cap lifted" scenario is on, " · Scenario: cap lifted (not legal today)" follows. It takes its own space and never covers anything. Web: `.demo-strip` in `base.html` and `admin/base_site.html`. Mobile: `DemoStrip` around the whole app in `main.dart`.
 - **Field header:** woven night field. Holds the brand mark or Back, the language switch (mobile) or navigation (web), then the page title in white and a short help text.

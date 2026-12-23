@@ -1,6 +1,6 @@
 # Current state
 
-> Written in build step 0, updated in step 4 (2026-12-23). Describes what the code does today.
+> Written in build step 0, updated in step 5 (2026-12-23). Describes what the code does today.
 
 ## How to run the project
 
@@ -57,9 +57,9 @@ cd mobile && flutter test
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-23 (step 4), on PostgreSQL, with Mifos stopped:**
-- Backend: **275 passed, 0 failed**
-- Mobile: **39 passed, 0 failed**
+**Test results as of 2026-12-23 (step 5), on PostgreSQL, with Mifos stopped:**
+- Backend: **372 passed, 0 failed**
+- Mobile: **39 passed, 0 failed** (run in step 4; step 5 changed nothing in the app)
 - Lint: clean on both sides
 - Device test on the phone (the whole sign-up): **passed**. Keep the phone unlocked while it runs, or it fails.
 
@@ -69,8 +69,9 @@ cd mobile && flutter analyze
 | --- | --- | --- |
 | `registration` | KYC onboarding: OTP, personal details, NID, face, income, TDS, submit, review | `OtpRequest`, `Application`, `PersonalDetail`, `NidDocument`, `FaceCheck`, `IncomeDetail`, `TdsCertificate` |
 | `accounts` | Password login for approved users; brute-force guard | `LoginGuard` |
-| `portal` | Staff web pages: users, Mifos, settings, audit log, staff accounts, demo tools | (no extra tables; uses `registration` models) |
+| `portal` | Staff web pages: users, Mifos, credit rules, settings, audit log, staff accounts, demo tools | (no extra tables; uses `registration` models) |
 | `integrations` | Mifos (real and mock), the outbox, the outside services (mocks), consents | `OutboxItem`, `MifosCustomer`, `Consent`, `ServiceCall`, `MockMifosRecord`, `MockPerson`, `MockFailure`, `MockPayment` |
+| `cde` | Credit decisions: 25 rules in versions, facts, saved decisions | `RuleSet`, `Rule`, `Decision` |
 | `demo` | Demo people, demo clock, failures on purpose, reset | (none of its own) |
 | `core` | Settings, roles, audit log, API basics, today's date (`clock.py`), welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord`, `DemoClock` |
 
@@ -78,7 +79,7 @@ The `User` model is Django's built-in `auth.User`. Phone number is stored as `us
 
 ## Database
 
-PostgreSQL 18, started by `infra/docker-compose.yml`. It uses port **5433**, so it does not clash with a PostgreSQL already on the computer (5432). `migrate` also loads missing settings and the six roles. The old `backend/db.sqlite3` is no longer used; its two accounts were copied over.
+PostgreSQL 18, started by `infra/docker-compose.yml`. It uses port **5433**, so it does not clash with a PostgreSQL already on the computer (5432). `migrate` also loads missing settings, the six roles and the first version of the credit rules. The old `backend/db.sqlite3` is no longer used; its two accounts were copied over.
 
 Mifos has its own PostgreSQL in `infra/docker-compose.mifos.yml`. Our code never opens that database.
 
@@ -130,6 +131,9 @@ All under `/portal/`. Every page needs a staff account with the right role: see 
 | `portal/users/<id>/roles/` | Take away or give back Borrower and Lender |
 | `portal/home/` | Sends each person to their first page |
 | `portal/staff/`, `staff/add/`, `staff/<id>/roles/` | Staff accounts and their roles |
+| `portal/rules/`, `rules/versions/<n>/` | The credit rules, and old versions (Admin) |
+| `portal/rules/change/<code>/`, `rules/requests/<id>/` (`approve/`, `reject/`) | Ask for a change; another Admin decides |
+| `portal/rules/try/` | Try a person |
 | `portal/settings/`, `settings/scenario/` | All limits, and the scenario switch |
 | `portal/audit/` | Audit log |
 | `portal/demo/`, `demo/clock/`, `demo/failures/`, `demo/reset/` | Demo tools (Admin) |

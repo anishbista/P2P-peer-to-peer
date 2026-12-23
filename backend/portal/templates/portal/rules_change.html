@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Change rule {{ rule.code }} · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:rules' %}">{% icon "back" %} Rules</a>
+<div class="row spread"><h1>{{ rule.name }}</h1><span class="icon-badge">{% icon "edit" %}</span></div>
+<p class="help">Rule {{ rule.code }}. Your change applies only after another Admin approves it.</p>
+{% endblock %}
+{% block content %}
+{% if waiting %}<p class="notice notice-error" role="status">{% icon "error" %} <span>Another change is waiting. <a href="{% url 'portal:rules-request' waiting.pk %}">Decide on that one first.</a></span></p>{% endif %}
+<section class="card">
+  <dl>
+    <div><dt>It looks at</dt><dd>{{ fact.label }}</dd></div>
+    <div><dt>{% if rule.group == "POINTS" %}Points{% else %}Passes when{% endif %}</dt><dd>{{ words }}</dd></div>
+    {% if rule.group != "POINTS" %}<div><dt>The person reads</dt><dd>{{ rule.reason }}{% if "{" in rule.reason %} <span class="muted">({0} and {1} stand for the limits in force)</span>{% endif %}</dd></div>{% endif %}
+  </dl>
+</section>
+{% if uses_setting %}<p class="notice" role="note">{% icon "tune" %} <span>The limit of this rule comes from the <a href="{% url 'portal:settings' %}">settings</a>. Change it there.</span></p>{% endif %}
+{% if not waiting %}<form class="card stack" method="post" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field"><label class="check" for="{{ form.active.id_for_label }}">{{ form.active }} {{ form.active.label }}</label>{{ form.active.errors }}</div>
+  <div class="fields">
+    {% for field in form %}{% if field.name != "active" and field.name != "note" %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endif %}{% endfor %}
+  </div>
+  <div class="field"><label for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>{{ form.note }}{{ form.note.errors }}</div>
+  <button class="btn btn-primary">Ask for this change</button>
+</form>{% endif %}
+{% endblock %}

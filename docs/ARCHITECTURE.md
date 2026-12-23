@@ -28,6 +28,9 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Kiran's status | `REJECTED` in the seed file | `in_progress`: he is stopped in step 5 of the sign-up and never submits. Rule R01 declines both |
 | Our id on a Mifos client | User UUID | `user-<number>`, because our users have plain numbers. The audit log uses the same number |
 | Calls about a client | Only `POST clients`, at approval | Also `PUT` when the name or phone changes, and `close` when the user is deleted. Mifos refuses a phone number that another client has |
+| CDE rules | Staff change a rule | A change is a full new `RuleSet`, waiting for another Admin. The request and the version are the same row |
+| Schedule previews in Mifos | On the loan product | On a second product, "P2P Preview", without limits. Mifos refuses a preview outside the limits of its product, and the CDE must be able to explain such a loan |
+| No answer from a service | Not mentioned | The CDE makes no decision. "If data is missing" in the rules is for a service that answers but does not know |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
 
 ## 1. The big picture
@@ -154,6 +157,7 @@ Use the current release, **1.16.1** (October 2026), with PostgreSQL. MySQL and M
 | --- | --- |
 | Currency | NPR, 2 decimals |
 | Loan product "P2P Personal Loan" | Interest on the falling balance, equal monthly instalments, interest worked out per repayment period, 30-day months, 360-day year, 3 to 36 instalments, rate from settings |
+| Loan product "P2P Preview" | The same, without limits. Only for schedule previews |
 | Savings product "Escrow" | 0% interest, no fees |
 | Client "P2P Escrow Trustee" | Holds the two savings accounts: Lenders' escrow and Borrowers' escrow |
 | Accounting rule on both products | None, for the demo. The loans belong to lenders, so an accountant must decide how a live platform records them |

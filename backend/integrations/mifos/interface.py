@@ -11,6 +11,10 @@ CURRENCY = "NPR"
 # Our names for the items in Mifos, saved there as their external id.
 LOAN_PRODUCT = "p2p-personal-loan"
 LOAN_PRODUCT_NAME = "P2P Personal Loan"
+# Only for schedule previews, and without limits: Mifos refuses a preview outside the limits of
+# its product, but the decision rules must be able to see such a loan to say what is wrong.
+PREVIEW_PRODUCT = "p2p-preview"
+PREVIEW_PRODUCT_NAME = "P2P Preview"
 ESCROW_PRODUCT_NAME = "Escrow"
 TRUSTEE = "p2p-escrow-trustee"
 TRUSTEE_NAME = "P2P Escrow Trustee"

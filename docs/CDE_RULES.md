@@ -72,7 +72,7 @@ The first matching line wins. Round to a whole point.
 | B | 70 to 84 | Good |
 | C | 50 to 69 | Staff must look |
 | D | Under 50 | Not accepted |
-| NEW | No credit score | Not graded. Staff decide, up to the starter limit |
+| NEW | No credit score | Not graded, and never approved automatically. Staff decide, up to the starter limit |
 
 ## Numbers worked out before the rules run
 
@@ -83,6 +83,10 @@ The first matching line wins. Round to a whole point.
 - **`application.borrower_cap`**: Rs 500,000 with a salary or business account, otherwise Rs 200,000.
 - **`bank.balance_to_instalment`**: average bank balance ÷ this instalment.
 
+The last one and `application.burden_pct` are rounded to 2 decimals before they are compared. Bikash's 0.997 with the cap lifted counts as 1.
+
+**If a service does not answer, no decision is made.** "If data is missing" is for a service that answers but does not know.
+
 ## The approved limit
 
 Shown to the borrower as "You can borrow up to ...". It is the smaller of:
@@ -90,7 +94,7 @@ Shown to the borrower as "You can borrow up to ...". It is the smaller of:
 1. The borrower cap minus what they already owe here.
 2. The loan whose instalment brings the burden to exactly 40% of income, for the same number of months.
 
-Round down to the nearest Rs 1,000. Sita's limit is Rs 295,000.
+Round down to the nearest Rs 1,000, but never below the loan that was just approved. Sita's limit is Rs 295,000.
 
 ## The two scenarios
 
@@ -125,7 +129,8 @@ Kiran is normally stopped during sign-up, so he never reaches the CDE. The table
 - At most 25 rules can be active. Switch one off before adding another.
 - One staff member asks for the change and another approves it.
 - Each change makes a new version. Old decisions keep the version they were made with.
-- Try the new version on all demo people before it goes live.
+- Try the new version on all demo people before it goes live. The page shows it before you approve.
+- Limits that come from the settings are changed on the settings page.
 
 ## Never use these
 

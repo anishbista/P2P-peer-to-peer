@@ -34,7 +34,7 @@ from .mifos.interface import (
     Schedule,
     SetupItem,
 )
-from .models import Consent, MifosCustomer, OutboxItem, ServiceCall
+from .models import Consent, MifosCustomer, MockPerson, OutboxItem, ServiceCall
 from .outside import get_service
 from .outside.interface import (
     BankReport,
@@ -381,6 +381,27 @@ def check_income(user, *, consent: Consent) -> IncomeReport:
 
 def check_bank_account(user, *, consent: Consent) -> BankReport:
     return _check(Service.BANK, user, consent, lambda s, who: s.report(who))
+
+
+def demo_reports(user) -> tuple[BureauReport, IncomeReport, BankReport]:
+    """What the mocks say about a demo person, for "Try a person".
+
+    Asks for no consent and records nothing, so it refuses anyone who is not invented.
+    """
+    if settings.OUTSIDE_MODE != "mock" or not MockPerson.objects.filter(user=user).exists():
+        raise DomainError("demo_only", "This works only for demo people.")
+    who = Person(user.pk, user.username)
+    services = [Service.BUREAU, Service.INCOME, Service.BANK]
+    return tuple(get_service(service).report(who) for service in services)
+
+
+def other_accounts_on_phone(user) -> int | None:
+    """Other accounts used on the same phone. Known only for demo people: the app does not
+    collect anything that identifies a phone."""
+    known = (
+        MockPerson.objects.filter(user=user).first() if settings.OUTSIDE_MODE == "mock" else None
+    )
+    return known.world["device"]["other_accounts"] if known else None
 
 
 # --- Other outside services ---

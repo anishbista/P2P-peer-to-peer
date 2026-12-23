@@ -9,6 +9,8 @@ from django.db.models import Count, Q
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
+from cde import services as cde
+from core.exceptions import Conflict
 from core.models import IdempotencyRecord
 from core.services import record, set_roles
 from registration import services as registration
@@ -150,6 +152,12 @@ def set_active(application: Application, *, actor, active: bool):
 
 @transaction.atomic
 def delete_user(application: Application, *, actor):
+    if cde.has_decisions(application.user):
+        raise Conflict(
+            "has_lending_records",
+            "This user has a credit decision, and those are never deleted. "
+            "Deactivate the user instead.",
+        )
     phone = application.user.username
     OtpRequest.objects.filter(phone=phone).delete()
     IdempotencyRecord.objects.filter(scope="public", body__phone=phone).delete()

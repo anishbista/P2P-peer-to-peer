@@ -108,6 +108,6 @@ _For each entity with a status: states, allowed transitions, who triggers each, 
   - Only `submitted` applications can be approved or rejected. Rejecting needs a reason, which the user sees.
   - Adding a user needs a mobile number and personal details. The user supplies photos, face scan and the rest in the app.
   - Edits follow the same checks as the app (age, PAN, amounts). NID and TDS data can be edited only after the user uploads the photo.
-  - Deactivating a user signs them out and blocks every login until reactivated. Deleting removes the user, all details and all photos for good.
+  - Deactivating a user signs them out and blocks every login until reactivated. Deleting removes the user, all details and all photos for good. A user with a credit decision cannot be deleted.
   - KYC photos are shown only to signed-in Reviewers and Admins, through a view that is never cached.
   - Every change is written in the audit log: see `features/06-audit-log.md`.

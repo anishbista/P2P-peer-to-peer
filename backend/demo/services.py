@@ -3,6 +3,7 @@
 Nothing here may run on a real platform: every function that changes something checks `DEMO_TOOLS`.
 """
 
+import json
 from datetime import timedelta
 from decimal import Decimal
 from io import BytesIO
@@ -18,6 +19,7 @@ from PIL import Image, ImageDraw
 from rest_framework.authtoken.models import Token
 
 from accounts.models import LoginGuard
+from cde import services as cde
 from core.clock import add_months, moved_to, today
 from core.exceptions import DomainError, NotAllowed
 from core.models import DemoClock, IdempotencyRecord
@@ -36,7 +38,7 @@ from registration.models import (
     PersonalDetail,
 )
 
-from .people import DemoPerson, demo_people
+from .people import SEED_FILE, DemoPerson, demo_people
 
 # For signing in to the app as a demo person. No secret: they exist only on test computers.
 DEMO_PASSWORD = "demo-himal-2083"
@@ -325,6 +327,29 @@ def load_demo() -> int:
     return len(missing)
 
 
+def borrowers() -> list[tuple[str, cde.Trial]]:
+    """(code, trial) of the demo borrowers with a story: who they are and what they ask for."""
+    present = {
+        row.code: row.user
+        for row in MockPerson.objects.filter(user__registration__isnull=False).select_related(
+            "user"
+        )
+    }
+    return [
+        (
+            row["id"],
+            cde.Trial(
+                name=row["name"],
+                user=present[row["id"]],
+                amount=Decimal(row["application"]["amount"]),
+                term_months=row["application"]["term_months"],
+            ),
+        )
+        for row in json.loads(SEED_FILE.read_text())["borrowers"]
+        if row["id"] in present
+    ]
+
+
 # --- Reset ---
 
 
@@ -338,6 +363,7 @@ def _forget_what_they_did():
     ):
         if row.user.registration.personal.full_name != names[row.code]:
             integrations.queue_customer_update(row.user_id)  # Mifos gets the old name back
+    cde.forget_decisions(users)
     Application.objects.filter(user__in=users).delete()  # details and photos go with it
     Consent.objects.filter(user__in=users).delete()  # and the checks made with them
     Token.objects.filter(user__in=users).delete()
@@ -358,6 +384,7 @@ def reset_demo(*, actor):
     integrations.set_mifos_date(None)
     DemoClock.objects.all().delete()
     restore_settings(actor=actor)
+    cde.restore_rules(actor=actor)
     _forget_what_they_did()
     integrations.retry_unsent()
     record(actor, "demo.reset", "Demo")

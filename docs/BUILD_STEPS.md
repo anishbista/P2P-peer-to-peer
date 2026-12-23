@@ -16,7 +16,7 @@ Type `/clear` between steps so each one starts fresh.
 | 2 | Mifos running and connected | Done |
 | 3 | Approved users become Mifos customers | Done |
 | 4 | Mock services, demo people, demo clock | Done |
-| 5 | CDE with 25 rules | Not started |
+| 5 | CDE with 25 rules | Done |
 | 6 | LOS: borrow and lend requests on mobile | Not started |
 | 7 | LOS: staff approval, only when needed | Not started |
 | 8 | Listings and pledges | Not started |

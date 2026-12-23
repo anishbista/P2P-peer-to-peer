@@ -9,6 +9,7 @@ from core.models import AuditLog, Role
 PAGES = {
     "users": "Reviewer",
     "mifos": "Finance",
+    "rules": "Admin",
     "settings": "Admin",
     "audit": "Auditor",
     "staff": "Admin",

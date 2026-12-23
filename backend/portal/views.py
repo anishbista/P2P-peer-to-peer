@@ -14,6 +14,8 @@ from django.utils.formats import date_format
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET, require_POST
 
+from cde import services as cde
+from cde.rules import FACTS, numbers_of, uses_setting
 from core import services as core
 from core.exceptions import DomainError
 from core.models import APP_ROLES, STAFF_ROLES
@@ -30,8 +32,10 @@ from .forms import (
     PersonalForm,
     PhoneForm,
     RolesForm,
+    RuleForm,
     SettingsForm,
     StaffForm,
+    TryForm,
 )
 
 
@@ -57,6 +61,7 @@ user_page, settings_page = page_for("users"), page_for("settings")
 audit_page, staff_page = page_for("audit"), page_for("staff")
 mifos_page = page_for("mifos")
 demo_page = page_for("demo")
+rules_page = page_for("rules")
 
 SECTION_TITLES = {
     "personal": ("Personal details", "person"),
@@ -270,9 +275,12 @@ def user_set_active(request, pk):
 def user_delete(request, pk):
     application = _find(pk)
     if request.method == "POST":
-        services.delete_user(application, actor=request.user)
-        messages.success(request, "User deleted.")
-        return redirect("portal:users")
+        deleted = _attempt(
+            request,
+            lambda: services.delete_user(application, actor=request.user),
+            "User deleted.",
+        )
+        return redirect("portal:users") if deleted else redirect("portal:user", pk)
     return render(request, "portal/user_delete.html", {"application": application})
 
 
@@ -369,6 +377,157 @@ def scenario(request):
         "Scenario saved. It applies to everyone now.",
     )
     return redirect("portal:settings")
+
+
+RULE_GROUPS = [
+    ("STOP", "Stop rules: one failure means no"),
+    ("REVIEW", "Review rules: one failure means staff decide"),
+    ("POINTS", "Points rules: up to 100 points"),
+]
+
+
+def _by_group(rows):
+    """(title, rows) for each group. Each row has its rule first."""
+    return [
+        (key, title, [row for row in rows if row[0].group == key]) for key, title in RULE_GROUPS
+    ]
+
+
+@rules_page
+@require_GET
+def rules(request):
+    current, limits = cde.active_rules(), core.platform_settings()
+    rows = cde.described(current, limits)
+    context = {
+        "current": current,
+        "limits": limits,
+        "active": sum(rule.active for rule, _ in rows),
+        "groups": _by_group(rows),
+        "waiting": cde.waiting_change(),
+        "history": Paginator(cde.rule_history(), 20).get_page(request.GET.get("page")),
+        "can_try": may_open(request.user, "demo"),
+    }
+    return render(request, "portal/rules.html", context)
+
+
+@rules_page
+@require_GET
+def rules_version(request, version):
+    rule_set = cde.find_version(version)
+    if rule_set is None:
+        raise Http404
+    groups = _by_group(cde.described(rule_set, core.platform_settings()))
+    return render(request, "portal/rules_version.html", {"rule_set": rule_set, "groups": groups})
+
+
+@rules_page
+def rules_change(request, code):
+    limits = core.platform_settings()
+    found = [row for row in cde.described(cde.active_rules(), limits) if row[0].code == code]
+    if not found:
+        raise Http404
+    [(rule, words)] = found
+    form = RuleForm(request.POST or None, rule=rule, numbers=numbers_of(rule))
+    if request.method == "POST" and form.is_valid():
+        try:
+            change = cde.ask_change(
+                code,
+                active=form.cleaned_data["active"],
+                numbers=form.numbers(),
+                note=form.cleaned_data["note"],
+                actor=request.user,
+            )
+        except DomainError as error:
+            form.show(error)
+        else:
+            messages.success(request, "Saved. Another Admin must approve it before it applies.")
+            return redirect("portal:rules-request", change.pk)
+    context = {
+        "rule": rule,
+        "words": words,
+        "fact": FACTS[rule.field],
+        "uses_setting": uses_setting(rule),
+        "form": form,
+        "waiting": cde.waiting_change(),
+    }
+    return render(request, "portal/rules_change.html", context)
+
+
+@rules_page
+@require_GET
+def rules_request(request, pk):
+    change = cde.waiting_change()
+    if change is None or change.pk != pk:
+        messages.error(request, "This change was already decided.")
+        return redirect("portal:rules")
+    context = {"change": change, "is_mine": change.asked_by_id == request.user.pk}
+    if may_open(request.user, "demo"):
+        trials = [trial for _, trial in demo_tools.borrowers()]
+        context["tried"] = len(trials)
+        try:
+            context["rows"] = cde.compare_on(trials, cde.active_rules(), change)
+        except DomainError as error:
+            context["problem"] = error.message
+    return render(request, "portal/rules_request.html", context)
+
+
+@rules_page
+@require_POST
+def rules_approve(request, pk):
+    done = _attempt(
+        request,
+        lambda: cde.approve_change(pk, actor=request.user),
+        "Approved. New decisions use the new rules. Decisions already made stay as they are.",
+    )
+    return redirect("portal:rules") if done else redirect("portal:rules-request", pk)
+
+
+@rules_page
+@require_POST
+def rules_reject(request, pk):
+    done = _attempt(
+        request,
+        lambda: cde.reject_change(pk, reason=request.POST.get("reason", ""), actor=request.user),
+        "The change was rejected. The rules stay as they are.",
+    )
+    return redirect("portal:rules") if done else redirect("portal:rules-request", pk)
+
+
+@rules_page
+@require_GET
+def rules_try(request):
+    if not may_open(request.user, "demo"):
+        raise PermissionDenied
+    trials = dict(demo_tools.borrowers())
+    form = TryForm(
+        request.GET if "person" in request.GET else None,
+        people=[(code, trial.name) for code, trial in trials.items()],
+        scenarios=cde.scenarios().items(),
+        initial={"scenario": core.platform_settings()[core.ACTIVE_SCENARIO]},
+    )
+    context = {"form": form, "people": bool(trials)}
+    if form.is_valid():
+        chosen = form.cleaned_data
+        trial = trials[chosen["person"]].asking(chosen["amount"], chosen["term_months"])
+        rule_set, limits = cde.active_rules(), core.platform_settings(chosen["scenario"])
+        try:
+            facts, (result,) = cde.try_person(
+                trial, scenario=chosen["scenario"], rule_sets=[rule_set]
+            )
+        except DomainError as error:
+            context["problem"] = error.message
+        else:
+            words = {rule.code: words for rule, words in cde.described(rule_set, limits)}
+            rows = [(rule, words[rule.code], FACTS[rule.field]) for rule in result.rules]
+            context |= {
+                "trial": trial,
+                "facts": facts,
+                "instalment": facts["application.instalment"],
+                "burden": facts["application.burden_pct"],
+                "result": result,
+                "groups": _by_group(rows),
+            }
+    return render(request, "portal/rules_try.html", context)
 
 
 @mifos_page

@@ -53,9 +53,9 @@ def test_setup_twice_leaves_one_of_each():
     first, second = StringIO(), StringIO()
     call_command("setup_mifos", stdout=first)
     call_command("setup_mifos", stdout=second)
-    assert first.getvalue().count("Created") == 6
-    assert second.getvalue().count("Already there") == 6
-    assert MockMifosRecord.objects.count() == 6
+    assert first.getvalue().count("Created") == 7
+    assert second.getvalue().count("Already there") == 7
+    assert MockMifosRecord.objects.count() == 7
 
 
 def test_setup_uses_the_settings_in_force():

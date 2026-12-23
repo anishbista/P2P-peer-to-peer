@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Try a person · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:rules' %}">{% icon "back" %} Rules</a>
+<div class="row spread"><h1>Try a person</h1><span class="icon-badge">{% icon "person" %}</span></div>
+<p class="help">See what every rule says about a demo borrower. Nothing is saved, and nobody's credit is really checked.</p>
+{% endblock %}
+{% block content %}
+{% if not people %}
+<div class="card empty"><span class="icon-badge">{% icon "group" %}</span><p>There are no demo people yet. "Reset demo" on the <a href="{% url 'portal:demo' %}">Demo tools</a> page adds them.</p></div>
+{% else %}
+<form class="card stack">
+  <div class="fields">
+    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+  </div>
+  <button class="btn btn-primary">{% icon "rule" %} Run the rules</button>
+</form>
+{% endif %}
+{% if problem %}<p class="notice notice-error" role="status">{% icon "error" %} No decision: {{ problem }}</p>{% endif %}
+{% if result %}
+<section class="card stack">
+  <div class="row spread"><h2>{{ trial.name }}</h2>{{ result.result|result_badge }}</div>
+  <dl>
+    <div><dt>Asks for</dt><dd>NPR {{ trial.amount|fact }} for {{ trial.term_months }} months</dd></div>
+    <div><dt>Points and grade</dt><dd>{{ result.points }} points, grade {{ result.grade }}</dd></div>
+    <div><dt>Instalment at the highest rate</dt><dd>NPR {{ instalment|fact }} a month</dd></div>
+    <div><dt>All instalments</dt><dd>{{ burden|fact }}{% if burden is not None %}% of the income{% endif %}</dd></div>
+    {% if result.offered_rate_pct is not None %}
+    <div><dt>Interest offered</dt><dd>{{ result.offered_rate_pct|fact }}% a year</dd></div>
+    <div><dt>Can borrow up to</dt><dd>NPR {{ result.approved_limit|fact }}</dd></div>
+    {% endif %}
+    {% if result.reasons %}<div><dt>Reasons</dt><dd>{% for reason in result.reasons %}{{ reason.text }}<br>{% endfor %}</dd></div>{% endif %}
+  </dl>
+</section>
+{% for key, title, rows in groups %}
+<h2 class="section-title">{{ title }}</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Rule</th><th>What we know</th><th>{% if key == "POINTS" %}How points are given{% else %}Passes when{% endif %}</th><th>Result</th></tr></thead>
+    <tbody>
+      {% for rule, words, about in rows %}
+      <tr>
+        <td>{{ rule.name }}<br><span class="muted">{{ rule.code }}</span></td>
+        <td>{{ rule.value|fact }}{% if rule.value is not None %}{% if about.unit != "%" %} {% endif %}{{ about.unit }}{% endif %}<br><span class="muted">{{ about.label }}</span></td>
+        <td>{{ words }}</td>
+        <td class="keep">{% if rule.outcome == "scored" %}{{ rule.points }} of {{ rule.max_points }}{% elif rule.effect %}{% status_badge rule.effect %}{% else %}{% status_badge rule.outcome %}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

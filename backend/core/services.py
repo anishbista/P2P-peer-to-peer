@@ -185,10 +185,17 @@ def all_settings() -> dict[str, dict]:
     return values
 
 
-def platform_settings() -> dict:
-    """The values in force now: the shared ones plus those of the active scenario."""
+def platform_settings(scenario: str = "") -> dict:
+    """The values in force now: the shared ones plus those of the active scenario.
+
+    Name a scenario to see what would be in force there.
+    """
     values = all_settings()
     current = dict(values[""])
+    if scenario:
+        if scenario not in values:
+            raise DomainError("unknown_scenario", "Choose one of the scenarios.")
+        current[ACTIVE_SCENARIO] = scenario
     rates = {}
     for key, value in values[current[ACTIVE_SCENARIO]].items():
         if key.startswith("rate_by_grade."):
@@ -284,6 +291,7 @@ def switch_scenario(scenario: str, *, actor):
 PAGE_ROLES = {
     "users": [Role.REVIEWER],
     "mifos": [Role.FINANCE],
+    "rules": [Role.ADMIN],
     "settings": [Role.ADMIN],
     "audit": [Role.AUDITOR],
     "staff": [Role.ADMIN],

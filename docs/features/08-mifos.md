@@ -38,7 +38,9 @@ Mifos is ready-made banking software. It keeps the loan accounts, works out the 
 
 ## What happens behind the scenes
 
-`setup_mifos` creates one of each: the currency NPR, the loan product "P2P Personal Loan", the savings product "Escrow", the client "P2P Escrow Trustee", and its two accounts (lenders' escrow and borrowers' escrow). A small program, `send_outbox`, looks at the outbox every 5 seconds and sends what is due. Each "Try again" is written in the audit log. The outbox also creates and updates [customers](09-mifos-customers.md). Nothing in the app uses schedules or escrow moves yet; later steps do.
+`setup_mifos` creates one of each: the currency NPR, the loan product "P2P Personal Loan", the loan product "P2P Preview", the savings product "Escrow", the client "P2P Escrow Trustee", and its two accounts (lenders' escrow and borrowers' escrow). A small program, `send_outbox`, looks at the outbox every 5 seconds and sends what is due. Each "Try again" is written in the audit log. The outbox also creates and updates [customers](09-mifos-customers.md). [Credit decisions](12-credit-decisions.md) use the schedule. Nothing uses escrow moves yet; later steps do.
+
+"P2P Preview" is only for working out instalments and never holds a loan. It has no limits of its own, because Mifos refuses to calculate a loan outside the limits of its product. Our own rules check the limits and can then say what is wrong.
 
 ## Real or mock
 

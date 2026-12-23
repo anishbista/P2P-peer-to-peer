@@ -1,0 +1,17 @@
+{% load ui %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Rule</th><th>{% if key == "POINTS" %}How points are given{% else %}Passes when{% endif %}</th>{% if key == "POINTS" %}<th>Most points</th>{% else %}<th>If unknown</th>{% endif %}<th>Status</th>{% if can_change %}<th></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for rule, words in rows %}
+      <tr>
+        <td>{{ rule.name }}<br><span class="muted">{{ rule.code }}, from: {{ rule.source }}</span></td>
+        <td>{{ words }}</td>
+        <td>{% if key == "POINTS" %}{{ rule.max_points }}{% elif rule.on_missing == "STOP" %}Decline{% elif rule.on_missing == "REVIEW" %}Ask staff{% else %}Skip the rule{% endif %}</td>
+        <td>{% if rule.active %}{% status_badge "on" %}{% else %}{% status_badge "off" %}{% endif %}</td>
+        {% if can_change %}<td><a class="btn btn-secondary btn-small" href="{% url 'portal:rules-change' rule.code %}" aria-label="Change {{ rule.name }}">{% icon "edit" %} Change</a></td>{% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

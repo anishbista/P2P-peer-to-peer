@@ -29,6 +29,8 @@ from .interface import (
     ESCROW_WITHDRAWAL,
     LOAN_PRODUCT,
     LOAN_PRODUCT_NAME,
+    PREVIEW_PRODUCT,
+    PREVIEW_PRODUCT_NAME,
     PRODUCT_TERMS,
     TRUSTEE,
     TRUSTEE_NAME,
@@ -175,7 +177,11 @@ class LiveMifos(MifosClient):
     # --- One-time setup ---
 
     def setup(self, terms: ProductTerms) -> list[SetupItem]:
-        items = [self._setup_currency(), self._setup_loan_product(terms)]
+        items = [
+            self._setup_currency(),
+            self._setup_loan_product(terms),
+            self._setup_preview_product(terms),
+        ]
         product, created = self._setup_escrow_product()
         items.append(SetupItem(f"Savings product {ESCROW_PRODUCT_NAME}", created))
         client = self._find(f"clients/external-id/{TRUSTEE}")
@@ -208,11 +214,24 @@ class LiveMifos(MifosClient):
         if self._find(f"loanproducts/external-id/{LOAN_PRODUCT}"):
             self._change("PUT", f"loanproducts/external-id/{LOAN_PRODUCT}", self._terms_body(terms))
             return SetupItem(label, created=False)
+        names = {"name": LOAN_PRODUCT_NAME, "shortName": "P2PL", "externalId": LOAN_PRODUCT}
+        self._create_loan_product(names | self._terms_body(terms))
+        return SetupItem(label, created=True)
+
+    def _setup_preview_product(self, terms: ProductTerms) -> SetupItem:
+        label = f"Loan product {PREVIEW_PRODUCT_NAME}"
+        if self._find(f"loanproducts/external-id/{PREVIEW_PRODUCT}"):
+            return SetupItem(label, created=False)
+        names = {"name": PREVIEW_PRODUCT_NAME, "shortName": "P2PV", "externalId": PREVIEW_PRODUCT}
+        body = self._terms_body(terms)
+        for limit in ("minNumberOfRepayments", "maxNumberOfRepayments", "maxInterestRatePerPeriod"):
+            del body[limit]
+        self._create_loan_product(names | body)
+        return SetupItem(label, created=True)
+
+    def _create_loan_product(self, names_and_terms: dict):
         template = self._get("loanproducts/template")
-        body = self._terms_body(terms) | {
-            "name": LOAN_PRODUCT_NAME,
-            "shortName": "P2PL",
-            "externalId": LOAN_PRODUCT,
+        body = names_and_terms | {
             "currencyCode": CURRENCY,
             "digitsAfterDecimal": 2,
             "inMultiplesOf": 0,
@@ -246,7 +265,6 @@ class LiveMifos(MifosClient):
             "accountingRule": _code(template, "accountingRuleOptions", "accountingRuleType.none"),
         }
         self._change("POST", "loanproducts", body)
-        return SetupItem(label, created=True)
 
     def _setup_escrow_product(self) -> tuple[int, bool]:
         for product in self._get("savingsproducts"):
@@ -325,7 +343,7 @@ class LiveMifos(MifosClient):
     def preview_schedule(
         self, *, amount: Decimal, rate_pct: Decimal, months: int, start: date
     ) -> Schedule:
-        product = self._find(f"loanproducts/external-id/{LOAN_PRODUCT}")
+        product = self._find(f"loanproducts/external-id/{PREVIEW_PRODUCT}")
         trustee = self._find(f"clients/external-id/{TRUSTEE}")
         if product is None or trustee is None:
             raise MifosRefused("Mifos is not set up yet. Run setup_mifos first.")

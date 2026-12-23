@@ -24,6 +24,8 @@ from .interface import (
     ESCROW_WITHDRAWAL,
     LOAN_PRODUCT,
     LOAN_PRODUCT_NAME,
+    PREVIEW_PRODUCT,
+    PREVIEW_PRODUCT_NAME,
     PRODUCT_TERMS,
     TRUSTEE,
     TRUSTEE_NAME,
@@ -82,6 +84,7 @@ class MockMifos(MifosClient):
         items = [
             ("currency", CURRENCY, f"Currency {CURRENCY}"),
             ("loan_product", LOAN_PRODUCT, f"Loan product {LOAN_PRODUCT_NAME}"),
+            ("preview_product", PREVIEW_PRODUCT, f"Loan product {PREVIEW_PRODUCT_NAME}"),
             ("savings_product", ESCROW_PRODUCT_NAME, f"Savings product {ESCROW_PRODUCT_NAME}"),
             ("client", TRUSTEE, f"Client {TRUSTEE_NAME}"),
             *[("savings_account", name, f"Account {name}") for name in ESCROW_ACCOUNTS],

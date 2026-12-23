@@ -31,7 +31,7 @@ These tools make it possible to show the platform without waiting and without re
 - Clock times, such as those in the audit log, stay real.
 - A failure applies to everyone.
 
-**What "Reset demo" puts back:** the demo people and everything they did, the date, the failures, the scenario and all limits.
+**What "Reset demo" puts back:** the demo people and everything they did, the date, the failures, the scenario, all limits and the [credit rules](12-credit-decisions.md).
 **What stays:** staff accounts, users who signed up themselves, and the audit log.
 
 ## What happens behind the scenes
@@ -73,4 +73,5 @@ Sign in to the app as Sita (`9790000101`). On the "Demo tools" page, click "Next
 
 ## Changes
 
+- 2026-12-23 (step 5): A reset also brings back the credit rules.
 - 2026-12-23: Built in step 4.

@@ -26,7 +26,7 @@ A role says what a person may do. Borrowers and lenders use only the mobile app.
 | Borrower, Lender | The mobile app. An approved user gets both |
 | Reviewer | Users: check, approve, reject, edit, delete |
 | Auditor | The audit log, to read only |
-| Admin | Everything: users, Mifos, settings, audit log, staff, demo tools |
+| Admin | Everything: users, Mifos, credit rules, settings, audit log, staff, demo tools |
 | Finance | Mifos: the connection and the changes waiting for it |
 
 - Staff without a role can sign in, but see no pages.

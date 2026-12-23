@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Rules · P2P{% endblock %}
+{% block heading %}
+<div class="row spread"><h1>Credit rules</h1>{% if can_try %}<a class="btn btn-secondary" href="{% url 'portal:rules-try' %}">{% icon "person" %} Try a person</a>{% endif %}</div>
+<p class="help">These rules decide who may borrow. A change needs two Admins: one asks for it, another approves it.</p>
+{% endblock %}
+{% block content %}
+{% if waiting %}
+<section class="card stack">
+  <div class="row spread"><h2>A change is waiting</h2>{% status_badge "waiting" %}</div>
+  <ul>{% for line in waiting.changes %}<li>{{ line }}</li>{% endfor %}</ul>
+  <p class="muted">Asked for by {{ waiting.asked_by.username|default:"a removed account" }} on {{ waiting.asked_at|date:"j M Y, H:i" }}: {{ waiting.note }}</p>
+  <a class="btn btn-primary" href="{% url 'portal:rules-request' waiting.pk %}">See what it does, and decide</a>
+</section>
+{% endif %}
+<section class="card">
+  <dl>
+    <div><dt>In use</dt><dd>Version {{ current.version }}</dd></div>
+    <div><dt>Active rules</dt><dd>{{ active }} of at most {{ limits.max_active_rules }}</dd></div>
+    <div><dt>Approve</dt><dd>No failed rule, and at least {{ limits.approve_at_points }} points</dd></div>
+    <div><dt>Ask staff</dt><dd>A review rule failed, or at least {{ limits.review_at_points }} points</dd></div>
+    <div><dt>Decline</dt><dd>A stop rule failed, or fewer points</dd></div>
+    <div><dt>Grades</dt><dd>{% for grade, points in current.grades.items %}{{ grade }} from {{ points }} points{% if not forloop.last %}, {% endif %}{% endfor %}. Without a credit score: NEW</dd></div>
+  </dl>
+</section>
+{% for key, title, rows in groups %}
+<h2 class="section-title">{{ title }}</h2>
+{% include "portal/includes/rules_table.html" with can_change=True %}
+{% endfor %}
+<h2 class="section-title">Versions</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Version</th><th>Status</th><th>What changed</th><th>Asked for by</th><th>Decided by</th></tr></thead>
+    <tbody>
+      {% for item in history %}
+      <tr>
+        <td>{% if item.version %}<a href="{% url 'portal:rules-version' item.version %}">Version {{ item.version }}</a>{% else %}None{% endif %}</td>
+        <td>{% status_badge item.status %}</td>
+        <td>{% for line in item.changes %}{{ line }}<br>{% endfor %}<span class="muted">{{ item.note }}{% if item.decision_note %} Rejected: {{ item.decision_note }}{% endif %}</span></td>
+        <td>{{ item.asked_by.username|default:"System" }}</td>
+        <td>{{ item.decided_by.username|default:"System" }}<br><span class="muted">{{ item.decided_at|date:"j M Y, H:i" }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if history.has_other_pages %}
+<nav class="row spread" aria-label="Pages">
+  <span>{% if history.has_previous %}<a href="?page={{ history.previous_page_number }}">Newer</a>{% endif %}</span>
+  <span class="muted">Page {{ history.number }} of {{ history.paginator.num_pages }}</span>
+  <span>{% if history.has_next %}<a href="?page={{ history.next_page_number }}">Older</a>{% endif %}</span>
+</nav>
+{% endif %}
+{% endblock %}

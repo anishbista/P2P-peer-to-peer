@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Rule change · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:rules' %}">{% icon "back" %} Rules</a>
+<div class="row spread"><h1>A change is waiting</h1>{% status_badge "waiting" %}</div>
+<p class="help">Nothing has changed yet. Look at what it does, then decide.</p>
+{% endblock %}
+{% block content %}
+<section class="card">
+  <dl>
+    <div><dt>Change</dt><dd>{% for line in change.changes %}{{ line }}<br>{% endfor %}</dd></div>
+    <div><dt>Why</dt><dd>{{ change.note }}</dd></div>
+    <div><dt>Asked for by</dt><dd>{{ change.asked_by.username|default:"a removed account" }}, {{ change.asked_at|date:"j M Y, H:i" }}</dd></div>
+  </dl>
+</section>
+<h2 class="section-title">Tried on the demo borrowers</h2>
+{% if rows %}<p class="muted">The codes are the rules that failed. "Different" also marks a new reason for the same answer.</p>{% endif %}
+{% if problem %}<p class="notice notice-error" role="status">{% icon "error" %} It could not be tried: {{ problem }}</p>
+{% elif not tried %}<p class="muted">There are no demo borrowers. "Reset demo" on the Demo tools page adds them.</p>
+{% else %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Person</th><th>Scenario</th><th>Now</th><th>With the change</th><th></th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.name }}</td>
+        <td>{{ row.scenario }}</td>
+        <td class="keep">{{ row.before.result|result_badge }} {{ row.before.points }} points, {{ row.before.grade }}<br><span class="muted">{% for reason in row.before.reasons %}{{ reason.code }} {% endfor %}</span></td>
+        <td class="keep">{{ row.after.result|result_badge }} {{ row.after.points }} points, {{ row.after.grade }}<br><span class="muted">{% for reason in row.after.reasons %}{{ reason.code }} {% endfor %}</span></td>
+        <td>{% if row.differs %}<strong>Different</strong>{% else %}<span class="muted">Same</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+<h2 class="section-title">Decide</h2>
+{% if is_mine %}
+<p class="notice" role="note">{% icon "lock" %} You asked for this change, so another Admin must approve it. You can take it back.</p>
+{% else %}
+<form class="card stack" method="post" action="{% url 'portal:rules-approve' change.pk %}">
+  {% csrf_token %}
+  <p>It applies to every new decision at once. Decisions already made do not change.</p>
+  <button class="btn btn-primary">{% icon "check" %} Approve</button>
+</form>
+{% endif %}
+<form class="card stack" method="post" action="{% url 'portal:rules-reject' change.pk %}">
+  {% csrf_token %}
+  <div class="field"><label for="reason">Reason</label><input id="reason" name="reason" maxlength="500" required></div>
+  <button class="btn btn-danger">{% icon "cancel" %} {% if is_mine %}Take it back{% else %}Reject{% endif %}</button>
+</form>
+{% endblock %}
