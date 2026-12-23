@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Delete user · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:user' application.pk %}">{% icon "back" %} Back to user</a>
+<div class="row spread"><h1>Delete {% firstof application.personal.full_name application.user.username %}?</h1><span class="icon-badge">{% icon "delete" %}</span></div>
+{% endblock %}
+{% block content %}
+<form class="card stack" method="post">
+  {% csrf_token %}
+  <p>This removes the account {{ application.user.username }}, all details and all photos. It cannot be undone. To only block login, deactivate the user instead.</p>
+  <button class="btn btn-danger">{% icon "delete" %} Delete for good</button>
+</form>
+{% endblock %}

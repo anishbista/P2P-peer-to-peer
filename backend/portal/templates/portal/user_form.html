@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ title }} · P2P{% endblock %}
+{% block heading %}
+{% if application %}<a class="back" href="{% url 'portal:user' application.pk %}">{% icon "back" %} Back to {% firstof application.personal.full_name application.user.username %}</a>
+{% else %}<a class="back" href="{% url 'portal:users' %}">{% icon "back" %} All users</a>{% endif %}
+<div class="row spread"><h1>{{ title }}</h1><span class="icon-badge">{% icon icon %}</span></div>
+{% endblock %}
+{% block content %}
+<form class="card" method="post" novalidate>
+  {% csrf_token %}
+  {% for form in forms %}{% include "includes/form_fields.html" %}{% endfor %}
+  <button class="btn btn-primary">Save</button>
+</form>
+{% endblock %}

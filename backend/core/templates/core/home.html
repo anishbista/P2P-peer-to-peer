@@ -1,8 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Home · P2P{% endblock %}
-{% block content %}
-<div class="card">
-  <h1>P2P prototype</h1>
-  <p class="muted">Backend status: <span class="badge badge-completed">{{ health.status }}</span></p>
-</div>
+{% load static ui %}
+{% block title %}P2P{% endblock %}
+{% block body %}
+<main class="field-top welcome">
+  <img src="{% static 'img/mark.svg' %}" alt="">
+  <h1 class="name">P2P</h1>
+  <div class="band"></div>
+  <p class="help">Users register in the mobile app. Staff review them here.</p>
+  <a class="btn btn-secondary" href="{% url 'portal:users' %}">Open admin portal {% icon "chevron" %}</a>
+  <p class="help">Server status: {{ health.status }}</p>
+</main>
 {% endblock %}

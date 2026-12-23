@@ -6,6 +6,7 @@ dependencies = [
     "django>=6.1.4",
     "djangorestframework>=3.18.3",
     "drf-spectacular>=0.30.0",
+    "pillow>=13.0.0",
 ]
 
 [dependency-groups]
@@ -22,3 +23,6 @@ python_files = ["test_*.py"]
 [tool.ruff]
 line-length = 100
 extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+extend-ignore = ["RUF012"] # Django/DRF class options are plain lists and dicts

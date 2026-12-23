@@ -1,0 +1,1286 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ne.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ne'),
+  ];
+
+  /// No description provided for @continueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueButton;
+
+  /// No description provided for @saveButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm and save'**
+  String get saveButton;
+
+  /// No description provided for @skipButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip for now'**
+  String get skipButton;
+
+  /// No description provided for @retryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retryButton;
+
+  /// No description provided for @editButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get editButton;
+
+  /// No description provided for @closeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeButton;
+
+  /// No description provided for @changeLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change language'**
+  String get changeLanguage;
+
+  /// No description provided for @optional.
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get optional;
+
+  /// No description provided for @phoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number'**
+  String get phoneTitle;
+
+  /// No description provided for @phoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a 6-digit code to this number.'**
+  String get phoneHelp;
+
+  /// No description provided for @phoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get phoneLabel;
+
+  /// No description provided for @termsAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the terms and conditions'**
+  String get termsAgree;
+
+  /// No description provided for @termsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the terms and conditions'**
+  String get termsRead;
+
+  /// No description provided for @termsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and conditions'**
+  String get termsTitle;
+
+  /// No description provided for @termsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft: the final terms and conditions will appear here.'**
+  String get termsBody;
+
+  /// No description provided for @otpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code'**
+  String get otpTitle;
+
+  /// No description provided for @otpLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get otpLabel;
+
+  /// No description provided for @otpResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get otpResend;
+
+  /// No description provided for @otpChangeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Change mobile number'**
+  String get otpChangeNumber;
+
+  /// No description provided for @stepPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal details'**
+  String get stepPersonal;
+
+  /// No description provided for @stepNidUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID card'**
+  String get stepNidUpload;
+
+  /// No description provided for @stepNidConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm National ID details'**
+  String get stepNidConfirm;
+
+  /// No description provided for @stepFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Face scan'**
+  String get stepFace;
+
+  /// No description provided for @stepIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Work and income'**
+  String get stepIncome;
+
+  /// No description provided for @stepTds.
+  ///
+  /// In en, this message translates to:
+  /// **'Last year\'s TDS'**
+  String get stepTds;
+
+  /// No description provided for @stepReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review and submit'**
+  String get stepReview;
+
+  /// No description provided for @stepBiometric.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingerprint unlock'**
+  String get stepBiometric;
+
+  /// No description provided for @firstName.
+  ///
+  /// In en, this message translates to:
+  /// **'First name'**
+  String get firstName;
+
+  /// No description provided for @middleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle name'**
+  String get middleName;
+
+  /// No description provided for @lastName.
+  ///
+  /// In en, this message translates to:
+  /// **'Last name'**
+  String get lastName;
+
+  /// No description provided for @dateOfBirth.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth (AD)'**
+  String get dateOfBirth;
+
+  /// No description provided for @gender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get gender;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get genderFemale;
+
+  /// No description provided for @genderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get genderOther;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @province.
+  ///
+  /// In en, this message translates to:
+  /// **'Province'**
+  String get province;
+
+  /// No description provided for @provinceKoshi.
+  ///
+  /// In en, this message translates to:
+  /// **'Koshi'**
+  String get provinceKoshi;
+
+  /// No description provided for @provinceMadhesh.
+  ///
+  /// In en, this message translates to:
+  /// **'Madhesh'**
+  String get provinceMadhesh;
+
+  /// No description provided for @provinceBagmati.
+  ///
+  /// In en, this message translates to:
+  /// **'Bagmati'**
+  String get provinceBagmati;
+
+  /// No description provided for @provinceGandaki.
+  ///
+  /// In en, this message translates to:
+  /// **'Gandaki'**
+  String get provinceGandaki;
+
+  /// No description provided for @provinceLumbini.
+  ///
+  /// In en, this message translates to:
+  /// **'Lumbini'**
+  String get provinceLumbini;
+
+  /// No description provided for @provinceKarnali.
+  ///
+  /// In en, this message translates to:
+  /// **'Karnali'**
+  String get provinceKarnali;
+
+  /// No description provided for @provinceSudurpashchim.
+  ///
+  /// In en, this message translates to:
+  /// **'Sudurpashchim'**
+  String get provinceSudurpashchim;
+
+  /// No description provided for @district.
+  ///
+  /// In en, this message translates to:
+  /// **'District'**
+  String get district;
+
+  /// No description provided for @municipality.
+  ///
+  /// In en, this message translates to:
+  /// **'Municipality'**
+  String get municipality;
+
+  /// No description provided for @ward.
+  ///
+  /// In en, this message translates to:
+  /// **'Ward number'**
+  String get ward;
+
+  /// No description provided for @nidUploadHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a clear photo of the front of your card. We will read the details for you.'**
+  String get nidUploadHelp;
+
+  /// No description provided for @nidFront.
+  ///
+  /// In en, this message translates to:
+  /// **'Front of card'**
+  String get nidFront;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @uploadAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload a different photo'**
+  String get uploadAgain;
+
+  /// No description provided for @checkExtracted.
+  ///
+  /// In en, this message translates to:
+  /// **'We filled this in from your photo. Check it and correct any mistakes.'**
+  String get checkExtracted;
+
+  /// No description provided for @nidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'National ID number'**
+  String get nidNumber;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name (English)'**
+  String get fullName;
+
+  /// No description provided for @fullNameNe.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name (Nepali)'**
+  String get fullNameNe;
+
+  /// No description provided for @citizenshipNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Citizenship number'**
+  String get citizenshipNumber;
+
+  /// No description provided for @permanentAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent address'**
+  String get permanentAddress;
+
+  /// No description provided for @fatherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Father\'s name'**
+  String get fatherName;
+
+  /// No description provided for @motherName.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother\'s name'**
+  String get motherName;
+
+  /// No description provided for @faceHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone at eye level in good light, then follow the instructions.'**
+  String get faceHelp;
+
+  /// No description provided for @faceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start scan'**
+  String get faceStart;
+
+  /// No description provided for @faceLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Look straight at the camera'**
+  String get faceLook;
+
+  /// No description provided for @faceBlink.
+  ///
+  /// In en, this message translates to:
+  /// **'Blink your eyes'**
+  String get faceBlink;
+
+  /// No description provided for @faceTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn your head slowly to each side'**
+  String get faceTurn;
+
+  /// No description provided for @faceChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get faceChecking;
+
+  /// No description provided for @faceCameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not be opened. Allow camera access in your phone\'s settings and try again.'**
+  String get faceCameraError;
+
+  /// No description provided for @incomeSource.
+  ///
+  /// In en, this message translates to:
+  /// **'How do you earn money?'**
+  String get incomeSource;
+
+  /// No description provided for @sourceSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get sourceSalary;
+
+  /// No description provided for @sourceBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get sourceBusiness;
+
+  /// No description provided for @sourceSelfEmployed.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-employed'**
+  String get sourceSelfEmployed;
+
+  /// No description provided for @sourceAgriculture.
+  ///
+  /// In en, this message translates to:
+  /// **'Agriculture'**
+  String get sourceAgriculture;
+
+  /// No description provided for @sourceRemittance.
+  ///
+  /// In en, this message translates to:
+  /// **'Remittance'**
+  String get sourceRemittance;
+
+  /// No description provided for @sourceOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get sourceOther;
+
+  /// No description provided for @organization.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization or business name'**
+  String get organization;
+
+  /// No description provided for @designation.
+  ///
+  /// In en, this message translates to:
+  /// **'Designation'**
+  String get designation;
+
+  /// No description provided for @employmentType.
+  ///
+  /// In en, this message translates to:
+  /// **'Job type'**
+  String get employmentType;
+
+  /// No description provided for @employmentPermanent.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanent'**
+  String get employmentPermanent;
+
+  /// No description provided for @employmentContract.
+  ///
+  /// In en, this message translates to:
+  /// **'Contract'**
+  String get employmentContract;
+
+  /// No description provided for @employmentPartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Part-time'**
+  String get employmentPartTime;
+
+  /// No description provided for @yearsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Years of service'**
+  String get yearsOfService;
+
+  /// No description provided for @monthlyIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly income (NPR)'**
+  String get monthlyIncome;
+
+  /// No description provided for @otherIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Other monthly income (NPR)'**
+  String get otherIncome;
+
+  /// No description provided for @pan.
+  ///
+  /// In en, this message translates to:
+  /// **'PAN number'**
+  String get pan;
+
+  /// No description provided for @tdsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a photo of last year\'s TDS certificate. You can skip this step.'**
+  String get tdsHelp;
+
+  /// No description provided for @tdsCertificate.
+  ///
+  /// In en, this message translates to:
+  /// **'TDS certificate'**
+  String get tdsCertificate;
+
+  /// No description provided for @fiscalYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiscal year (BS), e.g. 2082/83'**
+  String get fiscalYear;
+
+  /// No description provided for @employer.
+  ///
+  /// In en, this message translates to:
+  /// **'Employer'**
+  String get employer;
+
+  /// No description provided for @grossIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Gross income (NPR)'**
+  String get grossIncome;
+
+  /// No description provided for @taxDeducted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax deducted (NPR)'**
+  String get taxDeducted;
+
+  /// No description provided for @reviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Check each step before you submit. You cannot edit after submitting.'**
+  String get reviewHelp;
+
+  /// No description provided for @skipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped'**
+  String get skipped;
+
+  /// No description provided for @declaration.
+  ///
+  /// In en, this message translates to:
+  /// **'I confirm that these details are true and correct'**
+  String get declaration;
+
+  /// No description provided for @submitButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit'**
+  String get submitButton;
+
+  /// No description provided for @biometricHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock the app with your fingerprint. It never leaves your phone.'**
+  String get biometricHelp;
+
+  /// No description provided for @biometricEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on fingerprint'**
+  String get biometricEnable;
+
+  /// No description provided for @biometricUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No fingerprint is set up on this phone. Add one in your phone\'s settings, or skip this step.'**
+  String get biometricUnavailable;
+
+  /// No description provided for @biometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan your fingerprint to continue'**
+  String get biometricReason;
+
+  /// No description provided for @biometricFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your fingerprint was not recognized.'**
+  String get biometricFailed;
+
+  /// No description provided for @unlockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App locked'**
+  String get unlockTitle;
+
+  /// No description provided for @unlockButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get unlockButton;
+
+  /// No description provided for @usePhoneInstead.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with mobile number'**
+  String get usePhoneInstead;
+
+  /// No description provided for @statusSubmittedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application submitted'**
+  String get statusSubmittedTitle;
+
+  /// No description provided for @statusSubmittedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We are reviewing your details.'**
+  String get statusSubmittedBody;
+
+  /// No description provided for @statusRejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Application not approved'**
+  String get statusRejectedTitle;
+
+  /// No description provided for @signOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// No description provided for @fieldRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This field is required.'**
+  String get fieldRequired;
+
+  /// No description provided for @fieldInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this value.'**
+  String get fieldInvalid;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Some details are not valid. Check them and try again.'**
+  String get errorInput;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect. Check your internet and try again.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a 10-digit number starting with 97 or 98.'**
+  String get errorPhone;
+
+  /// No description provided for @errorOtpTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a minute before requesting another code.'**
+  String get errorOtpTooSoon;
+
+  /// No description provided for @errorOtpInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is not correct.'**
+  String get errorOtpInvalid;
+
+  /// No description provided for @errorOtpExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code has expired. Request a new one.'**
+  String get errorOtpExpired;
+
+  /// No description provided for @errorOtpLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong attempts. Request a new code.'**
+  String get errorOtpLocked;
+
+  /// No description provided for @errorUnderAge.
+  ///
+  /// In en, this message translates to:
+  /// **'You must be at least 18 years old.'**
+  String get errorUnderAge;
+
+  /// No description provided for @errorPan.
+  ///
+  /// In en, this message translates to:
+  /// **'PAN must be 9 digits.'**
+  String get errorPan;
+
+  /// No description provided for @errorTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax deducted cannot exceed gross income.'**
+  String get errorTax;
+
+  /// No description provided for @errorImageSize.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo must be 5 MB or smaller.'**
+  String get errorImageSize;
+
+  /// No description provided for @errorImageType.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a JPEG or PNG photo.'**
+  String get errorImageType;
+
+  /// No description provided for @errorPhotoAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the camera or gallery. Check the app\'s permissions, or try the other option.'**
+  String get errorPhotoAccess;
+
+  /// No description provided for @errorFace.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not verify your face. Try again.'**
+  String get errorFace;
+
+  /// No description provided for @errorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This service is not available yet.'**
+  String get errorUnavailable;
+
+  /// No description provided for @backButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backButton;
+
+  /// No description provided for @nidPhotoSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card photo is already saved. Add another only if you want to replace it.'**
+  String get nidPhotoSaved;
+
+  /// No description provided for @faceAlreadyVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Your face is already verified.'**
+  String get faceAlreadyVerified;
+
+  /// No description provided for @faceKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue without a new scan'**
+  String get faceKeep;
+
+  /// No description provided for @photoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the whole card in the frame and avoid glare.'**
+  String get photoHint;
+
+  /// No description provided for @photoAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo added'**
+  String get photoAdded;
+
+  /// No description provided for @leaveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a different mobile number?'**
+  String get leaveTitle;
+
+  /// No description provided for @leaveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be signed out. Your saved details are kept for this number.'**
+  String get leaveBody;
+
+  /// No description provided for @leaveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get leaveConfirm;
+
+  /// No description provided for @leaveCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get leaveCancel;
+
+  /// No description provided for @sectionName.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get sectionName;
+
+  /// No description provided for @sectionAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact and address'**
+  String get sectionAddress;
+
+  /// No description provided for @sectionCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card details'**
+  String get sectionCard;
+
+  /// No description provided for @sectionFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Address and family'**
+  String get sectionFamily;
+
+  /// No description provided for @sectionWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get sectionWork;
+
+  /// No description provided for @sectionIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get sectionIncome;
+
+  /// No description provided for @stepProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {current} of {total}'**
+  String stepProgress(int current, int total);
+
+  /// No description provided for @otpHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code sent to {phone}.'**
+  String otpHelp(String phone);
+
+  /// No description provided for @otpResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code in {seconds}s'**
+  String otpResendIn(int seconds);
+
+  /// No description provided for @loginTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get loginTitle;
+
+  /// No description provided for @loginHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For approved accounts. Use your mobile number and password.'**
+  String get loginHelp;
+
+  /// No description provided for @loginSavedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back. Log in to {phone}.'**
+  String loginSavedHelp(String phone);
+
+  /// No description provided for @loginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get loginButton;
+
+  /// No description provided for @loginLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Already approved? Log in with password'**
+  String get loginLink;
+
+  /// No description provided for @registerLink.
+  ///
+  /// In en, this message translates to:
+  /// **'New here, or waiting for approval? Use an SMS code'**
+  String get registerLink;
+
+  /// No description provided for @loginFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with fingerprint'**
+  String get loginFingerprint;
+
+  /// No description provided for @useAnotherNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another number'**
+  String get useAnotherNumber;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @newPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPassword;
+
+  /// No description provided for @currentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPassword;
+
+  /// No description provided for @confirmPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the new password again'**
+  String get confirmPassword;
+
+  /// No description provided for @passwordRule.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters, with letters. Avoid common passwords.'**
+  String get passwordRule;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'We will send a 6-digit code to your mobile number.'**
+  String get forgotHelp;
+
+  /// No description provided for @forgotCodeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'If {phone} has an approved account, we sent it a code. Enter it with a new password.'**
+  String forgotCodeHelp(String phone);
+
+  /// No description provided for @sendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get sendCode;
+
+  /// No description provided for @resetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and log in'**
+  String get resetButton;
+
+  /// No description provided for @createPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a password'**
+  String get createPasswordTitle;
+
+  /// No description provided for @createPasswordHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is approved. Create a password to log in from now on.'**
+  String get createPasswordHelp;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @passwordSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Password saved.'**
+  String get passwordSaved;
+
+  /// No description provided for @savePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save password'**
+  String get savePassword;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String homeGreeting(String name);
+
+  /// No description provided for @homeVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified account'**
+  String get homeVerified;
+
+  /// No description provided for @homeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get homeDetails;
+
+  /// No description provided for @homeSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get homeSecurity;
+
+  /// No description provided for @fingerprintLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in with fingerprint'**
+  String get fingerprintLogin;
+
+  /// No description provided for @fingerprintLoginHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password always works too.'**
+  String get fingerprintLoginHelp;
+
+  /// No description provided for @logOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logOut;
+
+  /// No description provided for @checkStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get checkStatus;
+
+  /// No description provided for @rejectionReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String rejectionReason(String reason);
+
+  /// No description provided for @fixDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct my details'**
+  String get fixDetails;
+
+  /// No description provided for @errorLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'The mobile number or password is not correct.'**
+  String get errorLogin;
+
+  /// No description provided for @errorLoginLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong attempts. Try again in 15 minutes.'**
+  String get errorLoginLocked;
+
+  /// No description provided for @errorPasswordWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'This password is too easy to guess. Use at least 8 characters, with letters.'**
+  String get errorPasswordWeak;
+
+  /// No description provided for @errorPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Your current password is not correct.'**
+  String get errorPasswordWrong;
+
+  /// No description provided for @errorPasswordMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get errorPasswordMatch;
+
+  /// No description provided for @errorNotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your application has not been approved yet.'**
+  String get errorNotApproved;
+
+  /// No description provided for @fingerprintMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No fingerprint is set up on this phone. Add one in your phone\'s settings first.'**
+  String get fingerprintMissing;
+
+  /// No description provided for @readyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep these ready'**
+  String get readyTitle;
+
+  /// No description provided for @photoPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Only our review team can see your photos.'**
+  String get photoPrivacy;
+
+  /// No description provided for @timelineSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Details sent'**
+  String get timelineSent;
+
+  /// No description provided for @timelineReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team checks your details'**
+  String get timelineReview;
+
+  /// No description provided for @timelineOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a password and log in'**
+  String get timelineOpen;
+
+  /// No description provided for @errorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your account'**
+  String get errorTitle;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ne'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ne':
+      return AppLocalizationsNe();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

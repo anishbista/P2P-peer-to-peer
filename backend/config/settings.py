@@ -27,9 +27,7 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-dev-only-chang
 DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
 
 # 10.0.2.2 = Android emulator's address for the host machine
-ALLOWED_HOSTS = os.environ.get(
-    "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,10.0.2.2"
-).split(",")
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,10.0.2.2").split(",")
 
 
 # Application definition
@@ -43,14 +41,20 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # third party
     "rest_framework",
+    "rest_framework.authtoken",
     "drf_spectacular",
     # local
     "core",
+    "registration",
+    "accounts",
+    "portal",
 ]
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        # Token first: mobile clients get a 401 (not 403) when signed out
+        "rest_framework.authentication.TokenAuthentication",
         "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
@@ -131,7 +135,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "en-us"
 
-TIME_ZONE = "UTC"
+TIME_ZONE = "Asia/Kathmandu"
 
 USE_I18N = True
 
@@ -143,6 +147,13 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+
+# KYC images are stored here. Never add a URL that serves this folder.
+MEDIA_ROOT = BASE_DIR / "media"
+
+# Registration: fixed OTP and mock NID/TDS/face checks. Development only.
+REGISTRATION_USE_MOCKS = DEBUG
+TERMS_VERSION = "2026-12-draft"
 
 
 # Email

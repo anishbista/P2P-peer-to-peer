@@ -1,0 +1,161 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/device/biometric_auth.dart';
+import '../../../core/storage/session_store.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/form_fields.dart';
+import '../../../core/widgets/sheet_page.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../registration/data/registration_controller.dart';
+import '../../registration/domain/registration.dart';
+import '../../registration/presentation/error_text.dart';
+import '../../registration/presentation/registration_scaffold.dart';
+import '../data/app_lock.dart';
+import 'account_card.dart';
+import 'password_screen.dart';
+
+/// Home of an approved user: their verified details and login settings.
+class AccountHomeScreen extends ConsumerStatefulWidget {
+  const AccountHomeScreen({super.key, required this.registration});
+  final Registration registration;
+
+  @override
+  ConsumerState<AccountHomeScreen> createState() => _AccountHomeScreenState();
+}
+
+class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
+  bool _changingPassword = false;
+
+  /// Null while it is being read or changed.
+  bool? _fingerprint;
+
+  @override
+  void initState() {
+    super.initState();
+    _readFingerprint();
+  }
+
+  Future<void> _readFingerprint() async {
+    final on = await ref.read(sessionStoreProvider).isBiometricEnabled();
+    if (mounted) setState(() => _fingerprint = on);
+  }
+
+  Future<void> _setFingerprint(bool on) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final biometrics = ref.read(biometricAuthProvider);
+    void show(String text) =>
+        messenger.showSnackBar(SnackBar(content: Text(text)));
+
+    setState(() => _fingerprint = null);
+    try {
+      if (on && !await biometrics.isAvailable()) {
+        show(l10n.fingerprintMissing);
+      } else if (on && !await biometrics.authenticate(l10n.biometricReason)) {
+        show(l10n.biometricFailed);
+      } else if (mounted) {
+        await ref.read(registrationProvider.notifier).setBiometric(enabled: on);
+      }
+    } catch (error) {
+      show(errorText(l10n, error));
+    }
+    if (mounted) await _readFingerprint();
+  }
+
+  void _closePassword() => setState(() => _changingPassword = false);
+
+  @override
+  Widget build(BuildContext context) {
+    if (_changingPassword) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _closePassword();
+        },
+        child: PasswordScreen(onDone: _closePassword),
+      );
+    }
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final registration = widget.registration;
+    final personal = registration.personal!;
+    return RegistrationScaffold(
+      body: SheetPage(
+        hero: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.homeGreeting(personal.firstName),
+              style: text.headlineMedium?.copyWith(color: Colors.white),
+            ),
+            const SizedBox(height: AppSpacing.s4),
+            AccountCard(
+              name:
+                  registration.nid?.fullName ??
+                  '${personal.firstName} ${personal.lastName}',
+              phone: registration.phone,
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FormSection(l10n.homeDetails),
+            Card(
+              child: Column(
+                children: [
+                  if (registration.nid case final nid?) ...[
+                    _detail(
+                      Icons.badge_outlined,
+                      l10n.nidNumber,
+                      nid.nidNumber,
+                    ),
+                    const Divider(),
+                  ],
+                  _detail(
+                    Icons.home_outlined,
+                    l10n.municipality,
+                    '${personal.municipality}-${personal.ward}, ${personal.district}',
+                  ),
+                ],
+              ),
+            ),
+            FormSection(l10n.homeSecurity),
+            Card(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.fingerprint),
+                    title: Text(l10n.fingerprintLogin),
+                    subtitle: Text(l10n.fingerprintLoginHelp),
+                    value: _fingerprint ?? false,
+                    onChanged: _fingerprint == null ? null : _setFingerprint,
+                  ),
+                  const Divider(),
+                  ListTile(
+                    leading: const Icon(Icons.lock_outline),
+                    title: Text(l10n.changePasswordTitle),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => setState(() => _changingPassword = true),
+                  ),
+                ],
+              ),
+            ),
+            OutlinedButton.icon(
+              onPressed: () => ref.read(appLockProvider.notifier).lock(),
+              icon: const Icon(Icons.logout),
+              label: Text(l10n.logOut),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _detail(IconData icon, String label, String value) => ListTile(
+    leading: Icon(icon),
+    title: Text(label, style: Theme.of(context).textTheme.bodySmall),
+    subtitle: Text(value, style: Theme.of(context).textTheme.bodyLarge),
+  );
+}

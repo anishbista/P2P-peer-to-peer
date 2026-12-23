@@ -1,29 +1,65 @@
-# P2P Design tokens
+# P2P Design system: "Danphe"
 
-> Shared by Django templates and Flutter theme so web and mobile match.
-> Claude reads this before any UI work. Replace the placeholder values.
+> Shared by the Django templates and the Flutter theme so web and mobile match.
+> Claude reads this before any UI work. A change here is made on both sides in the same task.
+
+## Idea
+Colours come from the danphe (Himalayan monal, Nepal's national bird): peacock teal, night green, copper. The pattern comes from Dhaka cloth: stepped diamonds. The result should feel woven, calm and official, never like a generic template.
+
+Rules of thumb:
+- Dark woven field at the top, light sheet rising over it. Every page on both sides has this shape.
+- Copper is the thread that marks progress and brand. It is never a button or a status.
+- The diamond is the one decorative shape: badges, progress, bullets, logo. No other ornaments.
+- One primary (teal) button per screen.
 
 ## Colours
 | Token | Value | Use |
 |-------|-------|-----|
-| primary | #2563EB | main actions |
-| surface | #FFFFFF | cards, sheets |
-| text | #111827 | body text |
-| muted | #6B7280 | secondary text |
-| success | #16A34A | completed |
-| warning | #D97706 | pending |
-| danger | #DC2626 | failed, destructive |
+| primary | #0B5D57 | main actions, links, selected |
+| primary-dark | #084641 | pressed and hovered primary |
+| primary-soft | #DCEEEA | icon badges, selected and empty areas |
+| night | #062F33 | the woven field (gradient night to night-high) |
+| night-high | #0C4A4A | lighter end of the field |
+| copper | #E9A06B | thread, progress, brand, on night only |
+| copper-deep | #A9562A | copper on light surfaces |
+| surface | #FFFFFF | cards, fields |
+| background | #F1F5F4 | the sheet |
+| border | #D3DFDC | card and divider lines |
+| border-strong | #8BA39F | field outline |
+| text | #0E2426 | body text |
+| muted | #536967 | secondary text |
+| success / success-soft | #1B7443 / #DDF2E5 | completed |
+| warning / warning-soft | #8A5208 / #FBEFD3 | pending |
+| danger / danger-soft | #B4232F / #FBE5E5 | failed, destructive |
 
 ## Spacing
 4, 8, 12, 16, 24, 32 (px / logical px). Use only these.
 
+## Radius
+Field and button 14, card 20, sheet 28 (top corners only).
+
 ## Typography
-| Token | Size | Weight |
-|-------|------|--------|
-| h1 | 24 | 700 |
-| h2 | 20 | 600 |
-| body | 16 | 400 |
-| caption | 13 | 400 |
+Both fonts are open licence (OFL) and contain Latin and Devanagari, so English and Nepali look alike.
+| Token | Font | Size | Weight | Line height |
+|-------|------|------|--------|-------------|
+| display (brand name) | Mukta | 40 | 700 | 1.3 |
+| h1 | Martel | 26 | 700 | 1.4 |
+| h2 | Martel | 18 | 700 | 1.4 |
+| body | Mukta | 16 | 400 | 1.5 |
+| label / button | Mukta | 16 | 600 | 1.5 |
+| caption | Mukta | 14 | 400 | 1.5 |
+
+The brand name, amounts, phone numbers and counts use Mukta: Martel's digits drop below the line.
+
+## The weave
+A 14 × 14 cell tile, 3 px per cell. For a cell, `d = |x - 7| + |y - 7|`:
+- `d` is 0 or 2: copper, a small diamond with a hole pattern
+- `d` is 5 or 6: white thread, the stepped diamond around it
+- `d >= 12`: white thread, the small diamond where four tiles meet
+
+White thread at 8% opacity, copper at 40%. The pattern fades in from the left so text stays readable. Web: `backend/static/img/weave.svg`. Mobile: `mobile/lib/core/widgets/weave.dart`.
+
+**Band** (`band.svg`, `WeaveBand`): one row of copper diamonds between two lines, 12 × 9 cells of 2 px. Used once per page at most: welcome and login pages, the top edge of the web header, the account card.
 
 ## Status names and colours
 | Status | Label | Colour |
@@ -32,8 +68,20 @@
 | completed | Completed | success |
 | failed | Failed | danger |
 
+Applications use the same colours: in progress = muted, submitted (Waiting for review) = warning, approved = success, rejected = danger.
+
 ## Components
-- Button: primary / secondary / danger; 8 radius; 12×16 padding.
-- Card: surface, 12 radius, 16 padding.
-- Status badge: pill, label + colour from the table above.
-- Amount: always with currency code, 2 decimals, right-aligned in lists.
+- **Field header:** woven night field. Holds the brand mark or Back, the language switch (mobile) or navigation (web), then the page title in white and a short help text.
+- **Sheet:** background colour, 28 top radius, rises over the field. Holds all content.
+- **Step progress:** ten diamonds on a thread. Done = filled copper, current = larger with a white centre, later = outline. Always with "Step x of 10" in words.
+- **Icon badge:** upright icon in a rounded diamond, primary on primary-soft; copper outline on the night field. Large version has two outer diamond lines.
+- **Button:** primary / secondary / danger; 14 radius, at least 52 high.
+- **Card:** surface, 1px border, no shadow, 20 radius.
+- **Field:** surface fill, 1px border-strong, 14 radius, muted leading icon. 2px primary when focused.
+- **Section title:** small copper-deep diamond, then h2.
+- **Notice:** soft background, icon and text in the status colour. Used for errors, reassurance and reasons.
+- **Status badge:** pill with soft background, dot and label in the status colour.
+- **Account card:** copper, night text, weave and band. Approved users only.
+- **Icons:** Material Icons on both. The web copies live in `backend/static/fonts/` (made by `backend/static/fonts/build.sh`).
+- **Amount:** always with currency code, 2 decimals, right-aligned in lists.
+- **Motion:** the sheet's content rises 24 px into place, 350 ms, once per page. The sheet itself stays still and nothing fades, or the field shows through it. None when the system asks for reduced motion.

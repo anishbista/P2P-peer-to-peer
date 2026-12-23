@@ -5,13 +5,24 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>P2p Mobile</string>
+	<string>P2P</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Used to photograph your documents and verify your face.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Used to choose photos of your documents.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Used to unlock the app.</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ne</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>p2p_mobile</string>
 	<key>CFBundlePackageType</key>

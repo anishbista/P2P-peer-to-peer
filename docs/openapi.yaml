@@ -3,12 +3,126 @@ info:
   title: P2P API
   version: 0.1.0
 paths:
+  /api/auth/login/:
+    post:
+      operationId: auth_login_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+  /api/auth/password/:
+    post:
+      operationId: auth_password_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetPassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SetPassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SetPassword'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+  /api/auth/password/forgot/:
+    post:
+      operationId: auth_password_forgot_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgotPassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ForgotPassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ForgotPassword'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtpSent'
+          description: ''
+  /api/auth/password/reset/:
+    post:
+      operationId: auth_password_reset_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResetPassword'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
   /api/health/:
     get:
       operationId: health
       tags:
       - health
       security:
+      - tokenAuth: []
       - cookieAuth: []
       - {}
       responses:
@@ -18,8 +132,483 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+  /api/registration/:
+    get:
+      operationId: registration_retrieve
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/biometric/:
+    put:
+      operationId: registration_biometric_update
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Biometric'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Biometric'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Biometric'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/face/:
+    post:
+      operationId: registration_face_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Face'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/income/:
+    put:
+      operationId: registration_income_update
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Income'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Income'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Income'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/nid/:
+    post:
+      operationId: registration_nid_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NidUpload'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/nid/confirm/:
+    put:
+      operationId: registration_nid_confirm_update
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Nid'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Nid'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Nid'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/otp/request/:
+    post:
+      operationId: registration_otp_request_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OtpRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OtpSent'
+          description: ''
+  /api/registration/otp/verify/:
+    post:
+      operationId: registration_otp_verify_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OtpVerify'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+          description: ''
+  /api/registration/personal/:
+    put:
+      operationId: registration_personal_update
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Personal'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Personal'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Personal'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/reopen/:
+    post:
+      operationId: registration_reopen_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/submit/:
+    post:
+      operationId: registration_submit_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Submit'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Submit'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Submit'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/tds/:
+    post:
+      operationId: registration_tds_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TdsUpload'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/tds/confirm/:
+    put:
+      operationId: registration_tds_confirm_update
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tds'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Tds'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Tds'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
+  /api/registration/tds/skip/:
+    post:
+      operationId: registration_tds_skip_create
+      description: Validates input, calls one service, and turns domain errors into
+        {code, detail}.
+      tags:
+      - registration
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+          description: ''
 components:
   schemas:
+    Application:
+      type: object
+      description: The whole registration state. Every step returns it, so the app
+        never has to refetch.
+      properties:
+        phone:
+          type: string
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        current_step:
+          allOf:
+          - $ref: '#/components/schemas/CurrentStepEnum'
+          readOnly: true
+        completed_steps:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        personal:
+          allOf:
+          - $ref: '#/components/schemas/Personal'
+          nullable: true
+          readOnly: true
+        nid:
+          allOf:
+          - $ref: '#/components/schemas/Nid'
+          nullable: true
+          readOnly: true
+        income:
+          allOf:
+          - $ref: '#/components/schemas/Income'
+          nullable: true
+          readOnly: true
+        tds:
+          allOf:
+          - $ref: '#/components/schemas/Tds'
+          nullable: true
+          readOnly: true
+        tds_skipped:
+          type: boolean
+        biometric_enabled:
+          type: boolean
+          nullable: true
+        rejection_reason:
+          type: string
+          maxLength: 500
+        has_password:
+          type: boolean
+      required:
+      - completed_steps
+      - current_step
+      - has_password
+      - income
+      - nid
+      - personal
+      - phone
+      - tds
+    Biometric:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+      required:
+      - enabled
+    BlankEnum:
+      enum:
+      - ''
+    CurrentStepEnum:
+      enum:
+      - personal
+      - nid_upload
+      - nid_confirm
+      - face
+      - income
+      - tds
+      - review
+      - biometric
+      - done
+      type: string
+      description: |-
+        * `personal` - personal
+        * `nid_upload` - nid_upload
+        * `nid_confirm` - nid_confirm
+        * `face` - face
+        * `income` - income
+        * `tds` - tds
+        * `review` - review
+        * `biometric` - biometric
+        * `done` - done
+    EmploymentTypeEnum:
+      enum:
+      - permanent
+      - contract
+      - part_time
+      type: string
+      description: |-
+        * `permanent` - Permanent
+        * `contract` - Contract
+        * `part_time` - Part Time
+    Face:
+      type: object
+      properties:
+        selfie:
+          type: string
+          format: uri
+      required:
+      - selfie
+    ForgotPassword:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+      required:
+      - phone
+    GenderEnum:
+      enum:
+      - male
+      - female
+      - other
+      type: string
+      description: |-
+        * `male` - Male
+        * `female` - Female
+        * `other` - Other
     Health:
       type: object
       properties:
@@ -30,8 +619,310 @@ components:
       required:
       - debug
       - status
+    Income:
+      type: object
+      properties:
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        organization:
+          type: string
+          maxLength: 150
+        designation:
+          type: string
+          maxLength: 100
+        employment_type:
+          oneOf:
+          - $ref: '#/components/schemas/EmploymentTypeEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        years_of_service:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          nullable: true
+        monthly_income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        other_income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+        pan:
+          type: string
+          maxLength: 9
+      required:
+      - monthly_income
+      - source
+    Login:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+        password:
+          type: string
+          maxLength: 128
+      required:
+      - password
+      - phone
+    Nid:
+      type: object
+      properties:
+        nid_number:
+          type: string
+          maxLength: 20
+        full_name:
+          type: string
+          maxLength: 180
+        full_name_ne:
+          type: string
+          maxLength: 180
+        date_of_birth:
+          type: string
+          format: date
+        gender:
+          $ref: '#/components/schemas/GenderEnum'
+        citizenship_number:
+          type: string
+          maxLength: 30
+        permanent_address:
+          type: string
+          maxLength: 250
+        father_name:
+          type: string
+          maxLength: 180
+        mother_name:
+          type: string
+          maxLength: 180
+      required:
+      - citizenship_number
+      - date_of_birth
+      - father_name
+      - full_name
+      - gender
+      - mother_name
+      - nid_number
+      - permanent_address
+    NidUpload:
+      type: object
+      properties:
+        front_image:
+          type: string
+          format: uri
+      required:
+      - front_image
+    OtpRequest:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+        terms_accepted:
+          type: boolean
+      required:
+      - phone
+      - terms_accepted
+    OtpSent:
+      type: object
+      properties:
+        phone:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+      required:
+      - expires_at
+      - phone
+    OtpVerify:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+        code:
+          type: string
+          maxLength: 6
+      required:
+      - code
+      - phone
+    Personal:
+      type: object
+      properties:
+        ward:
+          type: integer
+          maximum: 33
+          minimum: 1
+        first_name:
+          type: string
+          maxLength: 60
+        middle_name:
+          type: string
+          maxLength: 60
+        last_name:
+          type: string
+          maxLength: 60
+        date_of_birth:
+          type: string
+          format: date
+        gender:
+          $ref: '#/components/schemas/GenderEnum'
+        email:
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        province:
+          $ref: '#/components/schemas/ProvinceEnum'
+        district:
+          type: string
+          maxLength: 60
+        municipality:
+          type: string
+          maxLength: 100
+      required:
+      - date_of_birth
+      - district
+      - first_name
+      - gender
+      - last_name
+      - municipality
+      - province
+      - ward
+    ProvinceEnum:
+      enum:
+      - koshi
+      - madhesh
+      - bagmati
+      - gandaki
+      - lumbini
+      - karnali
+      - sudurpashchim
+      type: string
+      description: |-
+        * `koshi` - Koshi
+        * `madhesh` - Madhesh
+        * `bagmati` - Bagmati
+        * `gandaki` - Gandaki
+        * `lumbini` - Lumbini
+        * `karnali` - Karnali
+        * `sudurpashchim` - Sudurpashchim
+    ResetPassword:
+      type: object
+      properties:
+        phone:
+          type: string
+          maxLength: 20
+        code:
+          type: string
+          maxLength: 6
+        new_password:
+          type: string
+          maxLength: 128
+      required:
+      - code
+      - new_password
+      - phone
+    Session:
+      type: object
+      properties:
+        token:
+          type: string
+        registration:
+          $ref: '#/components/schemas/Application'
+      required:
+      - registration
+      - token
+    SetPassword:
+      type: object
+      properties:
+        new_password:
+          type: string
+          maxLength: 128
+        current_password:
+          type: string
+          maxLength: 128
+      required:
+      - new_password
+    SourceEnum:
+      enum:
+      - salary
+      - business
+      - self_employed
+      - agriculture
+      - remittance
+      - other
+      type: string
+      description: |-
+        * `salary` - Salary
+        * `business` - Business
+        * `self_employed` - Self Employed
+        * `agriculture` - Agriculture
+        * `remittance` - Remittance
+        * `other` - Other
+    StatusEnum:
+      enum:
+      - in_progress
+      - submitted
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `in_progress` - In Progress
+        * `submitted` - Submitted
+        * `approved` - Approved
+        * `rejected` - Rejected
+    Submit:
+      type: object
+      properties:
+        declaration_accepted:
+          type: boolean
+      required:
+      - declaration_accepted
+    Tds:
+      type: object
+      properties:
+        fiscal_year:
+          type: string
+          pattern: ^[0-9]{4}/[0-9]{2}$
+        employer:
+          type: string
+          maxLength: 150
+        pan:
+          type: string
+          maxLength: 9
+        gross_income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        tax_deducted:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+      required:
+      - employer
+      - fiscal_year
+      - gross_income
+      - pan
+      - tax_deducted
+    TdsUpload:
+      type: object
+      properties:
+        image:
+          type: string
+          format: uri
+      required:
+      - image
   securitySchemes:
     cookieAuth:
       type: apiKey
       in: cookie
       name: sessionid
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Token-based authentication with required prefix "Token"

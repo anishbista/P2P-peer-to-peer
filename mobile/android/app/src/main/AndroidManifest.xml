@@ -1,6 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- allowBackup is off: the app holds a login token and identity data. -->
     <application
-        android:label="p2p_mobile"
+        android:allowBackup="false"
+        android:label="P2P"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

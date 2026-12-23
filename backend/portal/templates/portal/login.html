@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static ui %}
+{% block title %}Admin login · P2P{% endblock %}
+{% block body %}
+<main class="field-top welcome">
+  <img src="{% static 'img/mark.svg' %}" alt="">
+  <p class="name">P2P</p>
+  <div class="band"></div>
+  <form class="card" method="post">
+    {% csrf_token %}
+    <div class="field"><h1>Admin login</h1></div>
+    {% include "includes/form_fields.html" %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn btn-primary btn-wide">Log in</button>
+  </form>
+</main>
+{% endblock %}

@@ -1,26 +1,28 @@
 /* Generated from docs/DESIGN.md — keep in sync with mobile/lib/core/theme/tokens.dart */
+@font-face { font-family: Martel; font-weight: 700; font-display: swap; src: url("../fonts/martel-700.woff2") format("woff2"); }
+@font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url("../fonts/mukta-400.woff2") format("woff2"); }
+@font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url("../fonts/mukta-600.woff2") format("woff2"); }
+@font-face { font-family: Mukta; font-weight: 700; font-display: swap; src: url("../fonts/mukta-700.woff2") format("woff2"); }
+@font-face { font-family: "Material Icons"; src: url("../fonts/icons.woff2") format("woff2"); }
 :root {
-  --primary: #2563EB;
+  --primary: #0B5D57;
+  --primary-dark: #084641;
+  --primary-soft: #DCEEEA;
+  --night: #062F33;
+  --night-high: #0C4A4A;
+  --copper: #E9A06B;
+  --copper-deep: #A9562A;
   --surface: #FFFFFF;
-  --text: #111827;
-  --muted: #6B7280;
-  --success: #16A34A;
-  --warning: #D97706;
-  --danger: #DC2626;
+  --background: #F1F5F4;
+  --border: #D3DFDC;
+  --border-strong: #8BA39F;
+  --text: #0E2426;
+  --muted: #536967;
+  --success: #1B7443; --success-soft: #DDF2E5;
+  --warning: #8A5208; --warning-soft: #FBEFD3;
+  --danger: #B4232F; --danger-soft: #FBE5E5;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+  --r-button: 14px; --r-card: 20px; --r-sheet: 28px;
+  --font-heading: Martel, Georgia, serif;
+  --font-body: Mukta, system-ui, sans-serif;
 }
-body { margin: 0; font: 400 16px/1.5 system-ui, sans-serif; color: var(--text); background: #F3F4F6; }
-h1 { font-size: 24px; font-weight: 700; margin: 0 0 var(--s3); }
-h2 { font-size: 20px; font-weight: 600; }
-.muted { color: var(--muted); }
-.topbar { background: var(--primary); padding: var(--s3) var(--s4); }
-.topbar a { color: #fff; font-weight: 700; text-decoration: none; }
-.container { max-width: 960px; margin: 0 auto; padding: var(--s5) var(--s4); }
-.card { background: var(--surface); border-radius: 12px; padding: var(--s4); margin-bottom: var(--s4); }
-.btn { border: 0; border-radius: 8px; padding: var(--s3) var(--s4); cursor: pointer; }
-.btn-primary { background: var(--primary); color: #fff; }
-.btn-danger { background: var(--danger); color: #fff; }
-.badge { border-radius: 999px; padding: 2px var(--s2); font-size: 13px; color: #fff; }
-.badge-pending { background: var(--warning); }
-.badge-completed { background: var(--success); }
-.badge-failed { background: var(--danger); }

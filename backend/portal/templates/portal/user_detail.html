@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{% firstof application.personal.full_name application.user.username %} · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:users' %}">{% icon "back" %} All users</a>
+<div class="row spread">
+  <div>
+    <h1>{% firstof application.personal.full_name "No name yet" %}</h1>
+    <p class="help">{{ application.user.username }}</p>
+  </div>
+  <div class="row">
+    {% status_badge application.status %}
+    {% if not application.user.is_active %}<span class="badge badge-muted">Deactivated</span>{% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="desk">
+  <div class="stack">
+    {% if photos %}
+    <h2 class="section-title">Photos</h2>
+    <section class="card photos">
+      {% for kind, title in photos %}
+      <figure>
+        <a href="{% url 'portal:photo' application.pk kind %}" target="_blank"><img src="{% url 'portal:photo' application.pk kind %}" alt="{{ title }}, open full size"></a>
+        <figcaption class="caption">{{ title }}</figcaption>
+      </figure>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <h2 class="section-title">Details</h2>
+    {% for section in sections %}
+    <section class="card">
+      <div class="row spread">
+        <div class="row"><span class="icon-badge">{% icon section.icon %}</span><h2>{{ section.title }}</h2></div>
+        {% if section.can_edit %}<a class="btn btn-secondary btn-small" href="{% url 'portal:user-edit' application.pk section.key %}">{% icon "edit" %} {% if section.rows %}Edit{% else %}Add{% endif %}</a>{% endif %}
+      </div>
+      {% if section.rows %}
+      <dl>{% for label, value in section.rows %}<div><dt>{{ label }}</dt><dd>{% if value is None or value == "" %}<span class="muted">Not given</span>{% else %}{{ value }}{% endif %}</dd></div>{% endfor %}</dl>
+      {% else %}
+      <p class="muted">{% if section.skipped %}The user skipped this step.{% else %}Not provided yet.{% endif %}</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </div>
+
+  <aside class="stack">
+    {% if application.status == "submitted" %}
+    <h2 class="section-title">Your decision</h2>
+    <section class="card stack">
+      <p>Compare the selfie with the ID photo and check the details. An approved user can create a password and log in.</p>
+      <form method="post" action="{% url 'portal:user-approve' application.pk %}">{% csrf_token %}<button class="btn btn-primary btn-wide">{% icon "check" %} Approve</button></form>
+      <details>
+        <summary class="btn btn-secondary btn-wide">{% icon "cancel" %} Reject…</summary>
+        <form method="post" action="{% url 'portal:user-reject' application.pk %}">
+          {% csrf_token %}
+          <div class="field"><label for="reason">Reason (the user will see this)</label><textarea id="reason" name="reason" rows="3" maxlength="500" required></textarea></div>
+          <button class="btn btn-danger btn-wide">Reject application</button>
+        </form>
+      </details>
+    </section>
+    {% elif application.reviewed_at and application.status != "in_progress" %}
+    <h2 class="section-title">Decision</h2>
+    <section class="card stack">
+      <p>{{ application.get_status_display }} on {{ application.reviewed_at|date:"j M Y, H:i" }}{% if application.reviewed_by %} by {{ application.reviewed_by.username }}{% endif %}.</p>
+      {% if application.rejection_reason %}<p class="notice notice-error">Reason: {{ application.rejection_reason }}</p>{% endif %}
+    </section>
+    {% endif %}
+    <h2 class="section-title">Account</h2>
+    <section class="card stack">
+      <dl>
+        <div><dt>Password</dt><dd>{{ application.user.has_usable_password|yesno:"Created,Not created" }}</dd></div>
+        <div><dt>Joined</dt><dd>{{ application.created_at|date:"j M Y, H:i" }}</dd></div>
+        <div><dt>Submitted</dt><dd>{{ application.submitted_at|date:"j M Y, H:i"|default:"Not yet" }}</dd></div>
+      </dl>
+      <a class="btn btn-secondary btn-small btn-wide" href="{% url 'portal:user-edit' application.pk 'phone' %}">{% icon "phone" %} Change number</a>
+      <form method="post" action="{% url 'portal:user-active' application.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="active" value="{{ application.user.is_active|yesno:'0,1' }}">
+        <button class="btn btn-secondary btn-small btn-wide">{% if application.user.is_active %}{% icon "block" %} Deactivate{% else %}{% icon "verified" %} Activate{% endif %}</button>
+      </form>
+      <a class="btn btn-quiet btn-small btn-wide" href="{% url 'portal:user-delete' application.pk %}">{% icon "delete" %} Delete user</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

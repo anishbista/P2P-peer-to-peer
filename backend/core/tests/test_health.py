@@ -16,4 +16,4 @@ def test_health_api(client):
 def test_home_page(client):
     response = client.get(reverse("core:home"))
     assert response.status_code == 200
-    assert b"P2P prototype" in response.content
+    assert b"Open admin portal" in response.content

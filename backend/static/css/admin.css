@@ -1,0 +1,49 @@
+/* Django admin in the portal's colours and fonts. Loaded after tokens.css. */
+:root {
+  --secondary: var(--night);
+  --accent: var(--copper);
+  --body-fg: var(--text);
+  --body-bg: var(--surface);
+  --body-quiet-color: var(--muted);
+  --body-medium-color: var(--muted);
+  --body-loud-color: var(--text);
+  --header-color: #fff;
+  --header-branding-color: #fff;
+  --header-bg: var(--night);
+  --breadcrumbs-fg: var(--muted);
+  --breadcrumbs-link-fg: var(--primary);
+  --breadcrumbs-bg: var(--primary-soft);
+  --link-fg: var(--primary);
+  --link-hover-color: var(--primary-dark);
+  --link-selected-fg: var(--primary);
+  --hairline-color: var(--border);
+  --border-color: var(--border-strong);
+  --error-fg: var(--danger);
+  --message-success-bg: var(--success-soft);
+  --message-warning-bg: var(--warning-soft);
+  --message-error-bg: var(--danger-soft);
+  --darkened-bg: var(--background);
+  --selected-bg: var(--primary-soft);
+  --selected-row: var(--primary-soft);
+  --button-bg: var(--primary);
+  --button-hover-bg: var(--primary-dark);
+  --default-button-bg: var(--primary);
+  --default-button-hover-bg: var(--primary-dark);
+  --close-button-bg: var(--muted);
+  --close-button-hover-bg: var(--text);
+  --delete-button-bg: var(--danger);
+  --font-family-primary: var(--font-body);
+}
+body { font-size: 1rem; }
+h1, h2, #content h1 { font-family: var(--font-heading); font-weight: 700; }
+#header { background: linear-gradient(90deg, var(--night) 28%, rgb(6 47 51 / 0.45)), url("../img/weave.svg"), var(--night-high); }
+#branding { display: flex; align-items: center; gap: var(--s3); }
+#branding img { height: 24px; }
+#site-name a:link, #site-name a:visited { color: #fff; }
+#site-name, #branding h1, #branding div { font: 700 1.25rem/1.5 var(--font-body); }
+.module h2, .module caption, .inline-group h2 { background: var(--night-high); color: #fff; }
+.module caption a.section:link, .module caption a.section:visited { color: #fff; }
+.module { border-radius: var(--r-button); overflow: clip; }
+input[type="submit"], .button, .submit-row a.deletelink, .object-tools a:link, .object-tools a:visited, input, select, textarea { border-radius: var(--s2); }
+.login #header { justify-content: center; }
+.login #container { border-radius: var(--r-card); overflow: hidden; }

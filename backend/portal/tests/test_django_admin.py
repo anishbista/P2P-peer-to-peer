@@ -1,0 +1,82 @@
+from pathlib import Path
+
+import pytest
+from django.apps import apps
+from django.conf import settings
+from django.contrib import admin
+from django.urls import reverse
+
+from registration import services as registration
+from registration.models import Application, NidDocument, OtpRequest
+from registration.tests.conftest import TDS, advance, checked_image
+
+# Every app in this folder, so a new app's models are covered without editing this test.
+LOCAL_APPS = [app for app in apps.get_app_configs() if Path(app.path).parent == settings.BASE_DIR]
+MODELS = [model for app in LOCAL_APPS for model in app.get_models()]
+
+
+def url(model, page, *args):
+    return reverse(f"admin:{model._meta.app_label}_{model._meta.model_name}_{page}", args=args)
+
+
+@pytest.fixture
+def full_user(user):
+    advance(user, "tds")
+    registration.upload_tds(user, image=checked_image())
+    registration.confirm_tds(user, **TDS)
+    registration.submit(user, declaration_accepted=True)
+    return user
+
+
+def test_every_model_is_registered():
+    assert Application in MODELS
+    assert [model for model in MODELS if model not in admin.site._registry] == []
+
+
+@pytest.mark.parametrize("model", MODELS, ids=lambda model: model.__name__)
+def test_pages_open(admin_client, full_user, model):
+    assert admin_client.get(url(model, "changelist"), {"q": "98"}).status_code == 200
+    assert admin_client.get(url(model, "add")).status_code == (403 if model is OtpRequest else 200)
+    if record := model.objects.first():
+        page = admin_client.get(url(model, "change", record.pk))
+        assert page.status_code == 200
+        assert b"code_hash" not in page.content
+
+
+def test_status_cannot_be_changed_here(admin_client, full_user):
+    application = Application.objects.get()
+    page = url(Application, "change", application.pk)
+    data = {"user": full_user.pk, "status": "approved", "biometric_enabled": "unknown"}
+    admin_client.post(page, data)
+    application.refresh_from_db()
+    assert application.status == "submitted"
+
+
+def test_edits_use_the_same_checks(admin_client, full_user):
+    nid = NidDocument.objects.get()
+    page = url(NidDocument, "change", nid.pk)
+    form = admin_client.get(page).context["adminform"].form
+    data = {name: form[name].value() or "" for name in form.fields if name != "confirmed_at"}
+    data |= {"full_name": "Gita Rai", "date_of_birth": "1995-05-01"}
+    assert b"at least 18" in admin_client.post(page, data | {"date_of_birth": "2020-01-01"}).content
+    assert admin_client.post(page, data).status_code == 302
+    nid.refresh_from_db()
+    assert nid.full_name == "Gita Rai"
+    assert nid.front_image
+
+
+def test_deleting_here_removes_photos(
+    admin_client, full_user, private_media, django_capture_on_commit_callbacks
+):
+    assert len(list(private_media.rglob("*.png"))) == 3
+    page = url(Application, "delete", Application.objects.get().pk)
+    with django_capture_on_commit_callbacks(execute=True):
+        assert admin_client.post(page, {"post": "yes"}).status_code == 302
+    assert not list(private_media.rglob("*.png"))
+
+
+def test_login_is_limited_here_too(client, admin_user):
+    for _ in range(5):
+        client.post(reverse("admin:login"), {"username": "admin", "password": "wrong"})
+    response = client.post(reverse("admin:login"), {"username": "admin", "password": "password"})
+    assert b"Too many wrong attempts" in response.content

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Users · P2P{% endblock %}
+{% block heading %}
+<div class="row spread">
+  <div>
+    <h1>Users</h1>
+    <p class="help">{% if counts.submitted %}{{ counts.submitted }} waiting for your review.{% else %}Nobody is waiting for review.{% endif %}</p>
+  </div>
+  <a class="btn btn-secondary" href="{% url 'portal:user-create' %}">{% icon "add" %} Add user</a>
+</div>
+<nav class="tabs" aria-label="Filter by status">
+  <a href="?q={{ search|urlencode }}"{% if not status %} aria-current="true"{% endif %}><strong>{{ total }}</strong>All users</a>
+  <a href="?status=submitted&amp;q={{ search|urlencode }}"{% if status == "submitted" %} aria-current="true"{% endif %}><strong>{{ counts.submitted }}</strong>Waiting for review</a>
+  <a href="?status=approved&amp;q={{ search|urlencode }}"{% if status == "approved" %} aria-current="true"{% endif %}><strong>{{ counts.approved }}</strong>Approved</a>
+  <a href="?status=rejected&amp;q={{ search|urlencode }}"{% if status == "rejected" %} aria-current="true"{% endif %}><strong>{{ counts.rejected }}</strong>Rejected</a>
+  <a href="?status=in_progress&amp;q={{ search|urlencode }}"{% if status == "in_progress" %} aria-current="true"{% endif %}><strong>{{ counts.in_progress }}</strong>In progress</a>
+</nav>
+{% endblock %}
+{% block content %}
+<form class="search" role="search">
+  {% if status %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+  <input type="search" name="q" value="{{ search }}" aria-label="Search users" placeholder="Name, mobile or National ID number">
+  <button class="btn btn-secondary">{% icon "search" %} Search</button>
+</form>
+{% if page.object_list %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>User</th><th>Status</th><th class="wide-only">Sent for review</th><th class="wide-only">Joined</th><th class="wide-only"></th></tr></thead>
+    <tbody>
+      {% for application in page %}
+      <tr>
+        <td><div class="person">
+          <span class="icon-badge" aria-hidden="true">{% if application.personal %}{{ application.personal.first_name|slice:":1" }}{{ application.personal.last_name|slice:":1" }}{% else %}{% icon "person" %}{% endif %}</span>
+          <div><a href="{% url 'portal:user' application.pk %}">{% firstof application.personal.full_name "No name yet" %}</a><br><span class="muted">{{ application.user.username }}</span></div>
+        </div></td>
+        <td>{% status_badge application.status %}{% if not application.user.is_active %} <span class="badge badge-muted">Deactivated</span>{% endif %}</td>
+        <td class="wide-only">{{ application.submitted_at|date:"j M Y"|default:"Not yet" }}</td>
+        <td class="wide-only">{{ application.created_at|date:"j M Y" }}</td>
+        <td class="wide-only go">{% icon "chevron" %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty"><span class="icon-badge">{% icon "search" %}</span><p>No users found.</p>{% if search or status %}<a href="{% url 'portal:users' %}">Show all users</a>{% endif %}</div>
+{% endif %}
+{% if page.has_other_pages %}
+<nav class="row spread" aria-label="Pages">
+  <span>{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;status={{ status }}&amp;q={{ search|urlencode }}">Previous</a>{% endif %}</span>
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  <span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;status={{ status }}&amp;q={{ search|urlencode }}">Next</a>{% endif %}</span>
+</nav>
+{% endif %}
+{% endblock %}
