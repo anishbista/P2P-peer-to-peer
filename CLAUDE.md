@@ -1,5 +1,26 @@
 # P2P (peer-to-peer) prototype
 
+People in Nepal lend small amounts to other people through a mobile app. This is a **demo**: fake people, fake money, mock services. P2P lending has no licence in Nepal yet.
+
+## The parts
+- **Django** runs the P2P business: users, requests, decisions, listings, pledges, agreements, lender shares.
+- **Mifos (Apache Fineract)** is the core banking system: the loan account, instalment schedule, interest, and the two escrow accounts. The mobile app talks only to our Django API, never to Mifos or any outside service.
+- **CDE** is our credit decision engine: at most 25 active rules, mock data.
+- **LOS** is our loan origination system, an app inside Django. It runs each borrow or lend request from the first tap until the borrower is paid. Requests go to staff **only when needed**.
+
+Registration, login and user approval are **already built**. Extend them, do not rebuild them. The lending parts are built step by step from `docs/BUILD_STEPS.md`; its progress table says what exists.
+
+## Read before you work
+| When | Read |
+| --- | --- |
+| Registration, login, admin portal | `docs/SPEC.md` |
+| A numbered build step | `docs/BUILD_STEPS.md`, that step only |
+| Design, data, Mifos calls, API, screens | `docs/ARCHITECTURE.md` (its first section lists where this repo differs, and wins) |
+| Borrow and lend requests, approvals, statuses | `docs/LOS.md` |
+| Decisions or scores | `docs/CDE_RULES.md` and `seed/cde_rules.json` |
+| Any UI work, web or mobile | `docs/DESIGN.md` |
+| What already exists | `docs/CURRENT_STATE.md` (written in step 0) |
+
 ## Commands
 Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `uv run`.
 - Backend tests: `cd backend && uv run pytest path/to/test.py` (single files while iterating, full suite before commit)
@@ -15,19 +36,36 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 ## Standing rules from the user (always apply, no need to be told again)
 1. **One look.** Mobile and web share the same UI: same tokens, shapes, fonts, icons and page layout from `docs/DESIGN.md`. Any visual change on one side is made on the other in the same task.
 2. **Mobile is for users, web is for admins.** Every user-facing feature goes in the Flutter app. Admin work (review, approve, reject, manage records) goes in the web portal. Do not build user pages on the web or admin screens in the app.
-3. **Every model is registered in Django admin** (`<app>/admin.py`) in the same change that adds the model, with status fields read-only. `backend/portal/tests/test_django_admin.py` must cover it.
+3. **Every model is registered in Django admin** (`<app>/admin.py`) in the same change that adds the model, with status fields read-only. `backend/portal/tests/test_django_admin.py` must cover it. Money records, decisions and the audit log are fully read-only there: no add, change or delete.
 4. **Test mobile on the connected phone, not the emulator** (it saves memory; the phone is always plugged in by USB). Only use the emulator if no phone is listed by `adb devices`, and say so.
 
+## Lending rules that must never break
+1. **The platform never holds money.** Money sits only in the two escrow accounts, for one day at most.
+2. **No money moves until every lender and the borrower have signed.** Before that, lenders only pledge.
+3. **Mifos works out the schedule and interest.** Do not write your own interest formula. The only exception is the Mifos mock.
+4. **Mifos allows one owner per loan.** Django keeps each lender's share and splits every repayment.
+5. **Shares must add up exactly.** Split to the paisa and give leftover paisa to the largest remainders.
+6. **Each money action runs once.** Give it a unique key. Repeating a request or a bank message changes nothing.
+7. **Books follow money.** When the bank confirms, save it, then send it to Mifos through the outbox and retry until it works.
+8. **Limits come from platform settings**, never from numbers in code. Start values: `seed/platform_settings.json`.
+9. **Money records and decisions are never edited or deleted.** Fix a mistake with a new, opposite record. A user who has any lending record can be deactivated, not deleted.
+10. **Lenders carry the loss.** Never write "guaranteed", "assured" or "safe return" anywhere.
+11. **Never use caste, religion, ethnicity, gender, marital status or home district** in a decision.
+12. Every mobile and web screen shows a small "Demo" label (one shared design, added to `docs/DESIGN.md` in step 1).
+
 ## Decisions (do not deviate without asking)
-- Business logic lives in `services.py` of each Django app. Template views and API views both call services; never put logic in views, serializers, templates or widgets.
+- **Database: PostgreSQL**, for Django and for Mifos (separate databases). The code still uses SQLite until build step 1 switches it. Do not build anything that depends on SQLite.
+- Business logic lives in `services.py` of each Django app. Template views, API views and background jobs all call services; never put logic in views, serializers, templates or widgets.
 - Money: `DecimalField` in Django, string in JSON, `Decimal`-safe parsing in Flutter. Never float.
-- Status changes (e.g. transaction/offer states) happen only through service functions, never by assigning `.status` directly.
+- Status changes (e.g. transaction/offer states) happen only through service functions, never by assigning `.status` directly. For lending, that function also checks the move is allowed and writes the audit log.
 - API changes: update the serializer/view, regenerate `docs/openapi.yaml`, then update the Flutter models and repository.
-- Read `docs/SPEC.md` before building a feature and `docs/DESIGN.md` before any UI work (web or mobile).
+- `docs/SPEC.md` is the source of truth for registration, login and the portal; `docs/LOS.md`, `docs/CDE_RULES.md` and `docs/ARCHITECTURE.md` are for lending. Read the right one before building a feature, and `docs/DESIGN.md` before any UI work (web or mobile).
 - Reference feature: `registration` (mobile only: `backend/registration/` + `mobile/lib/features/registration/`). Copy its structure. For web pages copy `backend/portal/` (views, forms, templates).
 - Domain errors carry a stable `code` (`registration/exceptions.py`); mobile translates codes in `error_text.dart`. A new code needs a string in both `mobile/lib/l10n/app_en.arb` and `app_ne.arb`, then `flutter gen-l10n`.
 - Outside services (SMS, OCR, liveness) are mocked in `registration/providers.py`, only while `REGISTRATION_USE_MOCKS` is on (follows `DEBUG`). Dev OTP: `123456`.
-- Mobile signs in with a DRF token (`Authorization: Token ...`). KYC images are private: never serve `MEDIA_ROOT` or return image URLs in the API. The one exception is `portal/views.py: photo` (staff only, not cached).
+- New outside services go in the `integrations` app: one interface, one mock, and later one live version, chosen by a setting. A mock gives the same answer for the same person every time, and can fail on purpose.
+- Secrets stay in `.env`. List every variable, without its value, in `env.example` (no leading dot: `.env.*` is git-ignored and Claude may not read it). Never commit real personal data.
+- Mobile signs in with a DRF token (`Authorization: Token ...`). KYC images are private: never serve `MEDIA_ROOT` or return image URLs in the API. The one exception is `portal/views.py: photo` (staff only, not cached). Documents added to borrow and lend requests follow the same rule: one staff-only, uncached view, which also records who opened each file.
 - Approve/reject live in `registration/services.py`; password login in `backend/accounts/` + `mobile/lib/features/account/`; user CRUD in `portal/services.py`. Only approved users can have a password.
 - Shared look: weave, brand mark, badges and the sheet page are in `mobile/lib/core/widgets/` (`weave.dart`, `brand_mark.dart`, `sheet_page.dart`) and in `backend/static/img/` + `tokens.css`. Use them; do not restyle single screens.
 - Web icons: `{% icon "name" %}` from `core/templatetags/ui.py`; run `backend/static/fonts/build.sh` after adding one.
@@ -39,9 +77,27 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 - Every user-facing mobile string goes through localization (`en` and `ne`); no hard-coded text.
 
 ## Workflow
-- One feature per session. Order: model → service → tests → template views → API → Flutter.
+- One feature or build step per session. Show a short plan first and wait for my OK. Order: model → service → tests → template views → API → Flutter.
 - Show test output before saying something works.
-- Use `/new-feature <name>` to build a feature with the standard steps.
+- Use `/build-step <number>` for the numbered steps in `docs/BUILD_STEPS.md`, and `/new-feature <name>` for any other feature.
+- If a doc and the code disagree, or a rule above would break, stop and ask. When this repo's names or folders differ from the docs, follow the repo and note it in the first section of `docs/ARCHITECTURE.md`.
+- Do not add tools or libraries that the docs do not name without asking.
+- Tests are written with the feature. `seed/demo_people.json` holds the correct result for each demo person.
+- One commit per finished step, with a clear message.
+
+### A task is finished only when
+1. Tests pass, and you have run them.
+2. The feature works on screen (or by API call) with a demo person.
+3. The documentation is updated in the same commit.
+4. You tell me in a few plain lines: what works, what is mock, what is not done.
+
+### Documentation rule
+Write for someone who does not code: short sentences, everyday words, and explain a technical word the first time.
+- One page per feature: `docs/features/<nn>-<name>.md`, made from `docs/features/_TEMPLATE.md`.
+- `docs/README.md` lists every feature with its status: Done, Partly done, or Planned. `docs/CHANGELOG.md` gets one line per change, newest first, with the date. Step 0 creates both.
+- If you change behaviour, change the page. If you remove something, remove it from the page.
+- Describe only what the code does today. Never describe planned work as finished.
+- Use `/update-docs` to check all pages against the code.
 
 ## Corrections log
 <!-- Add a one-line rule here whenever Claude makes the same mistake twice. -->

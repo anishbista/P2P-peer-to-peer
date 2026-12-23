@@ -1,0 +1,262 @@
+# Architecture
+
+## How this repo differs
+
+The rest of this page came with the kit and uses its suggested names. Where it disagrees with this table, **this table is right**.
+
+| Topic | The page below says | This repo |
+| --- | --- | --- |
+| Sign-up and ID check | In `accounts`, tables `KycCase` and `Consent` | In `registration`: `Application` and its detail tables. `accounts` holds only password login |
+| User approval | In `accounts` | `registration/services.py`, with its pages in `portal` |
+| Staff web pages | App `console` | App `portal`, under `/portal/` |
+| API address | `/api/v1/...` | `/api/...` |
+| API errors | `code`, `message`, `field` | `code`, `detail`. Step 1 adds `field` |
+| Network calls in Flutter | Dio | `http`, through `core/api/api_client.dart` |
+| User status values | `APPROVED` | `approved`. Convert it when collecting facts for the CDE, or rule R01 declines everyone |
+| Existing mocks (SMS, ID reading, face check) | In `integrations` | `registration/providers.py`. New services go in `integrations` |
+| Django database | PostgreSQL | **PostgreSQL is decided**, but the code still uses SQLite. Step 1 switches it |
+| Working without Docker | `MIFOS_MODE=mock` is enough | Mifos is not needed, but PostgreSQL must be running, in Docker or installed |
+| List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
+
+## 1. The big picture
+
+```mermaid
+flowchart TB
+  subgraph clients[Who uses it]
+    M["Flutter mobile app<br/>Borrowers and lenders"]
+    W["Django web console<br/>Staff only"]
+  end
+  subgraph django[Django: the P2P platform]
+    A["Accounts and approval<br/>already built"]
+    L["LOS: borrow and lend requests<br/>approval only when needed"]
+    C["CDE: decision engine<br/>up to 25 rules"]
+    K[Marketplace and pledges]
+    G[Agreements and signing]
+    N[Money and lender shares]
+    R[Late loans and recovery]
+    S[Settings, audit log, demo clock]
+  end
+  O[Outbox: sends each action once, retries]
+  X["Adapters: one socket per outside service"]
+  F["Mifos / Apache Fineract<br/>Core banking, real software"]
+  Y["Mock services<br/>Credit bureau, National ID, bank,<br/>wallet, income, SMS"]
+  D[(PostgreSQL for Django)]
+  E[(PostgreSQL for Mifos)]
+  M -->|REST API| django
+  W -->|HTML pages| django
+  django --> D
+  django --> O --> F --> E
+  django --> X --> Y
+```
+
+Mifos is the only outside system that is real in the demo. Everything else is a mock.
+
+### Why Django and Mifos both exist
+
+Mifos is good at banking: loan accounts, instalments, interest and account balances. It does not know what a lender, a pledge or a marketplace is. As of September 2025 its developers confirmed that one loan **cannot have two owners**. P2P needs many lenders per loan, so Django keeps that part.
+
+| Job | Owner |
+| --- | --- |
+| Sign-up, ID check, user approval | Django (built) |
+| Customer record used for banking | Mifos client, created after approval |
+| Borrow and lend requests, documents, approvals | Django, LOS module |
+| Decision and score | Django, CDE module |
+| Listing, pledges, agreement | Django |
+| Instalment schedule and interest | **Mifos** |
+| Loan balance and repayments | **Mifos** |
+| Two escrow account balances | **Mifos** (savings accounts) |
+| Each lender's share of each repayment | Django |
+| Staff screens, reports, audit log | Django |
+
+If both hold the same number, the owner in this table is right and the other is only a copy.
+
+## 2. Django modules
+
+Keep the names already in the repo. These are the suggested names for new ones.
+
+| App | What it does | Main tables |
+| --- | --- | --- |
+| `accounts` | Users, roles, ID check, approval, consent (built) | User, KycCase, Consent |
+| `core` | Settings, audit log, demo clock | PlatformSetting, AuditLog, DemoClock |
+| `integrations` | Mifos, bureau, ID, bank, wallet, income, SMS | OutboxItem, ServiceCall |
+| `cde` | Rules, versions, decisions | RuleSet, Rule, Decision |
+| `los` | Borrow and lend requests, approvals, staff queue | BorrowRequest, LendRequest, RequestDocument, ApprovalTask, StatusChange |
+| `loans` | The loan after payout | Loan, Instalment (copy from Mifos) |
+| `market` | Listings and pledges | Listing, Pledge |
+| `agreements` | PDF contract and signatures | Agreement, Signature |
+| `money` | Funding, payout, splitting repayments | LenderShare, MoneyMove, BankMessage |
+| `recovery` | Late days, default, loss | LateCase, LossRecord |
+| `notify` | App messages and mock SMS | Notification |
+| `console` | Staff web pages | none |
+
+## 3. From request to closed loan
+
+There are two halves, and they never overlap.
+
+1. **LOS: before the money moves.** Borrow and lend requests, checks, approvals, listing, signing and funding. All statuses and approval rules are in `docs/LOS.md`.
+2. **Loan: after the borrower is paid.** Mifos keeps the account, and the `loans` app follows it.
+
+```mermaid
+stateDiagram-v2
+  [*] --> ACTIVE: LOS pays out
+  ACTIVE --> LATE: instalment missed
+  LATE --> ACTIVE: caught up
+  LATE --> DEFAULTED: over 90 days late
+  DEFAULTED --> WRITTEN_OFF: staff close it
+  DEFAULTED --> CLOSED: paid in full
+  ACTIVE --> CLOSED: fully repaid
+```
+
+A borrow request and its loan share one UUID, so they are easy to follow from start to finish.
+
+**Money timing.** Lenders pledge first and pay only in `FUNDING`. Money must leave escrow within one day of arriving. If one lender's transfer fails, refund the others the same day or the next.
+
+## 4. How money moves
+
+The bank is a mock. The books are real entries in Mifos.
+
+1. **Fund.** Each lender's bank sends money to **Lenders' escrow**. The bank sends us a message. We record it in Mifos as a deposit.
+2. **Pay out.** When all shares are in, the bank pays the borrower. We record a withdrawal from Lenders' escrow, then create, approve and disburse the loan in Mifos. A loan that never gets funded never reaches Mifos.
+3. **Repay.** The borrower pays an instalment into **Borrowers' escrow**. We record a deposit, and a repayment on the Mifos loan.
+4. **Share out.** Django splits the instalment by share. The bank pays each lender. We record one withdrawal per lender.
+
+The platform fee is a separate mock wallet payment by the borrower. It never comes out of escrow.
+
+### Splitting to the paisa
+
+Eight lenders with equal shares of a Rs 17,583.18 instalment should each get 2,197.8975. Six get 2,197.90 and two get 2,197.89, which adds up exactly. Split principal and interest separately, using the same rule.
+
+## 5. Mifos setup
+
+Use the current release, **1.16.1** (October 2026), with PostgreSQL. MySQL and MariaDB are being phased out.
+
+- Do not use the Docker image tag `latest` without checking it. It has been a development build. Build from the release tag, or pin a fixed version.
+- API base: `https://localhost:8443/fineract-provider/api/v1/`. API explorer: `/fineract-provider/swagger-ui/index.html`.
+- Test login: `mifos` / `password`, with header `Fineract-Platform-TenantId: default`. Change it outside your own machine.
+- The local certificate is self-signed. Turn off the certificate check only when `DEBUG=True`.
+- The Mifos web app is for developers and finance staff to look at the books. Users never see it.
+
+### One-time setup (a Django command, safe to run twice)
+
+| Item in Mifos | Values |
+| --- | --- |
+| Currency | NPR, 2 decimals |
+| Loan product "P2P Personal Loan" | Interest on the falling balance, equal monthly instalments, interest worked out per repayment period, 30-day months, 360-day year, 3 to 36 instalments, rate from settings |
+| Savings product "Escrow" | 0% interest, no fees |
+| Client "P2P Escrow Trustee" | Holds the two savings accounts: Lenders' escrow and Borrowers' escrow |
+| Accounting rule on both products | None, for the demo. The loans belong to lenders, so an accountant must decide how a live platform records them |
+
+Get the exact field codes from `loanproducts/template` and `savingsproducts/template`. Do not guess them.
+
+### What we send to Mifos
+
+| When | Call | Our reference (externalId or note) |
+| --- | --- | --- |
+| Staff approve a user | `POST clients` | User UUID |
+| Borrower previews a loan | `POST loans?command=calculateLoanSchedule` | none, nothing is saved |
+| A lender's money arrives | `savingsaccounts/{id}/transactions?command=deposit` | MoneyMove UUID |
+| Borrower has been paid | `...?command=withdrawal`, then `POST loans`, `loans/{id}?command=approve`, `loans/{id}?command=disburse` | MoneyMove UUID, and loan UUID on the loan |
+| Instalment paid | `...?command=deposit`, then `loans/{id}/transactions?command=repayment` | MoneyMove UUID |
+| Lender paid | `savingsaccounts/{id}/transactions?command=withdrawal` | MoneyMove UUID |
+| Loan written off | `loans/{id}/transactions?command=writeoff` | Loan UUID |
+
+### Things that catch people out
+
+- Every request with a date needs `dateFormat` and `locale`. Dates come back as lists, such as `[2026, 12, 23]`.
+- Send a unique idempotency key with every change, so a retry is safe. The 1.16.1 docs show the default header name spelled `Idemptency-Key`. Check `fineract.idempotency-key-header-name` in your version and set it yourself.
+- Mifos has its own "today", called the business date. When the demo clock moves, move that date too (`POST businessdate`, after switching the feature on), then run the end-of-day job `LOAN_CLOSE_OF_BUSINESS`.
+- `MIFOS_MODE=mock` must work, so tests and mobile work run without Docker.
+
+## 6. Mock services
+
+| Service | Normal answer | Failures to offer |
+| --- | --- | --- |
+| Credit bureau | Score 60 to 960, history, loans, late days, blacklist | No history, blacklisted, no reply |
+| National ID | Name and birth date match | Mismatch, not found, already used |
+| Bank and escrow | Transfer done, then a message to us | Failed, late message, same message twice |
+| Wallet | Paid | Cancelled, paid twice |
+| Income | Monthly income, months in work | Not confirmed |
+| SMS and signing code | Code accepted | Wrong code, expired code |
+
+The **demo clock** moves the whole system forward by a day or a month. All code asks `core.clock.today()` for the date and never asks the computer directly.
+
+## 7. Mobile app (Flutter)
+
+One app. The user picks Borrow or Lend, and may have both roles, but can never lend to themselves.
+
+| Area | Screens |
+| --- | --- |
+| Shared | Welcome, sign up and ID check (built), home, notifications, profile, help and complaints |
+| Borrow | Borrow request, instalment preview, decision with reasons, my listing, sign agreement, my loan and schedule, pay instalment |
+| Lend | Lend request, suggested loans, browse, loan details with grade and risk warning, pledge, my pledges, sign, send money, my earnings and losses |
+
+Use Riverpod for state, Dio for network calls, and secure storage for login tokens. Support English and Nepali, and show dates in both AD and BS.
+
+### API (all under `/api/v1/`)
+
+| Path | Use |
+| --- | --- |
+| `POST borrow-requests/preview` | Instalment amount and schedule |
+| `POST borrow-requests`, `GET borrow-requests`, `GET borrow-requests/{id}` | Ask to borrow and follow it |
+| `GET borrow-requests/{id}/decision` | Result, grade, reasons |
+| `POST lend-requests`, `GET lend-requests`, `GET lend-requests/{id}/matches` | Ask to lend, and see suggested loans |
+| `POST {borrow or lend}-requests/{id}/cancel`, `.../answer`, `.../documents` | Cancel, answer staff, add a file |
+| `GET listings`, `GET listings/{id}` | Browse |
+| `POST listings/{id}/pledges`, `DELETE pledges/{id}` | Pledge, or cancel before signing |
+| `GET agreements/{id}`, `POST agreements/{id}/sign` | Read and sign with a code |
+| `POST pledges/{id}/pay`, `POST loans/{id}/pay` | Send money (mock) |
+| `GET loans`, `GET loans/{id}` | My loans and schedule |
+| `GET lender/portfolio` | Earnings, late loans, losses |
+| `GET notifications`, `POST complaints` | Messages and complaints |
+
+Every `POST` that creates something or moves money needs an `Idempotency-Key` header. Errors look the same everywhere: `{"code": "...", "message": "plain words", "field": null}`.
+
+## 8. Staff web console (Django)
+
+| Page | Who |
+| --- | --- |
+| User approval (built) | Reviewer |
+| Requests waiting (borrow and lend), with the reason each needs a person | Reviewer |
+| Loans, listings, pledges | Reviewer, Finance |
+| Escrow, payouts, failed transfers, daily check | Finance |
+| Late loans, defaults, complaints | Reviewer, Finance |
+| CDE rules and "try a person" test page | Admin |
+| Limits and scenario switch | Admin |
+| Demo clock and mock failures | Admin |
+| Audit log | Admin, Auditor (read only) |
+
+Two different people are needed to change a CDE rule or to write off a loan: one asks, another approves.
+
+## 9. LOS (loan origination system)
+
+The LOS is the Django app that moves a request through its stages. It calls the CDE for a decision, asks staff only when needed, then calls the marketplace, agreements and money apps in turn. Full details: `docs/LOS.md`.
+
+**Why it is not separate software:** Apache's own Fineract LOS was still a proof of concept in December 2026. A small app inside Django is quicker, and it can handle lend requests as well as borrow requests.
+
+## 10. Folder layout
+
+```
+backend/      Django project, apps from section 2, tests
+mobile/       Flutter app
+infra/        docker-compose files, Mifos setup
+seed/         settings, CDE rules, demo people
+docs/         this file, build steps, one page per feature
+```
+
+## 11. Technology
+
+Use these, and ask before adding anything else. If the repo already uses a different tool for the same job, keep it.
+
+| Job | Tool |
+| --- | --- |
+| Backend and staff web console | Django with templates, a little HTMX |
+| Mobile API | Django REST Framework, token login |
+| Mobile app | Flutter, Riverpod, Dio, secure storage |
+| Core banking | Mifos X on Apache Fineract 1.16.1 |
+| Databases | PostgreSQL, one for Django and one for Mifos |
+| Timed jobs and the outbox | Celery with Redis |
+| Agreement PDF | WeasyPrint, with a Devanagari font |
+| Tests | pytest for Django, flutter_test for mobile |
+| Local setup | Docker Compose |
+
+No blockchain, machine learning or microservices.

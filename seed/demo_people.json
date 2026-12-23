@@ -1,0 +1,772 @@
+{
+  "_about": "Invented people for the demo. Never use real names, ID numbers or phone numbers. For borrowers, 'expected' holds the correct CDE result for each scenario and 'los_status', the status the LOS should give next. For lenders, it holds the correct result of their lend request. Use both as automated tests.",
+  "borrowers": [
+    {
+      "id": "DEMO-B01",
+      "name": "Sita Demo",
+      "role": "BORROWER",
+      "story": "The happy path: approved, funded, repaid.",
+      "application": {
+        "amount": 200000,
+        "term_months": 12,
+        "purpose": "Home repair"
+      },
+      "user": {
+        "kyc_status": "APPROVED",
+        "age_years": 29,
+        "account_type": "SALARY"
+      },
+      "bureau": {
+        "score": 790,
+        "months_history": 48,
+        "is_blacklisted": false,
+        "days_late_now": 0,
+        "inquiries_90d": 1,
+        "active_loans": 0,
+        "on_time_pct_12m": 100,
+        "existing_instalments": 0
+      },
+      "income": {
+        "monthly": 65000,
+        "is_verified": true,
+        "months_in_work": 36
+      },
+      "bank": {
+        "name_match_pct": 100,
+        "average_balance": 40000,
+        "positive_months_6m": 6
+      },
+      "platform": {
+        "days_late_now": null,
+        "loans_repaid": 0,
+        "outstanding": 0
+      },
+      "device": {
+        "other_accounts": 0
+      },
+      "repayment_script": "PAYS_ON_TIME",
+      "expected": {
+        "LEGAL_CAP": {
+          "result": "APPROVE",
+          "points": 87,
+          "grade": "A",
+          "failed_stop": [],
+          "failed_review": [],
+          "instalment_at_max_rate": 17583.18,
+          "burden_pct": 27.05,
+          "offered_rate_pct": 10.0,
+          "approved_limit": 295000,
+          "los_status": "LISTED"
+        },
+        "CAP_LIFTED": {
+          "result": "APPROVE",
+          "points": 87,
+          "grade": "A",
+          "failed_stop": [],
+          "failed_review": [],
+          "instalment_at_max_rate": 18051.66,
+          "burden_pct": 27.77,
+          "offered_rate_pct": 10.0,
+          "approved_limit": 288000,
+          "los_status": "LISTED"
+        }
+      }
+    },
+    {
+      "id": "DEMO-B02",
+      "name": "Ramesh Demo",
+      "role": "BORROWER",
+      "story": "Shop owner. Declined at the 10% cap, approved when the cap is lifted.",
+      "application": {
+        "amount": 150000,
+        "term_months": 12,
+        "purpose": "Shop stock"
+      },
+      "user": {
+        "kyc_status": "APPROVED",
+        "age_years": 41,
+        "account_type": "BUSINESS"
+      },
+      "bureau": {
+        "score": 610,
+        "months_history": 60,
+        "is_blacklisted": false,
+        "days_late_now": 0,
+        "inquiries_90d": 2,
+        "active_loans": 1,
+        "on_time_pct_12m": 98,
+        "existing_instalments": 0
+      },
+      "income": {
+        "monthly": 55000,
+        "is_verified": true,
+        "months_in_work": 60
+      },
+      "bank": {
+        "name_match_pct": 97,
+        "average_balance": 21000,
+        "positive_months_6m": 5
+      },
+      "platform": {
+        "days_late_now": null,
+        "loans_repaid": 0,
+        "outstanding": 0
+      },
+      "device": {
+        "other_accounts": 0
+      },
+      "repayment_script": "PAYS_ON_TIME",
+      "expected": {
+        "LEGAL_CAP": {
+          "result": "DECLINE",
+          "points": 72,
+          "grade": "B",
+          "failed_stop": [
+            "R04"
+          ],
+          "failed_review": [],
+          "instalment_at_max_rate": 13187.38,
+          "burden_pct": 23.98,
+          "offered_rate_pct": null,
+          "approved_limit": null,
+          "los_status": "DECLINED"
+        },
+        "CAP_LIFTED": {
+          "result": "APPROVE",
+          "points": 72,
+          "grade": "B",
+          "failed_stop": [],
+          "failed_review": [],
+          "instalment_at_max_rate": 13538.75,
+          "burden_pct": 24.62,
+          "offered_rate_pct": 13.0,
+          "approved_limit": 243000,
+          "los_status": "LISTED"
+        }
+      }
+    },
+    {
+      "id": "DEMO-B03",
+      "name": "Anita Demo",
+      "role": "BORROWER",
+      "story": "First-time borrower with no credit history. Goes to staff.",
+      "application": {
+        "amount": 50000,
+        "term_months": 12,
+        "purpose": "Laptop"
+      },
+      "user": {
+        "kyc_status": "APPROVED",
+        "age_years": 24,
+        "account_type": "SALARY"
+      },
+      "bureau": {
+        "score": null,
+        "months_history": 0,
+        "is_blacklisted": false,
+        "days_late_now": null,
+        "inquiries_90d": 0,
+        "active_loans": 0,
+        "on_time_pct_12m": null,
+        "existing_instalments": 0
+      },
+      "income": {
+        "monthly": 35000,
+        "is_verified": true,
+        "months_in_work": 18
+      },
+      "bank": {
+        "name_match_pct": 100,
+        "average_balance": 15000,
+        "positive_months_6m": 6
+      },
+      "platform": {
+        "days_late_now": null,
+        "loans_repaid": 0,
+        "outstanding": 0
+      },
+      "device": {
+        "other_accounts": 0
+      },
+      "repayment_script": "PAYS_ON_TIME",
+      "expected": {
+        "LEGAL_CAP": {
+          "result": "REVIEW",
+          "points": 41,
+          "grade": "NEW",
+          "failed_stop": [],
+          "failed_review": [
+            "R12"
+          ],
+          "instalment_at_max_rate": 4395.79,
+          "burden_pct": 12.56,
+          "offered_rate_pct": null,
+          "approved_limit": null,
+          "los_status": "IN_REVIEW"
+        },
+        "CAP_LIFTED": {
+          "result": "REVIEW",
+          "points": 41,
+          "grade": "NEW",
+          "failed_stop": [],
+          "failed_review": [
+            "R12"
+          ],
+          "instalment_at_max_rate": 4512.92,
+          "burden_pct": 12.89,
+          "offered_rate_pct": null,
+          "approved_limit": null,
+          "los_status": "IN_REVIEW"
+        }
+      }
+    },
+    {
+      "id": "DEMO-B04",
+      "name": "Bikash Demo",
+      "role": "BORROWER",
+      "story": "Blacklisted. Declined with the reason shown.",
+      "application": {
+        "amount": 100000,
+        "term_months": 12,
+        "purpose": "Motorbike"
+      },
+      "user": {
+        "kyc_status": "APPROVED",
+        "age_years": 36,
+        "account_type": "SALARY"
+      },
+      "bureau": {
+        "score": 380,
+        "months_history": 40,
+        "is_blacklisted": true,
+        "days_late_now": 0,
+        "inquiries_90d": 3,
+        "active_loans": 2,
+        "on_time_pct_12m": 70,
+        "existing_instalments": 8000
+      },
+      "income": {
+        "monthly": 48000,
+        "is_verified": true,
+        "months_in_work": 30
+      },
+      "bank": {
+        "name_match_pct": 100,
+        "average_balance": 9000,
+        "positive_months_6m": 3
+      },
+      "platform": {
+        "days_late_now": null,
+        "loans_repaid": 0,
+        "outstanding": 0
+      },
+      "device": {
+        "other_accounts": 0
+      },
+      "repayment_script": "NONE",
+      "expected": {
+        "LEGAL_CAP": {
+          "result": "DECLINE",
+          "points": 39,
+          "grade": "D",
+          "failed_stop": [
+            "R03",
+            "R04"
+          ],
+          "failed_review": [],
+          "instalment_at_max_rate": 8791.59,
+          "burden_pct": 34.98,
+          "offered_rate_pct": null,
+          "approved_limit": null,
+          "los_status": "DECLINED"
+        },
+        "CAP_LIFTED": {
+          "result": "DECLINE",
+          "points": 39,
+          "grade": "D",
+          "failed_stop": [
+            "R03",
+            "R04"
+          ],
+          "failed_review": [],
+          "instalment_at_max_rate": 9025.83,
+          "burden_pct": 35.47,
+          "offered_rate_pct": null,
+          "approved_limit": null,
+          "los_status": "DECLINED"
+        }
+      }
+    },
+    {
+      "id": "DEMO-B05",
+      "name": "Kiran Demo",
+      "role": "BORROWER",
+      "story": "Name does not match the National ID. Stopped at onboarding, before any credit check.",
+      "application": {
+        "amount": 80000,
+        "term_months": 12,
+        "purpose": "Course fee"
+      },
+      "user": {
+        "kyc_status": "REJECTED",
+        "age_years": 27,
+        "account_type": "SALARY"
+      },
+      "bureau": {
+        "score": 740,
+        "months_history": 30,
+        "is_blacklisted": false,
+        "days_late_now": 0,
+        "inquiries_90d": 1,
+        "active_loans": 0,
+        "on_time_pct_12m": 99,
+        "existing_instalments": 0
+      },
+      "income": {
+        "monthly": 42000,
+        "is_verified": true,
+        "months_in_work": 20
+      },
+      "bank": {
+        "name_match_pct": 60,
+        "average_balance": 20000,
+        "positive_months_6m": 6
+      },
+      "platform": {
+        "days_late_now": null,
+        "loans_repaid": 0,
+        "outstanding": 0
+      },
+      "device": {
+        "other_accounts": 0
+      },
+      "repayment_script": "NONE",
+      "expected": {
+        "LEGAL_CAP": {
+          "result": "DECLINE",
+          "points": 81,
+          "grade": "B",
+          "failed_stop": [
+            "R01"
+          ],
+          "failed_review": [
+            "R17"
+          ],
+          "instalment_at_max_rate": 7033.27,
+          "burden_pct": 16.75,
+          "offered_rate_pct": null,
+          "approved_limit": null,
+          "los_status": "DECLINED"
+        },
+        "CAP_LIFTED": {
+          "result": "DECLINE",
+          "points": 81,
+          "grade": "B",
+          "failed_stop": [
+            "R01"
+          ],
+          "failed_review": [
+            "R17"
+          ],
+          "instalment_at_max_rate": 7220.66,
+          "burden_pct": 17.19,
+          "offered_rate_pct": null,
+          "approved_limit": null,
+          "los_status": "DECLINED"
+        }
+      }
+    },
+    {
+      "id": "DEMO-B06",
+      "name": "Maya Demo",
+      "role": "BORROWER",
+      "story": "Approved, pays three instalments, then stops. Shows late, default and lender loss.",
+      "application": {
+        "amount": 100000,
+        "term_months": 12,
+        "purpose": "Tailoring machine"
+      },
+      "user": {
+        "kyc_status": "APPROVED",
+        "age_years": 33,
+        "account_type": "SALARY"
+      },
+      "bureau": {
+        "score": 760,
+        "months_history": 36,
+        "is_blacklisted": false,
+        "days_late_now": 0,
+        "inquiries_90d": 1,
+        "active_loans": 1,
+        "on_time_pct_12m": 99,
+        "existing_instalments": 5000
+      },
+      "income": {
+        "monthly": 50000,
+        "is_verified": true,
+        "months_in_work": 26
+      },
+      "bank": {
+        "name_match_pct": 100,
+        "average_balance": 18000,
+        "positive_months_6m": 6
+      },
+      "platform": {
+        "days_late_now": null,
+        "loans_repaid": 0,
+        "outstanding": 0
+      },
+      "device": {
+        "other_accounts": 0
+      },
+      "repayment_script": "STOPS_AFTER_3",
+      "expected": {
+        "LEGAL_CAP": {
+          "result": "APPROVE",
+          "points": 86,
+          "grade": "A",
+          "failed_stop": [],
+          "failed_review": [],
+          "instalment_at_max_rate": 8791.59,
+          "burden_pct": 27.58,
+          "offered_rate_pct": 10.0,
+          "approved_limit": 170000,
+          "los_status": "LISTED"
+        },
+        "CAP_LIFTED": {
+          "result": "APPROVE",
+          "points": 81,
+          "grade": "B",
+          "failed_stop": [],
+          "failed_review": [],
+          "instalment_at_max_rate": 9025.83,
+          "burden_pct": 28.05,
+          "offered_rate_pct": 13.0,
+          "approved_limit": 166000,
+          "los_status": "LISTED"
+        }
+      }
+    },
+    {
+      "id": "DEMO-B07",
+      "name": "Nirmala Demo",
+      "role": "BORROWER",
+      "story": "Strong borrower who asks for a large amount. The CDE approves, but the LOS asks staff to confirm.",
+      "application": {
+        "amount": 400000,
+        "term_months": 24,
+        "purpose": "Second shop"
+      },
+      "user": {
+        "kyc_status": "APPROVED",
+        "age_years": 45,
+        "account_type": "BUSINESS"
+      },
+      "bureau": {
+        "score": 810,
+        "months_history": 72,
+        "is_blacklisted": false,
+        "days_late_now": 0,
+        "inquiries_90d": 1,
+        "active_loans": 1,
+        "on_time_pct_12m": 100,
+        "existing_instalments": 6000
+      },
+      "income": {
+        "monthly": 120000,
+        "is_verified": true,
+        "months_in_work": 84
+      },
+      "bank": {
+        "name_match_pct": 100,
+        "average_balance": 95000,
+        "positive_months_6m": 6
+      },
+      "platform": {
+        "days_late_now": null,
+        "loans_repaid": 0,
+        "outstanding": 0
+      },
+      "device": {
+        "other_accounts": 0
+      },
+      "repayment_script": "PAYS_ON_TIME",
+      "expected": {
+        "LEGAL_CAP": {
+          "result": "APPROVE",
+          "points": 88,
+          "grade": "A",
+          "failed_stop": [],
+          "failed_review": [],
+          "instalment_at_max_rate": 18457.97,
+          "burden_pct": 20.38,
+          "offered_rate_pct": 10.0,
+          "approved_limit": 500000,
+          "los_status": "IN_REVIEW"
+        },
+        "CAP_LIFTED": {
+          "result": "APPROVE",
+          "points": 88,
+          "grade": "A",
+          "failed_stop": [],
+          "failed_review": [],
+          "instalment_at_max_rate": 19394.66,
+          "burden_pct": 21.16,
+          "offered_rate_pct": 10.0,
+          "approved_limit": 500000,
+          "los_status": "IN_REVIEW"
+        }
+      }
+    }
+  ],
+  "lenders": [
+    {
+      "id": "DEMO-L01",
+      "name": "Prakash Demo",
+      "role": "LENDER",
+      "story": "Approved without staff. Then tries to pledge Rs 30,000 to one borrower and is refused at the Rs 25,000 limit.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 500000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 100000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "OPEN",
+        "failed_stop": [],
+        "failed_review": []
+      }
+    },
+    {
+      "id": "DEMO-L02",
+      "name": "Laxmi Demo",
+      "role": "LENDER",
+      "story": "Asks to lend Rs 400,000. Staff check where the money comes from.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 600000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 400000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "IN_REVIEW",
+        "failed_stop": [],
+        "failed_review": [
+          "L3"
+        ]
+      }
+    },
+    {
+      "id": "DEMO-L03",
+      "name": "Nabin Demo",
+      "role": "LENDER",
+      "story": "His phone is linked to another account. Goes to staff.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 300000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 1,
+      "lend_request": {
+        "amount": 100000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "IN_REVIEW",
+        "failed_stop": [],
+        "failed_review": [
+          "L5"
+        ]
+      }
+    },
+    {
+      "id": "DEMO-L04",
+      "name": "Sarita Demo",
+      "role": "LENDER",
+      "story": "Approved, but too little money in the bank. Her transfer fails during funding.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 10000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 50000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "OPEN",
+        "failed_stop": [],
+        "failed_review": []
+      }
+    },
+    {
+      "id": "DEMO-L05",
+      "name": "Kamal Demo",
+      "role": "LENDER",
+      "story": "Asks to lend Rs 1,200,000. Refused, because it is over the lender limit.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 2000000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 1200000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "DECLINED",
+        "failed_stop": [
+          "L2"
+        ],
+        "failed_review": [
+          "L3"
+        ]
+      }
+    },
+    {
+      "id": "DEMO-L06",
+      "name": "Hari Demo",
+      "role": "LENDER",
+      "story": "Normal lender. Approved without staff.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 300000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 100000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "OPEN",
+        "failed_stop": [],
+        "failed_review": []
+      }
+    },
+    {
+      "id": "DEMO-L07",
+      "name": "Gita Demo",
+      "role": "LENDER",
+      "story": "Normal lender. Approved without staff.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 300000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 100000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "OPEN",
+        "failed_stop": [],
+        "failed_review": []
+      }
+    },
+    {
+      "id": "DEMO-L08",
+      "name": "Suresh Demo",
+      "role": "LENDER",
+      "story": "Normal lender. Approved without staff.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 300000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 100000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "OPEN",
+        "failed_stop": [],
+        "failed_review": []
+      }
+    },
+    {
+      "id": "DEMO-L09",
+      "name": "Mina Demo",
+      "role": "LENDER",
+      "story": "Normal lender. Approved without staff.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 300000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 100000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "OPEN",
+        "failed_stop": [],
+        "failed_review": []
+      }
+    },
+    {
+      "id": "DEMO-L10",
+      "name": "Dipak Demo",
+      "role": "LENDER",
+      "story": "Normal lender. Approved without staff.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 300000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 100000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "OPEN",
+        "failed_stop": [],
+        "failed_review": []
+      }
+    },
+    {
+      "id": "DEMO-L11",
+      "name": "Rekha Demo",
+      "role": "LENDER",
+      "story": "Normal lender. Approved without staff.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 300000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 100000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "OPEN",
+        "failed_stop": [],
+        "failed_review": []
+      }
+    },
+    {
+      "id": "DEMO-L12",
+      "name": "Binod Demo",
+      "role": "LENDER",
+      "story": "Normal lender. Approved without staff.",
+      "kyc_status": "APPROVED",
+      "mock_bank_balance": 300000,
+      "name_match_pct": 100,
+      "other_accounts_on_phone": 0,
+      "lend_request": {
+        "amount": 100000,
+        "lowest_grade": "B",
+        "longest_term_months": 24
+      },
+      "expected": {
+        "status": "OPEN",
+        "failed_stop": [],
+        "failed_review": []
+      }
+    }
+  ]
+}

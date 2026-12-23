@@ -1,10 +1,11 @@
 # P2P Spec
 
-> Source of truth for behaviour. Claude reads this before building a feature.
+> Source of truth for registration, login and the admin portal. Claude reads this before changing them.
+> Lending is specified elsewhere: `LOS.md` (requests and approvals), `CDE_RULES.md` (decisions), `ARCHITECTURE.md` (design and API), `BUILD_STEPS.md` (order of work).
 > Fill each section by asking Claude: "Interview me about <feature>, then write it here."
 
 ## Product summary
-A peer-to-peer lending prototype for Nepal, modelled on Indian P2P lending platforms. Users register and complete KYC in the mobile app. _Lending and borrowing features: to be specified._
+A peer-to-peer lending prototype for Nepal, modelled on Indian P2P lending platforms. Users register and complete KYC in the mobile app. Lending and borrowing are planned: see `LOS.md` and `BUILD_STEPS.md`.
 
 ## Roles
 | Role | Can do |

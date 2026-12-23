@@ -1,0 +1,56 @@
+{
+  "_about": "Every limit in one place. An admin can change these on the web. 'scenarios' override the base values. All values are demo suggestions, not law, except max_rate_pct in LEGAL_CAP (Civil Code 10% a year).",
+  "active_scenario": "LEGAL_CAP",
+  "base": {
+    "currency": "NPR",
+    "borrower_cap_with_salary_or_business_account": 500000,
+    "borrower_cap_other": 200000,
+    "min_loan_amount": 10000,
+    "lender_cap_per_borrower": 25000,
+    "lender_cap_total": 1000000,
+    "min_pledge": 1000,
+    "min_term_months": 3,
+    "max_term_months": 36,
+    "min_monthly_income": 20000,
+    "max_burden_pct": 50,
+    "review_burden_pct": 40,
+    "platform_fee_pct": 2.0,
+    "listing_days": 7,
+    "escrow_max_days": 1,
+    "default_after_days_late": 90,
+    "approve_at_points": 70,
+    "review_at_points": 50,
+    "max_active_rules": 25,
+    "decision_valid_days": 30,
+    "starter_limit_no_history": 50000,
+    "borrow_approval_mode": "WHEN_NEEDED",
+    "lend_approval_mode": "WHEN_NEEDED",
+    "auto_approve_borrow_up_to": 300000,
+    "auto_approve_lend_up_to": 300000,
+    "lend_request_days": 30
+  },
+  "scenarios": {
+    "LEGAL_CAP": {
+      "label": "10% legal cap",
+      "max_rate_pct": 10.0,
+      "min_bureau_score": 721,
+      "rate_by_grade": {
+        "A": 10.0,
+        "B": 10.0,
+        "C": 10.0,
+        "NEW": 10.0
+      }
+    },
+    "CAP_LIFTED": {
+      "label": "Scenario: cap lifted (not legal today)",
+      "max_rate_pct": 15.0,
+      "min_bureau_score": 541,
+      "rate_by_grade": {
+        "A": 10.0,
+        "B": 13.0,
+        "C": 15.0,
+        "NEW": 15.0
+      }
+    }
+  }
+}

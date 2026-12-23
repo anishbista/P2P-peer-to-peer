@@ -1,0 +1,459 @@
+{
+  "name": "Nepal demo rules",
+  "version": 1,
+  "max_active_rules": 25,
+  "_how_to_read": "STOP and REVIEW rules pass when pass_if is true. A failed STOP declines. A failed REVIEW sends the loan to staff. POINTS rules add up to 100. Always run every rule so all reasons are shown. For bands, the first match wins.",
+  "final_result": [
+    "Any failed STOP -> DECLINE",
+    "Else any failed REVIEW -> REVIEW",
+    "Else points >= approve_at_points -> APPROVE",
+    "Else points >= review_at_points -> REVIEW",
+    "Else DECLINE"
+  ],
+  "grades": {
+    "A": 85,
+    "B": 70,
+    "C": 50,
+    "D": 0
+  },
+  "grade_when_no_score": "NEW",
+  "rules": [
+    {
+      "code": "R01",
+      "group": "STOP",
+      "name": "Identity approved",
+      "field": "user.kyc_status",
+      "pass_if": {
+        "operator": "==",
+        "value": "APPROVED"
+      },
+      "on_missing": "STOP",
+      "reason": "Your identity is not approved yet.",
+      "source": "Onboarding (already built)",
+      "active": true
+    },
+    {
+      "code": "R02",
+      "group": "STOP",
+      "name": "Age allowed",
+      "field": "user.age_years",
+      "pass_if": {
+        "operator": "between",
+        "value": [
+          18,
+          65
+        ]
+      },
+      "on_missing": "STOP",
+      "reason": "Borrowers must be between 18 and 65.",
+      "source": "Onboarding (already built)",
+      "active": true
+    },
+    {
+      "code": "R03",
+      "group": "STOP",
+      "name": "Not blacklisted",
+      "field": "bureau.is_blacklisted",
+      "pass_if": {
+        "operator": "==",
+        "value": false
+      },
+      "on_missing": "REVIEW",
+      "reason": "You are on the credit blacklist.",
+      "source": "Mock credit bureau",
+      "active": true
+    },
+    {
+      "code": "R04",
+      "group": "STOP",
+      "name": "Credit score high enough",
+      "field": "bureau.score",
+      "pass_if": {
+        "operator": ">=",
+        "value": {
+          "setting": "min_bureau_score"
+        }
+      },
+      "on_missing": "SKIP",
+      "reason": "Your credit score is below the level needed today.",
+      "source": "Mock credit bureau",
+      "active": true
+    },
+    {
+      "code": "R05",
+      "group": "STOP",
+      "name": "No seriously late loan",
+      "field": "bureau.days_late_now",
+      "pass_if": {
+        "operator": "<=",
+        "value": 90
+      },
+      "on_missing": "SKIP",
+      "reason": "You have a loan elsewhere that is more than 90 days late.",
+      "source": "Mock credit bureau",
+      "active": true
+    },
+    {
+      "code": "R06",
+      "group": "STOP",
+      "name": "Within the borrowing limit",
+      "field": "application.p2p_total_after",
+      "pass_if": {
+        "operator": "<=",
+        "value": {
+          "field": "application.borrower_cap"
+        }
+      },
+      "on_missing": "STOP",
+      "reason": "This loan would take you over your borrowing limit.",
+      "source": "Platform",
+      "active": true
+    },
+    {
+      "code": "R07",
+      "group": "STOP",
+      "name": "Loan length allowed",
+      "field": "application.term_months",
+      "pass_if": {
+        "operator": "between",
+        "value": [
+          {
+            "setting": "min_term_months"
+          },
+          {
+            "setting": "max_term_months"
+          }
+        ]
+      },
+      "on_missing": "STOP",
+      "reason": "The loan must run between 3 and 36 months.",
+      "source": "Platform",
+      "active": true
+    },
+    {
+      "code": "R08",
+      "group": "STOP",
+      "name": "Interest within the cap",
+      "field": "application.rate_pct",
+      "pass_if": {
+        "operator": "<=",
+        "value": {
+          "setting": "max_rate_pct"
+        }
+      },
+      "on_missing": "STOP",
+      "reason": "The interest rate is above the allowed maximum.",
+      "source": "Platform",
+      "active": true
+    },
+    {
+      "code": "R09",
+      "group": "STOP",
+      "name": "Can afford the instalment",
+      "field": "application.burden_pct",
+      "pass_if": {
+        "operator": "<=",
+        "value": {
+          "setting": "max_burden_pct"
+        }
+      },
+      "on_missing": "STOP",
+      "reason": "All your instalments together would take more than half of your income.",
+      "source": "Mock income check + Mifos schedule",
+      "active": true
+    },
+    {
+      "code": "R10",
+      "group": "STOP",
+      "name": "Minimum income",
+      "field": "income.monthly",
+      "pass_if": {
+        "operator": ">=",
+        "value": {
+          "setting": "min_monthly_income"
+        }
+      },
+      "on_missing": "STOP",
+      "reason": "Your monthly income is below the minimum.",
+      "source": "Mock income check",
+      "active": true
+    },
+    {
+      "code": "R11",
+      "group": "STOP",
+      "name": "Up to date on this platform",
+      "field": "platform.days_late_now",
+      "pass_if": {
+        "operator": "==",
+        "value": 0
+      },
+      "on_missing": "SKIP",
+      "reason": "You have a late loan on this platform.",
+      "source": "Platform",
+      "active": true
+    },
+    {
+      "code": "R12",
+      "group": "REVIEW",
+      "name": "Enough credit history",
+      "field": "bureau.months_history",
+      "pass_if": {
+        "operator": ">=",
+        "value": 3
+      },
+      "on_missing": "REVIEW",
+      "reason": "There is too little credit history to score you automatically.",
+      "source": "Mock credit bureau",
+      "active": true
+    },
+    {
+      "code": "R13",
+      "group": "REVIEW",
+      "name": "Comfortable instalment",
+      "field": "application.burden_pct",
+      "pass_if": {
+        "operator": "<=",
+        "value": {
+          "setting": "review_burden_pct"
+        }
+      },
+      "on_missing": "REVIEW",
+      "reason": "Your instalments would take more than 40% of your income.",
+      "source": "Mock income check + Mifos schedule",
+      "active": true
+    },
+    {
+      "code": "R14",
+      "group": "REVIEW",
+      "name": "Not applying everywhere",
+      "field": "bureau.inquiries_90d",
+      "pass_if": {
+        "operator": "<=",
+        "value": 5
+      },
+      "on_missing": "SKIP",
+      "reason": "You applied for credit many times in the last 90 days.",
+      "source": "Mock credit bureau",
+      "active": true
+    },
+    {
+      "code": "R15",
+      "group": "REVIEW",
+      "name": "Not too many loans",
+      "field": "bureau.active_loans",
+      "pass_if": {
+        "operator": "<=",
+        "value": 4
+      },
+      "on_missing": "SKIP",
+      "reason": "You already have more than four active loans.",
+      "source": "Mock credit bureau",
+      "active": true
+    },
+    {
+      "code": "R16",
+      "group": "REVIEW",
+      "name": "Income confirmed",
+      "field": "income.is_verified",
+      "pass_if": {
+        "operator": "==",
+        "value": true
+      },
+      "on_missing": "REVIEW",
+      "reason": "We could not confirm your income automatically.",
+      "source": "Mock income check",
+      "active": true
+    },
+    {
+      "code": "R17",
+      "group": "REVIEW",
+      "name": "Bank account name matches",
+      "field": "bank.name_match_pct",
+      "pass_if": {
+        "operator": ">=",
+        "value": 90
+      },
+      "on_missing": "REVIEW",
+      "reason": "The name on your bank account does not match your ID closely enough.",
+      "source": "Mock bank",
+      "active": true
+    },
+    {
+      "code": "R18",
+      "group": "REVIEW",
+      "name": "Phone not shared",
+      "field": "device.other_accounts",
+      "pass_if": {
+        "operator": "==",
+        "value": 0
+      },
+      "on_missing": "SKIP",
+      "reason": "This phone is linked to another account.",
+      "source": "Platform",
+      "active": true
+    },
+    {
+      "code": "R19",
+      "group": "POINTS",
+      "name": "Credit score",
+      "field": "bureau.score",
+      "max_points": 40,
+      "scale": {
+        "from": 60,
+        "to": 960
+      },
+      "on_missing": "ZERO_POINTS",
+      "reason": "Credit score",
+      "source": "Mock credit bureau",
+      "active": true
+    },
+    {
+      "code": "R20",
+      "group": "POINTS",
+      "name": "Room in monthly budget",
+      "field": "application.burden_pct",
+      "max_points": 20,
+      "bands": [
+        {
+          "operator": "<=",
+          "value": 30,
+          "points": 20
+        },
+        {
+          "operator": "<=",
+          "value": 40,
+          "points": 10
+        }
+      ],
+      "on_missing": "ZERO_POINTS",
+      "reason": "Share of income going to instalments",
+      "source": "Mock income check + Mifos schedule",
+      "active": true
+    },
+    {
+      "code": "R21",
+      "group": "POINTS",
+      "name": "Steady work or business",
+      "field": "income.months_in_work",
+      "max_points": 10,
+      "bands": [
+        {
+          "operator": ">=",
+          "value": 24,
+          "points": 10
+        },
+        {
+          "operator": ">=",
+          "value": 12,
+          "points": 6
+        },
+        {
+          "operator": ">=",
+          "value": 6,
+          "points": 3
+        }
+      ],
+      "on_missing": "ZERO_POINTS",
+      "reason": "Time in the same job or business",
+      "source": "Mock income check",
+      "active": true
+    },
+    {
+      "code": "R22",
+      "group": "POINTS",
+      "name": "Pays on time",
+      "field": "bureau.on_time_pct_12m",
+      "max_points": 10,
+      "bands": [
+        {
+          "operator": ">=",
+          "value": 98,
+          "points": 10
+        },
+        {
+          "operator": ">=",
+          "value": 90,
+          "points": 6
+        },
+        {
+          "operator": ">=",
+          "value": 80,
+          "points": 3
+        }
+      ],
+      "on_missing": "ZERO_POINTS",
+      "reason": "Payments made on time in the last 12 months",
+      "source": "Mock credit bureau",
+      "active": true
+    },
+    {
+      "code": "R23",
+      "group": "POINTS",
+      "name": "Cushion in the bank",
+      "field": "bank.balance_to_instalment",
+      "max_points": 10,
+      "bands": [
+        {
+          "operator": ">=",
+          "value": 2,
+          "points": 10
+        },
+        {
+          "operator": ">=",
+          "value": 1,
+          "points": 5
+        }
+      ],
+      "on_missing": "ZERO_POINTS",
+      "reason": "Average bank balance compared with one instalment",
+      "source": "Mock bank",
+      "active": true
+    },
+    {
+      "code": "R24",
+      "group": "POINTS",
+      "name": "Saves regularly",
+      "field": "bank.positive_months_6m",
+      "max_points": 5,
+      "bands": [
+        {
+          "operator": ">=",
+          "value": 6,
+          "points": 5
+        },
+        {
+          "operator": ">=",
+          "value": 4,
+          "points": 3
+        }
+      ],
+      "on_missing": "ZERO_POINTS",
+      "reason": "Months that ended with money left, out of the last six",
+      "source": "Mock bank",
+      "active": true
+    },
+    {
+      "code": "R25",
+      "group": "POINTS",
+      "name": "Good record here",
+      "field": "platform.loans_repaid",
+      "max_points": 5,
+      "bands": [
+        {
+          "operator": ">=",
+          "value": 2,
+          "points": 5
+        },
+        {
+          "operator": ">=",
+          "value": 1,
+          "points": 3
+        }
+      ],
+      "on_missing": "ZERO_POINTS",
+      "reason": "Loans already repaid on this platform",
+      "source": "Platform",
+      "active": true
+    }
+  ]
+}
