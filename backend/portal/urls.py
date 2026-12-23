@@ -24,5 +24,7 @@ urlpatterns = [
     path("staff/<int:pk>/roles/", views.staff_roles, name="staff-roles"),
     path("settings/", views.settings, name="settings"),
     path("settings/scenario/", views.scenario, name="scenario"),
+    path("mifos/", views.mifos, name="mifos"),
+    path("mifos/outbox/<int:pk>/retry/", views.outbox_retry, name="outbox-retry"),
     path("audit/", views.audit, name="audit"),
 ]

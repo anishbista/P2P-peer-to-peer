@@ -26,8 +26,8 @@ A role says what a person may do. Borrowers and lenders use only the mobile app.
 | Borrower, Lender | The mobile app. An approved user gets both |
 | Reviewer | Users: check, approve, reject, edit, delete |
 | Auditor | The audit log, to read only |
-| Admin | Everything: users, settings, audit log, staff |
-| Finance | Nothing yet. The money pages come in later steps |
+| Admin | Everything: users, Mifos, settings, audit log, staff |
+| Finance | Mifos: the connection and the changes waiting for it |
 
 - Staff without a role can sign in, but see no pages.
 - Staff cannot get Borrower or Lender. App users cannot get a staff role.
@@ -49,7 +49,7 @@ Each role is a group in Django. Every page checks the role again when it opens, 
 | What the person sees | Why | What to do |
 | --- | --- | --- |
 | "No access" | Your role cannot open this page | Ask an Admin |
-| "There are no pages for your role yet." | You have no role, or only Finance | Ask an Admin |
+| "There are no pages for your role yet." | You have no role | Ask an Admin |
 | "You cannot change your own roles." | Safety rule | Ask another Admin |
 | "Please enter the correct username and password for a staff account." | Wrong password, or an app user tried the portal | App users use the mobile app |
 
@@ -65,4 +65,5 @@ Demo people arrive in step 4. Until then: add a staff member with the Auditor ro
 
 ## Changes
 
+- 2026-12-23: Finance can open the Mifos page (step 2).
 - 2026-12-23: Built in step 1.

@@ -6,7 +6,13 @@ from core import services
 from core.exceptions import DomainError
 from core.models import AuditLog, Role
 
-PAGES = {"users": "Reviewer", "settings": "Admin", "audit": "Auditor", "staff": "Admin"}
+PAGES = {
+    "users": "Reviewer",
+    "mifos": "Finance",
+    "settings": "Admin",
+    "audit": "Auditor",
+    "staff": "Admin",
+}
 
 
 @pytest.mark.parametrize("role", ["Reviewer", "Finance", "Admin", "Auditor", None])

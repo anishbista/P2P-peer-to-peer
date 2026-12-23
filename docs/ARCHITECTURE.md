@@ -19,6 +19,11 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Audit log of personal details | Old and new value | Only the names of the changed fields, because a line can never be deleted |
 | Command that checks the pages | `docs-check` | `manage.py docs_check` |
 | Working without Docker | `MIFOS_MODE=mock` is enough | Mifos is not needed, but PostgreSQL must be running, in Docker or installed |
+| Timed jobs and the outbox | Celery with Redis | `manage.py send_outbox --watch`, a small loop. The work is in `integrations.services.send_outbox`, so Celery could call it later |
+| Loan product limits in Mifos | 3 to 36 instalments, rate from settings | All from settings, and kept in step through the outbox |
+| Mifos idempotency header | The docs spell it `Idemptency-Key` | 1.16.1 uses `Idempotency-Key`. The compose file sets it anyway |
+| Mifos details found while testing | Not mentioned | A schedule preview needs a client (we use the trustee). Escrow moves need a payment type ("Money Transfer") |
+| Tables of `integrations` | OutboxItem, ServiceCall | OutboxItem and MockMifosRecord. ServiceCall does not exist yet |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
 
 ## 1. The big picture

@@ -4,6 +4,11 @@ Newest change first.
 
 ## 2026-12-23
 
+- **Step 2:** Mifos 1.16.1 runs in Docker, with its web app. `MIFOS_MODE` chooses the real one or a mock; the mock is the default.
+- **Step 2:** New commands: `setup_mifos` (one-time setup, safe to repeat) and `send_outbox` (sends waiting changes).
+- **Step 2:** Added the outbox: changes for Mifos wait safely while it is down and arrive once.
+- **Step 2:** Added the "Mifos status" page. Finance now has a page.
+- **Step 2:** The loan limits and highest rate in Mifos follow our settings.
 - **Step 1:** Moved the database from SQLite to PostgreSQL.
 - **Step 1:** Added six roles. Staff work only on the web, borrowers and lenders only in the app.
 - **Step 1:** Added the settings page with the scenario switch, and an audit log nobody can change.

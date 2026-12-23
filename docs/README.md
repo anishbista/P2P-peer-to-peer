@@ -13,7 +13,7 @@ A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. S
 | [Platform settings, scenario and Demo label](features/05-platform-settings.md) | Done | Admin (staff) | Web portal |
 | [Audit log](features/06-audit-log.md) | Done | Auditor, Admin (staff) | Web portal |
 | [API basics](features/07-api-basics.md) | Done | Developers | `/api/docs/` |
-| Mifos connection | Planned (step 2) | Finance (staff) | Web portal |
+| [Mifos connection and outbox](features/08-mifos.md) | Done | Finance, Admin (staff) | Web portal |
 | Mifos customer creation | Planned (step 3) | Auto (on approval) | — |
 | Mock services and demo clock | Planned (step 4) | Admin (demo) | Web portal |
 | Credit decision engine (CDE) | Planned (step 5) | Auto (on request) | — |

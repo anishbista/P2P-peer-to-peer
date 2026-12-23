@@ -17,7 +17,7 @@ The audit log is a list of who changed what, and when. Nobody can change or dele
 
 ## The rules
 
-- These are logged: settings, scenario switches, roles, new staff, every step of an application's status, and users added, edited, deactivated or deleted. Changes in "All records" (Django admin) to users, applications and login locks are logged too.
+- These are logged: settings, scenario switches, roles, new staff, every step of an application's status, and users added, edited, deactivated or deleted, and each "Try again" on the Mifos page. Changes in "All records" (Django admin) to users, applications and login locks are logged too.
 - Settings, roles and statuses show the old and the new value.
 - For personal details only the **names** of the changed fields are kept, not the values. A line can never be removed, so a phone or ID number would stay there even after the user is deleted.
 - The reason for a rejection is kept as it was typed. Do not write personal details in it.
@@ -50,4 +50,5 @@ Approve a user, then open the audit log. Two new lines show the status change an
 
 ## Changes
 
+- 2026-12-23: Also logs "Try again" on the Mifos page (step 2).
 - 2026-12-23: Built in step 1.

@@ -1,0 +1,37 @@
+import time
+
+from django.core.management.base import BaseCommand
+from django.db import OperationalError, close_old_connections
+
+from integrations.services import send_outbox
+
+
+class Command(BaseCommand):
+    help = "Sends the changes that wait for Mifos. With --watch it keeps running."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--watch", action="store_true", help="keep sending until stopped")
+        parser.add_argument("--every", type=float, default=5, help="seconds between looks")
+
+    def handle(self, *args, watch, every, **options):
+        if not watch:
+            self._send()
+            return
+        self.stdout.write("Sending changes to Mifos. Press Ctrl+C to stop.")
+        self.stdout.flush()
+        try:
+            while True:
+                close_old_connections()
+                try:
+                    self._send()
+                except OperationalError as error:
+                    self.stderr.write(f"The database does not answer: {error}")
+                time.sleep(every)
+        except KeyboardInterrupt:
+            self.stdout.write("Stopped.")
+
+    def _send(self):
+        for item in send_outbox():
+            reason = f": {item.last_error}" if item.last_error else ""
+            self.stdout.write(f"{item.get_status_display()}: item {item.pk} {item.action}{reason}")
+        self.stdout.flush()  # or a log file stays empty while it runs

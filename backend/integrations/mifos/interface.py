@@ -1,0 +1,113 @@
+"""What our code may ask of Mifos. `live.py` and `mock.py` both offer exactly this."""
+
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+
+from core.exceptions import DomainError
+
+CURRENCY = "NPR"
+# Our names for the items in Mifos, saved there as their external id.
+LOAN_PRODUCT = "p2p-personal-loan"
+LOAN_PRODUCT_NAME = "P2P Personal Loan"
+ESCROW_PRODUCT_NAME = "Escrow"
+TRUSTEE = "p2p-escrow-trustee"
+TRUSTEE_NAME = "P2P Escrow Trustee"
+LENDERS_ESCROW = "lenders-escrow"
+BORROWERS_ESCROW = "borrowers-escrow"
+ESCROW_ACCOUNTS = [LENDERS_ESCROW, BORROWERS_ESCROW]
+
+# Changes that can be put in the outbox.
+PRODUCT_TERMS = "loan_product.terms"
+ESCROW_DEPOSIT = "escrow.deposit"
+ESCROW_WITHDRAWAL = "escrow.withdrawal"
+ACTIONS = {
+    PRODUCT_TERMS: "Loan limits and highest rate",
+    ESCROW_DEPOSIT: "Money into escrow",
+    ESCROW_WITHDRAWAL: "Money out of escrow",
+}
+
+
+class MifosUnavailable(DomainError):
+    """No clear answer. The change may or may not have arrived: repeat it with the same key."""
+
+    status_code = 503
+
+    def __init__(self, message: str):
+        super().__init__("mifos_unavailable", message)
+
+
+class MifosRefused(DomainError):
+    """Mifos said no and saved nothing. `replayed`: it only repeated its answer to an old try."""
+
+    def __init__(self, message: str, *, replayed: bool = False):
+        super().__init__("mifos_refused", message)
+        self.replayed = replayed
+
+
+@dataclass(frozen=True)
+class MifosStatus:
+    version: str
+    business_date: date
+
+
+@dataclass(frozen=True)
+class SetupItem:
+    name: str
+    created: bool
+
+
+@dataclass(frozen=True)
+class ProductTerms:
+    min_loan_amount: Decimal
+    min_term_months: int
+    max_term_months: int
+    max_rate_pct: Decimal
+
+
+@dataclass(frozen=True)
+class Instalment:
+    number: int
+    due_date: date
+    principal: Decimal
+    interest: Decimal
+    balance: Decimal
+
+    @property
+    def amount(self) -> Decimal:
+        return self.principal + self.interest
+
+
+@dataclass(frozen=True)
+class Schedule:
+    instalments: list[Instalment]
+
+    @property
+    def monthly_amount(self) -> Decimal:
+        """The usual instalment. The last one can differ by a few paisa."""
+        return self.instalments[0].amount
+
+    @property
+    def total_interest(self) -> Decimal:
+        return sum((item.interest for item in self.instalments), Decimal(0))
+
+
+class MifosClient(ABC):
+    @abstractmethod
+    def status(self) -> MifosStatus:
+        """Raises MifosUnavailable when there is no connection."""
+
+    @abstractmethod
+    def setup(self, terms: ProductTerms) -> list[SetupItem]:
+        """Create what is missing and correct the loan product. Safe to run again."""
+
+    @abstractmethod
+    def preview_schedule(
+        self, *, amount: Decimal, rate_pct: Decimal, months: int, start: date
+    ) -> Schedule:
+        """The schedule of a loan paid out on `start`. Saves nothing."""
+
+    @abstractmethod
+    def apply(self, action: str, payload: dict, *, key: str) -> dict:
+        """Do one change from the outbox. The same key never does it twice."""

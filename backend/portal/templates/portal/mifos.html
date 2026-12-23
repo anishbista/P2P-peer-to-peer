@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Mifos status · P2P{% endblock %}
+{% block heading %}
+<h1>Mifos status</h1>
+<p class="help">Mifos keeps the loan accounts and the escrow books. Here you see if it answers, and which changes still have to reach it.</p>
+{% endblock %}
+{% block content %}
+{% if problem %}<p class="notice notice-error" role="status">{% icon "error" %} Mifos does not answer. Changes are safe: they wait here and are sent when it is back. ({{ problem }})</p>{% endif %}
+{% if sender_silent %}<p class="notice notice-error" role="status">{% icon "error" %} Changes are waiting, but nothing is sending them. Ask a developer to start the sender (send_outbox).</p>{% endif %}
+<section class="card">
+  <dl>
+    <div><dt>Connection</dt><dd>{% if status %}{% status_badge "connected" %}{% else %}{% status_badge "not_connected" %}{% endif %}</dd></div>
+    <div><dt>Kind</dt><dd>{% if mode == "mock" %}Mock (a stand-in, not the real Mifos){% else %}Real Mifos{% endif %}</dd></div>
+    <div><dt>Version</dt><dd>{{ status.version|default:"Unknown" }}</dd></div>
+    <div><dt>Business date</dt><dd>{{ status.business_date|date:"j M Y"|default:"Unknown" }}</dd></div>
+    <div><dt>Changes waiting</dt><dd>{{ waiting }}</dd></div>
+    <div><dt>Changes refused</dt><dd>{{ refused }}</dd></div>
+  </dl>
+</section>
+<h2 class="section-title">Not sent yet</h2>
+{% if unsent.object_list %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Saved</th><th>Change</th><th>Status</th><th>Tries</th><th>Next try</th><th>Last problem</th><th></th></tr></thead>
+    <tbody>
+      {% for item in unsent %}
+      <tr>
+        <td>{{ item.created_at|date:"j M Y, H:i" }}</td>
+        <td>{{ item.get_action_display }}<br><span class="muted">Outbox item {{ item.pk }}</span></td>
+        <td>{% status_badge item.status %}</td>
+        <td>{{ item.attempts }}</td>
+        <td>{% if item.status == "waiting" %}{{ item.next_try_at|date:"H:i:s" }}{% else %}Only when you ask{% endif %}</td>
+        <td>{{ item.last_error }}</td>
+        <td><form method="post" action="{% url 'portal:outbox-retry' item.pk %}">{% csrf_token %}<button class="btn btn-secondary">{% icon "refresh" %} Try again</button></form></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if unsent.has_other_pages %}
+<nav class="row spread" aria-label="Pages">
+  <span>{% if unsent.has_previous %}<a href="?page={{ unsent.previous_page_number }}">Earlier</a>{% endif %}</span>
+  <span class="muted">Page {{ unsent.number }} of {{ unsent.paginator.num_pages }}</span>
+  <span>{% if unsent.has_next %}<a href="?page={{ unsent.next_page_number }}">Later</a>{% endif %}</span>
+</nav>
+{% endif %}
+{% else %}
+<div class="card empty"><span class="icon-badge">{% icon "check" %}</span><p>Everything has been sent.</p></div>
+{% endif %}
+{% if recent %}
+<h2 class="section-title">Last sent</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Sent</th><th>Change</th><th>Status</th><th>Tries</th></tr></thead>
+    <tbody>
+      {% for item in recent %}
+      <tr>
+        <td>{{ item.sent_at|date:"j M Y, H:i:s" }}</td>
+        <td>{{ item.get_action_display }}<br><span class="muted">Outbox item {{ item.pk }}</span></td>
+        <td>{% status_badge item.status %}</td>
+        <td>{{ item.attempts }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

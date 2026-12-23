@@ -24,6 +24,8 @@ Registration, login and user approval are **already built**. Extend them, do not
 ## Commands
 Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `uv run`.
 - Start the database (needed by the server and the tests): `docker compose -f infra/docker-compose.yml up -d --wait`
+- Mifos (optional: `MIFOS_MODE` is `mock` unless you set `live`): `docker compose -f infra/docker-compose.mifos.yml up -d --wait`, then `cd backend && MIFOS_MODE=live uv run python manage.py setup_mifos`. Stop it afterwards, it uses over 1 GB: same file, `stop`
+- Send waiting changes to Mifos: `cd backend && uv run python manage.py send_outbox --watch` (same `MIFOS_MODE` as the server)
 - Check that every app has a feature page: `cd backend && uv run python manage.py docs_check`
 - Backend tests: `cd backend && uv run pytest path/to/test.py` (single files while iterating, full suite before commit)
 - Backend lint: `cd backend && uv run ruff check .`

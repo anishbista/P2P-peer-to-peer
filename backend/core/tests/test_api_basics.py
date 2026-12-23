@@ -99,7 +99,11 @@ def test_api_reference(client, db):
 
 def test_docs_check(monkeypatch, tmp_path):
     (tmp_path / "01-x.md").write_text("Code: backend/core/ and backend/portal/")
-    assert docs_check.apps_without_page(tmp_path) == ["registration", "accounts"]
+    assert docs_check.apps_without_page(tmp_path) == [
+        "registration",
+        "accounts",
+        "integrations",
+    ]
     monkeypatch.setattr(docs_check, "apps_without_page", lambda: ["loans"])
     with pytest.raises(CommandError, match="loans"):
         call_command("docs_check")

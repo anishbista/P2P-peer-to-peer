@@ -10,6 +10,7 @@ ICONS = {
     "add": 0xE047,
     "back": 0xE092,
     "badge": 0xEEB8,
+    "bank": 0xE040,
     "block": 0xE0E1,
     "cancel": 0xE139,
     "check": 0xE159,
@@ -28,6 +29,7 @@ ICONS = {
     "person": 0xE497,
     "phone": 0xF290,
     "receipt": 0xF2EF,
+    "refresh": 0xE514,
     "search": 0xE567,
     "tune": 0xE683,
     "verified": 0xF47D,
@@ -39,6 +41,12 @@ STATUS = {
     "submitted": ("pending", "Waiting for review"),
     "approved": ("completed", "Approved"),
     "rejected": ("failed", "Rejected"),
+    # Mifos: the connection, and changes in the outbox
+    "connected": ("completed", "Connected"),
+    "not_connected": ("failed", "Not connected"),
+    "waiting": ("pending", "Waiting"),
+    "sent": ("completed", "Sent"),
+    "refused": ("failed", "Refused"),
 }
 
 

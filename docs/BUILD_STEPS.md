@@ -13,7 +13,7 @@ Type `/clear` between steps so each one starts fresh.
 | Built before | User onboarding, user approval | Done |
 | 0 | A clear picture of the code you already have | Done |
 | 1 | Foundation: roles, settings, audit log, mobile API | Done |
-| 2 | Mifos running and connected | Not started |
+| 2 | Mifos running and connected | Done |
 | 3 | Approved users become Mifos customers | Not started |
 | 4 | Mock services, demo people, demo clock | Not started |
 | 5 | CDE with 25 rules | Not started |

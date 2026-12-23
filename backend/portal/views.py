@@ -18,6 +18,7 @@ from core import services as core
 from core.exceptions import DomainError
 from core.models import APP_ROLES, STAFF_ROLES
 from core.services import may_open
+from integrations import services as integrations
 from registration import services as registration
 from registration.models import Application
 
@@ -53,6 +54,7 @@ def page_for(page: str):
 
 user_page, settings_page = page_for("users"), page_for("settings")
 audit_page, staff_page = page_for("audit"), page_for("staff")
+mifos_page = page_for("mifos")
 
 SECTION_TITLES = {
     "personal": ("Personal details", "person"),
@@ -364,6 +366,30 @@ def scenario(request):
         "Scenario saved. It applies to everyone now.",
     )
     return redirect("portal:settings")
+
+
+@mifos_page
+@require_GET
+def mifos(request):
+    status, problem = integrations.mifos_status()
+    overview = integrations.outbox_overview()
+    context = overview | {
+        "status": status,
+        "problem": problem,
+        "unsent": Paginator(overview["unsent"], 50).get_page(request.GET.get("page")),
+    }
+    return render(request, "portal/mifos.html", context)
+
+
+@mifos_page
+@require_POST
+def outbox_retry(request, pk):
+    _attempt(
+        request,
+        lambda: integrations.retry(pk, actor=request.user),
+        "The change is back in line. It will be sent in a few seconds.",
+    )
+    return redirect("portal:mifos")
 
 
 @audit_page

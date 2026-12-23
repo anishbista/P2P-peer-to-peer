@@ -20,6 +20,7 @@ from .setting_fields import (
     SCENARIO_FIELDS,
     SettingField,
 )
+from .signals import settings_changed
 
 ACTIVE_SCENARIO = "active_scenario"
 SEED_FILE = settings.BASE_DIR.parent / "seed" / "platform_settings.json"
@@ -226,6 +227,7 @@ def _check_together(values: dict[str, dict]):
 def update_settings(changes: dict[tuple[str, str], object], *, actor) -> int:
     """Save {(scenario, key): value} and log each real change. Returns how many changed."""
     rows = {(row.scenario, row.key): row for row in PlatformSetting.objects.select_for_update()}
+    before = platform_settings()
     changed = 0
     for (scenario, key), raw in changes.items():
         field = _fields(scenario).get(key)
@@ -244,6 +246,8 @@ def update_settings(changes: dict[tuple[str, str], object], *, actor) -> int:
         record(actor, "setting.changed", name, old=old, new=row.value)
         changed += 1
     _check_together(all_settings())
+    if changed:
+        settings_changed.send(PlatformSetting, before=before, after=platform_settings())
     return changed
 
 
@@ -254,15 +258,18 @@ def switch_scenario(scenario: str, *, actor):
         raise DomainError("unknown_scenario", "Choose one of the scenarios.")
     if scenario == row.value:
         return
+    before = platform_settings()
     old, row.value = row.value, scenario
     row.save()
     record(actor, "scenario.switched", ACTIVE_SCENARIO, old=old, new=scenario)
+    settings_changed.send(PlatformSetting, before=before, after=platform_settings())
 
 
 # --- What staff may open ---
 
 PAGE_ROLES = {
     "users": [Role.REVIEWER],
+    "mifos": [Role.FINANCE],
     "settings": [Role.ADMIN],
     "audit": [Role.AUDITOR],
     "staff": [Role.ADMIN],

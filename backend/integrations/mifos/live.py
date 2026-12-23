@@ -1,0 +1,355 @@
+"""Talks to a running Mifos (Apache Fineract 1.16.1) over its REST API."""
+
+import base64
+import json
+import ssl
+import urllib.error
+import urllib.parse
+import urllib.request
+import uuid
+from datetime import date
+from decimal import Decimal
+
+from django.conf import settings
+from django.core.serializers.json import DjangoJSONEncoder
+
+from core.clock import today
+
+from .interface import (
+    CURRENCY,
+    ESCROW_ACCOUNTS,
+    ESCROW_DEPOSIT,
+    ESCROW_PRODUCT_NAME,
+    ESCROW_WITHDRAWAL,
+    LOAN_PRODUCT,
+    LOAN_PRODUCT_NAME,
+    PRODUCT_TERMS,
+    TRUSTEE,
+    TRUSTEE_NAME,
+    Instalment,
+    MifosClient,
+    MifosRefused,
+    MifosStatus,
+    MifosUnavailable,
+    ProductTerms,
+    Schedule,
+    SetupItem,
+)
+
+TIMEOUT = 30
+STATUS_TIMEOUT = 3  # A staff page waits for this one.
+# Not an answer about the change itself: wrong login, "still busy with this key", too many calls.
+TRY_LATER = {401, 425, 429}
+# Comes with every new Mifos. Escrow moves must name a payment type.
+PAYMENT_TYPE = "Money Transfer"
+# Mifos adds this header when it repeats the answer it gave to the same key before.
+REPLAYED = "x-served-from-cache"
+FORMAT = {"locale": "en", "dateFormat": "yyyy-MM-dd"}
+
+
+def _date(parts: list[int]) -> date:
+    return date(*parts)
+
+
+def _message(raw: bytes) -> str:
+    """The most useful sentence in a Mifos error."""
+    try:
+        body = json.loads(raw)
+        errors = body.get("errors") or [body]
+        return "; ".join(
+            e.get("defaultUserMessage") or e.get("developerMessage") or "" for e in errors
+        ) or str(body)
+    except (ValueError, AttributeError):
+        return raw.decode(errors="replace")[:300] or "No reason given."
+
+
+def _code(template: dict, options: str, code: str):
+    """The number Mifos uses for a choice, read from its own list."""
+    for option in template[options]:
+        if option["code"] == code:
+            return option.get("id", code)
+    raise MifosRefused(f"This Mifos version has no {code} in {options}.")
+
+
+class LiveMifos(MifosClient):
+    def __init__(self):
+        login = f"{settings.MIFOS_USER}:{settings.MIFOS_PASSWORD}".encode()
+        self._headers = {
+            "Authorization": f"Basic {base64.b64encode(login).decode()}",
+            "Fineract-Platform-TenantId": settings.MIFOS_TENANT,
+            "Content-Type": "application/json",
+        }
+        self._tls = ssl.create_default_context()
+        if not settings.MIFOS_VERIFY_TLS:
+            self._tls.check_hostname = False
+            self._tls.verify_mode = ssl.CERT_NONE
+
+    # --- Calls ---
+
+    def _call(self, method: str, path: str, body=None, *, key: str = "", timeout=TIMEOUT):
+        headers = dict(self._headers)
+        if key:
+            headers["Idempotency-Key"] = key
+        request = urllib.request.Request(
+            f"{settings.MIFOS_URL}/{path}",
+            data=None if body is None else json.dumps(body, cls=DjangoJSONEncoder).encode(),
+            headers=headers,
+            method=method,
+        )
+        try:
+            with urllib.request.urlopen(request, context=self._tls, timeout=timeout) as response:
+                return json.loads(response.read() or b"null", parse_float=Decimal)
+        except urllib.error.HTTPError as error:
+            replayed = error.headers.get(REPLAYED) == "true"
+            message = f"{error.code}: {_message(error.read())}"
+            # A server error is unclear, unless Mifos says it is what it saved for this key.
+            if error.code in TRY_LATER or (error.code >= 500 and not replayed):
+                raise MifosUnavailable(message) from error
+            raise MifosRefused(message, replayed=replayed) from error
+        except (OSError, ValueError) as error:
+            raise MifosUnavailable(f"No answer from Mifos: {error}") from error
+
+    def _get(self, path: str, **options):
+        return self._call("GET", f"api/v1/{path}", **options)
+
+    def _find(self, path: str):
+        """The record, or None when Mifos has no such one."""
+        try:
+            return self._get(path)
+        except MifosRefused as error:
+            if error.message.startswith("404"):
+                return None
+            raise
+
+    def _change(self, method: str, path: str, body: dict, *, key: str = ""):
+        return self._call(method, f"api/v1/{path}", body, key=key or str(uuid.uuid4()))
+
+    # --- Status ---
+
+    def status(self) -> MifosStatus:
+        info = self._call("GET", "actuator/info", timeout=STATUS_TIMEOUT)
+        name = "configurations/name/enable-business-date"
+        business_date = today()
+        if self._get(name, timeout=STATUS_TIMEOUT)["enabled"]:
+            saved = self._get("businessdate/BUSINESS_DATE", timeout=STATUS_TIMEOUT)
+            business_date = _date(saved["date"])
+        return MifosStatus(info["git"]["commit"]["id"]["describe"], business_date)
+
+    # --- One-time setup ---
+
+    def setup(self, terms: ProductTerms) -> list[SetupItem]:
+        items = [self._setup_currency(), self._setup_loan_product(terms)]
+        product, created = self._setup_escrow_product()
+        items.append(SetupItem(f"Savings product {ESCROW_PRODUCT_NAME}", created))
+        client = self._find(f"clients/external-id/{TRUSTEE}")
+        items.append(SetupItem(f"Client {TRUSTEE_NAME}", client is None))
+        client_id = client["id"] if client else self._create_trustee()
+        items += [self._setup_escrow_account(name, client_id, product) for name in ESCROW_ACCOUNTS]
+        return items
+
+    def _setup_currency(self) -> SetupItem:
+        chosen = [c["code"] for c in self._get("currencies")["selectedCurrencyOptions"]]
+        if CURRENCY not in chosen:
+            self._change("PUT", "currencies", {"currencies": [*chosen, CURRENCY]})
+        return SetupItem(f"Currency {CURRENCY}", CURRENCY not in chosen)
+
+    @staticmethod
+    def _terms_body(terms: ProductTerms) -> dict:
+        low, high = terms.min_term_months, terms.max_term_months
+        return {
+            "principal": terms.min_loan_amount,
+            "minNumberOfRepayments": low,
+            "numberOfRepayments": min(max(12, low), high),
+            "maxNumberOfRepayments": high,
+            "interestRatePerPeriod": terms.max_rate_pct,
+            "maxInterestRatePerPeriod": terms.max_rate_pct,
+            "locale": "en",
+        }
+
+    def _setup_loan_product(self, terms: ProductTerms) -> SetupItem:
+        label = f"Loan product {LOAN_PRODUCT_NAME}"
+        if self._find(f"loanproducts/external-id/{LOAN_PRODUCT}"):
+            self._change("PUT", f"loanproducts/external-id/{LOAN_PRODUCT}", self._terms_body(terms))
+            return SetupItem(label, created=False)
+        template = self._get("loanproducts/template")
+        body = self._terms_body(terms) | {
+            "name": LOAN_PRODUCT_NAME,
+            "shortName": "P2PL",
+            "externalId": LOAN_PRODUCT,
+            "currencyCode": CURRENCY,
+            "digitsAfterDecimal": 2,
+            "inMultiplesOf": 0,
+            "repaymentEvery": 1,
+            "repaymentFrequencyType": _code(
+                template,
+                "repaymentFrequencyTypeOptions",
+                "repaymentFrequency.periodFrequencyType.months",
+            ),
+            "interestRateFrequencyType": _code(
+                template,
+                "interestRateFrequencyTypeOptions",
+                "interestRateFrequency.periodFrequencyType.years",
+            ),
+            "amortizationType": _code(
+                template, "amortizationTypeOptions", "amortizationType.equal.installments"
+            ),
+            "interestType": _code(
+                template, "interestTypeOptions", "interestType.declining.balance"
+            ),
+            "interestCalculationPeriodType": _code(
+                template,
+                "interestCalculationPeriodTypeOptions",
+                "interestCalculationPeriodType.same.as.repayment.period",
+            ),
+            "daysInMonthType": _code(template, "daysInMonthTypeOptions", "DaysInMonthType.days360"),
+            "daysInYearType": _code(template, "daysInYearTypeOptions", "DaysInYearType.days360"),
+            "transactionProcessingStrategyCode": "mifos-standard-strategy",
+            "loanScheduleType": "CUMULATIVE",
+            "isInterestRecalculationEnabled": False,
+            "accountingRule": _code(template, "accountingRuleOptions", "accountingRuleType.none"),
+        }
+        self._change("POST", "loanproducts", body)
+        return SetupItem(label, created=True)
+
+    def _setup_escrow_product(self) -> tuple[int, bool]:
+        for product in self._get("savingsproducts"):
+            if product["name"] == ESCROW_PRODUCT_NAME:
+                return product["id"], False
+        template = self._get("savingsproducts/template")
+        body = {
+            "name": ESCROW_PRODUCT_NAME,
+            "shortName": "ESCR",
+            "currencyCode": CURRENCY,
+            "digitsAfterDecimal": 2,
+            "inMultiplesOf": 0,
+            "nominalAnnualInterestRate": 0,
+            "interestCompoundingPeriodType": _code(
+                template,
+                "interestCompoundingPeriodTypeOptions",
+                "savings.interest.period.savingsCompoundingInterestPeriodType.monthly",
+            ),
+            "interestPostingPeriodType": _code(
+                template,
+                "interestPostingPeriodTypeOptions",
+                "savings.interest.posting.period.savingsPostingInterestPeriodType.monthly",
+            ),
+            "interestCalculationType": _code(
+                template,
+                "interestCalculationTypeOptions",
+                "savingsInterestCalculationType.dailybalance",
+            ),
+            "interestCalculationDaysInYearType": _code(
+                template,
+                "interestCalculationDaysInYearTypeOptions",
+                "savingsInterestCalculationDaysInYearType.days365",
+            ),
+            "accountingRule": _code(template, "accountingRuleOptions", "accountingRuleType.none"),
+            "locale": "en",
+        }
+        return self._change("POST", "savingsproducts", body)["resourceId"], True
+
+    def _create_trustee(self) -> int:
+        template = self._get("clients/template")
+        body = {
+            "officeId": template["officeId"],
+            "fullname": TRUSTEE_NAME,
+            "externalId": TRUSTEE,
+            "legalFormId": _code(template, "clientLegalFormOptions", "legalFormType.entity"),
+            "active": True,
+            "activationDate": today(),
+            **FORMAT,
+        }
+        return self._change("POST", "clients", body)["clientId"]
+
+    def _setup_escrow_account(self, name: str, client_id: int, product_id: int) -> SetupItem:
+        path = f"savingsaccounts/external-id/{name}"
+        account = self._find(path)
+        created = account is None
+        if created:
+            body = {
+                "clientId": client_id,
+                "productId": product_id,
+                "externalId": name,
+                "submittedOnDate": today(),
+                **FORMAT,
+            }
+            self._change("POST", "savingsaccounts", body)
+            account = self._get(path)
+        # Also finishes an account that an interrupted run left half-made.
+        status = account["status"]
+        if status["submittedAndPendingApproval"]:
+            self._change("POST", f"{path}?command=approve", {"approvedOnDate": today(), **FORMAT})
+        if not status["active"]:
+            self._change("POST", f"{path}?command=activate", {"activatedOnDate": today(), **FORMAT})
+        return SetupItem(f"Account {name}", created)
+
+    # --- Schedule ---
+
+    def preview_schedule(
+        self, *, amount: Decimal, rate_pct: Decimal, months: int, start: date
+    ) -> Schedule:
+        product = self._find(f"loanproducts/external-id/{LOAN_PRODUCT}")
+        trustee = self._find(f"clients/external-id/{TRUSTEE}")
+        if product is None or trustee is None:
+            raise MifosRefused("Mifos is not set up yet. Run setup_mifos first.")
+        body = {
+            "productId": product["id"],
+            # Mifos wants a client even for a preview. It has no effect on the numbers.
+            "clientId": trustee["id"],
+            "loanType": "individual",
+            "principal": amount,
+            "loanTermFrequency": months,
+            "loanTermFrequencyType": product["repaymentFrequencyType"]["id"],
+            "numberOfRepayments": months,
+            "repaymentEvery": 1,
+            "repaymentFrequencyType": product["repaymentFrequencyType"]["id"],
+            "interestRatePerPeriod": rate_pct,
+            "amortizationType": product["amortizationType"]["id"],
+            "interestType": product["interestType"]["id"],
+            "interestCalculationPeriodType": product["interestCalculationPeriodType"]["id"],
+            "transactionProcessingStrategyCode": product["transactionProcessingStrategyCode"],
+            "expectedDisbursementDate": start,
+            "submittedOnDate": min(start, today()),
+            **FORMAT,
+        }
+        answer = self._call("POST", "api/v1/loans?command=calculateLoanSchedule", body)
+        return Schedule(
+            [
+                Instalment(
+                    number=period["period"],
+                    due_date=_date(period["dueDate"]),
+                    principal=Decimal(period["principalDue"]),
+                    interest=Decimal(period["interestDue"]),
+                    balance=Decimal(period["principalLoanBalanceOutstanding"]),
+                )
+                for period in answer["periods"]
+                if "period" in period  # The first line is the payout, not an instalment.
+            ]
+        )
+
+    # --- Changes from the outbox ---
+
+    def _payment_type(self) -> int:
+        for kind in self._get("paymenttypes"):
+            if kind["name"] == PAYMENT_TYPE:
+                return kind["id"]
+        raise MifosRefused(f'Mifos has no payment type "{PAYMENT_TYPE}".')
+
+    def apply(self, action: str, payload: dict, *, key: str) -> dict:
+        if action == PRODUCT_TERMS:
+            path = f"loanproducts/external-id/{LOAN_PRODUCT}"
+            if not self._find(path):
+                # setup_mifos will create it with the settings of that moment.
+                return {"skipped": "The loan product does not exist yet."}
+            return self._change("PUT", path, self._terms_body(ProductTerms(**payload)), key=key)
+        command = {ESCROW_DEPOSIT: "deposit", ESCROW_WITHDRAWAL: "withdrawal"}[action]
+        account = urllib.parse.quote(payload["account"], safe="")
+        body = {
+            "transactionDate": payload["date"],
+            "transactionAmount": payload["amount"],
+            "paymentTypeId": self._payment_type(),
+            "note": payload["reference"],
+            **FORMAT,
+        }
+        path = f"savingsaccounts/external-id/{account}/transactions?command={command}"
+        return self._change("POST", path, body, key=key)

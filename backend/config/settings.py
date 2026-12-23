@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "core",
     "registration",
     "accounts",
+    "integrations",
     "portal",
 ]
 
@@ -182,6 +183,17 @@ MEDIA_ROOT = BASE_DIR / "media"
 # Registration: fixed OTP and mock NID/TDS/face checks. Development only.
 REGISTRATION_USE_MOCKS = DEBUG
 TERMS_VERSION = "2026-12-draft"
+
+# Mifos (core banking). "mock" needs nothing running; "live" needs infra/docker-compose.mifos.yml.
+MIFOS_MODE = os.environ.get("MIFOS_MODE") or "mock"
+MIFOS_URL = os.environ.get("MIFOS_URL") or "https://localhost:8443/fineract-provider"
+MIFOS_TENANT = os.environ.get("MIFOS_TENANT") or "default"
+MIFOS_USER = os.environ.get("MIFOS_USER") or "mifos"
+MIFOS_PASSWORD = os.environ.get("MIFOS_PASSWORD") or "password"
+# The local certificate is self-signed.
+MIFOS_VERIFY_TLS = not DEBUG
+# Makes the mock fail on purpose: "no_reply" or "refused". Empty = it works.
+MIFOS_MOCK_FAILURE = os.environ.get("MIFOS_MOCK_FAILURE", "")
 
 
 # Email
