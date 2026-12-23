@@ -1,0 +1,92 @@
+# Onboarding (KYC registration)
+
+**Status:** Done
+**Last updated:** 2026-12-23
+**Used by:** New users (Borrower and Lender — before those roles are assigned)
+**Where:** Mobile app only. No web screens for users.
+
+## What it does
+
+A new user opens the app, enters their mobile number, and fills in personal and financial details step by step. At the end they submit for review by a staff member. This confirms who the user is before they can borrow or lend money.
+
+## How to use it
+
+1. Open the app and choose your language (English or Nepali). You can change it at any step.
+2. Enter your Nepali mobile number and tick the Terms and Conditions box, then tap Next.
+3. Enter the 6-digit code sent to your phone. (In this demo it is always `123456`.)
+4. Fill in your personal details: name, date of birth, gender, address.
+5. Take a photo of the front of your National ID card, or choose one from the gallery.
+6. Check the details read from the card and correct anything wrong.
+7. Take a selfie with the front camera. Follow the on-screen prompts (blink, turn your head).
+8. Enter your work and income information. Salaried workers also need their organisation, job title, and PAN.
+9. Take a photo of last year's TDS certificate and check the extracted figures, or tap Skip if you do not have one.
+10. Review all your steps, tick the box to confirm the information is correct, then tap Submit.
+11. Choose whether to turn on fingerprint unlock. You can skip this.
+12. The app shows "Under review". A staff member will check your application.
+
+After submitting, you will not be able to edit your details unless a staff member rejects the application. If rejected, you will see the reason, and you can correct and resubmit.
+
+## The rules
+
+- Mobile number must be a valid Nepali number starting with 97 or 98 (10 digits).
+- You must be at least 18 years old.
+- The OTP code expires after 5 minutes. You can request a new one after 60 seconds. Five wrong guesses lock the code — request a new one.
+- Photos must be JPEG or PNG and no larger than 5 MB.
+- PAN is exactly 9 digits.
+- Monthly income and other income cannot be negative. TDS cannot exceed gross income.
+- Steps must be completed in order. You can close the app and come back — your progress is saved.
+- Uploading a new NID photo requires you to confirm the data again and redo the face scan.
+
+## What happens behind the scenes
+
+When you enter your phone number, the system creates an OTP record and (in the demo) records the code without sending an SMS. When you verify the code, the system creates a user account and an application record tied to it. Each step you complete saves a record in the database (personal details, NID document, face check, income, TDS certificate). When you submit, the application status changes from `in_progress` to `submitted` and a staff member can then review it.
+
+## Real or mock
+
+| Part | Real or mock |
+| --- | --- |
+| SMS delivery | Mock — code is always `123456`; nothing is sent |
+| NID text reading (OCR) | Mock — echoes your personal details |
+| Face and liveness check | Mock — always passes |
+| TDS text reading (OCR) | Mock — calculates figures from your income step |
+| Data storage | Real — saved in the database |
+
+Mocks only work when the server is in debug mode (`DJANGO_DEBUG=1`).
+
+## When something goes wrong
+
+| What the person sees | Why | What to do |
+| --- | --- | --- |
+| "Enter a valid Nepali mobile number" | Number does not start with 97 or 98 or is not 10 digits | Check and re-enter |
+| "Wait a minute before requesting another code" | A code was just sent | Wait 60 seconds |
+| "Too many wrong attempts. Request a new code." | 5 wrong OTP guesses | Tap Resend |
+| "The code has expired. Request a new one." | More than 5 minutes passed | Tap Resend |
+| "You must be at least 18 years old." | Date of birth gives age under 18 | Cannot continue |
+| "The image must be 5 MB or smaller." | Photo file too large | Take a lower-resolution photo |
+| "We could not verify your face. Try again." | Liveness check failed | Follow on-screen prompts and retake the selfie |
+| "This service is not configured yet." | Mocks are off (debug mode off) | Only in production |
+
+## Try it with a demo person
+
+There are no demo people seeded yet (that is step 4). To try it manually:
+
+1. Run `uv run python manage.py runserver`.
+2. Run the app on the phone.
+3. Enter any valid Nepali number (e.g. `9812345678`) and tick the terms.
+4. Enter OTP `123456`.
+5. Fill in each step with any values (you must be 18+).
+6. Submit.
+7. Open the portal at `http://localhost:8000/portal/` as a staff user and approve or reject.
+
+## For developers
+
+- Code (backend): [backend/registration/](backend/registration/) — `models.py`, `services.py`, `providers.py`, `exceptions.py`, `api/`
+- Code (mobile): [mobile/lib/features/registration/](mobile/lib/features/registration/)
+- Tests (backend): [backend/registration/tests/](backend/registration/tests/) — 50 tests
+- Tests (mobile): [mobile/test/features/registration/](mobile/test/features/registration/) — 23 tests
+- Settings used: `REGISTRATION_USE_MOCKS` (follows `DEBUG`), `TERMS_VERSION`
+- Dev OTP: `123456`
+
+## Changes
+
+- 2026-12-23: Feature documented in step 0.

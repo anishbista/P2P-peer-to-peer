@@ -1,0 +1,206 @@
+# Current state
+
+> Written in build step 0 (2026-12-23). Describes what the code does today.
+
+## How to run the project
+
+**Requirements:** Python 3.12+, uv, Flutter, an Android phone connected by USB (or the emulator as a fallback).
+
+**Start the backend:**
+```
+cd backend
+uv run python manage.py migrate     # first time only
+uv run python manage.py runserver   # http://localhost:8000
+```
+
+Useful addresses once it is running:
+- API documentation: http://localhost:8000/api/docs/
+- Staff portal: http://localhost:8000/portal/
+- Django admin: http://localhost:8000/admin/
+- Health check: http://localhost:8000/api/health/
+
+Create a staff account with `uv run python manage.py createsuperuser`.
+
+**Start the mobile app on the phone:**
+```
+~/Android/Sdk/platform-tools/adb devices        # find the device id
+adb reverse tcp:8000 tcp:8000                   # so the phone can reach the laptop
+cd mobile && flutter run -d <id> --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+**Run the emulator** (fallback only, when no phone is listed):
+```
+~/Android/Sdk/emulator/emulator -avd p2p_test  # PIN 1111
+cd mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
+```
+
+## How to run the tests
+
+```
+# Backend (all 108 tests pass)
+cd backend && uv run pytest
+
+# Single file while iterating
+cd backend && uv run pytest registration/tests/test_services.py
+
+# Lint
+cd backend && uv run ruff check .
+
+# Mobile (all 31 tests pass)
+cd mobile && flutter test
+
+# Mobile lint
+cd mobile && flutter analyze
+```
+
+**Test results as of 2026-12-23:**
+- Backend: **108 passed, 0 failed** (3.2 s)
+- Mobile: **31 passed, 0 failed**
+- Lint: clean on both sides
+
+## Django apps
+
+| App | What it does | Tables |
+| --- | --- | --- |
+| `registration` | KYC onboarding: OTP, personal details, NID, face, income, TDS, submit, review | `OtpRequest`, `Application`, `PersonalDetail`, `NidDocument`, `FaceCheck`, `IncomeDetail`, `TdsCertificate` |
+| `accounts` | Password login for approved users; brute-force guard | `LoginGuard` |
+| `portal` | Staff web pages: list, approve, reject, add, edit, deactivate, delete users | (no extra tables; uses `registration` models) |
+| `core` | Health check, home page redirect, shared template tag `{% icon %}` | (no tables yet) |
+
+The `User` model is Django's built-in `auth.User`. Phone number is stored as `username` (format `+977XXXXXXXXXX`). Tokens are DRF `authtoken.Token`.
+
+## Database
+
+SQLite (`backend/db.sqlite3`) in development. **PostgreSQL is decided** but not yet wired up — step 1 switches it.
+
+## API paths
+
+All under `http://localhost:8000/`:
+
+| Path | Method | Auth | What it does |
+| --- | --- | --- | --- |
+| `api/health/` | GET | None | Health check |
+| `api/registration/otp/request/` | POST | None | Send OTP to a phone |
+| `api/registration/otp/verify/` | POST | None | Verify OTP, return token + application state |
+| `api/registration/` | GET | Token | Current step and saved data |
+| `api/registration/personal/` | PUT | Token | Save personal details |
+| `api/registration/nid/` | POST | Token | Upload NID front image |
+| `api/registration/nid/confirm/` | PUT | Token | Confirm extracted NID data |
+| `api/registration/face/` | POST | Token | Upload selfie |
+| `api/registration/income/` | PUT | Token | Save income details |
+| `api/registration/tds/` | POST | Token | Upload TDS certificate |
+| `api/registration/tds/confirm/` | PUT | Token | Confirm extracted TDS data |
+| `api/registration/tds/skip/` | POST | Token | Skip TDS step |
+| `api/registration/submit/` | POST | Token | Submit the application |
+| `api/registration/reopen/` | POST | Token | Reopen a rejected application |
+| `api/registration/biometric/` | PUT | Token | Save biometric preference |
+| `api/auth/login/` | POST | None | Password login, returns token |
+| `api/auth/password/` | POST | Token | Create or change password |
+| `api/auth/password/forgot/` | POST | None | Send OTP for password reset |
+| `api/auth/password/reset/` | POST | None | Reset password with OTP |
+| `api/schema/` | GET | None | OpenAPI schema (YAML) |
+| `api/docs/` | GET | None | Swagger UI |
+
+## Staff web pages
+
+All under `/portal/`. Every page is staff-only.
+
+| Path | What it shows |
+| --- | --- |
+| `portal/login/` | Login form |
+| `portal/` | List of all users with search and status filter |
+| `portal/users/add/` | Add a user (phone + personal details) |
+| `portal/users/<id>/` | User detail: all KYC sections and photos |
+| `portal/users/<id>/edit/<section>/` | Edit one section (personal, nid, income, tds, phone) |
+| `portal/users/<id>/photo/<kind>/` | Serve one KYC photo to staff (never cached) |
+| `portal/users/<id>/approve/` | Approve a submitted application |
+| `portal/users/<id>/reject/` | Reject with a reason |
+| `portal/users/<id>/active/` | Activate or deactivate |
+| `portal/users/<id>/delete/` | Delete user (confirms first) |
+
+**Web pages for borrowers or lenders:** none exist yet. The portal is staff-only. Any borrower/lender features will be mobile-only, as the design requires.
+
+## Mobile screens
+
+Feature: `registration`
+
+| Screen | File |
+| --- | --- |
+| Language picker | `registration/presentation/language_screen.dart` |
+| Sign-in (phone + OTP) | `registration/presentation/sign_in_screen.dart` |
+| Registration flow (step container) | `registration/presentation/registration_flow_screen.dart` |
+| Personal details step | `registration/presentation/steps/personal_step.dart` |
+| NID upload step | `registration/presentation/steps/nid_upload_step.dart` |
+| NID confirm step | `registration/presentation/steps/nid_confirm_step.dart` |
+| Face scan step | `registration/presentation/steps/face_step.dart` |
+| Income step | `registration/presentation/steps/income_step.dart` |
+| TDS step | `registration/presentation/steps/tds_step.dart` |
+| Review and submit step | `registration/presentation/steps/review_step.dart` |
+| Biometric step | `registration/presentation/steps/biometric_step.dart` |
+| Application status | `registration/presentation/status_screen.dart` |
+
+Feature: `account`
+
+| Screen | File |
+| --- | --- |
+| Login (password or fingerprint) | `account/presentation/login_screen.dart` |
+| Create / change password | `account/presentation/password_screen.dart` |
+| Account home | `account/presentation/account_home_screen.dart` |
+
+Feature: `health`
+
+| Screen | File |
+| --- | --- |
+| Home / health check (placeholder) | `health/presentation/home_screen.dart` |
+
+## What "approval" covers today
+
+Approval applies only to new **user registrations**. When a user submits their KYC application, a staff member opens it in the portal and chooses Approve or Reject.
+
+- Approved users can then create a password and log in with it.
+- Rejected users see the reason in the app and can reopen and resubmit.
+
+There are no borrow-request or lend-request approvals yet — those are planned for steps 6 and 7.
+
+**No request screens exist** that steps 6 or 7 would need to reuse.
+
+## Where the code differs from docs/ARCHITECTURE.md
+
+The first section of `ARCHITECTURE.md` lists the agreed differences. No new discrepancies were found during this survey.
+
+| Topic | Architecture.md says | This repo | Note |
+| --- | --- | --- | --- |
+| Sign-up / ID check | `accounts` app | `registration` app | Agreed difference, listed in architecture |
+| User approval | `accounts` | `registration/services.py`, pages in `portal` | Agreed |
+| Staff pages | `console` app | `portal` app | Agreed |
+| API prefix | `/api/v1/` | `/api/` | Agreed |
+| Error format | `code`, `message`, `field` | `code`, `detail` (no `field` yet, step 1 adds it) | Agreed |
+| Flutter network | Dio | `http` via `core/api/api_client.dart` | Agreed |
+| Database | PostgreSQL | SQLite (step 1 switches) | Agreed |
+| Mock location | `integrations` | `registration/providers.py` | Agreed; new services go in `integrations` |
+| App state | Riverpod | Riverpod (matches) | No discrepancy |
+
+The `core` app has no models yet. `ARCHITECTURE.md` lists `PlatformSetting`, `AuditLog`, and `DemoClock` for it — those are added in steps 1 and 4.
+
+## Mock services
+
+All mocks live in `registration/providers.py` and only work when `REGISTRATION_USE_MOCKS = True` (which follows `DEBUG`).
+
+| Service | Mock behaviour |
+| --- | --- |
+| SMS / OTP | Always sends code `123456`; nothing is actually sent |
+| NID OCR | Echoes the user's personal details with sample data |
+| Liveness check | Always passes |
+| TDS OCR | Derives plausible figures from the income step |
+
+## Environment variables
+
+Listed in `env.example`. Key ones:
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DJANGO_SECRET_KEY` | insecure dev default | Django secret |
+| `DJANGO_DEBUG` | `1` | Debug mode and mock services |
+| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,10.0.2.2` | Hosts Django serves |
+
+`REGISTRATION_USE_MOCKS` follows `DEBUG` automatically; there is no separate variable for it today.
