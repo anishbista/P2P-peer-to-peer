@@ -1,4 +1,4 @@
-"""Admin portal: manage registered users. See docs/SPEC.md, "Feature: Admin portal".
+"""Admin portal: manage registered users and staff. See docs/SPEC.md, "Feature: Admin portal".
 
 Approving and rejecting live in registration/services.py with the other status changes.
 """
@@ -9,6 +9,8 @@ from django.db.models import Count, Q
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
+from core.models import IdempotencyRecord
+from core.services import record, set_roles
 from registration import services as registration
 from registration.exceptions import RegistrationError
 from registration.models import (
@@ -78,20 +80,35 @@ def _free_phone(raw: str, *, except_user=None) -> str:
 
 
 @transaction.atomic
-def create_user(*, phone: str, **personal) -> Application:
+def create_user(*, actor, phone: str, **personal) -> Application:
     phone = _free_phone(phone)
     registration.check_personal(personal)
     user = get_user_model().objects.create_user(username=phone)  # no password until approved
     application = Application.objects.create(user=user)
     PersonalDetail.objects.create(application=application, **personal)
+    record(actor, "user.added", registration.audit_name(application))
     return application
 
 
 @transaction.atomic
-def change_phone(application: Application, *, phone: str):
+def change_phone(application: Application, *, actor, phone: str):
     user = application.user
-    user.username = _free_phone(phone, except_user=user)
+    new = _free_phone(phone, except_user=user)
+    if new == user.username:
+        return
+    user.username = new
     user.save(update_fields=["username"])
+    _record_edit(actor, application, ["phone"])
+
+
+def _record_edit(actor, application: Application, fields: list[str]):
+    """Only the names of the fields: personal details may not end up in the audit log."""
+    record(
+        actor,
+        "user.edited",
+        registration.audit_name(application),
+        note=f"Changed: {', '.join(fields)}",
+    )
 
 
 def can_edit(application: Application, section: str) -> bool:
@@ -99,25 +116,62 @@ def can_edit(application: Application, section: str) -> bool:
 
 
 @transaction.atomic
-def save_section(application: Application, section: str, **details):
+def save_section(application: Application, section: str, *, actor, **details):
     model, check = SECTIONS[section]
     if not can_edit(application, section):
         raise RegistrationError("photo_missing", "The user has not uploaded this photo yet.")
     check(details)
+    saved = model.objects.filter(application=application).first()
+    changed = [name for name, value in details.items() if getattr(saved, name, None) != value]
+    if saved is not None and not changed:
+        return
     model.objects.update_or_create(application=application, defaults=details)
+    _record_edit(actor, application, [f"{section}.{name}" for name in changed])
     Application.objects.filter(pk=application.pk).update(updated_at=timezone.now())
 
 
 @transaction.atomic
-def set_active(application: Application, *, active: bool):
+def set_active(application: Application, *, actor, active: bool):
     user = application.user
+    if user.is_active == active:
+        return
     user.is_active = active
     user.save(update_fields=["is_active"])
     if not active:
         Token.objects.filter(user=user).delete()
+    record(
+        actor,
+        "user.active",
+        registration.audit_name(application),
+        old=not active,
+        new=active,
+    )
 
 
 @transaction.atomic
-def delete_user(application: Application):
-    OtpRequest.objects.filter(phone=application.user.username).delete()
+def delete_user(application: Application, *, actor):
+    phone = application.user.username
+    OtpRequest.objects.filter(phone=phone).delete()
+    IdempotencyRecord.objects.filter(scope="public", body__phone=phone).delete()
+    record(actor, "user.deleted", registration.audit_name(application))
     application.user.delete()  # details, photos and token go with it
+
+
+# --- Staff accounts ---
+
+
+def list_staff():
+    return (
+        get_user_model()
+        .objects.filter(is_staff=True)
+        .prefetch_related("groups")
+        .order_by("username")
+    )
+
+
+@transaction.atomic
+def create_staff(*, actor, username: str, password: str, roles: list[str]):
+    user = get_user_model().objects.create_user(username=username, password=password, is_staff=True)
+    record(actor, "staff.added", f"Staff {username}")
+    set_roles(user, roles, actor=actor)
+    return user

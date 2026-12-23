@@ -51,21 +51,43 @@ INSTALLED_APPS = [
 ]
 
 REST_FRAMEWORK = {
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_SCHEMA_CLASS": "core.api.schema.ApiSchema",
+    "EXCEPTION_HANDLER": "core.api.errors.api_exception_handler",
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        # Token first: mobile clients get a 401 (not 403) when signed out
+        # No session login: a staff member signed in to the portal cannot use the API.
         "rest_framework.authentication.TokenAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
-        "rest_framework.permissions.IsAuthenticated",
+        "core.api.permissions.IsAppUser",
     ],
     # Money is DecimalField -> serialized as string (never float)
     "COERCE_DECIMAL_TO_STRING": True,
 }
 
+API_DESCRIPTION = """
+The mobile app's API. Demo only: no real people and no real money.
+
+**Signing in.** Send `Authorization: Token <token>`. The token comes from
+`POST /api/registration/otp/verify/` or `POST /api/auth/login/`. Staff accounts are refused
+with `staff_not_allowed`.
+
+**Errors.** Every error looks like `{"code": "...", "detail": "...", "field": null}`. Use `code`
+in programs, show `detail` to people. `field` names the input to correct, if there is one.
+
+**Safe repeats.** Where an `Idempotency-Key` header is listed, send a new random key with each new
+action. If no answer arrives, repeat the request with the **same** key: the work is done once and
+the first answer comes back.
+
+**Money** is a string with 2 decimals, never a number.
+"""
+
 SPECTACULAR_SETTINGS = {
-    "TITLE": "P2P API",
+    "TITLE": "P2P API (demo)",
+    "DESCRIPTION": API_DESCRIPTION,
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",
+        "core.api.schema.add_error_format",
+    ],
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
@@ -92,6 +114,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.platform",
             ],
         },
     },
@@ -105,8 +128,13 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+        "ENGINE": "django.db.backends.postgresql",
+        # The development values match infra/docker-compose.yml.
+        "NAME": os.environ.get("POSTGRES_DB") or "p2p",
+        "USER": os.environ.get("POSTGRES_USER") or "p2p",
+        "PASSWORD": os.environ.get("POSTGRES_PASSWORD") or "p2p-dev-only",
+        "HOST": os.environ.get("POSTGRES_HOST") or "127.0.0.1",
+        "PORT": os.environ.get("POSTGRES_PORT") or "5433",
     }
 }
 

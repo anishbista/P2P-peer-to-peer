@@ -1,13 +1,29 @@
 openapi: 3.0.3
 info:
-  title: P2P API
+  title: P2P API (demo)
   version: 0.1.0
+  description: |2
+
+    The mobile app's API. Demo only: no real people and no real money.
+
+    **Signing in.** Send `Authorization: Token <token>`. The token comes from
+    `POST /api/registration/otp/verify/` or `POST /api/auth/login/`. Staff accounts are refused
+    with `staff_not_allowed`.
+
+    **Errors.** Every error looks like `{"code": "...", "detail": "...", "field": null}`. Use `code`
+    in programs, show `detail` to people. `field` names the input to correct, if there is one.
+
+    **Safe repeats.** Where an `Idempotency-Key` header is listed, send a new random key with each new
+    action. If no answer arrives, repeat the request with the **same** key: the work is done once and
+    the first answer comes back.
+
+    **Money** is a string with 2 decimals, never a number.
 paths:
   /api/auth/login/:
     post:
       operationId: auth_login_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - auth
       requestBody:
@@ -31,11 +47,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/auth/password/:
     post:
       operationId: auth_password_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - auth
       requestBody:
@@ -52,7 +74,6 @@ paths:
         required: true
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -60,11 +81,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/auth/password/forgot/:
     post:
       operationId: auth_password_forgot_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
       tags:
       - auth
       requestBody:
@@ -88,11 +122,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/OtpSent'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/auth/password/reset/:
     post:
       operationId: auth_password_reset_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - auth
       requestBody:
@@ -116,6 +156,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/health/:
     get:
       operationId: health
@@ -123,7 +169,6 @@ paths:
       - health
       security:
       - tokenAuth: []
-      - cookieAuth: []
       - {}
       responses:
         '200':
@@ -132,16 +177,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Health'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/:
     get:
       operationId: registration_retrieve
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - registration
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -149,11 +199,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/biometric/:
     put:
       operationId: registration_biometric_update
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - registration
       requestBody:
@@ -170,7 +226,6 @@ paths:
         required: true
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -178,11 +233,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/face/:
     post:
       operationId: registration_face_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
       tags:
       - registration
       requestBody:
@@ -193,7 +261,6 @@ paths:
         required: true
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -201,11 +268,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/income/:
     put:
       operationId: registration_income_update
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - registration
       requestBody:
@@ -222,7 +295,6 @@ paths:
         required: true
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -230,11 +302,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/nid/:
     post:
       operationId: registration_nid_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
       tags:
       - registration
       requestBody:
@@ -245,7 +330,6 @@ paths:
         required: true
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -253,11 +337,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/nid/confirm/:
     put:
       operationId: registration_nid_confirm_update
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - registration
       requestBody:
@@ -274,7 +364,6 @@ paths:
         required: true
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -282,11 +371,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/otp/request/:
     post:
       operationId: registration_otp_request_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
       tags:
       - registration
       requestBody:
@@ -310,11 +412,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/OtpSent'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/otp/verify/:
     post:
       operationId: registration_otp_verify_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - registration
       requestBody:
@@ -338,11 +446,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/Session'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/personal/:
     put:
       operationId: registration_personal_update
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - registration
       requestBody:
@@ -359,7 +473,6 @@ paths:
         required: true
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -367,16 +480,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/reopen/:
     post:
       operationId: registration_reopen_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - registration
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -384,11 +502,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/submit/:
     post:
       operationId: registration_submit_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
       tags:
       - registration
       requestBody:
@@ -405,7 +536,6 @@ paths:
         required: true
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -413,11 +543,24 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/tds/:
     post:
       operationId: registration_tds_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
       tags:
       - registration
       requestBody:
@@ -428,7 +571,6 @@ paths:
         required: true
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -436,11 +578,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/tds/confirm/:
     put:
       operationId: registration_tds_confirm_update
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - registration
       requestBody:
@@ -457,7 +605,6 @@ paths:
         required: true
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -465,16 +612,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/registration/tds/skip/:
     post:
       operationId: registration_tds_skip_create
-      description: Validates input, calls one service, and turns domain errors into
-        {code, detail}.
+      description: Validates input and calls one service. core.api.errors turns domain
+        errors into JSON.
       tags:
       - registration
       security:
       - tokenAuth: []
-      - cookieAuth: []
       responses:
         '200':
           content:
@@ -482,6 +634,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/Application'
           description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/settings/:
+    get:
+      operationId: settings
+      description: 'The limits in force now. Public: the app shows the scenario before
+        sign-in.'
+      tags:
+      - settings
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
     Application:
@@ -636,9 +816,8 @@ components:
           - $ref: '#/components/schemas/BlankEnum'
         years_of_service:
           type: integer
-          maximum: 9223372036854775807
+          maximum: 32767
           minimum: 0
-          format: int64
           nullable: true
         monthly_income:
           type: string
@@ -847,6 +1026,73 @@ components:
           maxLength: 128
       required:
       - new_password
+    Settings:
+      type: object
+      description: Only what users need to know. How decisions are scored stays with
+        staff.
+      properties:
+        active_scenario:
+          type: string
+        scenario_label:
+          type: string
+        currency:
+          type: string
+        min_loan_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        borrower_cap_with_salary_or_business_account:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        borrower_cap_other:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        min_term_months:
+          type: integer
+        max_term_months:
+          type: integer
+        max_rate_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        platform_fee_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        lender_cap_per_borrower:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        lender_cap_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        min_pledge:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        listing_days:
+          type: integer
+        lend_request_days:
+          type: integer
+      required:
+      - active_scenario
+      - borrower_cap_other
+      - borrower_cap_with_salary_or_business_account
+      - currency
+      - lend_request_days
+      - lender_cap_per_borrower
+      - lender_cap_total
+      - listing_days
+      - max_rate_pct
+      - max_term_months
+      - min_loan_amount
+      - min_pledge
+      - min_term_months
+      - platform_fee_pct
+      - scenario_label
     SourceEnum:
       enum:
       - salary
@@ -916,11 +1162,24 @@ components:
           format: uri
       required:
       - image
+    Error:
+      type: object
+      required:
+      - code
+      - detail
+      - field
+      properties:
+        code:
+          type: string
+          description: Stable. The app translates it.
+        detail:
+          type: string
+          description: The same thing in plain English.
+        field:
+          type: string
+          nullable: true
+          description: The input to correct.
   securitySchemes:
-    cookieAuth:
-      type: apiKey
-      in: cookie
-      name: sessionid
     tokenAuth:
       type: apiKey
       in: header

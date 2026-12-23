@@ -1,26 +1,58 @@
 from datetime import date
 from decimal import Decimal
+from functools import wraps
 
 from django.contrib import messages
-from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth import get_user_model
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.views import LoginView as DjangoLoginView
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.http import FileResponse, Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import date_format
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET, require_POST
 
+from core import services as core
+from core.exceptions import DomainError
+from core.models import APP_ROLES, STAFF_ROLES
+from core.services import may_open
 from registration import services as registration
-from registration.exceptions import RegistrationError
 from registration.models import Application
 
 from . import services
-from .forms import SECTION_FORMS, LoginForm, PersonalForm, PhoneForm
-
-staff_only = user_passes_test(
-    lambda user: user.is_active and user.is_staff, login_url="portal:login"
+from .forms import (
+    SECTION_FORMS,
+    LoginForm,
+    PersonalForm,
+    PhoneForm,
+    RolesForm,
+    SettingsForm,
+    StaffForm,
 )
+
+
+def page_for(page: str):
+    """Only staff whose role may open `page`. Others: the login page, or "no access"."""
+    signed_in = user_passes_test(
+        lambda user: user.is_active and user.is_staff, login_url="portal:login"
+    )
+
+    def decorate(view):
+        @wraps(view)
+        def checked(request, *args, **kwargs):
+            if not may_open(request.user, page):
+                raise PermissionDenied
+            return view(request, *args, **kwargs)
+
+        return signed_in(checked)
+
+    return decorate
+
+
+user_page, settings_page = page_for("users"), page_for("settings")
+audit_page, staff_page = page_for("audit"), page_for("staff")
 
 SECTION_TITLES = {
     "personal": ("Personal details", "person"),
@@ -34,7 +66,16 @@ PHOTO_TITLES = {"nid": "National ID (front)", "face": "Selfie", "tds": "TDS cert
 class LoginView(DjangoLoginView):
     template_name = "portal/login.html"
     authentication_form = LoginForm
-    next_page = "portal:users"
+    next_page = "portal:home"
+
+
+@login_required(login_url="portal:login")
+def home(request):
+    """The first page this person may open."""
+    if not request.user.is_staff:
+        return redirect("portal:login")
+    menu = core.staff_menu(request.user)
+    return redirect(f"portal:{menu[0]}") if menu else render(request, "portal/no_pages.html")
 
 
 def _find(pk) -> Application:
@@ -48,14 +89,14 @@ def _attempt(request, action, success: str) -> bool:
     """Run one service call and tell the admin how it went."""
     try:
         action()
-    except RegistrationError as error:
+    except DomainError as error:
         messages.error(request, error.message)
         return False
     messages.success(request, success)
     return True
 
 
-@staff_only
+@user_page
 @require_GET
 def users(request):
     search = request.GET.get("q", "").strip()
@@ -88,7 +129,7 @@ def _rows(form_class, record):
         yield field.label.removesuffix(" (NPR)"), value
 
 
-@staff_only
+@user_page
 @require_GET
 def user_detail(request, pk):
     application = _find(pk)
@@ -110,11 +151,18 @@ def user_detail(request, pk):
         for kind, title in PHOTO_TITLES.items()
         if services.get_photo(application, kind)
     ]
-    context = {"application": application, "sections": sections, "photos": photos}
+    context = {
+        "application": application,
+        "sections": sections,
+        "photos": photos,
+        "roles": sorted(core.roles_of(application.user)),
+        "can_set_roles": application.status == Application.Status.APPROVED
+        and may_open(request.user, "staff"),
+    }
     return render(request, "portal/user_detail.html", context)
 
 
-@staff_only
+@user_page
 @require_GET
 @cache_control(private=True, no_store=True)
 def photo(request, pk, kind):
@@ -125,14 +173,16 @@ def photo(request, pk, kind):
     return FileResponse(file.open("rb"))
 
 
-@staff_only
+@user_page
 def user_create(request):
     phone_form = PhoneForm(request.POST or None)
     form = PersonalForm(request.POST or None)
     if request.method == "POST" and all([phone_form.is_valid(), form.is_valid()]):
         try:
-            application = services.create_user(**phone_form.cleaned_data, **form.cleaned_data)
-        except RegistrationError as error:
+            application = services.create_user(
+                actor=request.user, **phone_form.cleaned_data, **form.cleaned_data
+            )
+        except DomainError as error:
             phone_form.add_error(None, error.message)
         else:
             messages.success(
@@ -143,7 +193,7 @@ def user_create(request):
     return render(request, "portal/user_form.html", context)
 
 
-@staff_only
+@user_page
 def user_edit(request, pk, section):
     application = _find(pk)
     if section == "phone":
@@ -162,8 +212,8 @@ def user_edit(request, pk, section):
         raise Http404
     if request.method == "POST" and form.is_valid():
         try:
-            save(application, **form.cleaned_data)
-        except RegistrationError as error:
+            save(application, actor=request.user, **form.cleaned_data)
+        except DomainError as error:
             form.add_error(None, error.message)
         else:
             messages.success(request, f"{title} saved.")
@@ -177,7 +227,7 @@ def user_edit(request, pk, section):
     return render(request, "portal/user_form.html", context)
 
 
-@staff_only
+@user_page
 @require_POST
 def user_approve(request, pk):
     _find(pk)
@@ -189,7 +239,7 @@ def user_approve(request, pk):
     return redirect("portal:user", pk)
 
 
-@staff_only
+@user_page
 @require_POST
 def user_reject(request, pk):
     _find(pk)
@@ -202,20 +252,130 @@ def user_reject(request, pk):
     return redirect("portal:user", pk)
 
 
-@staff_only
+@user_page
 @require_POST
 def user_set_active(request, pk):
     active = request.POST.get("active") == "1"
-    services.set_active(_find(pk), active=active)
+    services.set_active(_find(pk), actor=request.user, active=active)
     messages.success(request, "User activated." if active else "User deactivated and signed out.")
     return redirect("portal:user", pk)
 
 
-@staff_only
+@user_page
 def user_delete(request, pk):
     application = _find(pk)
     if request.method == "POST":
-        services.delete_user(application)
+        services.delete_user(application, actor=request.user)
         messages.success(request, "User deleted.")
         return redirect("portal:users")
     return render(request, "portal/user_delete.html", {"application": application})
+
+
+@staff_page
+def user_roles(request, pk):
+    application = _find(pk)
+    if application.status != Application.Status.APPROVED:
+        raise Http404
+    return _edit_roles(
+        request,
+        application.user,
+        roles=APP_ROLES,
+        title="Borrower and lender roles",
+        done=redirect("portal:user", pk),
+        application=application,
+    )
+
+
+@staff_page
+@require_GET
+def staff(request):
+    people = [(person, sorted(core.roles_of(person))) for person in services.list_staff()]
+    return render(request, "portal/staff.html", {"people": people})
+
+
+@staff_page
+def staff_create(request):
+    form = StaffForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        services.create_staff(
+            actor=request.user,
+            username=form.cleaned_data["username"],
+            password=form.cleaned_data["password1"],
+            roles=form.cleaned_data["roles"],
+        )
+        messages.success(request, "Staff account added.")
+        return redirect("portal:staff")
+    context = {"title": "Add staff", "icon": "add", "forms": [form], "back": "portal:staff"}
+    return render(request, "portal/user_form.html", context)
+
+
+@staff_page
+def staff_roles(request, pk):
+    person = get_object_or_404(get_user_model(), pk=pk, is_staff=True)
+    return _edit_roles(
+        request,
+        person,
+        roles=STAFF_ROLES,
+        title=f"Roles of {person.username}",
+        done=redirect("portal:staff"),
+        back="portal:staff",
+    )
+
+
+def _edit_roles(request, user, *, roles, title, done, **context):
+    now = list(user.groups.values_list("name", flat=True))
+    form = RolesForm(request.POST or None, roles=roles, initial={"roles": now})
+    if request.method == "POST" and form.is_valid():
+        try:
+            core.set_roles(user, form.cleaned_data["roles"], actor=request.user)
+        except DomainError as error:
+            form.add_error(None, error.message)
+        else:
+            messages.success(request, "Roles saved.")
+            return done
+    context |= {"title": title, "icon": "manage_accounts", "forms": [form]}
+    return render(request, "portal/user_form.html", context)
+
+
+@settings_page
+def settings(request):
+    values = core.all_settings()
+    form = SettingsForm(request.POST or None, values=values)
+    if request.method == "POST" and form.is_valid():
+        try:
+            changed = core.update_settings(form.changes(), actor=request.user)
+        except DomainError as error:
+            form.show(error)
+        else:
+            messages.success(request, f"{changed} changed." if changed else "Nothing was changed.")
+            return redirect("portal:settings")
+    active = values[""][core.ACTIVE_SCENARIO]
+    scenarios = [(name, items["label"]) for name, items in values.items() if name]
+    context = {"form": form, "active": active, "scenarios": scenarios}
+    return render(request, "portal/settings.html", context)
+
+
+@settings_page
+@require_POST
+def scenario(request):
+    _attempt(
+        request,
+        lambda: core.switch_scenario(request.POST.get("scenario", ""), actor=request.user),
+        "Scenario saved. It applies to everyone now.",
+    )
+    return redirect("portal:settings")
+
+
+@audit_page
+@require_GET
+def audit(request):
+    search = request.GET.get("q", "").strip()
+    action = request.GET.get("action", "")
+    entries = core.list_audit(search=search, action=action)
+    context = {
+        "page": Paginator(entries, 50).get_page(request.GET.get("page")),
+        "search": search,
+        "action": action,
+        "actions": core.audit_actions(),
+    }
+    return render(request, "portal/audit.html", context)

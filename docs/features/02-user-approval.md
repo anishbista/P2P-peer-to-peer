@@ -2,7 +2,7 @@
 
 **Status:** Done
 **Last updated:** 2026-12-23
-**Used by:** Reviewer (staff)
+**Used by:** Reviewer and Admin (staff)
 **Where:** Staff web portal at `/portal/`
 
 ## What it does
@@ -15,15 +15,15 @@ After a user submits their KYC application, a staff member reviews it and either
 1. Sign in at `http://localhost:8000/portal/`.
 2. The user list opens. Use the status filter or search to find submitted applications.
 3. Click on a user's name to open their detail page.
-4. Check their personal details, NID, face photo, income, and TDS certificate (each section is shown; click "View photo" to see the images).
-5. Click Approve. A message confirms the action. The user can now create a password in the app.
+4. Check their personal details, NID, face photo, income, and TDS certificate (each section is shown; click a photo to see it full size).
+5. Click Approve. A message confirms the action. The user can now create a password in the app, and gets the Borrower and Lender roles.
 
 **To reject a user:**
 1. Open the user's detail page.
-2. Click Reject, enter a reason (required), and confirm.
+2. Click "Reject…", enter a reason (required), and click "Reject application".
 3. The reason is shown to the user in the app. They can correct their details and resubmit.
 
-**To add a user manually** (for users without a phone, or when the staff member creates the account):
+**To add a user manually** (when the staff member creates the account):
 1. Click "Add user" on the user list page.
 2. Enter the mobile number and personal details.
 3. The user signs into the app with an OTP and completes the remaining steps (photos, face scan, income, TDS, submit).
@@ -34,29 +34,29 @@ After a user submits their KYC application, a staff member reviews it and either
 
 **To delete a user:**
 1. Open the user's detail page.
-2. Click Delete. A confirmation page appears. Deleting removes the user, all their details, and all uploaded photos permanently.
+2. Click "Delete user". A confirmation page appears. Deleting removes the user, all their details, and all uploaded photos permanently.
 
 ## The rules
 
 - Only a `submitted` application can be approved or rejected.
 - Rejecting requires a reason. The user will see it.
-- Only staff accounts (marked `is_staff` in Django) can access the portal.
+- Only staff with the Reviewer or Admin role can open these pages. See [Roles and access](04-roles-and-access.md).
 - KYC photos are served only to signed-in staff and are never cached.
 - Editing personal, NID, income, or TDS data follows the same checks as the mobile app (age, PAN, amounts). NID and TDS data can be edited only after the user has uploaded the photo.
 - Mobile number edits: the new number must not belong to another user.
 - Deactivating signs the user out immediately (their session token is deleted).
-- Deleting removes everything: user, details, all photos. This cannot be undone. (Step 1 restricts deletion for users who have lending records.)
+- Deleting removes everything: user, details, all photos. This cannot be undone. (Step 6 will stop staff deleting users who have lending records.)
 
 ## What happens behind the scenes
 
-When a staff member approves an application, the system sets the application status to `approved` and records who reviewed it and when. When rejected, the status becomes `rejected` and the reason is stored. The user's app polls the registration API and shows the new status. No other systems are notified yet — Mifos integration is added in step 3.
+When a staff member approves an application, the system sets the application status to `approved` and records who reviewed it and when. When rejected, the status becomes `rejected` and the reason is stored. Each decision and each change to a user is written in the [audit log](06-audit-log.md). The user sees the new status when they open the app or tap "Check again". No other systems are notified yet — Mifos integration is added in step 3.
 
 ## Real or mock
 
 | Part | Real or mock |
 | --- | --- |
 | Review decision | Real |
-| Notification to user | Shown in the app via the registration API (real) |
+| Telling the user | They see it in the app when they look. No message is sent yet |
 | Mifos customer creation | Not yet built (step 3) |
 
 ## When something goes wrong
@@ -79,12 +79,13 @@ There are no demo people seeded yet (step 4). To try it manually:
 
 ## For developers
 
-- Code (backend): [backend/registration/services.py](backend/registration/services.py) — `approve()`, `reject()`, `reopen()`
-- Code (backend): [backend/portal/](backend/portal/) — views, forms, services, templates
-- Tests (backend): [backend/registration/tests/test_review.py](backend/registration/tests/test_review.py) — 3 tests
-- Tests (backend): [backend/portal/tests/](backend/portal/tests/) — 29 tests covering views and Django admin
+- Code (backend): [backend/registration/services.py](../../backend/registration/services.py) — `approve()`, `reject()`, `reopen()`
+- Code (backend): [backend/portal/](../../backend/portal/) — views, forms, services, templates
+- Tests (backend): [backend/registration/tests/test_review.py](../../backend/registration/tests/test_review.py)
+- Tests (backend): [backend/portal/tests/](../../backend/portal/tests/)
 - Settings used: none specific to approval
 
 ## Changes
 
+- 2026-12-23 (step 1): Approval gives both app roles, needs the Reviewer or Admin role, and is logged. Corrected mistakes on this page.
 - 2026-12-23: Feature documented in step 0.

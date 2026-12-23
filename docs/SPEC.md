@@ -11,7 +11,7 @@ A peer-to-peer lending prototype for Nepal, modelled on Indian P2P lending platf
 | Role | Can do |
 |------|--------|
 | User | Register and complete KYC in the mobile app; once approved, log in with a password or fingerprint |
-| Admin (Django staff account) | Use the web portal: add, view, edit and delete users; approve or reject applications |
+| Staff (Reviewer, Finance, Admin, Auditor) | Use the web portal. A Reviewer handles users and applications. See `features/04-roles-and-access.md` |
 
 ## Core entities
 _e.g. User, Wallet, Offer, Transaction. List key fields and relationships._
@@ -102,11 +102,12 @@ _For each entity with a status: states, allowed transitions, who triggers each, 
 
 ### Feature: Admin portal
 - **Goal:** staff manage users and decide on KYC applications.
-- **Who:** Django staff accounts (`manage.py createsuperuser`). Web only, English only. Staff accounts are never listed as users.
+- **Who:** Django staff accounts with a role: see `features/04-roles-and-access.md`. The first one is made with `manage.py createsuperuser`. Web only, English only. Staff accounts are never listed as users.
 - **Web pages** (under `/portal/`): login; user list with counts, search (name, number, NID) and status filter; user detail with photos; add user; edit one section; delete with confirmation.
 - **Rules / validation:**
   - Only `submitted` applications can be approved or rejected. Rejecting needs a reason, which the user sees.
   - Adding a user needs a mobile number and personal details. The user supplies photos, face scan and the rest in the app.
   - Edits follow the same checks as the app (age, PAN, amounts). NID and TDS data can be edited only after the user uploads the photo.
   - Deactivating a user signs them out and blocks every login until reactivated. Deleting removes the user, all details and all photos for good.
-  - KYC photos are shown only to signed-in staff, through a view that is never cached.
+  - KYC photos are shown only to signed-in Reviewers and Admins, through a view that is never cached.
+  - Every change is written in the audit log: see `features/06-audit-log.md`.

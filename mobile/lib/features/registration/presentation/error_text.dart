@@ -31,6 +31,7 @@ String errorText(AppLocalizations l10n, Object error) {
     'password_weak' => l10n.errorPasswordWeak,
     'password_wrong' => l10n.errorPasswordWrong,
     'not_approved' => l10n.errorNotApproved,
+    'staff_not_allowed' => l10n.errorStaff,
     'provider_unavailable' => l10n.errorUnavailable,
     _ => error.statusCode == 400 ? l10n.errorInput : l10n.errorGeneric,
   };

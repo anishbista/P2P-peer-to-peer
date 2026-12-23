@@ -1249,6 +1249,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not load your account'**
   String get errorTitle;
+
+  /// No description provided for @errorStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff accounts cannot use the app. Use the web portal.'**
+  String get errorStaff;
+
+  /// No description provided for @demoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo'**
+  String get demoLabel;
+
+  /// No description provided for @scenarioCapLifted.
+  ///
+  /// In en, this message translates to:
+  /// **'Scenario: cap lifted (not legal today)'**
+  String get scenarioCapLifted;
 }
 
 class _AppLocalizationsDelegate

@@ -1,12 +1,8 @@
-class RegistrationError(Exception):
-    """Domain error. `code` is stable: the mobile app translates it."""
+from core.exceptions import DomainError
 
-    status_code = 400
 
-    def __init__(self, code: str, message: str):
-        super().__init__(message)
-        self.code = code
-        self.message = message
+class RegistrationError(DomainError):
+    pass
 
 
 class TooManyRequests(RegistrationError):

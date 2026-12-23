@@ -9,8 +9,10 @@ A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. S
 | [Onboarding (KYC)](features/01-onboarding.md) | Done | New users | Mobile app |
 | [User approval](features/02-user-approval.md) | Done | Reviewer (staff) | Web portal |
 | [Account login](features/03-account-login.md) | Done | Approved users | Mobile app |
-| Roles and platform settings | Planned (step 1) | Admin, all | Web portal, API |
-| Audit log | Planned (step 1) | Auditor (staff) | Web portal |
+| [Roles and access](features/04-roles-and-access.md) | Done | Admin (staff) | Web portal |
+| [Platform settings, scenario and Demo label](features/05-platform-settings.md) | Done | Admin (staff) | Web portal |
+| [Audit log](features/06-audit-log.md) | Done | Auditor, Admin (staff) | Web portal |
+| [API basics](features/07-api-basics.md) | Done | Developers | `/api/docs/` |
 | Mifos connection | Planned (step 2) | Finance (staff) | Web portal |
 | Mifos customer creation | Planned (step 3) | Auto (on approval) | — |
 | Mock services and demo clock | Planned (step 4) | Admin (demo) | Web portal |

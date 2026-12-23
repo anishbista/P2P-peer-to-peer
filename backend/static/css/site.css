@@ -129,3 +129,8 @@ aside dl > div:first-child { border-top: 0; padding-top: 0; }
 details > summary { list-style: none; }
 details > summary::-webkit-details-marker { display: none; }
 details[open] > summary { margin-bottom: var(--s4); }
+
+/* Check boxes in forms, the settings page and the audit log */
+.field input[type="checkbox"], .field input[type="radio"] { width: 20px; min-height: 20px; accent-color: var(--primary); }
+.field div[id] > div > label { display: flex; align-items: center; gap: var(--s3); min-height: 44px; font-size: 16px; color: var(--text); }
+.search select { width: auto; }

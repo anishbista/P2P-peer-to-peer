@@ -1,0 +1,68 @@
+# Roles and access
+
+**Status:** Done
+**Last updated:** 2026-12-23
+**Used by:** Admin (gives roles); everyone (has them)
+**Where:** Staff web portal, "Staff" in the menu, and "Change roles" on a user's page
+
+## What it does
+
+A role says what a person may do. Borrowers and lenders use only the mobile app. Staff use only the web portal. Neither can sign in on the other side.
+
+## How to use it
+
+**Add a staff member**
+1. Sign in to the portal as an Admin and open "Staff".
+2. Click "Add staff". Enter a username, a password, and tick the roles.
+
+**Change a staff member's roles:** open "Staff" and click "Change roles" beside the name.
+
+**Change a borrower's or lender's roles:** open the user's page and click "Change roles". This button appears after the user is approved.
+
+## The rules
+
+| Role | What they can open today |
+| --- | --- |
+| Borrower, Lender | The mobile app. An approved user gets both |
+| Reviewer | Users: check, approve, reject, edit, delete |
+| Auditor | The audit log, to read only |
+| Admin | Everything: users, settings, audit log, staff |
+| Finance | Nothing yet. The money pages come in later steps |
+
+- Staff without a role can sign in, but see no pages.
+- Staff cannot get Borrower or Lender. App users cannot get a staff role.
+- Nobody can change their own roles.
+- An account made with `createsuperuser` always counts as Admin. Only these accounts see "All records" (Django admin).
+
+## What happens behind the scenes
+
+Each role is a group in Django. Every page checks the role again when it opens, so knowing the address is not enough. The mobile API refuses staff accounts, even if a staff login name is a phone number. Every role change is written in the audit log. Borrower and Lender are saved, but nothing in the app uses them until borrow and lend requests exist (step 6).
+
+## Real or mock
+
+| Part | Real or mock |
+| --- | --- |
+| Roles and checks | Real |
+
+## When something goes wrong
+
+| What the person sees | Why | What to do |
+| --- | --- | --- |
+| "No access" | Your role cannot open this page | Ask an Admin |
+| "There are no pages for your role yet." | You have no role, or only Finance | Ask an Admin |
+| "You cannot change your own roles." | Safety rule | Ask another Admin |
+| "Please enter the correct username and password for a staff account." | Wrong password, or an app user tried the portal | App users use the mobile app |
+
+## Try it with a demo person
+
+Demo people arrive in step 4. Until then: add a staff member with the Auditor role, sign in as them, and see that only "Audit log" is in the menu.
+
+## For developers
+
+- Code: `backend/core/services.py` (roles, `PAGE_ROLES`), `backend/portal/views.py` (`page_for`), `backend/core/api/permissions.py`
+- Tests: `backend/core/tests/test_roles.py`, `backend/core/tests/test_api_basics.py`
+- Settings used: none
+
+## Changes
+
+- 2026-12-23: Built in step 1.

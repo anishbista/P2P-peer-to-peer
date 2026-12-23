@@ -10,14 +10,20 @@
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
 <body>
+  <p class="demo-strip">Demo{% if scenario_notice %} · {{ scenario_notice }}{% endif %}</p>
   {% block body %}
   <header class="field-top">
     <div class="band"></div>
     <div class="width row spread topbar">
-      <a class="brand" href="{% url 'portal:users' %}"><img src="{% static 'img/mark.svg' %}" alt=""> P2P</a>
+      <a class="brand" href="{% url 'portal:home' %}"><img src="{% static 'img/mark.svg' %}" alt=""> P2P</a>
       <nav class="row menu" aria-label="Main">
-        <a href="{% url 'portal:users' %}" aria-current="true">{% icon "group" %} Users</a>
-        <a href="{% url 'admin:index' %}">{% icon "database" %} All records</a>
+        {% with here=request.resolver_match.url_name open=menu %}
+        {% if "users" in open %}<a href="{% url 'portal:users' %}"{% if here|slice:":4" == "user" %} aria-current="true"{% endif %}>{% icon "group" %} Users</a>{% endif %}
+        {% if "settings" in open %}<a href="{% url 'portal:settings' %}"{% if here == "settings" %} aria-current="true"{% endif %}>{% icon "tune" %} Settings</a>{% endif %}
+        {% if "audit" in open %}<a href="{% url 'portal:audit' %}"{% if here == "audit" %} aria-current="true"{% endif %}>{% icon "history" %} Audit log</a>{% endif %}
+        {% if "staff" in open %}<a href="{% url 'portal:staff' %}"{% if here|slice:":5" == "staff" %} aria-current="true"{% endif %}>{% icon "manage_accounts" %} Staff</a>{% endif %}
+        {% endwith %}
+        {% if user.is_superuser %}<a href="{% url 'admin:index' %}">{% icon "database" %} All records</a>{% endif %}
         <form method="post" action="{% url 'portal:logout' %}">{% csrf_token %}<button>{% icon "logout" %} Log out</button></form>
       </nav>
     </div>

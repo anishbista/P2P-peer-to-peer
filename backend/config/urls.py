@@ -2,6 +2,9 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+handler404 = "core.api.errors.not_found"
+handler500 = "core.api.errors.server_error"
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     # API (consumed by Flutter)

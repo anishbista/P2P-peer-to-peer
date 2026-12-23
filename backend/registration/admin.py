@@ -3,6 +3,8 @@ from django.contrib import admin
 from django.urls import reverse
 from django.utils.html import format_html
 
+from core.admin import AuditedAdmin
+
 from . import services
 from .exceptions import RegistrationError
 from .models import (
@@ -39,7 +41,7 @@ def checked_form(check, required=()):
 
 
 @admin.register(Application)
-class ApplicationAdmin(admin.ModelAdmin):
+class ApplicationAdmin(AuditedAdmin):
     list_display = ["user", "status", "submitted_at", "reviewed_by", "created_at"]
     list_filter = ["status"]
     list_select_related = ["user", "reviewed_by"]
@@ -57,6 +59,9 @@ class ApplicationAdmin(admin.ModelAdmin):
         "updated_at",
     ]
 
+    def audit_target(self, application):
+        return services.audit_name(application)
+
     @admin.display(description="Approve or reject")
     def portal_page(self, application):
         if application.pk is None:
@@ -66,12 +71,15 @@ class ApplicationAdmin(admin.ModelAdmin):
         )
 
 
-class DetailAdmin(admin.ModelAdmin):
+class DetailAdmin(AuditedAdmin):
     """Shared by the records that belong to one application."""
 
     list_select_related = ["application__user"]
     search_fields = ["application__user__username"]
     autocomplete_fields = ["application"]
+
+    def audit_target(self, record):
+        return services.audit_name(record.application)
 
 
 class PhotoAdmin(DetailAdmin):
@@ -129,7 +137,7 @@ class TdsCertificateAdmin(PhotoAdmin):
 
 
 @admin.register(OtpRequest)
-class OtpRequestAdmin(admin.ModelAdmin):
+class OtpRequestAdmin(AuditedAdmin):
     """A log: codes are created by the app. The hash of the code is not shown."""
 
     list_display = ["phone", "created_at", "expires_at", "attempts", "consumed_at"]

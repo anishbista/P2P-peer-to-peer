@@ -71,6 +71,7 @@ White thread at 8% opacity, copper at 40%. The pattern fades in from the left so
 Applications use the same colours: in progress = muted, submitted (Waiting for review) = warning, approved = success, rejected = danger.
 
 ## Components
+- **Demo strip:** the first thing on every page and screen, above the field header. One centred line on night: a small copper diamond, then "Demo" (डेमो) in copper, caption size, weight 600. While the "cap lifted" scenario is on, " · Scenario: cap lifted (not legal today)" follows. It takes its own space and never covers anything. Web: `.demo-strip` in `base.html` and `admin/base_site.html`. Mobile: `DemoStrip` around the whole app in `main.dart`.
 - **Field header:** woven night field. Holds the brand mark or Back, the language switch (mobile) or navigation (web), then the page title in white and a short help text.
 - **Sheet:** background colour, 28 top radius, rises over the field. Holds all content.
 - **Step progress:** ten diamonds on a thread. Done = filled copper, current = larger with a white centre, later = outline. Always with "Step x of 10" in words.

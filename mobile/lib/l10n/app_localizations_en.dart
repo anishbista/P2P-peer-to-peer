@@ -618,4 +618,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorTitle => 'We could not load your account';
+
+  @override
+  String get errorStaff =>
+      'Staff accounts cannot use the app. Use the web portal.';
+
+  @override
+  String get demoLabel => 'Demo';
+
+  @override
+  String get scenarioCapLifted => 'Scenario: cap lifted (not legal today)';
 }

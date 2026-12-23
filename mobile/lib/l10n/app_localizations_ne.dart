@@ -619,4 +619,15 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get errorTitle => 'तपाईंको खाता खोल्न सकिएन';
+
+  @override
+  String get errorStaff =>
+      'कर्मचारी खाताले एप चलाउन मिल्दैन। वेब पोर्टल प्रयोग गर्नुहोस्।';
+
+  @override
+  String get demoLabel => 'डेमो';
+
+  @override
+  String get scenarioCapLifted =>
+      'परिदृश्य: ब्याज सीमा हटाइएको (अहिले कानुनी छैन)';
 }

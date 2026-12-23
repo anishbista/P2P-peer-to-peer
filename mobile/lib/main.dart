@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/localization/locale_controller.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/demo_strip.dart';
 import 'features/registration/presentation/registration_gate.dart';
 import 'l10n/app_localizations.dart';
 
@@ -38,6 +39,7 @@ class P2PApp extends ConsumerWidget {
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (_, child) => DemoStrip(child: child!),
       home: const RegistrationGate(),
     );
   }

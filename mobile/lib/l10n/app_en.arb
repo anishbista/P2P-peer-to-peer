@@ -243,5 +243,8 @@
   "timelineSent": "Details sent",
   "timelineReview": "Our team checks your details",
   "timelineOpen": "Create a password and log in",
-  "errorTitle": "We could not load your account"
+  "errorTitle": "We could not load your account",
+  "errorStaff": "Staff accounts cannot use the app. Use the web portal.",
+  "demoLabel": "Demo",
+  "scenarioCapLifted": "Scenario: cap lifted (not legal today)"
 }

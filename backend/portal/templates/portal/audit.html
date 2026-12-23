@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Audit log · P2P{% endblock %}
+{% block heading %}
+<h1>Audit log</h1>
+<p class="help">Who changed what, and when. Nobody can change or delete a line.</p>
+{% endblock %}
+{% block content %}
+<form class="search" role="search">
+  <input type="search" name="q" value="{{ search }}" aria-label="Search the audit log" placeholder="Person or item, for example User 12">
+  <select name="action" aria-label="Kind of change"><option value="">All changes</option>{% for name in actions %}<option{% if name == action %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+  <button class="btn btn-secondary">{% icon "search" %} Search</button>
+</form>
+{% if page.object_list %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>When</th><th>Who</th><th>What</th><th>Old value</th><th>New value</th><th>Note</th></tr></thead>
+    <tbody>
+      {% for entry in page %}
+      <tr>
+        <td>{{ entry.at|date:"j M Y, H:i:s" }}</td>
+        <td>{{ entry.actor }}</td>
+        <td>{{ entry.action }}<br><span class="muted">{{ entry.target }}</span></td>
+        <td>{% audit_value entry.old_value %}</td>
+        <td>{% audit_value entry.new_value %}</td>
+        <td>{{ entry.note }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty"><span class="icon-badge">{% icon "history" %}</span><p>Nothing found.</p></div>
+{% endif %}
+{% if page.has_other_pages %}
+<nav class="row spread" aria-label="Pages">
+  <span>{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;action={{ action|urlencode }}&amp;q={{ search|urlencode }}">Newer</a>{% endif %}</span>
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  <span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;action={{ action|urlencode }}&amp;q={{ search|urlencode }}">Older</a>{% endif %}</span>
+</nav>
+{% endif %}
+{% endblock %}

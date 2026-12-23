@@ -12,6 +12,10 @@ from django.db.models import F
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
+from core.exceptions import NotAllowed
+from core.models import APP_ROLES, is_app_user
+from core.services import record, set_roles
+
 from . import providers
 from .exceptions import RegistrationError, StepNotAllowed, TooManyRequests
 from .models import (
@@ -39,7 +43,7 @@ def normalize_phone(raw: str) -> str:
     phone = re.sub(r"[\s-]", "", raw)
     phone = re.sub(r"^(\+?977)(?=\d{10}$)", "", phone)
     if not re.fullmatch(r"9[78][0-9]{8}", phone):
-        raise RegistrationError("invalid_phone", "Enter a valid Nepali mobile number.")
+        raise RegistrationError("invalid_phone", "Enter a valid Nepali mobile number.", "phone")
     return f"+977{phone}"
 
 
@@ -99,6 +103,7 @@ def verify_otp(*, phone: str, code: str) -> tuple[Token, Application]:
         if created:
             user.set_unusable_password()
             user.save(update_fields=["password"])
+        refuse_staff(user)
         if not user.is_active:
             raise RegistrationError("account_disabled", "This account is disabled.")
         application, _ = Application.objects.get_or_create(
@@ -111,6 +116,19 @@ def verify_otp(*, phone: str, code: str) -> tuple[Token, Application]:
             application.save(update_fields=["terms_version", "terms_accepted_at", "updated_at"])
         token, _ = Token.objects.get_or_create(user=user)
     return token, application
+
+
+def refuse_staff(user):
+    """Staff work in the web portal only, even if a staff login name is a phone number."""
+    if not is_app_user(user):
+        raise NotAllowed(
+            "staff_not_allowed", "Staff accounts work in the web portal, not in the app."
+        )
+
+
+def audit_name(application: Application) -> str:
+    """How the audit log names a user. No phone number or name: the log cannot be cleaned."""
+    return f"User {application.user_id}"
 
 
 # --- Progress ---
@@ -169,12 +187,12 @@ def _check_adult(date_of_birth: date):
     had_birthday = (today.month, today.day) >= (date_of_birth.month, date_of_birth.day)
     age = today.year - date_of_birth.year - (0 if had_birthday else 1)
     if age < MINIMUM_AGE:
-        raise RegistrationError("under_age", "You must be at least 18 years old.")
+        raise RegistrationError("under_age", "You must be at least 18 years old.", "date_of_birth")
 
 
 def _check_pan(pan: str):
     if not re.fullmatch(r"[0-9]{9}", pan):
-        raise RegistrationError("invalid_pan", "PAN must be 9 digits.")
+        raise RegistrationError("invalid_pan", "PAN must be 9 digits.", "pan")
 
 
 def _check_not_negative(*amounts: Decimal | None):
@@ -315,6 +333,7 @@ def submit(user, *, declaration_accepted: bool) -> Application:
     application.status = Application.Status.SUBMITTED
     application.submitted_at = timezone.now()
     application.save(update_fields=["status", "submitted_at", "updated_at"])
+    _log_status(user, application, old=Application.Status.IN_PROGRESS)
     return get_application(user)
 
 
@@ -336,6 +355,17 @@ def _lock_with_status(application_id: int, status: str) -> Application:
     return application
 
 
+def _log_status(actor, application: Application, *, old: str, note: str = ""):
+    record(
+        actor,
+        "application.status",
+        audit_name(application),
+        old=str(old),
+        new=str(application.status),
+        note=note,
+    )
+
+
 def _decide(application_id: int, *, reviewer, status: str, reason: str = "") -> Application:
     application = _lock_with_status(application_id, Application.Status.SUBMITTED)
     application.status = status
@@ -343,12 +373,16 @@ def _decide(application_id: int, *, reviewer, status: str, reason: str = "") -> 
     application.reviewed_by = reviewer
     application.reviewed_at = timezone.now()
     application.save()
+    _log_status(reviewer, application, old=Application.Status.SUBMITTED, note=reason)
     return application
 
 
 @transaction.atomic
 def approve(application_id: int, *, reviewer) -> Application:
-    return _decide(application_id, reviewer=reviewer, status=Application.Status.APPROVED)
+    """An approved user may both borrow and lend. An Admin can take either role away."""
+    application = _decide(application_id, reviewer=reviewer, status=Application.Status.APPROVED)
+    set_roles(application.user, APP_ROLES, actor=reviewer)
+    return application
 
 
 @transaction.atomic
@@ -368,4 +402,5 @@ def reopen(user) -> Application:
     application.status = Application.Status.IN_PROGRESS
     application.submitted_at = None
     application.save(update_fields=["status", "submitted_at", "updated_at"])
+    _log_status(user, application, old=Application.Status.REJECTED)
     return get_application(user)

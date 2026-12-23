@@ -6,12 +6,14 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import reverse
 
+from core.models import AuditLog, IdempotencyRecord, PlatformSetting
 from registration import services as registration
 from registration.models import Application, NidDocument, OtpRequest
 from registration.tests.conftest import TDS, advance, checked_image
 
 # Every app in this folder, so a new app's models are covered without editing this test.
 LOCAL_APPS = [app for app in apps.get_app_configs() if Path(app.path).parent == settings.BASE_DIR]
+READ_ONLY = [AuditLog, IdempotencyRecord, PlatformSetting]
 MODELS = [model for app in LOCAL_APPS for model in app.get_models()]
 
 
@@ -36,11 +38,22 @@ def test_every_model_is_registered():
 @pytest.mark.parametrize("model", MODELS, ids=lambda model: model.__name__)
 def test_pages_open(admin_client, full_user, model):
     assert admin_client.get(url(model, "changelist"), {"q": "98"}).status_code == 200
-    assert admin_client.get(url(model, "add")).status_code == (403 if model is OtpRequest else 200)
+    assert admin_client.get(url(model, "add")).status_code == (
+        403 if model in [OtpRequest, *READ_ONLY] else 200
+    )
     if record := model.objects.first():
         page = admin_client.get(url(model, "change", record.pk))
         assert page.status_code == 200
         assert b"code_hash" not in page.content
+
+
+@pytest.mark.parametrize("model", READ_ONLY, ids=lambda model: model.__name__)
+def test_read_only_records(admin_client, full_user, model):
+    if model is IdempotencyRecord:
+        model.objects.create(scope="public", key="k" * 16)
+    record = model.objects.first()
+    assert admin_client.post(url(model, "change", record.pk), {"note": "x"}).status_code == 403
+    assert admin_client.post(url(model, "delete", record.pk), {"post": "yes"}).status_code == 403
 
 
 def test_status_cannot_be_changed_here(admin_client, full_user):

@@ -1,0 +1,21 @@
+# PostgreSQL for Django. Start: docker compose -f infra/docker-compose.yml up -d --wait
+name: p2p
+services:
+  db:
+    image: postgres:18.0
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-p2p}
+      POSTGRES_USER: ${POSTGRES_USER:-p2p}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-p2p-dev-only}
+    ports:
+      # 5433, because many computers already run their own PostgreSQL on 5432.
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  db:

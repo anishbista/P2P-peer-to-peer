@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:p2p_mobile/core/device/biometric_auth.dart';
 import 'package:p2p_mobile/core/device/photo_picker.dart';
 import 'package:p2p_mobile/core/localization/locale_controller.dart';
+import 'package:p2p_mobile/core/platform/platform_settings.dart';
 import 'package:p2p_mobile/core/storage/session_store.dart';
 import 'package:p2p_mobile/features/registration/data/registration_repository.dart';
 import 'package:p2p_mobile/features/registration/domain/registration.dart';
@@ -24,6 +25,7 @@ Future<void> pumpApp(
   FakeBiometricAuth? biometrics,
   Size size = const Size(800, 2400),
   double textScale = 1,
+  String scenario = 'LEGAL_CAP',
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -37,6 +39,9 @@ Future<void> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         registrationRepositoryProvider.overrideWithValue(repository),
+        platformSettingsProvider.overrideWith(
+          (ref) async => PlatformSettings(activeScenario: scenario),
+        ),
         sessionStoreProvider.overrideWithValue(
           session ??
               FakeSessionStore(token: repository.current == null ? null : 't'),

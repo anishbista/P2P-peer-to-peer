@@ -26,3 +26,7 @@
   --font-heading: Martel, Georgia, serif;
   --font-body: Mukta, system-ui, sans-serif;
 }
+
+/* Demo strip: the first line of every page, also in Django admin */
+.demo-strip { display: flex; align-items: center; justify-content: center; gap: var(--s2); margin: 0; padding: var(--s1) var(--s4); background: var(--night); color: var(--copper); font: 600 14px/1.5 var(--font-body); text-align: center; }
+.demo-strip::before { content: ""; flex: none; width: 6px; height: 6px; rotate: 45deg; background: var(--copper); }

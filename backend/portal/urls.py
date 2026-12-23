@@ -7,6 +7,7 @@ app_name = "portal"
 
 urlpatterns = [
     path("", views.users, name="users"),
+    path("home/", views.home, name="home"),
     path("login/", views.LoginView.as_view(), name="login"),
     path("logout/", LogoutView.as_view(next_page="portal:login"), name="logout"),
     path("users/add/", views.user_create, name="user-create"),
@@ -17,4 +18,11 @@ urlpatterns = [
     path("users/<int:pk>/reject/", views.user_reject, name="user-reject"),
     path("users/<int:pk>/active/", views.user_set_active, name="user-active"),
     path("users/<int:pk>/delete/", views.user_delete, name="user-delete"),
+    path("users/<int:pk>/roles/", views.user_roles, name="user-roles"),
+    path("staff/", views.staff, name="staff"),
+    path("staff/add/", views.staff_create, name="staff-create"),
+    path("staff/<int:pk>/roles/", views.staff_roles, name="staff-roles"),
+    path("settings/", views.settings, name="settings"),
+    path("settings/scenario/", views.scenario, name="scenario"),
+    path("audit/", views.audit, name="audit"),
 ]

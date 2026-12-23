@@ -17,7 +17,7 @@ class RegistrationRepository {
       _api.postJson('$_base/otp/request/', {
         'phone': phone,
         'terms_accepted': termsAccepted,
-      });
+      }, true);
 
   Future<Session> verifyOtp(String phone, String code) => _parseSession(
     _api.postJson('$_base/otp/verify/', {'phone': phone, 'code': code}),
@@ -53,7 +53,7 @@ class RegistrationRepository {
   Future<Registration> submit({required bool declarationAccepted}) => _parse(
     _api.postJson('$_base/submit/', {
       'declaration_accepted': declarationAccepted,
-    }),
+    }, true),
   );
 
   Future<Registration> setBiometric({required bool enabled}) =>
@@ -74,7 +74,7 @@ class RegistrationRepository {
       );
 
   Future<void> forgotPassword(String phone) =>
-      _api.postJson('$_auth/password/forgot/', {'phone': phone});
+      _api.postJson('$_auth/password/forgot/', {'phone': phone}, true);
 
   Future<Session> resetPassword(
     String phone,

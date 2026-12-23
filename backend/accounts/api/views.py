@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 
 from accounts import services
+from core.api.idempotency import idempotent
 from registration.api.serializers import OtpSentSerializer, SessionSerializer
 from registration.api.views import PublicRegistrationView, RegistrationView
 
@@ -28,6 +29,7 @@ class SetPasswordView(RegistrationView):
 
 class ForgotPasswordView(PublicRegistrationView):
     @extend_schema(request=s.ForgotPasswordSerializer, responses=OtpSentSerializer)
+    @idempotent(required=False)
     def post(self, request):
         otp = services.forgot_password(**self.validated(s.ForgotPasswordSerializer))
         return Response(OtpSentSerializer(otp).data)

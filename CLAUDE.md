@@ -23,6 +23,8 @@ Registration, login and user approval are **already built**. Extend them, do not
 
 ## Commands
 Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `uv run`.
+- Start the database (needed by the server and the tests): `docker compose -f infra/docker-compose.yml up -d --wait`
+- Check that every app has a feature page: `cd backend && uv run python manage.py docs_check`
 - Backend tests: `cd backend && uv run pytest path/to/test.py` (single files while iterating, full suite before commit)
 - Backend lint: `cd backend && uv run ruff check .`
 - Migrations: `cd backend && uv run python manage.py makemigrations && uv run python manage.py migrate`
@@ -54,7 +56,7 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 12. Every mobile and web screen shows a small "Demo" label (one shared design, added to `docs/DESIGN.md` in step 1).
 
 ## Decisions (do not deviate without asking)
-- **Database: PostgreSQL**, for Django and for Mifos (separate databases). The code still uses SQLite until build step 1 switches it. Do not build anything that depends on SQLite.
+- **Database: PostgreSQL**, for Django and for Mifos (separate databases). Django's runs from `infra/docker-compose.yml` on port 5433.
 - Business logic lives in `services.py` of each Django app. Template views, API views and background jobs all call services; never put logic in views, serializers, templates or widgets.
 - Money: `DecimalField` in Django, string in JSON, `Decimal`-safe parsing in Flutter. Never float.
 - Status changes (e.g. transaction/offer states) happen only through service functions, never by assigning `.status` directly. For lending, that function also checks the move is allowed and writes the audit log.

@@ -4,19 +4,14 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.api.idempotency import idempotent
 from registration import services
-from registration.exceptions import RegistrationError
 
 from . import serializers as s
 
 
 class RegistrationView(APIView):
-    """Validates input, calls one service, and turns domain errors into {code, detail}."""
-
-    def handle_exception(self, exc):
-        if isinstance(exc, RegistrationError):
-            return Response({"code": exc.code, "detail": exc.message}, status=exc.status_code)
-        return super().handle_exception(exc)
+    """Validates input and calls one service. core.api.errors turns domain errors into JSON."""
 
     def validated(self, serializer_class):
         serializer = serializer_class(data=self.request.data)
@@ -34,6 +29,7 @@ class PublicRegistrationView(RegistrationView):
 
 class OtpRequestView(PublicRegistrationView):
     @extend_schema(request=s.OtpRequestSerializer, responses=s.OtpSentSerializer)
+    @idempotent(required=False)
     def post(self, request):
         otp = services.request_otp(**self.validated(s.OtpRequestSerializer))
         return Response(s.OtpSentSerializer(otp).data)
@@ -64,6 +60,7 @@ class NidUploadView(RegistrationView):
     parser_classes = [MultiPartParser]
 
     @extend_schema(request=s.NidUploadSerializer, responses=s.ApplicationSerializer)
+    @idempotent(required=False)
     def post(self, request):
         data = self.validated(s.NidUploadSerializer)
         return self.state(services.upload_nid(request.user, **data))
@@ -80,6 +77,7 @@ class FaceView(RegistrationView):
     parser_classes = [MultiPartParser]
 
     @extend_schema(request=s.FaceSerializer, responses=s.ApplicationSerializer)
+    @idempotent(required=False)
     def post(self, request):
         data = self.validated(s.FaceSerializer)
         return self.state(services.verify_face(request.user, **data))
@@ -96,6 +94,7 @@ class TdsUploadView(RegistrationView):
     parser_classes = [MultiPartParser]
 
     @extend_schema(request=s.TdsUploadSerializer, responses=s.ApplicationSerializer)
+    @idempotent(required=False)
     def post(self, request):
         data = self.validated(s.TdsUploadSerializer)
         return self.state(services.upload_tds(request.user, **data))
@@ -116,6 +115,7 @@ class TdsSkipView(RegistrationView):
 
 class SubmitView(RegistrationView):
     @extend_schema(request=s.SubmitSerializer, responses=s.ApplicationSerializer)
+    @idempotent(required=False)
     def post(self, request):
         data = self.validated(s.SubmitSerializer)
         return self.state(services.submit(request.user, **data))

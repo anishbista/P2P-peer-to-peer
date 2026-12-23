@@ -1,8 +1,11 @@
 from django import forms
 from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.auth.forms import BaseUserCreationForm
 
 from accounts.services import clear_login_attempts, count_login_attempt
-from registration.exceptions import RegistrationError
+from core.exceptions import DomainError
+from core.models import STAFF_ROLES
+from core.setting_fields import APPROVAL_MODES, BASE_FIELDS, FIXED, SCENARIO_FIELDS
 from registration.models import IncomeDetail, NidDocument, PersonalDetail, TdsCertificate
 
 
@@ -15,7 +18,7 @@ class LoginForm(AdminAuthenticationForm):
             return self.cleaned_data  # the empty field already has its own error
         try:
             count_login_attempt(username)
-        except RegistrationError as error:
+        except DomainError as error:
             raise forms.ValidationError(error.message) from error
         cleaned = super().clean()  # raises unless the password is right
         clear_login_attempts(username)
@@ -102,3 +105,68 @@ class TdsForm(ConfirmedForm):
 
 
 SECTION_FORMS = {"personal": PersonalForm, "nid": NidForm, "income": IncomeForm, "tds": TdsForm}
+
+
+def roles_field(roles):
+    return forms.MultipleChoiceField(
+        label="Roles",
+        choices=[(role.value, role.label) for role in roles],
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+
+
+class RolesForm(forms.Form):
+    def __init__(self, *args, roles, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["roles"] = roles_field(roles)
+
+
+class StaffForm(BaseUserCreationForm):
+    roles = roles_field(STAFF_ROLES)
+
+
+MODE_LABELS = {"WHEN_NEEDED": "Only when needed", "ALWAYS": "Always"}
+
+
+class SettingsForm(forms.Form):
+    """One text box per setting. core.services checks the values."""
+
+    def __init__(self, *args, values, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.keys = {}
+        self.sections = {}
+        for key, spec in BASE_FIELDS.items():
+            self._add("", key, spec, values[""][key], spec.group)
+        for scenario, items in values.items():
+            if scenario:
+                for key, spec in SCENARIO_FIELDS.items():
+                    self._add(scenario, key, spec, items[key], f"Only in: {items['label']}")
+
+    def _add(self, scenario, key, spec, value, section):
+        if key in FIXED:
+            return
+        name = f"{scenario}.{key}" if scenario else key
+        unit = {"money": " (NPR)", "percent": " (%)"}.get(spec.kind, "")
+        if spec.kind == "mode":
+            choices = [(mode, MODE_LABELS[mode]) for mode in APPROVAL_MODES]
+            field = forms.ChoiceField(label=spec.label, choices=choices)
+        else:
+            field = forms.CharField(
+                label=spec.label + unit,
+                widget=forms.TextInput(attrs={"inputmode": "decimal"}),
+            )
+        field.initial = value
+        self.fields[name] = field
+        self.keys[name] = (scenario, key)
+        self.sections.setdefault(section, []).append(name)
+
+    def groups(self):
+        """(title, fields) for the page."""
+        return [(title, [self[name] for name in names]) for title, names in self.sections.items()]
+
+    def changes(self):
+        return {self.keys[name]: value for name, value in self.cleaned_data.items()}
+
+    def show(self, error: DomainError):
+        self.add_error(error.field if error.field in self.fields else None, error.message)

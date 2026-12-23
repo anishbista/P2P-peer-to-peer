@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Settings · P2P{% endblock %}
+{% block heading %}
+<h1>Settings</h1>
+<p class="help">Every limit of the platform. A change applies at once and is written in the audit log.</p>
+{% endblock %}
+{% block content %}
+<h2 class="section-title">Scenario</h2>
+<form class="card stack" method="post" action="{% url 'portal:scenario' %}">
+  {% csrf_token %}
+  <p>The scenario decides the highest interest rate and the lowest credit score. While the second one is on, every page and screen says so.</p>
+  <div class="field"><label for="scenario">Scenario in use</label>
+    <select id="scenario" name="scenario">{% for name, label in scenarios %}<option value="{{ name }}"{% if name == active %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  </div>
+  <button class="btn btn-secondary">Switch scenario</button>
+</form>
+<form class="stack" method="post" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for title, fields in form.groups %}
+  <h2 class="section-title">{{ title }}</h2>
+  <section class="card"><div class="fields">
+    {% for field in fields %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}
+  </div></section>
+  {% endfor %}
+  <button class="btn btn-primary">Save settings</button>
+</form>
+{% endblock %}

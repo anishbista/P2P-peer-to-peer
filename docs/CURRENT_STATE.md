@@ -1,15 +1,16 @@
 # Current state
 
-> Written in build step 0 (2026-12-23). Describes what the code does today.
+> Written in build step 0, updated in step 1 (2026-12-23). Describes what the code does today.
 
 ## How to run the project
 
-**Requirements:** Python 3.12+, uv, Flutter, an Android phone connected by USB (or the emulator as a fallback).
+**Requirements:** Docker, Python 3.12+, uv, Flutter, an Android phone connected by USB (or the emulator as a fallback).
 
 **Start the backend:**
 ```
+docker compose -f infra/docker-compose.yml up -d --wait   # the database
 cd backend
-uv run python manage.py migrate     # first time only
+uv run python manage.py migrate     # first time, and after each update
 uv run python manage.py runserver   # http://localhost:8000
 ```
 
@@ -17,6 +18,7 @@ Useful addresses once it is running:
 - API documentation: http://localhost:8000/api/docs/
 - Staff portal: http://localhost:8000/portal/
 - Django admin: http://localhost:8000/admin/
+- Welcome page: http://localhost:8000/
 - Health check: http://localhost:8000/api/health/
 
 Create a staff account with `uv run python manage.py createsuperuser`.
@@ -37,7 +39,7 @@ cd mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ## How to run the tests
 
 ```
-# Backend (all 108 tests pass)
+# Backend (the database must be running)
 cd backend && uv run pytest
 
 # Single file while iterating
@@ -46,17 +48,18 @@ cd backend && uv run pytest registration/tests/test_services.py
 # Lint
 cd backend && uv run ruff check .
 
-# Mobile (all 31 tests pass)
+# Mobile
 cd mobile && flutter test
 
 # Mobile lint
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-23:**
-- Backend: **108 passed, 0 failed** (3.2 s)
-- Mobile: **31 passed, 0 failed**
+**Test results as of 2026-12-23 (step 1), on PostgreSQL:**
+- Backend: **168 passed, 0 failed**
+- Mobile: **38 passed, 0 failed**
 - Lint: clean on both sides
+- Device test on the phone (the whole sign-up): **passed**. Keep the phone unlocked while it runs, or it fails.
 
 ## Django apps
 
@@ -64,14 +67,14 @@ cd mobile && flutter analyze
 | --- | --- | --- |
 | `registration` | KYC onboarding: OTP, personal details, NID, face, income, TDS, submit, review | `OtpRequest`, `Application`, `PersonalDetail`, `NidDocument`, `FaceCheck`, `IncomeDetail`, `TdsCertificate` |
 | `accounts` | Password login for approved users; brute-force guard | `LoginGuard` |
-| `portal` | Staff web pages: list, approve, reject, add, edit, deactivate, delete users | (no extra tables; uses `registration` models) |
-| `core` | Health check, home page redirect, shared template tag `{% icon %}` | (no tables yet) |
+| `portal` | Staff web pages: users, settings, audit log, staff accounts | (no extra tables; uses `registration` models) |
+| `core` | Settings, roles, audit log, API basics, welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord` |
 
 The `User` model is Django's built-in `auth.User`. Phone number is stored as `username` (format `+977XXXXXXXXXX`). Tokens are DRF `authtoken.Token`.
 
 ## Database
 
-SQLite (`backend/db.sqlite3`) in development. **PostgreSQL is decided** but not yet wired up — step 1 switches it.
+PostgreSQL 18, started by `infra/docker-compose.yml`. It uses port **5433**, so it does not clash with a PostgreSQL already on the computer (5432). `migrate` also loads missing settings and the six roles. The old `backend/db.sqlite3` is no longer used; its two accounts were copied over.
 
 ## API paths
 
@@ -80,6 +83,7 @@ All under `http://localhost:8000/`:
 | Path | Method | Auth | What it does |
 | --- | --- | --- | --- |
 | `api/health/` | GET | None | Health check |
+| `api/settings/` | GET | None | Limits in force and the active scenario |
 | `api/registration/otp/request/` | POST | None | Send OTP to a phone |
 | `api/registration/otp/verify/` | POST | None | Verify OTP, return token + application state |
 | `api/registration/` | GET | Token | Current step and saved data |
@@ -103,7 +107,7 @@ All under `http://localhost:8000/`:
 
 ## Staff web pages
 
-All under `/portal/`. Every page is staff-only.
+All under `/portal/`. Every page needs a staff account with the right role: see [Roles and access](features/04-roles-and-access.md).
 
 | Path | What it shows |
 | --- | --- |
@@ -117,8 +121,15 @@ All under `/portal/`. Every page is staff-only.
 | `portal/users/<id>/reject/` | Reject with a reason |
 | `portal/users/<id>/active/` | Activate or deactivate |
 | `portal/users/<id>/delete/` | Delete user (confirms first) |
+| `portal/users/<id>/roles/` | Take away or give back Borrower and Lender |
+| `portal/home/` | Sends each person to their first page |
+| `portal/staff/`, `staff/add/`, `staff/<id>/roles/` | Staff accounts and their roles |
+| `portal/settings/`, `settings/scenario/` | All limits, and the scenario switch |
+| `portal/audit/` | Audit log |
 
-**Web pages for borrowers or lenders:** none exist yet. The portal is staff-only. Any borrower/lender features will be mobile-only, as the design requires.
+Outside the portal, `/` is a public welcome page with a link to the staff login.
+
+**Web pages for borrowers or lenders:** none exist yet. The portal is staff-only, and the welcome page has no user features. Any borrower/lender features will be mobile-only, as the design requires.
 
 ## Mobile screens
 
@@ -151,13 +162,15 @@ Feature: `health`
 
 | Screen | File |
 | --- | --- |
-| Home / health check (placeholder) | `health/presentation/home_screen.dart` |
+| Server status, from the first setup. The app never opens it; only its test does | `health/presentation/home_screen.dart` |
+
+Every screen has the "Demo" line on top (`core/widgets/demo_strip.dart`).
 
 ## What "approval" covers today
 
 Approval applies only to new **user registrations**. When a user submits their KYC application, a staff member opens it in the portal and chooses Approve or Reject.
 
-- Approved users can then create a password and log in with it.
+- Approved users can then create a password and log in with it. They get the Borrower and Lender roles.
 - Rejected users see the reason in the app and can reopen and resubmit.
 
 There are no borrow-request or lend-request approvals yet — those are planned for steps 6 and 7.
@@ -174,13 +187,13 @@ The first section of `ARCHITECTURE.md` lists the agreed differences. No new disc
 | User approval | `accounts` | `registration/services.py`, pages in `portal` | Agreed |
 | Staff pages | `console` app | `portal` app | Agreed |
 | API prefix | `/api/v1/` | `/api/` | Agreed |
-| Error format | `code`, `message`, `field` | `code`, `detail` (no `field` yet, step 1 adds it) | Agreed |
+| Error format | `code`, `message`, `field` | `code`, `detail`, `field` | Agreed |
 | Flutter network | Dio | `http` via `core/api/api_client.dart` | Agreed |
-| Database | PostgreSQL | SQLite (step 1 switches) | Agreed |
+| Database | PostgreSQL | PostgreSQL | Same since step 1 |
 | Mock location | `integrations` | `registration/providers.py` | Agreed; new services go in `integrations` |
 | App state | Riverpod | Riverpod (matches) | No discrepancy |
 
-The `core` app has no models yet. `ARCHITECTURE.md` lists `PlatformSetting`, `AuditLog`, and `DemoClock` for it — those are added in steps 1 and 4.
+`ARCHITECTURE.md` also lists `DemoClock` for `core`. Step 4 adds it.
 
 ## Mock services
 
@@ -195,12 +208,14 @@ All mocks live in `registration/providers.py` and only work when `REGISTRATION_U
 
 ## Environment variables
 
-Listed in `env.example`. Key ones:
+All of them are listed in `env.example` (created in step 1). None is needed on your own computer:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DJANGO_SECRET_KEY` | insecure dev default | Django secret |
 | `DJANGO_DEBUG` | `1` | Debug mode and mock services |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,10.0.2.2` | Hosts Django serves |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `p2p`, `p2p`, a development password | Database login |
+| `POSTGRES_HOST`, `POSTGRES_PORT` | `127.0.0.1`, `5433` | Where the database is |
 
 `REGISTRATION_USE_MOCKS` follows `DEBUG` automatically; there is no separate variable for it today.

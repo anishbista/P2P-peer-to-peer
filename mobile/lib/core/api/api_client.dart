@@ -1,4 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -47,39 +50,66 @@ class ApiClient {
   Future<Map<String, dynamic>> getJson(String path) =>
       _send(http.Request('GET', _uri(path)));
 
+  /// With [once], the server does the work a single time even if the request
+  /// has to be repeated. Only for endpoints that list an Idempotency-Key.
   Future<Map<String, dynamic>> postJson(
     String path, [
     Map<String, dynamic> body = const {},
-  ]) => _sendJson('POST', path, body);
+    bool once = false,
+  ]) => once
+      ? _sendOnce(() => _jsonRequest('POST', path, body))
+      : _send(_jsonRequest('POST', path, body));
 
   Future<Map<String, dynamic>> putJson(
     String path,
     Map<String, dynamic> body,
-  ) => _sendJson('PUT', path, body);
+  ) => _send(_jsonRequest('PUT', path, body));
 
   /// Uploads files given as {field name: file path}.
   Future<Map<String, dynamic>> postFiles(
     String path,
     Map<String, String> files,
-  ) async {
+  ) => _sendOnce(() async {
     final request = http.MultipartRequest('POST', _uri(path));
     for (final MapEntry(:key, :value) in files.entries) {
       request.files.add(await http.MultipartFile.fromPath(key, value));
     }
-    return _send(request);
-  }
+    return request;
+  });
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
-  Future<Map<String, dynamic>> _sendJson(
+  http.Request _jsonRequest(
     String method,
     String path,
     Map<String, dynamic> body,
-  ) {
-    final request = http.Request(method, _uri(path))
-      ..headers['Content-Type'] = 'application/json'
-      ..body = jsonEncode(body);
-    return _send(request);
+  ) => http.Request(method, _uri(path))
+    ..headers['Content-Type'] = 'application/json'
+    ..body = jsonEncode(body);
+
+  /// Repeats the request once, with the same key, if the connection drops:
+  /// the first one may have arrived even though its answer did not.
+  Future<Map<String, dynamic>> _sendOnce(
+    FutureOr<http.BaseRequest> Function() build,
+  ) async {
+    final key = _newKey();
+    Future<Map<String, dynamic>> attempt() async =>
+        _send((await build())..headers['Idempotency-Key'] = key);
+    try {
+      return await attempt();
+    } on SocketException {
+      return attempt();
+    } on http.ClientException {
+      return attempt();
+    }
+  }
+
+  static String _newKey() {
+    final random = Random.secure();
+    return List.generate(
+      16,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
   }
 
   Future<Map<String, dynamic>> _send(http.BaseRequest request) async {

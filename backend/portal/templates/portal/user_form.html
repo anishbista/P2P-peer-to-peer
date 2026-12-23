@@ -3,6 +3,7 @@
 {% block title %}{{ title }} · P2P{% endblock %}
 {% block heading %}
 {% if application %}<a class="back" href="{% url 'portal:user' application.pk %}">{% icon "back" %} Back to {% firstof application.personal.full_name application.user.username %}</a>
+{% elif back %}<a class="back" href="{% url back %}">{% icon "back" %} Back</a>
 {% else %}<a class="back" href="{% url 'portal:users' %}">{% icon "back" %} All users</a>{% endif %}
 <div class="row spread"><h1>{{ title }}</h1><span class="icon-badge">{% icon icon %}</span></div>
 {% endblock %}

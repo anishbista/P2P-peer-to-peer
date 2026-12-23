@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Staff · P2P{% endblock %}
+{% block heading %}
+<div class="row spread">
+  <div>
+    <h1>Staff</h1>
+    <p class="help">A role decides which pages a person can open. Without a role they can open none.</p>
+  </div>
+  <a class="btn btn-secondary" href="{% url 'portal:staff-create' %}">{% icon "add" %} Add staff</a>
+</div>
+{% endblock %}
+{% block content %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Staff member</th><th>Roles</th><th></th></tr></thead>
+    <tbody>
+      {% for person, roles in people %}
+      <tr>
+        <td>{{ person.username }}{% if not person.is_active %} <span class="badge badge-muted">Deactivated</span>{% endif %}</td>
+        <td>{{ roles|join:", "|default:"None" }}</td>
+        <td>{% if person != user %}<a href="{% url 'portal:staff-roles' person.pk %}">Change roles</a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

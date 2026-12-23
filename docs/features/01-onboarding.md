@@ -12,17 +12,17 @@ A new user opens the app, enters their mobile number, and fills in personal and 
 ## How to use it
 
 1. Open the app and choose your language (English or Nepali). You can change it at any step.
-2. Enter your Nepali mobile number and tick the Terms and Conditions box, then tap Next.
+2. Enter your Nepali mobile number and tick the Terms and Conditions box, then tap Continue.
 3. Enter the 6-digit code sent to your phone. (In this demo it is always `123456`.)
 4. Fill in your personal details: name, date of birth, gender, address.
 5. Take a photo of the front of your National ID card, or choose one from the gallery.
 6. Check the details read from the card and correct anything wrong.
 7. Take a selfie with the front camera. Follow the on-screen prompts (blink, turn your head).
 8. Enter your work and income information. Salaried workers also need their organisation, job title, and PAN.
-9. Take a photo of last year's TDS certificate and check the extracted figures, or tap Skip if you do not have one.
+9. Take a photo of last year's TDS certificate and check the extracted figures, or tap "Skip for now" if you do not have one.
 10. Review all your steps, tick the box to confirm the information is correct, then tap Submit.
 11. Choose whether to turn on fingerprint unlock. You can skip this.
-12. The app shows "Under review". A staff member will check your application.
+12. The app shows "Application submitted". A staff member will check your application.
 
 After submitting, you will not be able to edit your details unless a staff member rejects the application. If rejected, you will see the reason, and you can correct and resubmit.
 
@@ -57,14 +57,14 @@ Mocks only work when the server is in debug mode (`DJANGO_DEBUG=1`).
 
 | What the person sees | Why | What to do |
 | --- | --- | --- |
-| "Enter a valid Nepali mobile number" | Number does not start with 97 or 98 or is not 10 digits | Check and re-enter |
-| "Wait a minute before requesting another code" | A code was just sent | Wait 60 seconds |
-| "Too many wrong attempts. Request a new code." | 5 wrong OTP guesses | Tap Resend |
-| "The code has expired. Request a new one." | More than 5 minutes passed | Tap Resend |
+| "Enter a 10-digit number starting with 97 or 98." | Number does not start with 97 or 98 or is not 10 digits | Check and re-enter |
+| "Wait a minute before requesting another code." | A code was just sent | Wait 60 seconds |
+| "Too many wrong attempts. Request a new code." | 5 wrong OTP guesses | Tap "Send a new code" |
+| "This code has expired. Request a new one." | More than 5 minutes passed | Tap "Send a new code" |
 | "You must be at least 18 years old." | Date of birth gives age under 18 | Cannot continue |
-| "The image must be 5 MB or smaller." | Photo file too large | Take a lower-resolution photo |
+| "The photo must be 5 MB or smaller." | Photo file too large | Take a lower-resolution photo |
 | "We could not verify your face. Try again." | Liveness check failed | Follow on-screen prompts and retake the selfie |
-| "This service is not configured yet." | Mocks are off (debug mode off) | Only in production |
+| "This service is not available yet." | Mocks are off (debug mode off) | Only in production |
 
 ## Try it with a demo person
 
@@ -80,13 +80,14 @@ There are no demo people seeded yet (that is step 4). To try it manually:
 
 ## For developers
 
-- Code (backend): [backend/registration/](backend/registration/) — `models.py`, `services.py`, `providers.py`, `exceptions.py`, `api/`
-- Code (mobile): [mobile/lib/features/registration/](mobile/lib/features/registration/)
-- Tests (backend): [backend/registration/tests/](backend/registration/tests/) — 50 tests
-- Tests (mobile): [mobile/test/features/registration/](mobile/test/features/registration/) — 23 tests
+- Code (backend): [backend/registration/](../../backend/registration/) — `models.py`, `services.py`, `providers.py`, `exceptions.py`, `api/`
+- Code (mobile): [mobile/lib/features/registration/](../../mobile/lib/features/registration/)
+- Tests (backend): [backend/registration/tests/](../../backend/registration/tests/)
+- Tests (mobile): [mobile/test/features/registration/](../../mobile/test/features/registration/)
 - Settings used: `REGISTRATION_USE_MOCKS` (follows `DEBUG`), `TERMS_VERSION`
 - Dev OTP: `123456`
 
 ## Changes
 
+- 2026-12-23 (step 1): Photo uploads, code requests and submitting are safe to repeat if the connection drops. Corrected button names and messages on this page.
 - 2026-12-23: Feature documented in step 0.

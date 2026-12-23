@@ -52,7 +52,8 @@ def test_admin_login_and_lock(client, admin_user):
     assert b"Too many wrong attempts" in response.content
     accounts.clear_login_attempts("admin")
     response = client.post(url("login"), {"username": "admin", "password": "password"})
-    assert response.url == url("users")
+    assert response.url == url("home")
+    assert client.get(url("home")).url == url("users")
 
 
 def test_app_user_cannot_use_admin_login(client, application):

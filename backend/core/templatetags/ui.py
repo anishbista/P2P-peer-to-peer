@@ -20,13 +20,16 @@ ICONS = {
     "error": 0xE238,
     "face": 0xF040,
     "group": 0xF0D9,
+    "history": 0xE314,
     "hourglass": 0xE327,
     "lock": 0xE3B1,
     "logout": 0xE3B3,
+    "manage_accounts": 0xE3C6,
     "person": 0xE497,
     "phone": 0xF290,
     "receipt": 0xF2EF,
     "search": 0xE567,
+    "tune": 0xE683,
     "verified": 0xF47D,
     "work": 0xE6F4,
 }
@@ -49,3 +52,12 @@ def icon(name):
 def status_badge(status):
     css, label = STATUS[status]
     return format_html('<span class="badge badge-{}">{}</span>', css, label)
+
+
+@register.simple_tag
+def audit_value(value):
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    return ", ".join(map(str, value)) or "None" if isinstance(value, list) else value

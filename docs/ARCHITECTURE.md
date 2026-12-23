@@ -10,11 +10,14 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | User approval | In `accounts` | `registration/services.py`, with its pages in `portal` |
 | Staff web pages | App `console` | App `portal`, under `/portal/` |
 | API address | `/api/v1/...` | `/api/...` |
-| API errors | `code`, `message`, `field` | `code`, `detail`. Step 1 adds `field` |
+| API errors | `code`, `message`, `field` | `code`, `detail`, `field` |
 | Network calls in Flutter | Dio | `http`, through `core/api/api_client.dart` |
 | User status values | `APPROVED` | `approved`. Convert it when collecting facts for the CDE, or rule R01 declines everyone |
 | Existing mocks (SMS, ID reading, face check) | In `integrations` | `registration/providers.py`. New services go in `integrations` |
-| Django database | PostgreSQL | **PostgreSQL is decided**, but the code still uses SQLite. Step 1 switches it |
+| Django database | PostgreSQL | PostgreSQL 18 from `infra/docker-compose.yml`, on port 5433 |
+| Roles | A field on the user | Django groups. Read them with `core.services.roles_of` or `has_role` |
+| Audit log of personal details | Old and new value | Only the names of the changed fields, because a line can never be deleted |
+| Command that checks the pages | `docs-check` | `manage.py docs_check` |
 | Working without Docker | `MIFOS_MODE=mock` is enough | Mifos is not needed, but PostgreSQL must be running, in Docker or installed |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
 

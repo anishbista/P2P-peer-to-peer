@@ -58,6 +58,7 @@ def login(*, phone: str, password: str) -> tuple[Token, Application]:
     user = authenticate(username=phone, password=password)
     if user is None:
         raise RegistrationError("login_failed", "The mobile number or password is not correct.")
+    registration.refuse_staff(user)
     application = _require_approved(user)
     clear_login_attempts(phone)
     token, _ = Token.objects.get_or_create(user=user)
@@ -95,7 +96,11 @@ def _find_approved(phone: str):
     return (
         get_user_model()
         .objects.filter(
-            username=phone, is_active=True, registration__status=Application.Status.APPROVED
+            username=phone,
+            is_active=True,
+            is_staff=False,
+            is_superuser=False,
+            registration__status=Application.Status.APPROVED,
         )
         .first()
     )

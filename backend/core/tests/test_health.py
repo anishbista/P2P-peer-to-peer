@@ -13,7 +13,7 @@ def test_health_api(client):
     assert response.json()["status"] == "ok"
 
 
-def test_home_page(client):
+def test_home_page(client, db):
     response = client.get(reverse("core:home"))
     assert response.status_code == 200
     assert b"Open admin portal" in response.content
