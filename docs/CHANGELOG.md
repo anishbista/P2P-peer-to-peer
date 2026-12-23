@@ -4,6 +4,11 @@ Newest change first.
 
 ## 2026-12-23
 
+- **Step 4:** The sign-up compares the National ID details with a register (mock), after the user agrees. New messages in the app in English and Nepali.
+- **Step 4:** Mocks for the credit bureau, income, bank, wallet and SMS codes. Every check of a person needs a saved consent and is recorded.
+- **Step 4:** 319 demo people. New command `load_demo`.
+- **Step 4:** Added the "Demo tools" page: move the date here and in Mifos, make a service fail on purpose, and reset the demo.
+- **Step 4:** Each user now gets their own ID number from the card-reading mock. Before, everyone had the same one.
 - **Step 3:** Approving a user creates a customer in Mifos. The user's page shows the number.
 - **Step 3:** Mifos follows changes of name and phone. Deleting a user wipes both there and closes the customer.
 - **Step 3:** New command `create_mifos_customers` for users approved earlier.

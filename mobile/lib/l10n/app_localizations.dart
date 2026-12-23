@@ -416,6 +416,12 @@ abstract class AppLocalizations {
   /// **'We filled this in from your photo. Check it and correct any mistakes.'**
   String get checkExtracted;
 
+  /// No description provided for @nidConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree that these details are compared with the National ID register, to confirm who I am'**
+  String get nidConsent;
+
   /// No description provided for @nidNumber.
   ///
   /// In en, this message translates to:
@@ -839,8 +845,32 @@ abstract class AppLocalizations {
   /// No description provided for @errorUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'This service is not available yet.'**
+  /// **'This service does not answer right now. Try again later.'**
   String get errorUnavailable;
+
+  /// No description provided for @errorNidMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The name or birth date does not match the National ID register. Correct them to be the same as on your card.'**
+  String get errorNidMismatch;
+
+  /// No description provided for @errorNidNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This National ID number is not in the register. Check the number on your card.'**
+  String get errorNidNotFound;
+
+  /// No description provided for @errorNidUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Another account already uses this National ID. If it is yours, sign in with the mobile number you used before.'**
+  String get errorNidUsed;
+
+  /// No description provided for @errorConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree to the National ID check to continue.'**
+  String get errorConsent;
 
   /// No description provided for @backButton.
   ///

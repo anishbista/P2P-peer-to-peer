@@ -29,7 +29,7 @@ def test_whole_flow_over_http(db):
     calls = [
         ("put", "personal", PERSONAL, "json", "nid_upload"),
         ("post", "nid", {"front_image": image_file()}, "multipart", "nid_confirm"),
-        ("put", "nid-confirm", NID, "json", "face"),
+        ("put", "nid-confirm", NID | {"consent": True}, "json", "face"),
         ("post", "face", {"selfie": image_file()}, "multipart", "income"),
         ("put", "income", INCOME, "json", "tds"),
         ("post", "tds", {"image": image_file()}, "multipart", "tds"),
@@ -79,7 +79,7 @@ def test_token_is_required(db, method, name):
     [
         ("put", "personal", PERSONAL | {"ward": 0}, "json"),
         ("post", "nid", {}, "multipart"),
-        ("put", "nid-confirm", NID | {"full_name": ""}, "json"),
+        ("put", "nid-confirm", NID | {"consent": True, "full_name": ""}, "json"),
         ("post", "face", {}, "multipart"),
         ("put", "income", INCOME | {"source": "nope"}, "json"),
         ("post", "tds", {}, "multipart"),

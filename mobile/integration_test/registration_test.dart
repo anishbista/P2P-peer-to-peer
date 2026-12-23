@@ -106,6 +106,7 @@ void main() {
 
     await waitFor(find.text('Step 5 of 10'));
     expect(find.text('Sita Rai'), findsOneWidget);
+    await tap(find.textContaining('compared with the National ID register'));
     await tap(find.text('Confirm and save'));
 
     await waitFor(find.text('Step 6 of 10'));

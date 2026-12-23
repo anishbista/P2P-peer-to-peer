@@ -33,8 +33,15 @@ class RegistrationRepository {
   Future<Registration> uploadNid(String frontPath) =>
       _parse(_api.postFiles('$_base/nid/', {'front_image': frontPath}));
 
-  Future<Registration> confirmNid(NidDetails details) =>
-      _parse(_api.putJson('$_base/nid/confirm/', details.toJson()));
+  Future<Registration> confirmNid(
+    NidDetails details, {
+    required bool consent,
+  }) => _parse(
+    _api.putJson('$_base/nid/confirm/', {
+      ...details.toJson(),
+      'consent': consent,
+    }),
+  );
 
   Future<Registration> verifyFace(String selfiePath) =>
       _parse(_api.postFiles('$_base/face/', {'selfie': selfiePath}));

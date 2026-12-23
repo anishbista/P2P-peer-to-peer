@@ -14,7 +14,6 @@ PAGE = reverse("portal:mifos")
 @pytest.fixture(autouse=True)
 def mock_mode(settings):
     settings.MIFOS_MODE = "mock"
-    settings.MIFOS_MOCK_FAILURE = ""
 
 
 @pytest.fixture
@@ -40,8 +39,8 @@ def test_finance_starts_on_the_mifos_page(staff_client):
     assert "Everything has been sent." in page
 
 
-def test_page_opens_while_mifos_is_down(staff_client, settings):
-    settings.MIFOS_MOCK_FAILURE = "no_reply"
+def test_page_opens_while_mifos_is_down(staff_client, fail):
+    fail("mifos", "no_reply")
     response = staff_client("Finance").get(PAGE)
     assert response.status_code == 200
     assert b"Not connected" in response.content

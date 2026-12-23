@@ -143,8 +143,7 @@ def _fields(scenario: str) -> dict[str, SettingField]:
     return SCENARIO_FIELDS if scenario else BASE_FIELDS
 
 
-def load_settings(path=SEED_FILE):
-    """Add the settings that are missing. Never touches one that already has a value."""
+def _start_values(path) -> dict[tuple[str, str], object]:
     seed = json.loads(path.read_text(), parse_float=Decimal)
     values = {("", ACTIVE_SCENARIO): seed["active_scenario"]}
     for scenario, items in {"": seed["base"], **seed["scenarios"]}.items():
@@ -153,10 +152,25 @@ def load_settings(path=SEED_FILE):
             for part, item in parts:
                 name = f"{key}.{part}" if part else key
                 values[scenario, name] = _store(_parse(_fields(scenario)[name], item))
+    return values
+
+
+def load_settings(path=SEED_FILE):
+    """Add the settings that are missing. Never touches one that already has a value."""
+    values = _start_values(path)
     PlatformSetting.objects.bulk_create(
         [PlatformSetting(scenario=s, key=k, value=v) for (s, k), v in values.items()],
         ignore_conflicts=True,
     )
+
+
+@transaction.atomic
+def restore_settings(*, actor):
+    """Put every limit and the scenario back to the start values. For "Reset demo"."""
+    values = _start_values(SEED_FILE)
+    scenario = values.pop(("", ACTIVE_SCENARIO))
+    update_settings({k: v for k, v in values.items() if k[1] not in FIXED}, actor=actor)
+    switch_scenario(scenario, actor=actor)
 
 
 def all_settings() -> dict[str, dict]:
@@ -273,10 +287,13 @@ PAGE_ROLES = {
     "settings": [Role.ADMIN],
     "audit": [Role.AUDITOR],
     "staff": [Role.ADMIN],
+    "demo": [Role.ADMIN],
 }
 
 
 def may_open(user, page: str) -> bool:
+    if page == "demo" and not settings.DEMO_TOOLS:
+        return False
     return user.is_authenticated and user.is_staff and has_role(user, *PAGE_ROLES[page])
 
 

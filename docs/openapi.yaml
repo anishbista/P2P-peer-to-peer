@@ -354,13 +354,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Nid'
+              $ref: '#/components/schemas/NidConfirm'
           application/x-www-form-urlencoded:
             schema:
-              $ref: '#/components/schemas/Nid'
+              $ref: '#/components/schemas/NidConfirm'
           multipart/form-data:
             schema:
-              $ref: '#/components/schemas/Nid'
+              $ref: '#/components/schemas/NidConfirm'
         required: true
       security:
       - tokenAuth: []
@@ -877,6 +877,49 @@ components:
           maxLength: 180
       required:
       - citizenship_number
+      - date_of_birth
+      - father_name
+      - full_name
+      - gender
+      - mother_name
+      - nid_number
+      - permanent_address
+    NidConfirm:
+      type: object
+      properties:
+        consent:
+          type: boolean
+          description: The user agrees that these details are compared with the National
+            ID register.
+        nid_number:
+          type: string
+          maxLength: 20
+        full_name:
+          type: string
+          maxLength: 180
+        full_name_ne:
+          type: string
+          maxLength: 180
+        date_of_birth:
+          type: string
+          format: date
+        gender:
+          $ref: '#/components/schemas/GenderEnum'
+        citizenship_number:
+          type: string
+          maxLength: 30
+        permanent_address:
+          type: string
+          maxLength: 250
+        father_name:
+          type: string
+          maxLength: 180
+        mother_name:
+          type: string
+          maxLength: 180
+      required:
+      - citizenship_number
+      - consent
       - date_of_birth
       - father_name
       - full_name

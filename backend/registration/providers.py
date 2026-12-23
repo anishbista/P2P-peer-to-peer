@@ -3,14 +3,14 @@
 Every function refuses to run unless settings.REGISTRATION_USE_MOCKS is on.
 """
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.conf import settings
 
-from .exceptions import ProviderUnavailable
+from integrations import services as integrations
 
-MOCK_OTP = "123456"
+from .exceptions import ProviderUnavailable
 
 
 def _require_mocks():
@@ -18,17 +18,17 @@ def _require_mocks():
         raise ProviderUnavailable()
 
 
-def send_otp(phone: str) -> str:
-    """Send a code to the phone and return it."""
+def send_otp(phone: str, lifetime: timedelta):
+    """Send a code to the phone. Returns the code and how long it works."""
     _require_mocks()
-    return MOCK_OTP
+    return integrations.send_code(phone, lifetime)
 
 
 def extract_nid(front_image, personal) -> dict:
     """Mock OCR: echoes the user's personal details and fills the rest with sample data."""
     _require_mocks()
     return {
-        "nid_number": "123-456-789-0",
+        "nid_number": integrations.read_id_number(personal.application.user),
         "full_name": personal.full_name,
         "full_name_ne": "नमुना नाम",
         "date_of_birth": personal.date_of_birth,

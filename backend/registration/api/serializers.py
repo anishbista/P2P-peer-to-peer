@@ -56,6 +56,12 @@ class NidSerializer(serializers.ModelSerializer):
         } | {"date_of_birth": {"required": True, "allow_null": False}}
 
 
+class NidConfirmSerializer(NidSerializer):
+    consent = serializers.BooleanField(
+        help_text="The user agrees that these details are compared with the National ID register."
+    )
+
+
 class FaceSerializer(serializers.Serializer):
     selfie = serializers.ImageField()
 

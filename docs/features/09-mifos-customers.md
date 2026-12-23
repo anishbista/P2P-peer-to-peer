@@ -49,7 +49,7 @@ Mifos also keeps its own history of everything it was sent. The old name and pho
 
 ## Try it with a demo person
 
-Demo people arrive in step 4. Until then: sign up in the app, approve the user in the portal, and run `uv run python manage.py send_outbox` in `backend/`. Reload the user's page to see the customer number. Change the user's phone number and run it again: "Customer's name and phone" appears under "Last sent" on the "Mifos" page.
+Add the [demo people](11-demo-tools.md), or approve a user of your own, and run `uv run python manage.py send_outbox` in `backend/`. Reload the user's page to see the customer number. Change the user's phone number and run it again: "Customer's name and phone" appears under "Last sent" on the "Mifos" page.
 
 ## For developers
 

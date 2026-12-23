@@ -16,6 +16,8 @@ from integrations.mifos.interface import (
 )
 from integrations.mifos.live import LiveMifos
 
+pytestmark = pytest.mark.django_db  # for the demo clock
+
 DEPOSIT = {
     "account": LENDERS_ESCROW,
     "amount": "100.10",

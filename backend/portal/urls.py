@@ -26,5 +26,9 @@ urlpatterns = [
     path("settings/scenario/", views.scenario, name="scenario"),
     path("mifos/", views.mifos, name="mifos"),
     path("mifos/outbox/<int:pk>/retry/", views.outbox_retry, name="outbox-retry"),
+    path("demo/", views.demo, name="demo"),
+    path("demo/clock/", views.demo_clock, name="demo-clock"),
+    path("demo/failures/", views.demo_failures, name="demo-failures"),
+    path("demo/reset/", views.demo_reset, name="demo-reset"),
     path("audit/", views.audit, name="audit"),
 ]

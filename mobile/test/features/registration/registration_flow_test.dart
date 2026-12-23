@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:p2p_mobile/core/api/api_client.dart';
+import 'package:p2p_mobile/l10n/app_localizations_en.dart';
 import 'package:p2p_mobile/core/device/biometric_auth.dart';
 import 'package:p2p_mobile/core/device/photo_picker.dart';
 import 'package:p2p_mobile/core/localization/locale_controller.dart';
@@ -62,6 +64,9 @@ Future<void> tapText(WidgetTester tester, String text) async {
   await tester.tap(find.text(text));
   await tester.pumpAndSettle();
 }
+
+Future<void> agreeToIdCheck(WidgetTester tester) =>
+    tapText(tester, AppLocalizationsEn().nidConsent);
 
 Future<void> fill(WidgetTester tester, String label, String value) =>
     tester.enterText(find.widgetWithText(TextFormField, label), value);
@@ -159,8 +164,27 @@ void main() {
     await tapText(tester, 'Continue');
     expect(find.text('Step 5 of 10'), findsOneWidget);
     expect(find.text('123-456-789-0'), findsOneWidget);
+    await agreeToIdCheck(tester);
     await tapText(tester, 'Confirm and save');
     expect(find.text('Step 6 of 10'), findsOneWidget);
+  });
+
+  testWidgets('the ID check needs consent and explains a mismatch', (
+    tester,
+  ) async {
+    final repository = FakeRepository(
+      registrationAt(RegistrationStep.nidConfirm),
+    )..nidError = ApiException(400, '{"code": "nid_mismatch"}');
+    await pumpApp(tester, repository);
+    expect(isEnabled(tester, 'Confirm and save'), isFalse);
+    await agreeToIdCheck(tester);
+    await tapText(tester, 'Confirm and save');
+    expect(repository.nidConsent, isTrue);
+    expect(
+      find.textContaining('does not match the National ID register'),
+      findsOneWidget,
+    );
+    expect(find.text('Step 5 of 10'), findsOneWidget);
   });
 
   testWidgets('back goes one step at a time and forward redoes nothing', (
@@ -178,6 +202,7 @@ void main() {
     expect(find.text('Step 4 of 10'), findsOneWidget);
     await tapText(tester, 'Continue');
     expect(find.text('Step 5 of 10'), findsOneWidget);
+    await agreeToIdCheck(tester);
     await tapText(tester, 'Confirm and save');
     expect(find.text('Step 6 of 10'), findsOneWidget);
     await tapText(tester, 'Continue without a new scan');
@@ -195,6 +220,7 @@ void main() {
     await tapText(tester, 'Continue');
     expect(repository.uploadedNid, isNotNull);
     expect(find.text('Step 5 of 10'), findsOneWidget);
+    await agreeToIdCheck(tester);
     await tapText(tester, 'Confirm and save');
     expect(find.text('Start scan'), findsOneWidget);
     expect(find.text('Continue without a new scan'), findsNothing);

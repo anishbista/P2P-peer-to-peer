@@ -26,6 +26,7 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 - Start the database (needed by the server and the tests): `docker compose -f infra/docker-compose.yml up -d --wait`
 - Mifos (optional: `MIFOS_MODE` is `mock` unless you set `live`): `docker compose -f infra/docker-compose.mifos.yml up -d --wait`, then `cd backend && MIFOS_MODE=live uv run python manage.py setup_mifos`. Stop it afterwards, it uses over 1 GB: same file, `stop`
 - Send waiting changes to Mifos: `cd backend && uv run python manage.py send_outbox --watch` (same `MIFOS_MODE` as the server). For users approved earlier: `create_mifos_customers`
+- Demo people: `cd backend && uv run python manage.py load_demo` (adds who is missing; `--reset` is the same as "Reset demo" in the portal)
 - Check that every app has a feature page: `cd backend && uv run python manage.py docs_check`
 - Backend tests: `cd backend && uv run pytest path/to/test.py` (single files while iterating, full suite before commit)
 - Backend lint: `cd backend && uv run ruff check .`
@@ -61,12 +62,13 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 - **Database: PostgreSQL**, for Django and for Mifos (separate databases). Django's runs from `infra/docker-compose.yml` on port 5433.
 - Business logic lives in `services.py` of each Django app. Template views, API views and background jobs all call services; never put logic in views, serializers, templates or widgets.
 - Money: `DecimalField` in Django, string in JSON, `Decimal`-safe parsing in Flutter. Never float.
+- Dates: ask `core.clock.today()`, never the computer. A new kind of user record must also be cleared in `demo/services.py: _forget_what_they_did`.
 - Status changes (e.g. transaction/offer states) happen only through service functions, never by assigning `.status` directly. For lending, that function also checks the move is allowed and writes the audit log.
 - API changes: update the serializer/view, regenerate `docs/openapi.yaml`, then update the Flutter models and repository.
 - `docs/SPEC.md` is the source of truth for registration, login and the portal; `docs/LOS.md`, `docs/CDE_RULES.md` and `docs/ARCHITECTURE.md` are for lending. Read the right one before building a feature, and `docs/DESIGN.md` before any UI work (web or mobile).
 - Reference feature: `registration` (mobile only: `backend/registration/` + `mobile/lib/features/registration/`). Copy its structure. For web pages copy `backend/portal/` (views, forms, templates).
 - Domain errors carry a stable `code` (`registration/exceptions.py`); mobile translates codes in `error_text.dart`. A new code needs a string in both `mobile/lib/l10n/app_en.arb` and `app_ne.arb`, then `flutter gen-l10n`.
-- Outside services (SMS, OCR, liveness) are mocked in `registration/providers.py`, only while `REGISTRATION_USE_MOCKS` is on (follows `DEBUG`). Dev OTP: `123456`.
+- Reading photos (OCR) and liveness are mocked in `registration/providers.py`, only while `REGISTRATION_USE_MOCKS` is on (follows `DEBUG`). All other outside services are in `integrations/outside/`. A check of a person needs a consent (`integrations.services.give_consent`). Dev OTP: `123456`.
 - New outside services go in the `integrations` app: one interface, one mock, and later one live version, chosen by a setting. A mock gives the same answer for the same person every time, and can fail on purpose.
 - Secrets stay in `.env`. List every variable, without its value, in `env.example` (no leading dot: `.env.*` is git-ignored and Claude may not read it). Never commit real personal data.
 - Mobile signs in with a DRF token (`Authorization: Token ...`). KYC images are private: never serve `MEDIA_ROOT` or return image URLs in the API. The one exception is `portal/views.py: photo` (staff only, not cached). Documents added to borrow and lend requests follow the same rule: one staff-only, uncached view, which also records who opened each file.

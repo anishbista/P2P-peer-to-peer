@@ -62,7 +62,7 @@ The page says which one is in use, beside "Kind". The mock and the real Mifos do
 
 ## Try it with a demo person
 
-No demo person is needed. In `backend/`, run `uv run python manage.py setup_mifos`. Switch the scenario on the "Settings" page and open "Mifos": one change, "Loan limits and highest rate", is waiting. Run `uv run python manage.py send_outbox` and reload the page: it is sent. To see a failure, start the server and the sender with `MIFOS_MOCK_FAILURE=no_reply` or `MIFOS_MOCK_FAILURE=refused`.
+No demo person is needed. In `backend/`, run `uv run python manage.py setup_mifos`. Switch the scenario on the "Settings" page and open "Mifos": one change, "Loan limits and highest rate", is waiting. Run `uv run python manage.py send_outbox` and reload the page: it is sent. To see the mock fail, choose a failure for Mifos on the [Demo tools](11-demo-tools.md) page.
 
 ## For developers
 
@@ -74,5 +74,6 @@ No demo person is needed. In `backend/`, run `uv run python manage.py setup_mifo
 
 ## Changes
 
+- 2026-12-23: The date in Mifos can be moved, and its failures are chosen on the Demo tools page (step 4).
 - 2026-12-23: The outbox carries customers too (step 3).
 - 2026-12-23: Built in step 2.

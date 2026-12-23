@@ -71,12 +71,12 @@ def test_rejection_creates_nothing(application):
     assert not MockMifosRecord.objects.exists()
 
 
-def test_approval_works_while_mifos_is_down(application, settings, pause_is_over):
-    settings.MIFOS_MOCK_FAILURE = "no_reply"
+def test_approval_works_while_mifos_is_down(application, fail, pause_is_over):
+    fail("mifos", "no_reply")
     registration.approve(application.pk, reviewer=None)
     services.send_outbox()
     assert services.customer_state(application.user_id)["status"] == "waiting"
-    settings.MIFOS_MOCK_FAILURE = ""
+    fail("mifos", "")
     pause_is_over()
     services.send_outbox()
     assert services.customer_state(application.user_id)["client_id"]
@@ -143,12 +143,12 @@ def test_deleting_wipes_the_customer_and_frees_the_phone(customer):
     assert client_of(newcomer.pk).data["phone"] == phone
 
 
-def test_deleted_before_mifos_heard_of_them(application, settings):
+def test_deleted_before_mifos_heard_of_them(application, fail):
     """The refused first item must not hold back the rest."""
-    settings.MIFOS_MOCK_FAILURE = "refused"
+    fail("mifos", "refused")
     registration.approve(application.pk, reviewer=None)
     services.send_outbox()
-    settings.MIFOS_MOCK_FAILURE = ""
+    fail("mifos", "")
     portal.delete_user(application, actor=None)
     services.send_outbox()
     assert {item.status for item in OutboxItem.objects.all()} == {"sent"}

@@ -4,15 +4,16 @@ from decimal import Decimal
 import pytest
 from django.utils import timezone
 
+from core.exceptions import DomainError
+from integrations.models import Consent, ServiceCall
 from registration import providers, services
-from registration.exceptions import RegistrationError
 from registration.models import OtpRequest
 
 from .conftest import INCOME, NID, PERSONAL, TDS, advance, checked_image
 
 
 def raises(code):
-    return pytest.raises(RegistrationError, check=lambda error: error.code == code)
+    return pytest.raises(DomainError, check=lambda error: error.code == code)
 
 
 @pytest.mark.parametrize("raw", ["9812345678", "+977 981-2345678", "9779812345678"])
@@ -169,7 +170,7 @@ def test_submit_needs_declaration_and_locks_editing(user):
         services.submit(user, declaration_accepted=False)
     services.submit(user, declaration_accepted=True)
     with raises("already_submitted"):
-        services.confirm_nid(user, **NID)
+        services.confirm_nid(user, consent=True, **NID)
 
 
 @pytest.mark.parametrize(
@@ -178,3 +179,63 @@ def test_submit_needs_declaration_and_locks_editing(user):
 )
 def test_last_fiscal_year(today, expected):
     assert providers.last_fiscal_year(today) == expected
+
+
+# --- National ID check ---
+
+
+def confirm(user, **changes):
+    return services.confirm_nid(user, **{"consent": True, **NID, **changes})
+
+
+def test_id_check_needs_consent(user):
+    advance(user, "nid_confirm")
+    with raises("consent_required"):
+        confirm(user, consent=False)
+    assert not Consent.objects.exists()
+    confirm(user)
+    consent = Consent.objects.get()
+    assert (consent.user, consent.service) == (user, "national_id")
+    assert "identity" in consent.purpose
+    assert ServiceCall.objects.get(consent=consent).outcome == "match"
+
+
+@pytest.mark.parametrize(
+    ("failure", "code"),
+    [
+        ("mismatch", "nid_mismatch"),
+        ("not_found", "nid_not_found"),
+        ("already_used", "nid_used"),
+        ("no_reply", "provider_unavailable"),
+    ],
+)
+def test_failed_id_check_stops_the_user_and_stays_on_record(user, fail, failure, code):
+    advance(user, "nid_confirm")
+    fail("national_id", failure)
+    with raises(code):
+        confirm(user)
+    assert services.current_step(services.get_application(user)) == "nid_confirm"
+    assert ServiceCall.objects.get().outcome == failure
+    fail("national_id", "")
+    confirm(user)  # corrected, so they can go on
+
+
+def test_one_id_card_for_one_account(user):
+    advance(user, "face")
+    services.request_otp(phone="9712345678", terms_accepted=True)
+    _, second = services.verify_otp(phone="9712345678", code="123456")
+    advance(second.user, "nid_confirm")
+    assert services.get_application(second.user).nid.nid_number != NID["nid_number"]
+    with raises("nid_used"):
+        confirm(second.user)
+    confirm(second.user, nid_number="999-999-999-9")
+
+
+@pytest.mark.parametrize(
+    ("failure", "code"), [("wrong_code", "otp_invalid"), ("expired_code", "otp_expired")]
+)
+def test_sms_code_can_fail_on_purpose(db, fail, failure, code):
+    fail("sms", failure)
+    services.request_otp(phone="9812345678", terms_accepted=True)
+    with raises(code):
+        services.verify_otp(phone="9812345678", code="123456")

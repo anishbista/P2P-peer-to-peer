@@ -32,6 +32,7 @@ class _NidConfirmStepState extends ConsumerState<NidConfirmStep> {
   late final _mother = TextEditingController(text: widget.initial.motherName);
   late DateTime? _dateOfBirth = widget.initial.dateOfBirth;
   late String? _gender = widget.initial.gender;
+  bool _agreed = false;
 
   @override
   void dispose() {
@@ -63,7 +64,7 @@ class _NidConfirmStepState extends ConsumerState<NidConfirmStep> {
     );
     return ref
         .read(registrationProvider.notifier)
-        .save((repository) => repository.confirmNid(details));
+        .save((repository) => repository.confirmNid(details, consent: _agreed));
   }
 
   @override
@@ -74,7 +75,7 @@ class _NidConfirmStepState extends ConsumerState<NidConfirmStep> {
       title: l10n.stepNidConfirm,
       help: l10n.checkExtracted,
       submitLabel: l10n.saveButton,
-      onSubmit: _save,
+      onSubmit: _agreed ? _save : null,
       children: [
         FormSection(l10n.sectionCard),
         AppTextField(
@@ -131,6 +132,13 @@ class _NidConfirmStepState extends ConsumerState<NidConfirmStep> {
           label: l10n.motherName,
           icon: Icons.family_restroom,
           maxLength: 180,
+        ),
+        CheckboxListTile(
+          value: _agreed,
+          onChanged: (value) => setState(() => _agreed = value!),
+          title: Text(l10n.nidConsent),
+          controlAffinity: ListTileControlAffinity.leading,
+          contentPadding: EdgeInsets.zero,
         ),
       ],
     );

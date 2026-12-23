@@ -26,7 +26,7 @@ A role says what a person may do. Borrowers and lenders use only the mobile app.
 | Borrower, Lender | The mobile app. An approved user gets both |
 | Reviewer | Users: check, approve, reject, edit, delete |
 | Auditor | The audit log, to read only |
-| Admin | Everything: users, Mifos, settings, audit log, staff |
+| Admin | Everything: users, Mifos, settings, audit log, staff, demo tools |
 | Finance | Mifos: the connection and the changes waiting for it |
 
 - Staff without a role can sign in, but see no pages.
@@ -55,7 +55,7 @@ Each role is a group in Django. Every page checks the role again when it opens, 
 
 ## Try it with a demo person
 
-Demo people arrive in step 4. Until then: add a staff member with the Auditor role, sign in as them, and see that only "Audit log" is in the menu.
+The [demo people](11-demo-tools.md) are borrowers or lenders, never staff. To see roles at work, add a staff member with the Auditor role, sign in as them, and see that only "Audit log" is in the menu.
 
 ## For developers
 
@@ -65,5 +65,6 @@ Demo people arrive in step 4. Until then: add a staff member with the Auditor ro
 
 ## Changes
 
+- 2026-12-23: Admin can open the Demo tools page (step 4).
 - 2026-12-23: Finance can open the Mifos page (step 2).
 - 2026-12-23: Built in step 1.

@@ -6,22 +6,47 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import reverse
 
-from core.models import AuditLog, IdempotencyRecord, PlatformSetting
-from integrations.models import MifosCustomer, MockMifosRecord, OutboxItem
+from core.models import AuditLog, DemoClock, IdempotencyRecord, PlatformSetting
+from integrations.models import (
+    Consent,
+    MifosCustomer,
+    MockFailure,
+    MockMifosRecord,
+    MockPayment,
+    MockPerson,
+    OutboxItem,
+    ServiceCall,
+)
 from registration import services as registration
 from registration.models import Application, NidDocument, OtpRequest
 from registration.tests.conftest import TDS, advance, checked_image
 
 # Every app in this folder, so a new app's models are covered without editing this test.
 LOCAL_APPS = [app for app in apps.get_app_configs() if Path(app.path).parent == settings.BASE_DIR]
-READ_ONLY = [
-    AuditLog,
-    IdempotencyRecord,
-    PlatformSetting,
-    OutboxItem,
-    MockMifosRecord,
-    MifosCustomer,
-]
+TODAY = "2026-12-23"
+# Models that nobody may change here, each with a way to make one.
+MAKE = {
+    AuditLog: None,  # the fixtures leave some
+    PlatformSetting: None,
+    Consent: None,
+    ServiceCall: None,
+    IdempotencyRecord: lambda user: {"scope": "public", "key": "k" * 16},
+    DemoClock: lambda user: {"date": TODAY},
+    OutboxItem: lambda user: {"key": "k", "action": "escrow.deposit", "payload": {}},
+    MifosCustomer: lambda user: {"user": user, "mode": "mock", "client_id": 5},
+    MockMifosRecord: lambda user: {"kind": "client", "reference": "k"},
+    MockPerson: lambda user: {"code": "k", "user": user, "date_of_birth": TODAY, "world": {}},
+    MockFailure: lambda user: {"service": "bank", "failure": "late"},
+    MockPayment: lambda user: {
+        "service": "bank",
+        "key": "k",
+        "amount": 1,
+        "succeeded": True,
+        "message_on": TODAY,
+        "copies": 1,
+    },
+}
+READ_ONLY = list(MAKE)
 MODELS = [model for app in LOCAL_APPS for model in app.get_models()]
 
 
@@ -57,14 +82,8 @@ def test_pages_open(admin_client, full_user, model):
 
 @pytest.mark.parametrize("model", READ_ONLY, ids=lambda model: model.__name__)
 def test_read_only_records(admin_client, full_user, model):
-    if model is IdempotencyRecord:
-        model.objects.create(scope="public", key="k" * 16)
-    if model is OutboxItem:
-        model.objects.create(key="k", action="escrow.deposit", payload={})
-    if model is MockMifosRecord:
-        model.objects.create(kind="client", reference="k")
-    if model is MifosCustomer:
-        model.objects.create(user=full_user, mode="mock", client_id=5)
+    if make := MAKE[model]:
+        model.objects.create(**make(full_user))
     record = model.objects.first()
     assert admin_client.post(url(model, "change", record.pk), {"note": "x"}).status_code == 403
     assert admin_client.post(url(model, "delete", record.pk), {"post": "yes"}).status_code == 403

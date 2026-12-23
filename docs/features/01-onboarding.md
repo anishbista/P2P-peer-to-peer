@@ -16,7 +16,7 @@ A new user opens the app, enters their mobile number, and fills in personal and 
 3. Enter the 6-digit code sent to your phone. (In this demo it is always `123456`.)
 4. Fill in your personal details: name, date of birth, gender, address.
 5. Take a photo of the front of your National ID card, or choose one from the gallery.
-6. Check the details read from the card and correct anything wrong.
+6. Check the details read from the card and correct anything wrong. Tick the box to agree that they are compared with the National ID register, then confirm.
 7. Take a selfie with the front camera. Follow the on-screen prompts (blink, turn your head).
 8. Enter your work and income information. Salaried workers also need their organisation, job title, and PAN.
 9. Take a photo of last year's TDS certificate and check the extracted figures, or tap "Skip for now" if you do not have one.
@@ -35,6 +35,7 @@ After submitting, you will not be able to edit your details unless a staff membe
 - PAN is exactly 9 digits.
 - Monthly income and other income cannot be negative. TDS cannot exceed gross income.
 - Steps must be completed in order. You can close the app and come back — your progress is saved.
+- The name, birth date and ID number must match the National ID register, and no other account may use the same ID. See [Outside services and consent](10-outside-services.md).
 - Uploading a new NID photo requires you to confirm the data again and redo the face scan.
 
 ## What happens behind the scenes
@@ -46,7 +47,8 @@ When you enter your phone number, the system creates an OTP record and (in the d
 | Part | Real or mock |
 | --- | --- |
 | SMS delivery | Mock — code is always `123456`; nothing is sent |
-| NID text reading (OCR) | Mock — echoes your personal details |
+| NID text reading (OCR) | Mock — echoes your personal details, with an ID number of your own |
+| National ID register | Mock — everyone matches, except the demo person Kiran |
 | Face and liveness check | Mock — always passes |
 | TDS text reading (OCR) | Mock — calculates figures from your income step |
 | Data storage | Real — saved in the database |
@@ -64,11 +66,12 @@ Mocks only work when the server is in debug mode (`DJANGO_DEBUG=1`).
 | "You must be at least 18 years old." | Date of birth gives age under 18 | Cannot continue |
 | "The photo must be 5 MB or smaller." | Photo file too large | Take a lower-resolution photo |
 | "We could not verify your face. Try again." | Liveness check failed | Follow on-screen prompts and retake the selfie |
-| "This service is not available yet." | Mocks are off (debug mode off) | Only in production |
+| "The name or birth date does not match the National ID register..." | The details differ from the register | Correct them to be the same as on the card |
+| "This service does not answer right now. Try again later." | A service gave no reply, or debug mode is off | Try again later |
 
 ## Try it with a demo person
 
-There are no demo people seeded yet (that is step 4). To try it manually:
+To see someone stopped at the ID check, use Kiran: see [Outside services and consent](10-outside-services.md). To sign up as a new person:
 
 1. Run `uv run python manage.py runserver`.
 2. Run the app on the phone.
@@ -89,5 +92,6 @@ There are no demo people seeded yet (that is step 4). To try it manually:
 
 ## Changes
 
+- 2026-12-23 (step 4): Added the National ID check with consent.
 - 2026-12-23 (step 1): Photo uploads, code requests and submitting are safe to repeat if the connection drops. Corrected button names and messages on this page.
 - 2026-12-23: Feature documented in step 0.

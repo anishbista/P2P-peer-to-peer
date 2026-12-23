@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import AuditLog, IdempotencyRecord, PlatformSetting
+from .models import AuditLog, DemoClock, IdempotencyRecord, PlatformSetting
 from .services import record
 
 
@@ -49,6 +49,13 @@ class PlatformSettingAdmin(ReadOnlyAdmin):
     list_display = ["key", "scenario", "value", "updated_at"]
     list_filter = ["scenario"]
     search_fields = ["key"]
+
+
+@admin.register(DemoClock)
+class DemoClockAdmin(ReadOnlyAdmin):
+    """Move the clock on the portal's Demo tools page: it moves Mifos too."""
+
+    list_display = ["date"]
 
 
 @admin.register(AuditLog)

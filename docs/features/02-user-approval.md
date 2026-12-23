@@ -69,7 +69,7 @@ When a staff member approves an application, the system sets the application sta
 
 ## Try it with a demo person
 
-There are no demo people seeded yet (step 4). To try it manually:
+The [demo people](11-demo-tools.md) are approved already. To approve someone yourself:
 
 1. Register a user in the mobile app and submit the KYC.
 2. Open the portal at `http://localhost:8000/portal/` as a staff user.

@@ -32,6 +32,10 @@ String errorText(AppLocalizations l10n, Object error) {
     'password_wrong' => l10n.errorPasswordWrong,
     'not_approved' => l10n.errorNotApproved,
     'staff_not_allowed' => l10n.errorStaff,
+    'nid_mismatch' => l10n.errorNidMismatch,
+    'nid_not_found' => l10n.errorNidNotFound,
+    'nid_used' => l10n.errorNidUsed,
+    'consent_required' => l10n.errorConsent,
     'provider_unavailable' => l10n.errorUnavailable,
     _ => error.statusCode == 400 ? l10n.errorInput : l10n.errorGeneric,
   };

@@ -13,7 +13,7 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | API errors | `code`, `message`, `field` | `code`, `detail`, `field` |
 | Network calls in Flutter | Dio | `http`, through `core/api/api_client.dart` |
 | User status values | `APPROVED` | `approved`. Convert it when collecting facts for the CDE, or rule R01 declines everyone |
-| Existing mocks (SMS, ID reading, face check) | In `integrations` | `registration/providers.py`. New services go in `integrations` |
+| Existing mocks (SMS, ID reading, face check) | In `integrations` | Reading cards and the face check are in `registration/providers.py`, which gets SMS codes and ID numbers from `integrations`. All other services are in `integrations/outside/` |
 | Django database | PostgreSQL | PostgreSQL 18 from `infra/docker-compose.yml`, on port 5433 |
 | Roles | A field on the user | Django groups. Read them with `core.services.roles_of` or `has_role` |
 | Audit log of personal details | Old and new value | Only the names of the changed fields, because a line can never be deleted |
@@ -23,7 +23,9 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Loan product limits in Mifos | 3 to 36 instalments, rate from settings | All from settings, and kept in step through the outbox |
 | Mifos idempotency header | The docs spell it `Idemptency-Key` | 1.16.1 uses `Idempotency-Key`. The compose file sets it anyway |
 | Mifos details found while testing | Not mentioned | A schedule preview needs a client (we use the trustee). Escrow moves need a payment type ("Money Transfer") |
-| Tables of `integrations` | OutboxItem, ServiceCall | OutboxItem, MifosCustomer and MockMifosRecord. ServiceCall does not exist yet |
+| Tables of `integrations` | OutboxItem, ServiceCall | OutboxItem, MifosCustomer, Consent, ServiceCall, and the tables of the mocks (names start with `Mock`) |
+| Demo people, clock buttons, reset | Not named | App `demo`. The date itself is in `core` (`DemoClock`, `core.clock.today()`) |
+| Kiran's status | `REJECTED` in the seed file | `in_progress`: he is stopped in step 5 of the sign-up and never submits. Rule R01 declines both |
 | Our id on a Mifos client | User UUID | `user-<number>`, because our users have plain numbers. The audit log uses the same number |
 | Calls about a client | Only `POST clients`, at approval | Also `PUT` when the name or phone changes, and `close` when the user is deleted. Mifos refuses a phone number that another client has |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |

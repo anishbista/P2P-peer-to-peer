@@ -68,7 +68,7 @@ The server stores a DRF token for each user. The mobile app stores that token in
 
 ## Try it with a demo person
 
-There are no demo people seeded yet (step 4). To try it manually:
+Quickest: log in as Sita with `9790000101` and the password on the [Demo tools](11-demo-tools.md) page. To start from an approval:
 
 1. Register and have a staff member approve the application.
 2. The app will show the create-password screen.

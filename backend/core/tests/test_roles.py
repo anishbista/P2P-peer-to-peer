@@ -12,6 +12,7 @@ PAGES = {
     "settings": "Admin",
     "audit": "Auditor",
     "staff": "Admin",
+    "demo": "Admin",
 }
 
 

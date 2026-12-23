@@ -1,0 +1,76 @@
+# Demo tools: people, clock, failures and reset
+
+**Status:** Done
+**Last updated:** 2026-12-23
+**Used by:** Admin
+**Where:** Staff web portal, "Demo tools" in the menu
+
+## What it does
+
+These tools make it possible to show the platform without waiting and without real people. An Admin can move the date forward, make a service fail on purpose, use 319 invented people, and start the demo again.
+
+## How to use it
+
+**Add the demo people:** click "Reset demo…" and confirm, or run `uv run python manage.py load_demo` in `backend/`. The command adds only who is missing.
+
+**Sign in to the app as a demo person:** the page lists 19 people with their numbers. Use the number without +977, and the password `demo-himal-2083`. Kiran has no password, because he was never approved. He signs in with the code `123456`.
+
+**Move the date:** click "Next day" or "Next month". The new date shows after a few seconds.
+
+**Make a service fail:** choose a failure under "Fail on purpose" and click "Save failures". A red line reminds you until everything is back to "Works normally".
+
+**Start again:** click "Reset demo…", read the page, and click "Reset demo".
+
+## The rules
+
+- Only an Admin sees the page. On a platform with development mode off, none of these tools work.
+- All demo people have the surname "Demo". Their details and phone numbers are invented.
+- 7 borrowers and 12 lenders have a story, from `seed/demo_people.json`. 200 more borrowers and 100 more lenders are a crowd. They are the same people every time.
+- Mifos moves first. If it does not answer, no date moves, so both dates are always the same.
+- After it was moved, the date stands still until someone moves it again or resets the demo.
+- Clock times, such as those in the audit log, stay real.
+- A failure applies to everyone.
+
+**What "Reset demo" puts back:** the demo people and everything they did, the date, the failures, the scenario and all limits.
+**What stays:** staff accounts, users who signed up themselves, and the audit log.
+
+## What happens behind the scenes
+
+"Next day" first sends what waits for Mifos. Then it moves the date in Mifos and here, and starts the end-of-day job in Mifos. "Next month" does the same in one jump, to the same day of the next month.
+
+The demo people are added as if staff had approved them. Their approvals are not in the audit log, and only the 19 have pictures. Kiran goes through the real sign-up until the ID check stops him. Approved people become [Mifos customers](09-mifos-customers.md). After a reset they are still the same customers, unless they were deleted.
+
+The clock, each failure and each reset are written in the audit log. A reset does not remove entries from the books in Mifos.
+
+## Real or mock
+
+| Part | Real or mock |
+| --- | --- |
+| Demo people | Invented |
+| Date and end-of-day job in Mifos | Real with `MIFOS_MODE=live`, otherwise mock |
+| Failures | Only the mocks can fail on purpose. To see the real Mifos fail, stop it |
+
+## When something goes wrong
+
+| What the person sees | Why | What to do |
+| --- | --- | --- |
+| "No answer from Mifos..." or "The mock Mifos is set to not reply." | The date can only move together with Mifos | Start Mifos, or switch the failure off |
+| "The date moved, but the end-of-day job did not finish" | The job in Mifos failed or was slow | Click "Next day": the next job closes the missed day too |
+| "Another user has the number of DEMO-..." | Someone signed up with a demo person's number | Change that user's number, then try again |
+| Demo people cannot sign in any more | A reset signs them out | Sign in again |
+
+## Try it with a demo person
+
+Sign in to the app as Sita (`9790000101`). On the "Demo tools" page, click "Next month": the date is a month later there and on the "Mifos" page. Change Sita's phone number on her page, then reset the demo. Her number and the date are back.
+
+## For developers
+
+- Code: `backend/demo/` (`people.py`, `services.py`), `backend/core/clock.py`, page in `backend/portal/`
+- Ask `core.clock.today()` for the date, never the computer
+- A new kind of record of a user must be added to `_forget_what_they_did` in `backend/demo/services.py`, or a reset leaves it behind
+- Tests: `backend/demo/tests/test_demo.py`
+- Settings used: `DEMO_TOOLS` (follows `DEBUG`)
+
+## Changes
+
+- 2026-12-23: Built in step 4.

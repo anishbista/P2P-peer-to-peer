@@ -3,6 +3,7 @@
 import base64
 import json
 import ssl
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -12,6 +13,7 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
+from django.utils import timezone
 
 from core.clock import today
 
@@ -44,6 +46,8 @@ CLOSURE_CODE = "ClientClosureReason"
 NAME_LENGTH = 160  # the most Mifos can keep
 
 TIMEOUT = 30
+END_OF_DAY_JOB = "LA_ECOB"  # shown in Mifos as "Loan COB"
+END_OF_DAY_TIMEOUT = 60
 STATUS_TIMEOUT = 3  # A staff page waits for this one.
 # Not an answer about the change itself: wrong login, "still busy with this key", too many calls.
 TRY_LATER = {401, 425, 429}
@@ -51,6 +55,7 @@ TRY_LATER = {401, 425, 429}
 PAYMENT_TYPE = "Money Transfer"
 # Mifos adds this header when it repeats the answer it gave to the same key before.
 REPLAYED = "x-served-from-cache"
+DATE_SWITCH = "configurations/name/enable-business-date"
 FORMAT = {"locale": "en", "dateFormat": "yyyy-MM-dd"}
 
 
@@ -135,12 +140,37 @@ class LiveMifos(MifosClient):
 
     def status(self) -> MifosStatus:
         info = self._call("GET", "actuator/info", timeout=STATUS_TIMEOUT)
-        name = "configurations/name/enable-business-date"
-        business_date = today()
-        if self._get(name, timeout=STATUS_TIMEOUT)["enabled"]:
+        business_date = timezone.localdate()
+        if self._get(DATE_SWITCH, timeout=STATUS_TIMEOUT)["enabled"]:
             saved = self._get("businessdate/BUSINESS_DATE", timeout=STATUS_TIMEOUT)
             business_date = _date(saved["date"])
         return MifosStatus(info["git"]["commit"]["id"]["describe"], business_date)
+
+    # --- Demo clock ---
+
+    def set_business_date(self, date: date | None) -> None:
+        """Off, Mifos follows the calendar. It is set first, so it never shows an old date."""
+        body = {"type": "BUSINESS_DATE", "date": date or timezone.localdate(), **FORMAT}
+        self._change("PUT", DATE_SWITCH, {"enabled": True})
+        self._change("POST", "businessdate", body)
+        if date is None:
+            self._change("PUT", DATE_SWITCH, {"enabled": False})
+
+    def run_end_of_day(self) -> None:
+        jobs = self._get("jobs")
+        path = next(f"jobs/{j['jobId']}" for j in jobs if j["shortName"] == END_OF_DAY_JOB)
+        before = self._get(path).get("lastRunHistory")
+        self._change("POST", f"{path}?command=executeJob", {})
+        give_up = time.monotonic() + END_OF_DAY_TIMEOUT
+        while time.monotonic() < give_up:
+            job = self._get(path)
+            last = job.get("lastRunHistory")
+            if last != before and not job["currentlyRunning"]:
+                if last["status"] != "success":
+                    raise MifosRefused("The end-of-day job of Mifos failed.")
+                return
+            time.sleep(0.3)
+        raise MifosUnavailable("The end-of-day job of Mifos is still running.")
 
     # --- One-time setup ---
 

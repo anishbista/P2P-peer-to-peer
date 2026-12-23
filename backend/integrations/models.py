@@ -4,6 +4,7 @@ from django.db import models
 from django.utils import timezone
 
 from .mifos.interface import ACTIONS
+from .outside.interface import Service
 
 
 class OutboxItem(models.Model):
@@ -80,3 +81,98 @@ class MockMifosRecord(models.Model):
 
     def __str__(self):
         return f"{self.kind}: {self.reference}"
+
+
+class Consent(models.Model):
+    """A user agreed to one kind of check. Saved before the check is made."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="consents"
+    )
+    service = models.CharField(max_length=20, choices=Service)
+    purpose = models.CharField(max_length=200)
+    agreed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"{self.get_service_display()}: {self.purpose}"
+
+
+class ServiceCall(models.Model):
+    """One check of a person. Holds how it ended, never what the service told us."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="service_calls"
+    )
+    consent = models.ForeignKey(Consent, on_delete=models.CASCADE, related_name="calls")
+    service = models.CharField(max_length=20, choices=Service)
+    outcome = models.CharField(max_length=20)
+    at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"{self.get_service_display()}: {self.outcome}"
+
+
+class MockPerson(models.Model):
+    """A demo person, and what the mock services know about them."""
+
+    code = models.CharField(max_length=12, unique=True)
+    # Empty after the user was deleted; "Reset demo" brings them back.
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="mock_person",
+    )
+    nid_number = models.CharField(max_length=20)
+    # As the National ID register has them.
+    registered_name = models.CharField(max_length=180)
+    date_of_birth = models.DateField()
+    # bureau, income, bank and device, as in seed/demo_people.json
+    world = models.JSONField(encoder=DjangoJSONEncoder)
+
+    class Meta:
+        ordering = ["code"]
+        verbose_name_plural = "mock people"
+
+    def __str__(self):
+        return self.code
+
+
+class MockFailure(models.Model):
+    """A failure that staff switched on. No row: the mock works."""
+
+    service = models.CharField(max_length=20, unique=True)
+    failure = models.CharField(max_length=20)
+
+    def __str__(self):
+        return f"{self.service}: {self.failure}"
+
+
+class MockPayment(models.Model):
+    """A transfer or wallet payment inside the mock bank or wallet. Not our own books."""
+
+    service = models.CharField(max_length=20, choices=Service)
+    key = models.CharField(max_length=64)
+    payer = models.CharField(max_length=60)
+    payee = models.CharField(max_length=60)
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    succeeded = models.BooleanField()
+    message_on = models.DateField()
+    # How often the message still has to be handed out.
+    copies = models.PositiveSmallIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["service", "key"], name="one_mock_payment_per_key")
+        ]
+
+    def __str__(self):
+        return f"{self.service} {self.key}"

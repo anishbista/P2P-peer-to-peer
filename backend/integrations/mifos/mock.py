@@ -7,10 +7,10 @@ database, because the web pages and the outbox sender are separate programs.
 from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 
-from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 
-from core.clock import today
+from core.clock import add_months
 
 from .interface import (
     CURRENCY,
@@ -44,27 +44,37 @@ def _round(value: Decimal) -> Decimal:
     return value.quantize(PAISA, ROUND_HALF_EVEN)
 
 
-def add_months(start: date, months: int) -> date:
-    """The same day of a later month, or its last day when that month is shorter."""
-    year, month = divmod(start.month - 1 + months, 12)
-    first = date(start.year + year, month + 1, 1)
-    following = date(first.year + first.month // 12, first.month % 12 + 1, 1)
-    return first.replace(day=min(start.day, (following - first).days))
-
-
 class MockMifos(MifosClient):
     def __init__(self):
-        from ..models import MockMifosRecord
+        from ..models import MockFailure, MockMifosRecord
 
         self.records = MockMifosRecord.objects
+        row = MockFailure.objects.filter(service="mifos").first()
+        self.failure = row.failure if row else ""
 
     def _fail_on_purpose(self):
-        if settings.MIFOS_MOCK_FAILURE == "no_reply":
+        if self.failure == "no_reply":
             raise MifosUnavailable("The mock Mifos is set to not reply.")
 
     def status(self) -> MifosStatus:
         self._fail_on_purpose()
-        return MifosStatus(version="mock", business_date=today())
+        saved = self.records.filter(kind="date").first()
+        moved = saved and saved.data["business_date"]
+        return MifosStatus("mock", date.fromisoformat(moved) if moved else timezone.localdate())
+
+    def set_business_date(self, date: date | None) -> None:
+        self._fail_on_purpose()
+        self.records.update_or_create(
+            kind="date", reference="business", defaults={"data": {"business_date": date}}
+        )
+
+    def run_end_of_day(self) -> None:
+        self._fail_on_purpose()
+        self.records.create(
+            kind="end_of_day",
+            reference=str(self.records.filter(kind="end_of_day").count() + 1),
+            data={"business_date": self.status().business_date},
+        )
 
     @transaction.atomic
     def setup(self, terms: ProductTerms) -> list[SetupItem]:
@@ -126,7 +136,7 @@ class MockMifos(MifosClient):
         return answer
 
     def _problem(self, action: str, payload: dict) -> str:
-        if settings.MIFOS_MOCK_FAILURE == "refused":
+        if self.failure == "refused":
             return "The mock Mifos is set to refuse."
         if action == PRODUCT_TERMS:
             return ""

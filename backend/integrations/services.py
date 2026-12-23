@@ -34,7 +34,18 @@ from .mifos.interface import (
     Schedule,
     SetupItem,
 )
-from .models import MifosCustomer, OutboxItem
+from .models import Consent, MifosCustomer, OutboxItem, ServiceCall
+from .outside import get_service
+from .outside.interface import (
+    BankReport,
+    BureauReport,
+    IdResult,
+    IncomeReport,
+    PaymentMessage,
+    Person,
+    SentCode,
+    Service,
+)
 
 FIRST_PAUSE = timedelta(seconds=10)
 LONGEST_PAUSE = timedelta(minutes=15)
@@ -60,6 +71,15 @@ def product_terms(values: dict) -> ProductTerms:
         max_term_months=values["max_term_months"],
         max_rate_pct=values["max_rate_pct"],
     )
+
+
+def set_mifos_date(date: date | None):
+    """Move the business date of Mifos. None: follow the calendar again."""
+    get_client().set_business_date(date)
+
+
+def run_mifos_end_of_day():
+    get_client().run_end_of_day()
 
 
 def setup_mifos() -> list[SetupItem]:
@@ -298,6 +318,13 @@ def retry(pk: int, *, actor) -> OutboxItem:
     return item
 
 
+def retry_unsent():
+    """Every unsent item is due now. For "Reset demo", when the failures are switched off."""
+    OutboxItem.objects.exclude(status=OutboxItem.Status.SENT).update(
+        status=OutboxItem.Status.WAITING, next_try_at=timezone.now(), last_error=""
+    )
+
+
 # --- Outbox: looking ---
 
 
@@ -311,3 +338,73 @@ def outbox_overview() -> dict:
         "sender_silent": _due(timezone.now() - SENDER_SILENT_AFTER).exists(),
         "mode": settings.MIFOS_MODE,
     }
+
+
+# --- Checks of a person, only with their consent ---
+
+
+def give_consent(user, service: Service, purpose: str) -> Consent:
+    """Save what the user agreed to. Each check needs its own."""
+    return Consent.objects.create(user=user, service=service, purpose=purpose)
+
+
+def _check(service: Service, user, consent: Consent, ask):
+    """Ask the service and record how it ended.
+
+    Do not call this inside a transaction that may be undone: the record would vanish too.
+    """
+    if consent.user_id != user.pk or consent.service != service:
+        raise DomainError("consent_required", "The user has not agreed to this check.")
+    outcome = "no_reply"
+    try:
+        answer = ask(get_service(service), Person(user.pk, user.username))
+        outcome = answer.value if isinstance(answer, IdResult) else "answered"
+    finally:
+        ServiceCall.objects.create(user=user, consent=consent, service=service, outcome=outcome)
+    return answer
+
+
+def check_national_id(
+    user, *, consent: Consent, number: str, full_name: str, date_of_birth: date
+) -> IdResult:
+    details = {"number": number, "full_name": full_name, "date_of_birth": date_of_birth}
+    return _check(Service.NATIONAL_ID, user, consent, lambda s, who: s.check(who, **details))
+
+
+def check_bureau(user, *, consent: Consent) -> BureauReport:
+    return _check(Service.BUREAU, user, consent, lambda s, who: s.report(who))
+
+
+def check_income(user, *, consent: Consent) -> IncomeReport:
+    return _check(Service.INCOME, user, consent, lambda s, who: s.report(who))
+
+
+def check_bank_account(user, *, consent: Consent) -> BankReport:
+    return _check(Service.BANK, user, consent, lambda s, who: s.report(who))
+
+
+# --- Other outside services ---
+
+
+def read_id_number(user) -> str:
+    return get_service(Service.NATIONAL_ID).read_number(Person(user.pk, user.username))
+
+
+def send_code(phone: str, lifetime: timedelta) -> SentCode:
+    return get_service(Service.SMS).send_code(phone, lifetime)
+
+
+def bank_account(user) -> str:
+    """How the bank names a user's account."""
+    return f"user-{user.pk}"
+
+
+def request_payment(service: Service, *, key: str, payer: str, payee: str, amount: Decimal):
+    """Ask the bank or wallet to pay. Whether it worked comes later: `payment_messages`."""
+    get_service(service).pay(key=key, payer=payer, payee=payee, amount=amount)
+
+
+@transaction.atomic
+def payment_messages(service: Service) -> list[PaymentMessage]:
+    """New messages. Act on them in the same transaction, and only once for each key."""
+    return get_service(service).messages()

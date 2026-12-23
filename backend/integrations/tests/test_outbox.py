@@ -64,15 +64,15 @@ def test_nothing_is_queued_when_our_change_fails():
     assert not OutboxItem.objects.exists()
 
 
-def test_waits_while_mifos_is_down_then_arrives_once(ready, settings, pause_is_over):
-    settings.MIFOS_MOCK_FAILURE = "no_reply"
+def test_waits_while_mifos_is_down_then_arrives_once(ready, fail, pause_is_over):
+    fail("mifos", "no_reply")
     item, other = move("move-1"), move("move-2")
     assert len(services.send_outbox()) == 1  # no point in trying the second one
     item.refresh_from_db()
     assert (item.status, item.attempts) == ("waiting", 1)
     assert "not reply" in item.last_error
     assert services.send_outbox() == []  # the pause is not over
-    settings.MIFOS_MOCK_FAILURE = ""
+    fail("mifos", "")
     pause_is_over()
     assert [sent.pk for sent in services.send_outbox()] == [item.pk, other.pk]
     assert balance() == 200
@@ -97,8 +97,8 @@ def test_answer_got_lost_after_mifos_saved_it(ready, monkeypatch, pause_is_over)
     assert balance() == 100
 
 
-def test_pauses_grow_up_to_a_limit(ready, settings, pause_is_over):
-    settings.MIFOS_MOCK_FAILURE = "no_reply"
+def test_pauses_grow_up_to_a_limit(ready, fail, pause_is_over):
+    fail("mifos", "no_reply")
     item, pauses = move("move-1"), []
     for _ in range(9):
         pause_is_over()
@@ -110,11 +110,11 @@ def test_pauses_grow_up_to_a_limit(ready, settings, pause_is_over):
     assert services._pause(100_000) == timedelta(minutes=15)
 
 
-def test_a_refusal_stops_until_staff_try_again(ready, settings, admin_user):
-    settings.MIFOS_MOCK_FAILURE = "refused"
+def test_a_refusal_stops_until_staff_try_again(ready, fail, admin_user):
+    fail("mifos", "refused")
     item = move("move-1")
     services.send_outbox()
-    settings.MIFOS_MOCK_FAILURE = ""
+    fail("mifos", "")
     item.refresh_from_db()
     assert item.status == "refused"
     assert services.send_outbox() == []
@@ -132,12 +132,12 @@ def test_a_refusal_stops_until_staff_try_again(ready, settings, admin_user):
         services.retry(item.pk, actor=admin_user)
 
 
-def test_a_group_keeps_its_order(ready, settings):
+def test_a_group_keeps_its_order(ready, fail):
     """A withdrawal never overtakes the deposit before it. Other accounts carry on."""
-    settings.MIFOS_MOCK_FAILURE = "refused"
+    fail("mifos", "refused")
     deposit = move("move-1")
     services.send_outbox()
-    settings.MIFOS_MOCK_FAILURE = ""
+    fail("mifos", "")
     withdrawal = move("move-2", kind=ESCROW_WITHDRAWAL)
     other = move("move-3", account="borrowers-escrow")
     assert [sent.pk for sent in services.send_outbox()] == [other.pk]

@@ -10,7 +10,6 @@ from integrations.models import OutboxItem
 def mock_mode(settings):
     """These tests never need a running Mifos, whatever the environment says."""
     settings.MIFOS_MODE = "mock"
-    settings.MIFOS_MOCK_FAILURE = ""
 
 
 @pytest.fixture

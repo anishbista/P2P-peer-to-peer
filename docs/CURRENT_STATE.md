@@ -1,6 +1,6 @@
 # Current state
 
-> Written in build step 0, updated in step 3 (2026-12-23). Describes what the code does today.
+> Written in build step 0, updated in step 4 (2026-12-23). Describes what the code does today.
 
 ## How to run the project
 
@@ -57,9 +57,9 @@ cd mobile && flutter test
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-23 (backend in step 3, mobile in step 1), on PostgreSQL, with Mifos stopped:**
-- Backend: **226 passed, 0 failed**
-- Mobile: **38 passed, 0 failed**
+**Test results as of 2026-12-23 (step 4), on PostgreSQL, with Mifos stopped:**
+- Backend: **275 passed, 0 failed**
+- Mobile: **39 passed, 0 failed**
 - Lint: clean on both sides
 - Device test on the phone (the whole sign-up): **passed**. Keep the phone unlocked while it runs, or it fails.
 
@@ -69,9 +69,10 @@ cd mobile && flutter analyze
 | --- | --- | --- |
 | `registration` | KYC onboarding: OTP, personal details, NID, face, income, TDS, submit, review | `OtpRequest`, `Application`, `PersonalDetail`, `NidDocument`, `FaceCheck`, `IncomeDetail`, `TdsCertificate` |
 | `accounts` | Password login for approved users; brute-force guard | `LoginGuard` |
-| `portal` | Staff web pages: users, Mifos, settings, audit log, staff accounts | (no extra tables; uses `registration` models) |
-| `integrations` | Mifos (real and mock), the outbox | `OutboxItem`, `MifosCustomer`, `MockMifosRecord` |
-| `core` | Settings, roles, audit log, API basics, today's date (`clock.py`), welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord` |
+| `portal` | Staff web pages: users, Mifos, settings, audit log, staff accounts, demo tools | (no extra tables; uses `registration` models) |
+| `integrations` | Mifos (real and mock), the outbox, the outside services (mocks), consents | `OutboxItem`, `MifosCustomer`, `Consent`, `ServiceCall`, `MockMifosRecord`, `MockPerson`, `MockFailure`, `MockPayment` |
+| `demo` | Demo people, demo clock, failures on purpose, reset | (none of its own) |
+| `core` | Settings, roles, audit log, API basics, today's date (`clock.py`), welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord`, `DemoClock` |
 
 The `User` model is Django's built-in `auth.User`. Phone number is stored as `username` (format `+977XXXXXXXXXX`). Tokens are DRF `authtoken.Token`.
 
@@ -131,6 +132,7 @@ All under `/portal/`. Every page needs a staff account with the right role: see 
 | `portal/staff/`, `staff/add/`, `staff/<id>/roles/` | Staff accounts and their roles |
 | `portal/settings/`, `settings/scenario/` | All limits, and the scenario switch |
 | `portal/audit/` | Audit log |
+| `portal/demo/`, `demo/clock/`, `demo/failures/`, `demo/reset/` | Demo tools (Admin) |
 | `portal/mifos/`, `mifos/outbox/<id>/retry/` | Mifos status, changes not sent yet, "Try again" |
 
 Outside the portal, `/` is a public welcome page with a link to the staff login.
@@ -196,16 +198,18 @@ The first section of `ARCHITECTURE.md` lists the agreed differences. No new disc
 | Error format | `code`, `message`, `field` | `code`, `detail`, `field` | Agreed |
 | Flutter network | Dio | `http` via `core/api/api_client.dart` | Agreed |
 | Database | PostgreSQL | PostgreSQL | Same since step 1 |
-| Mock location | `integrations` | `registration/providers.py` | Agreed; new services go in `integrations` |
+| Mock location | `integrations` | `integrations/outside/`; card reading and face check in `registration/providers.py` | Agreed |
 | App state | Riverpod | Riverpod (matches) | No discrepancy |
 
-`ARCHITECTURE.md` also lists `DemoClock` for `core`. Step 4 adds it.
+The date comes from `core.clock.today()`, which the demo clock can move.
 
 ## Mock services
 
 The mock of Mifos is in `integrations/mifos/mock.py` and is used unless `MIFOS_MODE=live`.
 
-The other mocks live in `registration/providers.py` and only work when `REGISTRATION_USE_MOCKS = True` (which follows `DEBUG`).
+The credit bureau, National ID, income, bank, wallet and SMS mocks are in `integrations/outside/mocks.py`: see [Outside services](features/10-outside-services.md). They work only while `OUTSIDE_MODE` is `mock`, which follows `DEBUG`.
+
+The mocks for reading photos live in `registration/providers.py` and only work when `REGISTRATION_USE_MOCKS = True` (which follows `DEBUG`).
 
 | Service | Mock behaviour |
 | --- | --- |
@@ -227,7 +231,6 @@ All of them are listed in `env.example` (created in step 1). None is needed on y
 | `POSTGRES_HOST`, `POSTGRES_PORT` | `127.0.0.1`, `5433` | Where the database is |
 | `MIFOS_MODE` | `mock` | `mock` or `live` |
 | `MIFOS_URL`, `MIFOS_TENANT`, `MIFOS_USER`, `MIFOS_PASSWORD` | the local Mifos and its test login | Where Mifos is |
-| `MIFOS_MOCK_FAILURE` | empty | `no_reply` or `refused` makes the mock fail |
 | `MIFOS_DB_USER`, `MIFOS_DB_PASSWORD` | `mifos`, a development password | Login of the Mifos database |
 
 `REGISTRATION_USE_MOCKS` follows `DEBUG` automatically; there is no separate variable for it today.

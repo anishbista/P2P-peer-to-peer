@@ -21,7 +21,7 @@ Every limit of the platform is on one page, such as the smallest loan or the mos
 
 ## The rules
 
-- Start values come from `seed/platform_settings.json`. They are loaded once. Later loads add only what is missing and never undo a change.
+- Start values come from `seed/platform_settings.json`. They are loaded once. Later loads add only what is missing and never undo a change. Only "Reset demo" on the [Demo tools](11-demo-tools.md) page puts all of them back.
 - Money and percentages have at most 2 decimals.
 - Linked values must make sense: for example, the smallest loan cannot be above the largest.
 - In the legal scenario the interest rate can never be above 10% a year.
@@ -59,5 +59,6 @@ No demo person is needed. Change "Most one lender can lend to one borrower" to 3
 
 ## Changes
 
+- 2026-12-23: "Reset demo" restores the start values (step 4).
 - 2026-12-23: Loan limits and the highest rate are sent to Mifos (step 2).
 - 2026-12-23: Built in step 1.

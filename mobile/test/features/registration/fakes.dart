@@ -68,6 +68,8 @@ class FakeRepository implements RegistrationRepository {
   Registration? current;
   int otpRequests = 0;
   String? uploadedNid;
+  bool? nidConsent;
+  Object? nidError;
   PersonalDetails? savedPersonal;
   IncomeDetails? savedIncome;
   bool? biometricEnabled;
@@ -110,8 +112,14 @@ class FakeRepository implements RegistrationRepository {
   }
 
   @override
-  Future<Registration> confirmNid(NidDetails details) async =>
-      _advance(RegistrationStep.face);
+  Future<Registration> confirmNid(
+    NidDetails details, {
+    required bool consent,
+  }) async {
+    nidConsent = consent;
+    if (nidError != null) throw nidError!;
+    return _advance(RegistrationStep.face);
+  }
 
   @override
   Future<Registration> verifyFace(String selfiePath) async =>

@@ -171,6 +171,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'We filled this in from your photo. Check it and correct any mistakes.';
 
   @override
+  String get nidConsent =>
+      'I agree that these details are compared with the National ID register, to confirm who I am';
+
+  @override
   String get nidNumber => 'National ID number';
 
   @override
@@ -390,7 +394,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorFace => 'We could not verify your face. Try again.';
 
   @override
-  String get errorUnavailable => 'This service is not available yet.';
+  String get errorUnavailable =>
+      'This service does not answer right now. Try again later.';
+
+  @override
+  String get errorNidMismatch =>
+      'The name or birth date does not match the National ID register. Correct them to be the same as on your card.';
+
+  @override
+  String get errorNidNotFound =>
+      'This National ID number is not in the register. Check the number on your card.';
+
+  @override
+  String get errorNidUsed =>
+      'Another account already uses this National ID. If it is yours, sign in with the mobile number you used before.';
+
+  @override
+  String get errorConsent => 'Agree to the National ID check to continue.';
 
   @override
   String get backButton => 'Back';

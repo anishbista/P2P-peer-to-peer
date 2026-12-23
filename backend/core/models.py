@@ -35,6 +35,19 @@ class PlatformSetting(models.Model):
         return f"{self.scenario}: {self.key}" if self.scenario else self.key
 
 
+class DemoClock(models.Model):
+    """One row while the demo clock stands on a date. No row: follow the calendar."""
+
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    date = models.DateField()
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(id=1), name="only_one_demo_clock")]
+
+    def __str__(self):
+        return str(self.date)
+
+
 class AuditLog(models.Model):
     """Append-only: a database trigger refuses every update and delete.
 

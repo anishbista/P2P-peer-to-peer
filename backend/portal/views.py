@@ -18,6 +18,7 @@ from core import services as core
 from core.exceptions import DomainError
 from core.models import APP_ROLES, STAFF_ROLES
 from core.services import may_open
+from demo import services as demo_tools
 from integrations import services as integrations
 from registration import services as registration
 from registration.models import Application
@@ -55,6 +56,7 @@ def page_for(page: str):
 user_page, settings_page = page_for("users"), page_for("settings")
 audit_page, staff_page = page_for("audit"), page_for("staff")
 mifos_page = page_for("mifos")
+demo_page = page_for("demo")
 
 SECTION_TITLES = {
     "personal": ("Personal details", "person"),
@@ -391,6 +393,48 @@ def outbox_retry(request, pk):
         "The change is back in line. It will be sent in a few seconds.",
     )
     return redirect("portal:mifos")
+
+
+@demo_page
+@require_GET
+def demo(request):
+    return render(request, "portal/demo.html", demo_tools.overview())
+
+
+@demo_page
+@require_POST
+def demo_clock(request):
+    month = request.POST.get("step") == "month"
+    _attempt(
+        request,
+        lambda: demo_tools.move_clock(months=1 if month else 0, actor=request.user),
+        "The date moved by a month." if month else "The date moved by a day.",
+    )
+    return redirect("portal:demo")
+
+
+@demo_page
+@require_POST
+def demo_failures(request):
+    chosen = {name: request.POST.get(name, "") for name in demo_tools.FAILURE_CHOICES}
+    _attempt(
+        request,
+        lambda: demo_tools.set_failures(chosen, actor=request.user),
+        "Saved. It applies from now on.",
+    )
+    return redirect("portal:demo")
+
+
+@demo_page
+def demo_reset(request):
+    if request.method == "POST":
+        _attempt(
+            request,
+            lambda: demo_tools.reset_demo(actor=request.user),
+            "The demo is back at the start.",
+        )
+        return redirect("portal:demo")
+    return render(request, "portal/demo_reset.html", demo_tools.overview())
 
 
 @audit_page

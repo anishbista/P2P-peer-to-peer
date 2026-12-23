@@ -6,10 +6,10 @@ import pytest
 from django.core.exceptions import ImproperlyConfigured
 from django.core.management import CommandError, call_command
 
+from core.clock import add_months
 from core.services import update_settings
 from integrations import services
 from integrations.mifos import get_client
-from integrations.mifos.mock import add_months
 from integrations.models import MockMifosRecord
 
 pytestmark = pytest.mark.django_db
@@ -68,8 +68,8 @@ def test_setup_uses_the_settings_in_force():
     assert product.data["max_term_months"] == 24
 
 
-def test_setup_says_when_mifos_does_not_answer(settings):
-    settings.MIFOS_MOCK_FAILURE = "no_reply"
+def test_setup_says_when_mifos_does_not_answer(fail):
+    fail("mifos", "no_reply")
     with pytest.raises(CommandError):
         call_command("setup_mifos")
     assert services.mifos_status()[0] is None

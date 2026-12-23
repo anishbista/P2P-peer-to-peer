@@ -12,10 +12,12 @@ from django.db.models import F
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
+from core.clock import today
 from core.exceptions import NotAllowed
 from core.models import APP_ROLES, is_app_user
 from core.services import record, set_roles
 from integrations import services as integrations
+from integrations.outside.interface import IdResult, Service
 
 from . import providers
 from .exceptions import RegistrationError, StepNotAllowed, TooManyRequests
@@ -33,6 +35,15 @@ OTP_LIFETIME = timedelta(minutes=5)
 OTP_RESEND_AFTER = timedelta(seconds=60)
 OTP_MAX_ATTEMPTS = 5
 MINIMUM_AGE = 18
+ID_CHECK_PURPOSE = "To confirm the user's identity during sign-up"
+ID_PROBLEMS = {
+    IdResult.MISMATCH: (
+        "nid_mismatch",
+        "The name or birth date does not match the National ID register.",
+    ),
+    IdResult.NOT_FOUND: ("nid_not_found", "This National ID number is not in the register."),
+    IdResult.ALREADY_USED: ("nid_used", "Another account already uses this National ID."),
+}
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 STEPS = ["personal", "nid_upload", "nid_confirm", "face", "income", "tds", "review", "biometric"]
 
@@ -59,13 +70,13 @@ def create_otp(phone: str, *, terms_version: str = "", send: bool = True) -> Otp
     if OtpRequest.objects.filter(phone=phone, created_at__gt=now - OTP_RESEND_AFTER).exists():
         raise TooManyRequests("otp_too_soon", "Wait a minute before requesting another code.")
     # An unknown number gets no SMS, but is recorded the same way so nobody can tell.
-    code = providers.send_otp(phone) if send else None
+    sent = providers.send_otp(phone, OTP_LIFETIME) if send else None
     return OtpRequest.objects.create(
         phone=phone,
-        code_hash=make_password(code),
+        code_hash=make_password(sent.code if sent else None),
         terms_version=terms_version,
         created_at=now,
-        expires_at=now + OTP_LIFETIME,
+        expires_at=now + (sent.lifetime if sent else OTP_LIFETIME),
     )
 
 
@@ -184,9 +195,9 @@ def _open_step(user, step: str) -> Application:
 
 
 def _check_adult(date_of_birth: date):
-    today = timezone.localdate()
-    had_birthday = (today.month, today.day) >= (date_of_birth.month, date_of_birth.day)
-    age = today.year - date_of_birth.year - (0 if had_birthday else 1)
+    now = today()
+    had_birthday = (now.month, now.day) >= (date_of_birth.month, date_of_birth.day)
+    age = now.year - date_of_birth.year - (0 if had_birthday else 1)
     if age < MINIMUM_AGE:
         raise RegistrationError("under_age", "You must be at least 18 years old.", "date_of_birth")
 
@@ -260,13 +271,43 @@ def upload_nid(user, *, front_image) -> Application:
     return get_application(user)
 
 
-@transaction.atomic
-def confirm_nid(user, **details) -> Application:
-    application = _open_step(user, "nid_confirm")
-    check_nid(details)
-    NidDocument.objects.filter(application=application).update(
-        **details, confirmed_at=timezone.now()
+def _id_number_taken(application: Application, number: str) -> bool:
+    others = NidDocument.objects.filter(nid_number=number, confirmed_at__isnull=False)
+    return others.exclude(application=application).exists()
+
+
+def confirm_nid(user, *, consent: bool, **details) -> Application:
+    """Compare the details with the National ID register, then save them.
+
+    Not one transaction: the consent and the check stay on record when the answer is no.
+    """
+    with transaction.atomic():
+        application = _open_step(user, "nid_confirm")
+        check_nid(details)
+        if not consent:
+            raise RegistrationError(
+                "consent_required", "Agree to the National ID check to continue.", "consent"
+            )
+        card = application.nid.pk
+        given = integrations.give_consent(user, Service.NATIONAL_ID, ID_CHECK_PURPOSE)
+    result = integrations.check_national_id(
+        user,
+        consent=given,
+        number=details["nid_number"],
+        full_name=details["full_name"],
+        date_of_birth=details["date_of_birth"],
     )
+    if result == IdResult.MATCH and _id_number_taken(application, details["nid_number"]):
+        result = IdResult.ALREADY_USED
+    if result != IdResult.MATCH:
+        raise RegistrationError(*ID_PROBLEMS[result])
+    with transaction.atomic():
+        application = _open_step(user, "nid_confirm")
+        # The photo may have been replaced while the register was asked.
+        if not NidDocument.objects.filter(application=application, pk=card).update(
+            **details, confirmed_at=timezone.now()
+        ):
+            raise StepNotAllowed("step_out_of_order", "Check the new photo's details first.")
     return get_application(user)
 
 
@@ -299,7 +340,7 @@ def _remove_tds(application: Application):
 def upload_tds(user, *, image) -> Application:
     application = _open_step(user, "tds")
     _check_image(image)
-    extracted = providers.extract_tds(image, application.income, timezone.localdate())
+    extracted = providers.extract_tds(image, application.income, today())
     _remove_tds(application)
     TdsCertificate.objects.create(application=application, image=image, **extracted)
     Application.objects.filter(pk=application.pk).update(tds_skipped=False)

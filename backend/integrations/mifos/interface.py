@@ -118,5 +118,13 @@ class MifosClient(ABC):
         """The schedule of a loan paid out on `start`. Saves nothing."""
 
     @abstractmethod
+    def set_business_date(self, date: date | None) -> None:
+        """Move Mifos to this date. None: follow the calendar again."""
+
+    @abstractmethod
+    def run_end_of_day(self) -> None:
+        """Let Mifos close the day before its business date. Returns when it is done."""
+
+    @abstractmethod
     def apply(self, action: str, payload: dict, *, key: str) -> dict:
         """Do one change from the outbox. The same key never does it twice."""

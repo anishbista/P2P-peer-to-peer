@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Reset demo · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:demo' %}">{% icon "back" %} Demo tools</a>
+<div class="row spread"><h1>Reset the demo?</h1><span class="icon-badge">{% icon "refresh" %}</span></div>
+{% endblock %}
+{% block content %}
+<form class="card stack" method="post">
+  {% csrf_token %}
+  <p>Everything the {{ people }} demo people did is deleted, and all settings get their start values. It cannot be undone. Staff, users who signed up themselves and the audit log stay. This can take a few seconds.</p>
+  <button class="btn btn-danger">{% icon "refresh" %} Reset demo</button>
+</form>
+{% endblock %}

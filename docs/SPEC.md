@@ -44,7 +44,7 @@ _For each entity with a status: states, allowed transitions, who triggers each, 
 | 2 | OTP | 6 digits. Always `123456` for now (no SMS gateway). |
 | 3 | Personal details | First, middle (optional), last name; date of birth; gender; email (optional); province, district, municipality, ward |
 | 4 | Upload NID | Front of the card only, by camera or gallery. Data extraction is mocked. |
-| 5 | Confirm NID data | Extracted fields pre-filled and editable; user confirms and saves |
+| 5 | Confirm NID data | Extracted fields pre-filled and editable; user agrees to the National ID check, confirms and saves. No match, not found or already used: the user stays here |
 | 6 | Face scan and liveness | Front-camera selfie after on-screen prompts (blink, turn head). Verdict is mocked. |
 | 7 | Work and income | Income source; organization, designation, employment type, years of service; monthly income; other income (optional); PAN |
 | 8 | Last year's TDS | Certificate photo by camera or gallery. Mock extraction fills fiscal year, employer, PAN, gross income, tax deducted; user confirms. Optional: can be skipped. |

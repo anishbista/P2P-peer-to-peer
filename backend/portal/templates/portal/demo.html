@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Demo tools · P2P{% endblock %}
+{% block heading %}
+<h1>Demo tools</h1>
+<p class="help">Move the date, make a service fail on purpose, and start the demo again. These tools exist only in the demo.</p>
+{% endblock %}
+{% block content %}
+{% if failing %}<p class="notice notice-error" role="status">{% icon "error" %} At least one service fails on purpose. Switch it off below when you are done.</p>{% endif %}
+<h2 class="section-title">Demo clock</h2>
+<section class="card stack">
+  <dl>
+    <div><dt>Today is</dt><dd>{{ today|date:"j M Y" }}</dd></div>
+    <div><dt>The date comes from</dt><dd>{% if is_moved %}The demo clock. It stands still until you move it{% else %}The calendar{% endif %}</dd></div>
+  </dl>
+  <p class="muted">Moving the date also moves Mifos, which then closes the day. This can take a few seconds.</p>
+  <div class="row">
+    <form method="post" action="{% url 'portal:demo-clock' %}">{% csrf_token %}<input type="hidden" name="step" value="day"><button class="btn btn-primary">{% icon "calendar" %} Next day</button></form>
+    <form method="post" action="{% url 'portal:demo-clock' %}">{% csrf_token %}<input type="hidden" name="step" value="month"><button class="btn btn-secondary">{% icon "calendar" %} Next month</button></form>
+  </div>
+</section>
+<h2 class="section-title">Fail on purpose</h2>
+<form class="card stack" method="post" action="{% url 'portal:demo-failures' %}">
+  {% csrf_token %}
+  <p>A choice applies to everyone, until you change it back.</p>
+  <div class="fields">
+    {% for name, label, choices, active in failures %}
+    <div class="field"><label for="{{ name }}">{{ label }}</label>
+      <select id="{{ name }}" name="{{ name }}"><option value="">Works normally</option>{% for value, text in choices.items %}<option value="{{ value }}"{% if value == active %} selected{% endif %}>{{ text }}</option>{% endfor %}</select>
+    </div>
+    {% endfor %}
+  </div>
+  <button class="btn btn-secondary">Save failures</button>
+</form>
+<h2 class="section-title">Demo people</h2>
+{% if stories %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Person</th><th>Code</th><th>Mobile number</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for person in stories %}{% with application=person.user.registration %}
+      <tr>
+        <td><a href="{% url 'portal:user' application.pk %}">{% firstof application.personal.full_name "No name yet" %}</a></td>
+        <td>{{ person.code }}</td>
+        <td>{{ person.user.username }}</td>
+        <td>{% status_badge application.status %}</td>
+      </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="muted">{{ people }} demo people in all. The approved ones sign in to the app with their mobile number and the password {{ password }}.</p>
+{% else %}
+<div class="card empty"><span class="icon-badge">{% icon "group" %}</span><p>There are no demo people yet. "Reset demo" adds them.</p></div>
+{% endif %}
+<h2 class="section-title">Start again</h2>
+<section class="card stack">
+  <p>Puts the demo people, the date, the failures, the scenario and all limits back to the start. Staff, users who signed up themselves and the audit log stay.</p>
+  <a class="btn btn-danger" href="{% url 'portal:demo-reset' %}">{% icon "refresh" %} Reset demo…</a>
+</section>
+{% endblock %}

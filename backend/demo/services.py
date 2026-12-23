@@ -1,0 +1,364 @@
+"""Demo tools: the demo people, the clock, failures on purpose, and "Reset demo".
+
+Nothing here may run on a real platform: every function that changes something checks `DEMO_TOOLS`.
+"""
+
+from datetime import timedelta
+from decimal import Decimal
+from io import BytesIO
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.contrib.auth.hashers import make_password
+from django.contrib.auth.models import Group
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection, transaction
+from django.utils import timezone
+from PIL import Image, ImageDraw
+from rest_framework.authtoken.models import Token
+
+from accounts.models import LoginGuard
+from core.clock import add_months, moved_to, today
+from core.exceptions import DomainError, NotAllowed
+from core.models import DemoClock, IdempotencyRecord
+from core.services import record, restore_settings
+from integrations import services as integrations
+from integrations.models import Consent, MockFailure, MockPayment, MockPerson
+from integrations.outside.mocks import FAILURES, NO_REPLY
+from registration import services as registration
+from registration.exceptions import RegistrationError
+from registration.models import (
+    Application,
+    FaceCheck,
+    IncomeDetail,
+    NidDocument,
+    OtpRequest,
+    PersonalDetail,
+)
+
+from .people import DemoPerson, demo_people
+
+# For signing in to the app as a demo person. No secret: they exist only on test computers.
+DEMO_PASSWORD = "demo-himal-2083"
+
+FAILURE_CHOICES = {
+    **{
+        service.value: (service.label, {NO_REPLY: "No reply"} | failures)
+        for service, failures in FAILURES.items()
+    },
+    "mifos": ("Mifos (only the mock)", {NO_REPLY: "No reply", "refused": "Refuses every change"}),
+}
+
+
+def _only_in_demo():
+    if not settings.DEMO_TOOLS:
+        raise NotAllowed("demo_only", "Demo tools are switched off on this platform.")
+
+
+def _one_at_a_time():
+    """Two people pressing at once are handled one after the other. Ends with the transaction."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(2083)")
+
+
+def overview() -> dict:
+    active = dict(MockFailure.objects.values_list("service", "failure"))
+    present = MockPerson.objects.filter(user__registration__isnull=False)
+    return {
+        "today": today(),
+        "is_moved": moved_to() is not None,
+        "failures": [
+            (name, label, choices, active.get(name, ""))
+            for name, (label, choices) in FAILURE_CHOICES.items()
+        ],
+        "failing": bool(active),
+        "people": present.count(),
+        "stories": present.filter(code__startswith="DEMO-").select_related(
+            "user__registration__personal"
+        ),
+        "password": DEMO_PASSWORD,
+    }
+
+
+# --- Clock ---
+
+
+def move_clock(*, months: int = 0, actor):
+    """Move the date by a day, or by `months`, here and in Mifos. Then Mifos closes the day.
+
+    Mifos goes first: if it does not answer, nothing moves and both keep the same date.
+    """
+    _only_in_demo()
+    # Changes of the old day should arrive before it is closed.
+    integrations.send_outbox()
+    with transaction.atomic():
+        _one_at_a_time()
+        old = today()
+        new = add_months(old, months) if months else old + timedelta(days=1)
+        integrations.set_mifos_date(new)
+        DemoClock.objects.update_or_create(pk=1, defaults={"date": new})
+        record(actor, "demo.clock", "Demo clock", old=str(old), new=str(new))
+    try:
+        integrations.run_mifos_end_of_day()
+    except DomainError as error:
+        raise DomainError(
+            "end_of_day_failed",
+            f"The date moved, but the end-of-day job did not finish: {error.message}",
+        ) from error
+
+
+# --- Failures on purpose ---
+
+
+@transaction.atomic
+def set_failures(chosen: dict[str, str], *, actor):
+    """{service: failure}. An empty failure means: work normally."""
+    _only_in_demo()
+    active = dict(MockFailure.objects.values_list("service", "failure"))
+    for service, failure in chosen.items():
+        if service not in FAILURE_CHOICES or (
+            failure and failure not in FAILURE_CHOICES[service][1]
+        ):
+            raise DomainError("unknown_failure", "Choose one of the options.")
+        old = active.get(service, "")
+        if old == failure:
+            continue
+        if failure:
+            MockFailure.objects.update_or_create(service=service, defaults={"failure": failure})
+        else:
+            MockFailure.objects.filter(service=service).delete()
+        record(actor, "demo.failure", service, old=old or None, new=failure or None)
+
+
+# --- People ---
+
+
+def _picture(text: str) -> SimpleUploadedFile:
+    """A plain card that cannot be mistaken for a real document or face."""
+    image = Image.new("RGB", (480, 300), "#DCEEEA")
+    ImageDraw.Draw(image).text((40, 110), text, fill="#0B5D57", font_size=36)
+    buffer = BytesIO()
+    image.save(buffer, "PNG")
+    upload = SimpleUploadedFile("demo.png", buffer.getvalue(), "image/png")
+    upload.image = Image.open(BytesIO(buffer.getvalue()))  # as the API's ImageField leaves it
+    return upload
+
+
+def _personal(person: DemoPerson) -> dict:
+    province, district, municipality = person.place
+    return {
+        "first_name": person.first_name,
+        "last_name": "Demo",
+        "date_of_birth": person.born(today()),
+        "gender": person.gender,
+        "province": province,
+        "district": district,
+        "municipality": municipality,
+        "ward": 1,
+    }
+
+
+def _id_card(person: DemoPerson) -> dict:
+    return {
+        "nid_number": person.nid_number,
+        "full_name": person.full_name,
+        "date_of_birth": person.born(today()),
+        "gender": person.gender,
+        "citizenship_number": person.code,
+        "permanent_address": f"{person.place[2]}-1, {person.place[1]}",
+        "father_name": "Sample Father",
+        "mother_name": "Sample Mother",
+    }
+
+
+def _income(person: DemoPerson) -> dict:
+    is_salary = person.source == "salary"
+    return {
+        "source": person.source,
+        "organization": "Demo Company" if is_salary else "",
+        "designation": "Staff" if is_salary else "",
+        "employment_type": "permanent" if is_salary else "",
+        "years_of_service": person.world["income"]["months_in_work"] // 12,
+        "monthly_income": Decimal(person.world["income"]["monthly"]),
+        "pan": "300000000",
+    }
+
+
+def _users(people: list[DemoPerson]) -> dict:
+    """{code: user}, made or put back to the start. Nobody else's account is touched."""
+    User = get_user_model()
+    known = {
+        row.code: row.user
+        for row in MockPerson.objects.filter(user__isnull=False).select_related("user")
+    }
+    owners = dict(
+        User.objects.filter(username__in=[p.phone for p in people]).values_list("username", "pk")
+    )
+    password = make_password(DEMO_PASSWORD)  # slow on purpose, so once for everyone
+    users, new = {}, []
+    for person in people:
+        user = known.get(person.code)
+        owner = owners.get(person.phone)
+        if owner and (user is None or owner != user.pk):
+            raise DomainError(
+                "demo_phone_taken",
+                f"Another user has the number of {person.code}: {person.phone}.",
+            )
+        if user is None:
+            user = User(username=person.phone)
+            new.append(user)
+        elif user.username != person.phone:
+            user.username = person.phone
+            user.save(update_fields=["username"])  # a signal tells Mifos
+        # Without an approval there is no password, as for any other user.
+        user.password = password if person.passes_id_check else make_password(None)
+        user.is_active = True
+        users[person.code] = user
+    old = [user for user in users.values() if user.pk]
+    User.objects.bulk_create(new)
+    User.objects.bulk_update(old, ["password", "is_active"])
+    return users
+
+
+@transaction.atomic
+def _load(people: list[DemoPerson]):
+    """Give each person their user and a finished sign-up, as if staff had approved them.
+
+    Written in bulk, so the audit log does not get lines for each of 319 people.
+    """
+    users, now = _users(people), timezone.now()
+    MockPerson.objects.bulk_create(
+        [
+            MockPerson(
+                code=person.code,
+                user=users[person.code],
+                nid_number=person.nid_number,
+                registered_name=person.registered_name,
+                date_of_birth=person.born(today()),
+                world=person.world,
+            )
+            for person in people
+        ],
+        update_conflicts=True,
+        unique_fields=["code"],
+        update_fields=["user", "nid_number", "registered_name", "date_of_birth", "world"],
+    )
+    approved = [person for person in people if person.passes_id_check]
+    applications = {
+        person.code: Application(
+            user=users[person.code],
+            status=Application.Status.APPROVED,
+            terms_version=settings.TERMS_VERSION,
+            terms_accepted_at=now,
+            tds_skipped=True,
+            submitted_at=now,
+            reviewed_at=now,
+            biometric_enabled=False,
+        )
+        for person in approved
+    }
+    Application.objects.bulk_create(applications.values())
+
+    def picture(person: DemoPerson, title: str):
+        """Only people with a story have pictures. The crowd would need 600 files."""
+        is_story = person.code.startswith("DEMO-")
+        return _picture(f"DEMO {title}\n{person.full_name}") if is_story else ""
+
+    details = [(person, applications[person.code]) for person in approved]
+    PersonalDetail.objects.bulk_create(
+        [PersonalDetail(application=a, **_personal(p)) for p, a in details]
+    )
+    NidDocument.objects.bulk_create(
+        [
+            NidDocument(
+                application=a, front_image=picture(p, "ID"), confirmed_at=now, **_id_card(p)
+            )
+            for p, a in details
+        ]
+    )
+    FaceCheck.objects.bulk_create(
+        [FaceCheck(application=a, selfie=picture(p, "FACE"), verified_at=now) for p, a in details]
+    )
+    IncomeDetail.objects.bulk_create(
+        [IncomeDetail(application=a, **_income(p)) for p, a in details]
+    )
+    Membership = get_user_model().groups.through
+    Membership.objects.filter(user__in=users.values()).delete()
+    groups = {group.name: group for group in Group.objects.all()}
+    Membership.objects.bulk_create(
+        [Membership(user=users[p.code], group=groups[p.role.value]) for p in approved]
+    )
+    for user_id in integrations.users_without_customer([users[p.code].pk for p in approved]):
+        integrations.queue_customer(user_id)
+
+
+def _stop_at_id_check(person: DemoPerson):
+    """Take a person through the real sign-up, until the ID check says no."""
+    user = MockPerson.objects.get(code=person.code).user
+    Application.objects.create(
+        user=user, terms_version=settings.TERMS_VERSION, terms_accepted_at=timezone.now()
+    )
+    registration.save_personal(user, **_personal(person))
+    registration.upload_nid(user, front_image=_picture(f"DEMO ID\n{person.full_name}"))
+    try:
+        registration.confirm_nid(user, consent=True, **_id_card(person))
+    except RegistrationError as error:
+        if error.code == "nid_mismatch":
+            return
+        raise
+    raise DomainError("demo_broken", f"{person.code} should not pass the ID check.")
+
+
+@transaction.atomic
+def load_demo() -> int:
+    """Add the demo people who are missing. Leaves the others alone. Returns how many."""
+    _only_in_demo()
+    _one_at_a_time()
+    present = set(
+        MockPerson.objects.filter(user__registration__isnull=False).values_list("code", flat=True)
+    )
+    missing = [person for person in demo_people() if person.code not in present]
+    _load(missing)
+    for person in missing:
+        if not person.passes_id_check:
+            _stop_at_id_check(person)
+    return len(missing)
+
+
+# --- Reset ---
+
+
+def _forget_what_they_did():
+    """The one place that deletes records of users, and only those of demo people."""
+    users = get_user_model().objects.filter(mock_person__isnull=False)
+    phones = [*users.values_list("username", flat=True), *(p.phone for p in demo_people())]
+    names = {person.code: person.full_name for person in demo_people()}
+    for row in MockPerson.objects.filter(user__registration__personal__isnull=False).select_related(
+        "user__registration__personal"
+    ):
+        if row.user.registration.personal.full_name != names[row.code]:
+            integrations.queue_customer_update(row.user_id)  # Mifos gets the old name back
+    Application.objects.filter(user__in=users).delete()  # details and photos go with it
+    Consent.objects.filter(user__in=users).delete()  # and the checks made with them
+    Token.objects.filter(user__in=users).delete()
+    IdempotencyRecord.objects.filter(user__in=users).delete()
+    IdempotencyRecord.objects.filter(scope="public", body__phone__in=phones).delete()
+    OtpRequest.objects.filter(phone__in=phones).delete()
+    LoginGuard.objects.filter(username__in=phones).delete()
+    MockPayment.objects.all().delete()
+
+
+@transaction.atomic
+def reset_demo(*, actor):
+    """Everything back to the start, except staff, other users and the audit log."""
+    _only_in_demo()
+    _one_at_a_time()
+    MockFailure.objects.all().delete()
+    # As with moving the clock: without an answer from Mifos, nothing changes.
+    integrations.set_mifos_date(None)
+    DemoClock.objects.all().delete()
+    restore_settings(actor=actor)
+    _forget_what_they_did()
+    integrations.retry_unsent()
+    record(actor, "demo.reset", "Demo")
+    load_demo()

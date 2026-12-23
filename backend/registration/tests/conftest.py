@@ -83,7 +83,7 @@ def advance(user, to):
     actions = {
         "personal": lambda: services.save_personal(user, **PERSONAL),
         "nid_upload": lambda: services.upload_nid(user, front_image=checked_image()),
-        "nid_confirm": lambda: services.confirm_nid(user, **NID),
+        "nid_confirm": lambda: services.confirm_nid(user, consent=True, **NID),
         "face": lambda: services.verify_face(user, selfie=checked_image()),
         "income": lambda: services.save_income(user, **INCOME),
         "tds": lambda: services.skip_tds(user),

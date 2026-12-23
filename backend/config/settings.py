@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     "registration",
     "accounts",
     "integrations",
+    "demo",
     "portal",
 ]
 
@@ -192,8 +193,11 @@ MIFOS_USER = os.environ.get("MIFOS_USER") or "mifos"
 MIFOS_PASSWORD = os.environ.get("MIFOS_PASSWORD") or "password"
 # The local certificate is self-signed.
 MIFOS_VERIFY_TLS = not DEBUG
-# Makes the mock fail on purpose: "no_reply" or "refused". Empty = it works.
-MIFOS_MOCK_FAILURE = os.environ.get("MIFOS_MOCK_FAILURE", "")
+
+# Credit bureau, National ID, income, bank, wallet and SMS. Only mocks exist, for development.
+OUTSIDE_MODE = "mock" if DEBUG else "off"
+# Demo clock, failures on purpose and "Reset demo". Never on a real platform.
+DEMO_TOOLS = DEBUG
 
 
 # Email

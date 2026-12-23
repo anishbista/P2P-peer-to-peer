@@ -170,6 +170,10 @@ class AppLocalizationsNe extends AppLocalizations {
       'यो विवरण तपाईंको फोटोबाट भरिएको हो। जाँचेर गल्ती भए सच्याउनुहोस्।';
 
   @override
+  String get nidConsent =>
+      'मेरो पहिचान पुष्टि गर्न यी विवरण राष्ट्रिय परिचयपत्रको अभिलेखसँग मिलाएर हेर्न म सहमत छु';
+
+  @override
   String get nidNumber => 'राष्ट्रिय परिचय नम्बर';
 
   @override
@@ -388,7 +392,24 @@ class AppLocalizationsNe extends AppLocalizations {
   String get errorFace => 'अनुहार प्रमाणित हुन सकेन। फेरि प्रयास गर्नुहोस्।';
 
   @override
-  String get errorUnavailable => 'यो सेवा अझै उपलब्ध छैन।';
+  String get errorUnavailable =>
+      'यो सेवाले अहिले जवाफ दिएन। पछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get errorNidMismatch =>
+      'नाम वा जन्ममिति राष्ट्रिय परिचयपत्रको अभिलेखसँग मिलेन। कार्डमा भएजस्तै सच्याउनुहोस्।';
+
+  @override
+  String get errorNidNotFound =>
+      'यो राष्ट्रिय परिचय नम्बर अभिलेखमा भेटिएन। कार्डको नम्बर जाँच्नुहोस्।';
+
+  @override
+  String get errorNidUsed =>
+      'यो राष्ट्रिय परिचयपत्र अर्को खातामा प्रयोग भइसकेको छ। त्यो तपाईंकै हो भने पहिलेको मोबाइल नम्बरबाट साइन इन गर्नुहोस्।';
+
+  @override
+  String get errorConsent =>
+      'अगाडि बढ्न राष्ट्रिय परिचय जाँचमा सहमति दिनुहोस्।';
 
   @override
   String get backButton => 'पछाडि';

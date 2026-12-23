@@ -67,9 +67,9 @@ class NidUploadView(RegistrationView):
 
 
 class NidConfirmView(RegistrationView):
-    @extend_schema(request=s.NidSerializer, responses=s.ApplicationSerializer)
+    @extend_schema(request=s.NidConfirmSerializer, responses=s.ApplicationSerializer)
     def put(self, request):
-        data = self.validated(s.NidSerializer)
+        data = self.validated(s.NidConfirmSerializer)
         return self.state(services.confirm_nid(request.user, **data))
 
 
