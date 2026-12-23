@@ -62,11 +62,15 @@ class AppTextField extends StatelessWidget {
     this.validator,
     this.style,
     this.helper,
+    this.lines = 1,
   });
 
   final TextEditingController controller;
   final String label;
   final String? helper;
+
+  /// More than one: a taller box that grows with the text.
+  final int lines;
   final IconData? icon;
   final bool required;
   final bool digitsOnly;
@@ -84,6 +88,8 @@ class AppTextField extends StatelessWidget {
       child: TextFormField(
         controller: controller,
         style: style,
+        minLines: lines,
+        maxLines: lines == 1 ? 1 : null,
         keyboardType: digitsOnly ? TextInputType.number : keyboardType,
         inputFormatters: [
           if (digitsOnly) FilteringTextInputFormatter.digitsOnly,

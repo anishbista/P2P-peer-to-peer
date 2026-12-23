@@ -28,6 +28,7 @@ from integrations import services as integrations
 from integrations.models import Consent, MockFailure, MockPayment, MockPerson
 from integrations.outside.mocks import FAILURES, NO_REPLY
 from los import services as los
+from notify import services as notify
 from registration import services as registration
 from registration.exceptions import RegistrationError
 from registration.models import (
@@ -366,6 +367,7 @@ def _forget_what_they_did():
         if row.user.registration.personal.full_name != names[row.code]:
             integrations.queue_customer_update(row.user_id)  # Mifos gets the old name back
     los.forget_requests(users)
+    notify.forget(users)
     cde.forget_decisions(users)
     Application.objects.filter(user__in=users).delete()  # details and photos go with it
     Consent.objects.filter(user__in=users).delete()  # and the checks made with them

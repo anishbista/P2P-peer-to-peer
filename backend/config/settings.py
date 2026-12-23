@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "accounts",
     "integrations",
     "cde",
+    "notify",
     "los",
     "demo",
     "portal",

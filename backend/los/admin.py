@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from core.admin import ReadOnlyAdmin
 
-from .models import BorrowRequest, LendRequest, StatusChange
+from .models import BorrowRequest, LendRequest, Question, RequestDocument, StatusChange
 
 
 @admin.register(BorrowRequest)
@@ -27,3 +27,21 @@ class StatusChangeAdmin(ReadOnlyAdmin):
     list_filter = ["new"]
     list_select_related = ["borrow_request", "lend_request"]
     search_fields = ["actor"]
+
+
+@admin.register(Question)
+class QuestionAdmin(ReadOnlyAdmin):
+    list_display = ["id", "borrow_request", "lend_request", "asked_by", "asked_on", "answered_on"]
+    list_select_related = ["borrow_request", "lend_request"]
+    search_fields = ["asked_by"]
+
+
+@admin.register(RequestDocument)
+class RequestDocumentAdmin(ReadOnlyAdmin):
+    """The file opens only in the portal, which records who opened it."""
+
+    list_display = ["id", "question", "kind", "added_at"]
+    list_filter = ["kind"]
+    list_select_related = ["question"]
+    search_fields = ["question__asked_by"]
+    exclude = ["file"]

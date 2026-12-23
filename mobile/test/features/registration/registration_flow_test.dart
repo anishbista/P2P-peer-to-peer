@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:p2p_mobile/core/api/api_client.dart';
 import 'package:p2p_mobile/l10n/app_localizations_en.dart';
 import 'package:p2p_mobile/core/device/biometric_auth.dart';
+import 'package:p2p_mobile/core/device/pdf_picker.dart';
 import 'package:p2p_mobile/core/device/photo_picker.dart';
+import 'package:p2p_mobile/features/messages/data/messages_repository.dart';
 import 'package:p2p_mobile/core/localization/locale_controller.dart';
 import 'package:p2p_mobile/core/platform/platform_settings.dart';
 import 'package:p2p_mobile/core/storage/session_store.dart';
@@ -30,6 +32,7 @@ Future<void> pumpApp(
   double textScale = 1,
   String scenario = 'LEGAL_CAP',
   RequestsRepository? requests,
+  FakeMessages? messages,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -45,6 +48,10 @@ Future<void> pumpApp(
         registrationRepositoryProvider.overrideWithValue(repository),
         if (requests != null)
           requestsRepositoryProvider.overrideWithValue(requests),
+        messagesRepositoryProvider.overrideWithValue(
+          messages ?? FakeMessages(),
+        ),
+        pdfPickerProvider.overrideWithValue(FakePdfPicker()),
         platformSettingsProvider.overrideWith(
           (ref) async => PlatformSettings(activeScenario: scenario),
         ),

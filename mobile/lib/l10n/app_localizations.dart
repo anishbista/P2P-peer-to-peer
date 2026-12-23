@@ -1975,6 +1975,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This request has changed. Open it again to see where it is.'**
   String get errorRequestMoved;
+
+  /// No description provided for @messagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messagesTitle;
+
+  /// No description provided for @messagesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What our team decided or asked'**
+  String get messagesHelp;
+
+  /// No description provided for @noMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no messages yet.'**
+  String get noMessages;
+
+  /// No description provided for @messageNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get messageNew;
+
+  /// No description provided for @newMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} new'**
+  String newMessages(int count);
+
+  /// No description provided for @messageBorrowApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your borrow request of {amount} is approved.'**
+  String messageBorrowApproved(String amount);
+
+  /// No description provided for @messageBorrowApprovedLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your borrow request is approved for {amount} of {asked}.'**
+  String messageBorrowApprovedLess(String amount, String asked);
+
+  /// No description provided for @messageBorrowQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'We have a question about your borrow request.'**
+  String get messageBorrowQuestion;
+
+  /// No description provided for @messageBorrowDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Your borrow request of {amount} is declined.'**
+  String messageBorrowDeclined(String amount);
+
+  /// No description provided for @messageLendApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lend request of {amount} is open.'**
+  String messageLendApproved(String amount);
+
+  /// No description provided for @messageLendApprovedLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lend request is open for {amount} of {asked}.'**
+  String messageLendApprovedLess(String amount, String asked);
+
+  /// No description provided for @messageLendQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'We have a question about your lend request.'**
+  String get messageLendQuestion;
+
+  /// No description provided for @messageLendDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lend request of {amount} is declined.'**
+  String messageLendDeclined(String amount);
+
+  /// No description provided for @askedAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'You asked for'**
+  String get askedAmount;
+
+  /// No description provided for @questionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our question'**
+  String get questionTitle;
+
+  /// No description provided for @answerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get answerLabel;
+
+  /// No description provided for @answerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to 3 files, for example a payslip or bank statement. Photo or PDF, 5 MB each.'**
+  String get answerHelp;
+
+  /// No description provided for @yourAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer'**
+  String get yourAnswer;
+
+  /// No description provided for @sendAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Send answer'**
+  String get sendAnswer;
+
+  /// No description provided for @removeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove file'**
+  String get removeFile;
+
+  /// No description provided for @fileNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'File {number}'**
+  String fileNumber(int number);
+
+  /// No description provided for @filesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Files added: {count}'**
+  String filesAdded(int count);
+
+  /// No description provided for @errorFileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Each file must be 5 MB or smaller.'**
+  String get errorFileSize;
+
+  /// No description provided for @errorFileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a PDF, or a JPEG or PNG photo.'**
+  String get errorFileType;
+
+  /// No description provided for @errorTooManyFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at most 3 files.'**
+  String get errorTooManyFiles;
+
+  /// No description provided for @errorFileAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open this file. Check the app\'s permissions, or try another file.'**
+  String get errorFileAccess;
 }
 
 class _AppLocalizationsDelegate

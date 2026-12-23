@@ -64,6 +64,19 @@ class BorrowCancelView(BorrowView):
         return self.answer(services.cancel(self.find(pk)))
 
 
+class BorrowAnswerView(BorrowView):
+    @extend_schema(
+        request={"multipart/form-data": s.AnswerInputSerializer},
+        responses=s.BorrowRequestSerializer,
+    )
+    @idempotent(required=True)
+    def post(self, request, pk):
+        """Answer the open question of staff. The request goes back to them."""
+        data = self.validated(s.AnswerInputSerializer)
+        services.answer(self.find(pk), **data)
+        return self.answer(self.find(pk))
+
+
 class BorrowRetryView(BorrowView):
     @extend_schema(request=None, responses=s.BorrowRequestSerializer)
     @idempotent(required=True)
@@ -110,6 +123,19 @@ class LendCancelView(LendView):
     @extend_schema(request=None, responses=s.LendRequestSerializer)
     def post(self, request, pk):
         return self.answer(services.cancel(self.find(pk)))
+
+
+class LendAnswerView(LendView):
+    @extend_schema(
+        request={"multipart/form-data": s.AnswerInputSerializer},
+        responses=s.LendRequestSerializer,
+    )
+    @idempotent(required=True)
+    def post(self, request, pk):
+        """Answer the open question of staff. The request goes back to them."""
+        data = self.validated(s.AnswerInputSerializer)
+        services.answer(self.find(pk), **data)
+        return self.answer(self.find(pk))
 
 
 class LendRetryView(LendView):

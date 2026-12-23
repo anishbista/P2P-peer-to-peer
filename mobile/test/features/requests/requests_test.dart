@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:p2p_mobile/core/api/api_client.dart';
+import 'package:p2p_mobile/features/messages/domain/messages.dart';
+import 'package:p2p_mobile/features/messages/presentation/messages_screen.dart';
 import 'package:p2p_mobile/features/requests/data/requests_repository.dart';
 import 'package:p2p_mobile/features/requests/domain/requests.dart';
 import 'package:p2p_mobile/features/requests/presentation/labels.dart';
@@ -18,9 +22,11 @@ BorrowRequest borrow(
   List<Reason> reasons = const [],
   String? approvedLimit,
   bool canCancel = true,
+  String asked = '200000.00',
 }) => BorrowRequest(
   id: 'b1',
   amount: '200000.00',
+  askedAmount: asked,
   askedOn: DateTime(2026, 12, 23),
   reasons: reasons,
   canCancel: canCancel,
@@ -35,18 +41,23 @@ BorrowRequest borrow(
   approvedLimit: approvedLimit,
 );
 
-LendRequest lend(LendStatus status, {List<Reason> reasons = const []}) =>
-    LendRequest(
-      id: 'l1',
-      amount: '100000.00',
-      askedOn: DateTime(2026, 12, 22),
-      reasons: reasons,
-      canCancel: true,
-      status: status,
-      lowestGrade: 'B',
-      longestTermMonths: 24,
-      openUntil: status == LendStatus.open ? DateTime(2027, 1, 21) : null,
-    );
+LendRequest lend(
+  LendStatus status, {
+  List<Reason> reasons = const [],
+  List<StaffQuestion> questions = const [],
+}) => LendRequest(
+  id: 'l1',
+  amount: '100000.00',
+  askedAmount: '100000.00',
+  questions: questions,
+  askedOn: DateTime(2026, 12, 22),
+  reasons: reasons,
+  canCancel: true,
+  status: status,
+  lowestGrade: 'B',
+  longestTermMonths: 24,
+  openUntil: status == LendStatus.open ? DateTime(2027, 1, 21) : null,
+);
 
 /// Answers with what the test put in; records what the app sent.
 class FakeRequests implements RequestsRepository {
@@ -122,6 +133,22 @@ class FakeRequests implements RequestsRepository {
       _do('list', mine.whereType<LendRequest>().toList());
 
   @override
+  Future<MyRequest> request(String kind, String id) async =>
+      _do('open $kind $id', answer!);
+
+  List<String>? files;
+
+  @override
+  Future<MyRequest> sendAnswer(
+    MyRequest request,
+    String text,
+    List<String> filePaths,
+  ) async {
+    files = filePaths;
+    return _do('answer: $text', answer!);
+  }
+
+  @override
   Future<MyRequest> cancel(MyRequest request) async => _do('cancel', answer!);
 
   @override
@@ -134,6 +161,7 @@ void main() {
     String? page,
     FakeRequests? requests,
     Set<String> roles = const {'Borrower', 'Lender'},
+    FakeMessages? messages,
   }) async {
     final fake = requests ?? FakeRequests();
     await pumpApp(
@@ -141,6 +169,7 @@ void main() {
       FakeRepository(approved(hasPassword: true, roles: roles)),
       session: FakeSessionStore(token: 't'),
       requests: fake,
+      messages: messages,
     );
     if (page != null) await tapText(tester, page);
     return fake;
@@ -304,6 +333,148 @@ void main() {
     expect(find.text('Try again'), findsNothing);
   });
 
+  const question = StaffQuestion(text: 'Where does the money come from?');
+
+  /// Reading a real file needs real time.
+  Future<void> addPdf(WidgetTester tester, int bytes) async {
+    final folder = Directory.systemTemp.createTempSync();
+    addTearDown(() => folder.deleteSync(recursive: true));
+    FakePdfPicker.path = (File(
+      '${folder.path}/a.pdf',
+    )..writeAsBytesSync(List.filled(bytes, 0))).path;
+    await tester.runAsync(() async {
+      await tester.tap(find.text('PDF'));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a question is answered with text and files', (tester) async {
+    final requests = FakeRequests()
+      ..mine = [
+        lend(LendStatus.needsInfo, questions: [question]),
+      ];
+    await open(tester, page: 'My requests', requests: requests);
+    await tapText(tester, 'We have a question');
+    expect(find.text(question.text), findsOneWidget);
+    await tapText(tester, 'Send answer');
+    expect(requests.sent, isNot(contains(startsWith('answer'))));
+
+    await fill(tester, 'Your answer', 'Savings');
+    await addPdf(tester, 5 * 1024 * 1024 + 1);
+    expect(find.text(l10n.errorFileSize), findsOneWidget);
+    expect(find.text('File 1'), findsNothing);
+    for (var i = 0; i < 3; i++) {
+      await addPdf(tester, 10);
+    }
+    expect(find.text(l10n.errorFileSize), findsNothing);
+    expect(find.text('File 3'), findsOneWidget);
+    await addPdf(tester, 10); // The button is off now.
+    expect(find.text('File 4'), findsNothing);
+    await tester.tap(find.byTooltip('Remove file').first);
+    await tester.pumpAndSettle();
+    expect(find.text('File 3'), findsNothing);
+
+    // What was typed and added survives a failed attempt.
+    requests
+      ..answer = lend(LendStatus.inReview)
+      ..error = ApiException(400, '{"code": "file_type"}');
+    await tapText(tester, 'Send answer');
+    expect(find.text(l10n.errorFileType), findsOneWidget);
+    expect(find.text('Savings'), findsOneWidget);
+    requests
+      ..error = null
+      ..answer = lend(
+        LendStatus.inReview,
+        questions: [
+          StaffQuestion(text: question.text, answer: 'Savings', files: 2),
+        ],
+      );
+    await tapText(tester, 'Send answer');
+    expect(requests.files, hasLength(2));
+    expect(requests.sent, contains('answer: Savings'));
+    expect(find.text('Our team is checking your request'), findsOneWidget);
+    expect(find.text('Files added: 2'), findsOneWidget);
+    expect(find.text('Send answer'), findsNothing);
+  });
+
+  testWidgets('a lower amount shows both amounts and the reason', (
+    tester,
+  ) async {
+    final requests = FakeRequests()
+      ..mine = [
+        borrow(
+          BorrowStatus.listed,
+          asked: '300000.00',
+          reasons: const [Reason(code: 'STAFF', text: 'Income is not enough')],
+        ),
+      ];
+    await open(tester, page: 'My requests', requests: requests);
+    await tapText(tester, 'Borrow request');
+    expect(find.text('You asked for'), findsOneWidget);
+    expect(find.text('NPR 300,000.00'), findsOneWidget);
+    expect(find.text('NPR 200,000.00'), findsOneWidget);
+    expect(find.text('Income is not enough'), findsOneWidget);
+  });
+
+  Message message(int id, String code, {bool isRead = false}) => Message(
+    id: id,
+    code: code,
+    text: 'Plain English',
+    sentOn: DateTime(2026, 12, 23),
+    isRead: isRead,
+    data: const {'amount': '50,000', 'asked': '60,000'},
+    about: 'borrow',
+    aboutId: 'b1',
+  );
+
+  testWidgets('messages: a count at home, and a tap opens the request', (
+    tester,
+  ) async {
+    final messages = FakeMessages([
+      message(3, 'borrow_approved_less'),
+      message(2, 'something_new'),
+      message(1, 'borrow_question', isRead: true),
+    ]);
+    final requests = FakeRequests()..answer = borrow(BorrowStatus.listed);
+    await open(tester, requests: requests, messages: messages);
+    expect(find.text('2 new'), findsOneWidget);
+    await tapText(tester, 'Messages');
+    expect(messages.readUpTo, 3);
+    expect(find.text('New'), findsNWidgets(2));
+    expect(find.text('Plain English'), findsOneWidget);
+    await tapText(
+      tester,
+      'Your borrow request is approved for NPR 50,000 of NPR 60,000.',
+    );
+    expect(requests.sent, contains('open borrow b1'));
+    expect(find.text('Approved'), findsOneWidget);
+    await tapText(tester, 'Back');
+    await tapText(tester, 'Back');
+    expect(find.text('2 new'), findsNothing);
+  });
+
+  testWidgets('messages: none yet, also without a role', (tester) async {
+    await open(tester, page: 'Messages', roles: {});
+    expect(find.text('You have no messages yet.'), findsOneWidget);
+  });
+
+  test('every message has a text in both languages', () {
+    for (final kind in ['borrow', 'lend']) {
+      for (final what in [
+        'approved',
+        'approved_less',
+        'question',
+        'declined',
+      ]) {
+        for (final texts in [AppLocalizationsEn(), AppLocalizationsNe()]) {
+          final text = messageText(texts, message(1, '${kind}_$what'));
+          expect(text, isNot('Plain English'), reason: '$kind $what');
+        }
+      }
+    }
+  });
+
   testWidgets('only the parts for the user\'s roles are shown', (tester) async {
     await open(tester, roles: {'Borrower'});
     expect(find.text('Borrow'), findsOneWidget);
@@ -355,13 +526,20 @@ void main() {
             Reason(code: 'AMOUNT', text: '', limits: ['300,000']),
           ],
         ),
+        lend(LendStatus.needsInfo, questions: [question]),
       ];
-    for (final page in [ne.borrowTitle, ne.lendTitle, ne.myRequests]) {
+    for (final page in [
+      ne.borrowTitle,
+      ne.lendTitle,
+      ne.myRequests,
+      ne.messagesTitle,
+    ]) {
       await pumpApp(
         tester,
         FakeRepository(approved(hasPassword: true)),
         session: FakeSessionStore(token: 't'),
         requests: requests,
+        messages: FakeMessages([message(1, 'borrow_approved_less')]),
         language: 'ne',
         size: const Size(320, 568),
         textScale: 1.5,
@@ -373,6 +551,12 @@ void main() {
         await tester.ensureVisible(find.text(ne.statusInReview));
         await tapText(tester, ne.statusInReview);
         expect(find.text(ne.statusInReviewTitle), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tapText(tester, ne.backButton);
+        await tester.ensureVisible(find.text(ne.statusNeedsInfo));
+        await tapText(tester, ne.statusNeedsInfo);
+        await tester.ensureVisible(find.text(ne.sendAnswer));
+        await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       }
       await tester.pumpWidget(const SizedBox());

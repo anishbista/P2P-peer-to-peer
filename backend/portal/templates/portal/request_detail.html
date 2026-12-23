@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ application.personal.full_name }}: {{ item.kind }} request · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:requests' %}">{% icon "back" %} Requests waiting</a>
+<div class="row spread">
+  <div>
+    <h1>{{ application.personal.full_name }}</h1>
+    <p class="help">Wants to {{ item.kind }} NPR {{ item.asked_amount|fact }}</p>
+  </div>
+  {{ item.status|request_badge }}
+</div>
+{% endblock %}
+{% block content %}
+<div class="desk">
+  <div class="stack">
+    {% if item.reasons %}
+    <h2 class="section-title">{% if item.status == "IN_REVIEW" or item.status == "NEEDS_INFO" %}Why it needs a person{% else %}Reasons{% endif %}</h2>
+    {% for reason in item.reasons %}<p class="notice">{% icon "person" %} {{ reason.text }}</p>{% endfor %}
+    {% endif %}
+
+    {% if questions %}
+    <h2 class="section-title">Questions and answers</h2>
+    {% for question in questions %}
+    <section class="card stack">
+      <p><strong>{{ question.text }}</strong><br><span class="caption">{{ question.asked_by }}, {{ question.asked_on|date:"j M Y" }}</span></p>
+      {% if question.answered_on %}
+      <p>{{ question.answer|linebreaksbr }}<br><span class="caption">The user, {{ question.answered_on|date:"j M Y" }}</span></p>
+      {% with files=question.documents.all %}{% if files %}
+      <div class="row">{% for file in files %}<a class="btn btn-secondary btn-small" href="{% url 'portal:request-file' file.pk %}" target="_blank">{% icon "receipt" %} File {{ forloop.counter }} ({{ file.kind }})</a>{% endfor %}</div>
+      <p class="caption">The audit log keeps who opens a file.</p>
+      {% endif %}{% endwith %}
+      {% else %}<p class="muted">No answer yet.</p>{% endif %}
+    </section>
+    {% endfor %}
+    {% endif %}
+
+    <h2 class="section-title">The request</h2>
+    <section class="card">
+      <dl>
+        <div><dt>Asked for</dt><dd>NPR {{ item.asked_amount|fact }}</dd></div>
+        {% if item.amount != item.asked_amount %}<div><dt>Approved</dt><dd>NPR {{ item.amount|fact }}</dd></div>{% endif %}
+        {% if item.kind == "borrow" %}
+        <div><dt>Length</dt><dd>{{ item.term_months }} months</dd></div>
+        <div><dt>For</dt><dd>{{ item.purpose }}</dd></div>
+        {% if item.decision %}
+        <div><dt>Credit check</dt><dd>{{ item.decision.result|result_badge }} {{ item.decision.points }} points, grade {{ item.decision.grade }}, on {{ item.decision.made_on|date:"j M Y" }}</dd></div>
+        <div><dt>Payment</dt><dd>NPR {{ item.monthly_amount|fact }} a month at {{ item.rate_pct|fact }}% a year</dd></div>
+        {% endif %}
+        {% else %}
+        <div><dt>Lowest grade</dt><dd>{{ item.lowest_grade }}</dd></div>
+        <div><dt>Longest loan</dt><dd>{{ item.longest_term_months }} months</dd></div>
+        {% if item.open_until %}<div><dt>Open until</dt><dd>{{ item.open_until|date:"j M Y" }}</dd></div>{% endif %}
+        {% endif %}
+        <div><dt>Asked on</dt><dd>{{ item.asked_on|date:"j M Y" }}</dd></div>
+      </dl>
+    </section>
+
+    {% if checks %}
+    <h2 class="section-title">The five checks</h2>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Check</th><th>What we found</th><th>Result</th></tr></thead>
+        <tbody>
+          {% for check, title in checks %}
+          <tr>
+            <td>{{ title }}<br><span class="muted">{{ check.code }}</span></td>
+            <td>{{ check.found|default:"Not kept for this request" }}</td>
+            <td class="keep">{% if check.passed %}{% status_badge "passed" %}{% else %}{% status_badge check.effect %}{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+    {% include "portal/includes/rule_results.html" %}
+
+    <h2 class="section-title">History</h2>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>When</th><th>Status</th><th>Who</th><th>Note</th></tr></thead>
+        <tbody>
+          {% for step in history %}
+          <tr><td class="keep">{{ step.at|date:"j M Y, H:i" }}</td><td>{{ step.new|request_badge }}</td><td>{{ step.actor }}</td><td>{{ step.note }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <aside class="stack">
+    {% if may %}
+    <h2 class="section-title">Your decision</h2>
+    <section class="card stack">
+      {% if is_mine %}
+      <p class="notice notice-error">{% icon "block" %} This is your own request. Another person must decide.</p>
+      {% else %}
+      {% if may.problem %}
+      <p class="notice notice-error">{% icon "block" %} {{ may.problem.message }}</p>
+      {% if may.run_again %}<form method="post" action="{% url 'portal:request-again' item.kind item.pk %}">{% csrf_token %}<button class="btn btn-primary btn-wide">{% icon "refresh" %} Run the credit check again</button></form>{% endif %}
+      {% else %}
+      {% if may.limited_by %}<p class="notice">{% icon "tune" %} {{ may.limited_by }}</p>{% endif %}
+      <form method="post" action="{% url 'portal:request-approve' item.kind item.pk %}">
+        {% csrf_token %}
+        <div class="field"><label for="amount">Amount to approve (NPR)</label><input id="amount" name="amount" type="number" step="0.01" min="{{ lowest }}" max="{{ highest }}" value="{{ highest }}" required></div>
+        <div class="field"><label for="approve-reason">Reason</label><textarea id="approve-reason" name="reason" rows="2" maxlength="{{ reason_length }}" aria-describedby="approve-help" required></textarea></div>
+        <p class="caption field" id="approve-help">Type a lower amount to approve less than NPR {{ item.asked_amount|fact }}. Then the user sees your reason. Otherwise only staff do.</p>
+        <button class="btn btn-primary btn-wide">{% icon "check" %} Approve</button>
+      </form>
+      {% endif %}
+      <details>
+        <summary class="btn btn-secondary btn-wide">{% icon "edit" %} Ask a question…</summary>
+        <form method="post" action="{% url 'portal:request-ask' item.kind item.pk %}">
+          {% csrf_token %}
+          <div class="field"><label for="text">Question (the user will see this)</label><textarea id="text" name="text" rows="3" maxlength="{{ reason_length }}" required></textarea></div>
+          <button class="btn btn-primary btn-wide">Send question</button>
+        </form>
+      </details>
+      <details>
+        <summary class="btn btn-secondary btn-wide">{% icon "cancel" %} Decline…</summary>
+        <form method="post" action="{% url 'portal:request-decline' item.kind item.pk %}">
+          {% csrf_token %}
+          <div class="field"><label for="decline-reason">Reason (the user will see this)</label><textarea id="decline-reason" name="reason" rows="3" maxlength="{{ reason_length }}" required></textarea></div>
+          <button class="btn btn-danger btn-wide">Decline request</button>
+        </form>
+      </details>
+      <p class="caption">What you write stays in the audit log for good. Leave out names, numbers and other personal details.</p>
+      {% endif %}
+    </section>
+    {% elif item.status == "NEEDS_INFO" %}
+    <h2 class="section-title">Your decision</h2>
+    <section class="card"><p>You can decide after the user answers the question.</p></section>
+    {% endif %}
+    <h2 class="section-title">Person</h2>
+    <section class="card stack">
+      <dl>
+        <div><dt>Mobile</dt><dd>{{ item.user.username }}</dd></div>
+        <div><dt>Work</dt><dd>{{ application.income.get_source_display|default:"Not given" }}</dd></div>
+        <div><dt>Says they earn</dt><dd>{% if application.income %}NPR {{ application.income.monthly_income|fact }} a month{% else %}Not given{% endif %}</dd></div>
+        <div><dt>Account</dt><dd>{% if item.user.is_active %}{% status_badge application.status %}{% else %}<span class="badge badge-muted">Deactivated</span>{% endif %}</dd></div>
+        <div><dt>Number in audit log</dt><dd>User {{ item.user_id }}</dd></div>
+      </dl>
+      <a class="btn btn-secondary btn-small btn-wide" href="{% url 'portal:user' application.pk %}">{% icon "badge" %} ID and details</a>
+    </section>
+  </aside>
+</div>
+{% endblock %}

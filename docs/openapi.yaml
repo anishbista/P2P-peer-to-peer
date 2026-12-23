@@ -248,6 +248,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/borrow-requests/{id}/answer/:
+    post:
+      operationId: borrow_requests_answer_create
+      description: Answer the open question of staff. The request goes back to them.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - borrow-requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnswerInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/borrow-requests/{id}/cancel/:
     post:
       operationId: borrow_requests_cancel_create
@@ -472,6 +513,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/lend-requests/{id}/answer/:
+    post:
+      operationId: lend_requests_answer_create
+      description: Answer the open question of staff. The request goes back to them.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lend-requests
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AnswerInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LendRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/lend-requests/{id}/cancel/:
     post:
       operationId: lend_requests_cancel_create
@@ -548,6 +630,59 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LendLimits'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/notifications/:
+    get:
+      operationId: notifications_list
+      description: The latest messages, newest first.
+      tags:
+      - notifications
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationList'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/notifications/read/:
+    post:
+      operationId: notifications_read_create
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReadInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ReadInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ReadInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationList'
           description: ''
         default:
           description: Any error
@@ -1036,6 +1171,21 @@ paths:
                 $ref: '#/components/schemas/Error'
 components:
   schemas:
+    AnswerInput:
+      type: object
+      description: Send as a form (multipart).
+      properties:
+        text:
+          type: string
+          maxLength: 1000
+        files:
+          type: array
+          items:
+            type: string
+            format: uri
+          description: 'Up to 3 files: PDF, JPEG or PNG, each at most 5 MB.'
+      required:
+      - text
     Application:
       type: object
       description: The whole registration state. Every step returns it, so the app
@@ -1194,6 +1344,10 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        asked_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
         term_months:
           type: integer
           maximum: 32767
@@ -1228,11 +1382,16 @@ components:
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
           nullable: true
+          readOnly: true
           description: '"You can borrow up to ...". Only when the decision is yes.'
         reasons:
           type: array
           items:
             $ref: '#/components/schemas/Reason'
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
         asked_on:
           type: string
           format: date
@@ -1241,11 +1400,14 @@ components:
           readOnly: true
       required:
       - amount
+      - approved_limit
+      - asked_amount
       - asked_on
       - can_cancel
       - fee
       - id
       - purpose
+      - questions
       - reasons
       - term_months
     BorrowRequestList:
@@ -1470,6 +1632,10 @@ components:
           type: string
           format: decimal
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        asked_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
         lowest_grade:
           $ref: '#/components/schemas/LowestGradeEnum'
         longest_term_months:
@@ -1480,6 +1646,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Reason'
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Question'
         asked_on:
           type: string
           format: date
@@ -1492,11 +1662,13 @@ components:
           readOnly: true
       required:
       - amount
+      - asked_amount
       - asked_on
       - can_cancel
       - id
       - longest_term_months
       - lowest_grade
+      - questions
       - reasons
     LendRequestList:
       type: object
@@ -1640,6 +1812,57 @@ components:
           format: uri
       required:
       - front_image
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          description: Stable. The app translates it.
+        text:
+          type: string
+          readOnly: true
+          description: The same thing in plain English.
+        data:
+          type: object
+          additionalProperties:
+            type: string
+          description: The amounts in the text.
+        about:
+          type: string
+          description: 'What it opens: "borrow", "lend" or empty.'
+        about_id:
+          type: string
+          format: uuid
+          nullable: true
+        sent_on:
+          type: string
+          format: date
+        is_read:
+          type: boolean
+          readOnly: true
+      required:
+      - about
+      - code
+      - data
+      - id
+      - is_read
+      - sent_on
+      - text
+    NotificationList:
+      type: object
+      properties:
+        unread:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+      required:
+      - results
+      - unread
     OtpRequest:
       type: object
       properties:
@@ -1795,6 +2018,40 @@ components:
         * `lumbini` - Lumbini
         * `karnali` - Karnali
         * `sudurpashchim` - Sudurpashchim
+    Question:
+      type: object
+      description: The files themselves never leave the server through the API.
+      properties:
+        text:
+          type: string
+          maxLength: 400
+        asked_on:
+          type: string
+          format: date
+        answer:
+          type: string
+          maxLength: 1000
+        answered_on:
+          type: string
+          format: date
+          nullable: true
+        files:
+          type: integer
+          readOnly: true
+          description: How many files the user added.
+      required:
+      - asked_on
+      - files
+      - text
+    ReadInput:
+      type: object
+      properties:
+        up_to:
+          type: integer
+          minimum: 1
+          description: The newest message the user saw.
+      required:
+      - up_to
     Reason:
       type: object
       properties:

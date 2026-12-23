@@ -110,3 +110,15 @@ final registrationProvider =
       // The screen shows a "Try again" button instead of silent retries.
       retry: (_, _) => null,
     );
+
+/// Runs [call]. An ended session signs the user out, as in the sign-up.
+Future<T> signedIn<T>(Ref ref, Future<T> Function() call) async {
+  try {
+    return await call();
+  } on ApiException catch (error) {
+    if (error.statusCode == 401) {
+      await ref.read(registrationProvider.notifier).signOut();
+    }
+    rethrow;
+  }
+}

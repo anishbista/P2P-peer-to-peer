@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -48,5 +50,33 @@ void main() {
       throwsA(isA<http.ClientException>()),
     );
     expect(keys, [null]);
+  });
+
+  test('a form sends its text and every file, also when repeated', () async {
+    final folder = Directory.systemTemp.createTempSync();
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final files = [
+      for (final name in ['a.pdf', 'b.pdf'])
+        (File('${folder.path}/$name')..writeAsStringSync('body of $name')).path,
+    ];
+    final bodies = <String>[];
+    final api = ApiClient(
+      client: MockClient((request) async {
+        bodies.add(request.body);
+        if (bodies.length == 1) throw http.ClientException('dropped');
+        return http.Response('{}', 200);
+      }),
+    );
+    await api.postForm(
+      '/x/',
+      {'text': 'Savings'},
+      filesAs: 'files',
+      filePaths: files,
+    );
+    expect(bodies, hasLength(2));
+    expect(bodies.last, contains('Savings'));
+    expect(bodies.last, contains('body of a.pdf'));
+    expect(bodies.last, contains('body of b.pdf'));
+    expect('name="files"'.allMatches(bodies.last), hasLength(2));
   });
 }

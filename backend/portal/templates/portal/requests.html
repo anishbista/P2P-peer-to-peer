@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Requests waiting · P2P{% endblock %}
+{% block heading %}
+<h1>Requests waiting</h1>
+<p class="help">Only borrow and lend requests that need a person come here. The oldest is first.</p>
+<nav class="tabs" aria-label="Filter by who must act">
+  <a href="?"{% if status == "IN_REVIEW" %} aria-current="true"{% endif %}><strong>{{ counts.IN_REVIEW }}</strong>Waiting for staff</a>
+  <a href="?status=NEEDS_INFO"{% if status == "NEEDS_INFO" %} aria-current="true"{% endif %}><strong>{{ counts.NEEDS_INFO }}</strong>Waiting for the user</a>
+</nav>
+{% endblock %}
+{% block content %}
+{% if page.object_list %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Person</th><th>Request</th><th>Why it needs a person</th><th>Waiting</th><th class="wide-only"></th></tr></thead>
+    <tbody>
+      {% for item, days in page %}
+      {% with personal=item.user.registration.personal %}
+      <tr>
+        <td><div class="person">
+          <span class="icon-badge" aria-hidden="true">{{ personal.first_name|slice:":1" }}{{ personal.last_name|slice:":1" }}</span>
+          <div><a href="{% url 'portal:request' item.kind item.pk %}">{{ personal.full_name }}</a></div>
+        </div></td>
+        <td>{% if item.kind == "borrow" %}Borrow{% else %}Lend{% endif %}<br><strong class="keep">NPR {{ item.amount|fact }}</strong></td>
+        <td>{% for reason in item.reasons %}{{ reason.text }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
+        <td class="keep">{% if days %}{{ days }} day{{ days|pluralize }}{% else %}Since today{% endif %}</td>
+        <td class="wide-only go">{% icon "chevron" %}</td>
+      </tr>
+      {% endwith %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty"><span class="icon-badge">{% icon "check" %}</span><p>{% if status == "IN_REVIEW" %}Nothing is waiting for staff.{% else %}Nothing is waiting for an answer from a user.{% endif %}</p></div>
+{% endif %}
+{% if page.has_other_pages %}
+<nav class="row spread" aria-label="Pages">
+  <span>{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;status={{ status }}">Previous</a>{% endif %}</span>
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  <span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;status={{ status }}">Next</a>{% endif %}</span>
+</nav>
+{% endif %}
+{% endblock %}

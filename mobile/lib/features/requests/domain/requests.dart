@@ -71,6 +71,30 @@ List<Reason> _reasons(Map<String, dynamic> json) => [
     Reason.fromJson(item as Map<String, dynamic>),
 ];
 
+/// What our team asked about a request, and the user's answer.
+class StaffQuestion {
+  const StaffQuestion({required this.text, this.answer = '', this.files = 0});
+
+  factory StaffQuestion.fromJson(Map<String, dynamic> json) => StaffQuestion(
+    text: json['text'] as String,
+    answer: json['answer'] as String,
+    files: json['files'] as int,
+  );
+
+  final String text;
+
+  /// Empty until it is answered.
+  final String answer;
+
+  /// How many files were added. The files themselves stay on the server.
+  final int files;
+}
+
+List<StaffQuestion> _questions(Map<String, dynamic> json) => [
+  for (final item in json['questions'] as List)
+    StaffQuestion.fromJson(item as Map<String, dynamic>),
+];
+
 class BorrowLimits {
   const BorrowLimits({
     required this.minAmount,
@@ -199,16 +223,27 @@ sealed class MyRequest {
   const MyRequest({
     required this.id,
     required this.amount,
+    required this.askedAmount,
     required this.askedOn,
     required this.reasons,
+    required this.questions,
     required this.canCancel,
   });
 
   final String id;
   final String amount;
+
+  /// Our team may approve less than this.
+  final String askedAmount;
   final DateTime askedOn;
   final List<Reason> reasons;
+
+  /// Oldest first. Only the last one can be open.
+  final List<StaffQuestion> questions;
   final bool canCancel;
+
+  /// The question the user must answer now.
+  StaffQuestion? get openQuestion;
 
   /// A check got no answer. The user can try again.
   bool get isUnfinished;
@@ -218,8 +253,10 @@ class BorrowRequest extends MyRequest {
   const BorrowRequest({
     required super.id,
     required super.amount,
+    required super.askedAmount,
     required super.askedOn,
     required super.reasons,
+    super.questions = const [],
     required super.canCancel,
     required this.status,
     required this.termMonths,
@@ -235,8 +272,10 @@ class BorrowRequest extends MyRequest {
   factory BorrowRequest.fromJson(Map<String, dynamic> json) => BorrowRequest(
     id: json['id'] as String,
     amount: json['amount'] as String,
+    askedAmount: json['asked_amount'] as String,
     askedOn: DateTime.parse(json['asked_on'] as String),
     reasons: _reasons(json),
+    questions: _questions(json),
     canCancel: json['can_cancel'] as bool,
     status: BorrowStatus.fromKey(json['status'] as String),
     termMonths: json['term_months'] as int,
@@ -265,14 +304,20 @@ class BorrowRequest extends MyRequest {
 
   @override
   bool get isUnfinished => status == BorrowStatus.submitted;
+
+  @override
+  StaffQuestion? get openQuestion =>
+      status == BorrowStatus.needsInfo ? questions.last : null;
 }
 
 class LendRequest extends MyRequest {
   const LendRequest({
     required super.id,
     required super.amount,
+    required super.askedAmount,
     required super.askedOn,
     required super.reasons,
+    super.questions = const [],
     required super.canCancel,
     required this.status,
     required this.lowestGrade,
@@ -283,8 +328,10 @@ class LendRequest extends MyRequest {
   factory LendRequest.fromJson(Map<String, dynamic> json) => LendRequest(
     id: json['id'] as String,
     amount: json['amount'] as String,
+    askedAmount: json['asked_amount'] as String,
     askedOn: DateTime.parse(json['asked_on'] as String),
     reasons: _reasons(json),
+    questions: _questions(json),
     canCancel: json['can_cancel'] as bool,
     status: LendStatus.fromKey(json['status'] as String),
     lowestGrade: json['lowest_grade'] as String,
@@ -301,4 +348,8 @@ class LendRequest extends MyRequest {
 
   @override
   bool get isUnfinished => status == LendStatus.submitted;
+
+  @override
+  StaffQuestion? get openQuestion =>
+      status == LendStatus.needsInfo ? questions.last : null;
 }

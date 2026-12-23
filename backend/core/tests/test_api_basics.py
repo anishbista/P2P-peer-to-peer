@@ -104,6 +104,7 @@ def test_docs_check(monkeypatch, tmp_path):
         "accounts",
         "integrations",
         "cde",
+        "notify",
         "los",
         "demo",
     ]

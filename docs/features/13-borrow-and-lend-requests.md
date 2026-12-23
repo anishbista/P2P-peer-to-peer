@@ -1,13 +1,13 @@
 # Borrow and lend requests
 
-**Status:** Partly done. Asking, checking, following and cancelling work. Staff cannot decide yet (step 7), and lenders cannot see approved requests yet (step 8)
+**Status:** Partly done. Asking, checking, following and cancelling work, and staff decide the special cases. Lenders cannot see approved requests yet (step 8)
 **Last updated:** 2026-12-23
 **Used by:** Borrower, Lender
 **Where:** Mobile app, "Borrow and lend" on the home screen
 
 ## What it does
 
-A borrower asks for a loan, sees what it costs, and gets an answer within seconds. A lender says how much they want to lend and to whom. Both can follow their requests and cancel them. Staff are needed only for special cases.
+A borrower asks for a loan, sees what it costs, and gets an answer within seconds. A lender says how much they want to lend and to whom. Both can follow their requests and cancel them. Staff are needed only for [special cases](14-requests-waiting.md).
 
 ## How to use it
 
@@ -20,7 +20,7 @@ A borrower asks for a loan, sees what it costs, and gets an answer within second
 1. Tap "Lend". Type the amount, choose the lowest grade and the longest loan you accept. Agree to the check of your bank account.
 2. Tap "Send request". No money moves: it is only a plan.
 
-**To follow or cancel:** tap "My requests", then a request. "Cancel request" asks once more before it cancels.
+**To follow or cancel:** tap "My requests", then a request. If our team has a question, you answer it there. If they approved less than you asked for, you see both amounts. "Cancel request" asks once more before it cancels.
 
 ## The rules
 
@@ -98,4 +98,5 @@ The password of all demo people is `demo-himal-2083`.
 
 ## Changes
 
+- 2026-12-23: Staff can decide and ask questions, see [Requests waiting](14-requests-waiting.md) (step 7).
 - 2026-12-23: Built in step 6.

@@ -1,7 +1,8 @@
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from core.setting_fields import GRADES
-from los.models import BorrowRequest, LendRequest
+from los.models import BorrowRequest, LendRequest, Question
 
 
 def money(**kwargs):
@@ -62,17 +63,39 @@ class ReasonSerializer(serializers.Serializer):
     unknown = serializers.BooleanField(help_text="True: we have no information for this check.")
 
 
+class QuestionSerializer(serializers.ModelSerializer):
+    """The files themselves never leave the server through the API."""
+
+    files = serializers.SerializerMethodField(help_text="How many files the user added.")
+
+    class Meta:
+        model = Question
+        fields = ["text", "asked_on", "answer", "answered_on", "files"]
+
+    def get_files(self, question) -> int:
+        return len(question.documents.all())
+
+
+class AnswerInputSerializer(serializers.Serializer):
+    """Send as a form (multipart)."""
+
+    text = serializers.CharField(max_length=1000)
+    files = serializers.ListField(
+        child=serializers.FileField(),
+        default=list,
+        help_text="Up to 3 files: PDF, JPEG or PNG, each at most 5 MB.",
+    )
+
+
 class BorrowRequestSerializer(serializers.ModelSerializer):
     """Points and rule results stay with staff."""
 
     reasons = ReasonSerializer(many=True)
     grade = serializers.CharField(source="decision.grade", default=None, allow_null=True)
-    approved_limit = money(
-        source="decision.approved_limit",
-        default=None,
-        allow_null=True,
-        help_text='"You can borrow up to ...". Only when the decision is yes.',
+    approved_limit = serializers.SerializerMethodField(
+        help_text='"You can borrow up to ...". Only when the decision is yes.'
     )
+    questions = QuestionSerializer(many=True)
     can_cancel = serializers.SerializerMethodField()
 
     class Meta:
@@ -81,6 +104,7 @@ class BorrowRequestSerializer(serializers.ModelSerializer):
             "id",
             "status",
             "amount",
+            "asked_amount",
             "term_months",
             "purpose",
             "rate_pct",
@@ -90,9 +114,16 @@ class BorrowRequestSerializer(serializers.ModelSerializer):
             "grade",
             "approved_limit",
             "reasons",
+            "questions",
             "asked_on",
             "can_cancel",
         ]
+
+    @extend_schema_field(money(allow_null=True))
+    def get_approved_limit(self, request) -> str | None:
+        """Not when staff approved less: the larger number would contradict them."""
+        limit = request.decision and request.decision.approved_limit
+        return f"{limit:.2f}" if limit and request.amount == request.asked_amount else None
 
     def get_can_cancel(self, request) -> bool:
         return "CANCELLED" in request.MOVES.get(request.status, set())
@@ -121,6 +152,7 @@ class LendInputSerializer(serializers.Serializer):
 
 class LendRequestSerializer(serializers.ModelSerializer):
     reasons = ReasonSerializer(many=True)
+    questions = QuestionSerializer(many=True)
     can_cancel = serializers.SerializerMethodField()
 
     class Meta:
@@ -129,9 +161,11 @@ class LendRequestSerializer(serializers.ModelSerializer):
             "id",
             "status",
             "amount",
+            "asked_amount",
             "lowest_grade",
             "longest_term_months",
             "reasons",
+            "questions",
             "asked_on",
             "open_until",
             "can_cancel",

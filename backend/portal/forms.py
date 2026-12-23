@@ -215,3 +215,10 @@ class SettingsForm(forms.Form):
 
     def show(self, error: DomainError):
         self.add_error(error.field if error.field in self.fields else None, error.message)
+
+
+class ApproveForm(forms.Form):
+    """Only turns the text into an amount. The service checks everything else."""
+
+    amount = forms.DecimalField(max_digits=14, decimal_places=2)
+    reason = forms.CharField(required=False)

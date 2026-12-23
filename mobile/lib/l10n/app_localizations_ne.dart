@@ -1035,4 +1035,104 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get errorRequestMoved =>
       'यो अनुरोध परिवर्तन भइसकेको छ। हालको अवस्था हेर्न फेरि खोल्नुहोस्।';
+
+  @override
+  String get messagesTitle => 'सन्देशहरू';
+
+  @override
+  String get messagesHelp => 'हाम्रो टोलीको निर्णय वा प्रश्न';
+
+  @override
+  String get noMessages => 'तपाईंको कुनै सन्देश छैन।';
+
+  @override
+  String get messageNew => 'नयाँ';
+
+  @override
+  String newMessages(int count) {
+    return '$count नयाँ';
+  }
+
+  @override
+  String messageBorrowApproved(String amount) {
+    return 'तपाईंको $amount को ऋण लिने अनुरोध स्वीकृत भयो।';
+  }
+
+  @override
+  String messageBorrowApprovedLess(String amount, String asked) {
+    return 'तपाईंको ऋण लिने अनुरोध $asked मध्ये $amount का लागि स्वीकृत भयो।';
+  }
+
+  @override
+  String get messageBorrowQuestion =>
+      'तपाईंको ऋण लिने अनुरोधबारे हाम्रो एउटा प्रश्न छ।';
+
+  @override
+  String messageBorrowDeclined(String amount) {
+    return 'तपाईंको $amount को ऋण लिने अनुरोध अस्वीकृत भयो।';
+  }
+
+  @override
+  String messageLendApproved(String amount) {
+    return 'तपाईंको $amount को ऋण दिने अनुरोध खुला भयो।';
+  }
+
+  @override
+  String messageLendApprovedLess(String amount, String asked) {
+    return 'तपाईंको ऋण दिने अनुरोध $asked मध्ये $amount का लागि खुला भयो।';
+  }
+
+  @override
+  String get messageLendQuestion =>
+      'तपाईंको ऋण दिने अनुरोधबारे हाम्रो एउटा प्रश्न छ।';
+
+  @override
+  String messageLendDeclined(String amount) {
+    return 'तपाईंको $amount को ऋण दिने अनुरोध अस्वीकृत भयो।';
+  }
+
+  @override
+  String get askedAmount => 'तपाईंले मागेको';
+
+  @override
+  String get questionTitle => 'हाम्रो प्रश्न';
+
+  @override
+  String get answerLabel => 'तपाईंको जवाफ';
+
+  @override
+  String get answerHelp =>
+      'तलब पर्ची वा बैंक स्टेटमेन्ट जस्ता ३ वटासम्म फाइल थप्न सक्नुहुन्छ। फोटो वा PDF, प्रत्येक ५ एमबी सम्म।';
+
+  @override
+  String get yourAnswer => 'तपाईंको जवाफ';
+
+  @override
+  String get sendAnswer => 'जवाफ पठाउनुहोस्';
+
+  @override
+  String get removeFile => 'फाइल हटाउनुहोस्';
+
+  @override
+  String fileNumber(int number) {
+    return 'फाइल $number';
+  }
+
+  @override
+  String filesAdded(int count) {
+    return 'थपिएका फाइल: $count';
+  }
+
+  @override
+  String get errorFileSize => 'प्रत्येक फाइल ५ एमबी वा सोभन्दा सानो हुनुपर्छ।';
+
+  @override
+  String get errorFileType => 'PDF, वा JPEG वा PNG फोटो प्रयोग गर्नुहोस्।';
+
+  @override
+  String get errorTooManyFiles => 'बढीमा ३ वटा फाइल थप्नुहोस्।';
+
+  @override
+  String get errorFileAccess =>
+      'यो फाइल खोल्न सकिएन। एपको अनुमति जाँच्नुहोस् वा अर्को फाइल प्रयोग गर्नुहोस्।';
 }

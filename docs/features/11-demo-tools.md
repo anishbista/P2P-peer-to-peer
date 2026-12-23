@@ -31,7 +31,7 @@ These tools make it possible to show the platform without waiting and without re
 - Clock times, such as those in the audit log, stay real.
 - A failure applies to everyone.
 
-**What "Reset demo" puts back:** the demo people and everything they did (also their [requests](13-borrow-and-lend-requests.md)), the date, the failures, the scenario, all limits and the [credit rules](12-credit-decisions.md).
+**What "Reset demo" puts back:** the demo people and everything they did (also their [requests](13-borrow-and-lend-requests.md), added files and [messages](15-messages.md)), the date, the failures, the scenario, all limits and the [credit rules](12-credit-decisions.md).
 **What stays:** staff accounts, users who signed up themselves, and the audit log.
 
 ## What happens behind the scenes

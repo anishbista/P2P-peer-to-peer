@@ -18,8 +18,9 @@ A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. S
 | [Outside services and consent](features/10-outside-services.md) | Partly done: the wallet and bank transfers are not used yet | New users, Borrower, Lender | Mobile app |
 | [Demo tools: people, clock, failures, reset](features/11-demo-tools.md) | Done | Admin (staff) | Web portal |
 | [Credit decisions (CDE) and its rules](features/12-credit-decisions.md) | Done | Admin (staff) | Web portal |
-| [Borrow and lend requests](features/13-borrow-and-lend-requests.md) | Partly done: staff cannot decide yet (step 7) | Borrower, Lender | Mobile app |
-| Staff request approval | Planned (step 7) | Reviewer | Web portal |
+| [Borrow and lend requests](features/13-borrow-and-lend-requests.md) | Partly done: lenders cannot see approved requests yet (step 8) | Borrower, Lender | Mobile app |
+| [Requests waiting for staff](features/14-requests-waiting.md) | Done | Reviewer, Admin (staff); Borrower and Lender answer questions | Web portal, mobile app |
+| [Messages in the app](features/15-messages.md) | Partly done: only about staff decisions so far | Borrower, Lender | Mobile app |
 | Listings and pledges | Planned (step 8) | Lender | Mobile app |
 | Agreement and signing | Planned (step 9) | Borrower, Lender | Mobile app |
 | Funding and payout | Planned (step 10) | Lender, Auto | Mobile app |

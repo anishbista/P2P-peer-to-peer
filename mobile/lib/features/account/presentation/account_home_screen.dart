@@ -6,7 +6,10 @@ import '../../../core/storage/session_store.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/sheet_page.dart';
+import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../messages/data/messages_repository.dart';
+import '../../messages/presentation/messages_screen.dart';
 import '../../registration/data/registration_controller.dart';
 import '../../registration/domain/registration.dart';
 import '../../registration/presentation/error_text.dart';
@@ -34,10 +37,27 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
   /// Null while it is being read or changed.
   bool? _fingerprint;
 
+  /// Our team may have written while the app was in the background.
+  late final _lifecycle = AppLifecycleListener(onResume: _countMessages);
+
   @override
   void initState() {
     super.initState();
+    _lifecycle;
     _readFingerprint();
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _countMessages() => ref.invalidate(unreadProvider);
+
+  Future<void> _open(Widget page) async {
+    await openPage(context, page);
+    if (mounted) _countMessages();
   }
 
   Future<void> _readFingerprint() async {
@@ -105,6 +125,21 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.notifications_outlined),
+                title: Text(l10n.messagesTitle),
+                subtitle: Text(l10n.messagesHelp),
+                trailing: switch (ref.watch(unreadProvider).value ?? 0) {
+                  0 => const Icon(Icons.chevron_right),
+                  final count => StatusBadge(
+                    AppStatus.pending,
+                    label: l10n.newMessages(count),
+                  ),
+                },
+                onTap: () => _open(const MessagesScreen()),
+              ),
+            ),
             if (registration.canBorrow || registration.canLend) ...[
               FormSection(l10n.homeLoans),
               Card(
@@ -196,7 +231,7 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
         title: Text(title),
         subtitle: Text(help),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => openPage(context, page),
+        onTap: () => _open(page),
       );
 
   Widget _detail(IconData icon, String label, String value) => ListTile(

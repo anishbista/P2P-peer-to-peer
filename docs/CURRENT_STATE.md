@@ -57,9 +57,9 @@ cd mobile && flutter test
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-23 (step 6), on PostgreSQL, with Mifos stopped:**
-- Backend: **438 passed, 0 failed**
-- Mobile: **52 passed, 0 failed**
+**Test results as of 2026-12-23 (step 7), on PostgreSQL, with Mifos stopped:**
+- Backend: **493 passed, 0 failed**
+- Mobile: **58 passed, 0 failed**
 - Lint: clean on both sides
 - Device test on the phone (the whole sign-up): **passed** in step 4, not run again since. Keep the phone unlocked while it runs, or it fails.
 
@@ -69,10 +69,11 @@ cd mobile && flutter analyze
 | --- | --- | --- |
 | `registration` | KYC onboarding: OTP, personal details, NID, face, income, TDS, submit, review | `OtpRequest`, `Application`, `PersonalDetail`, `NidDocument`, `FaceCheck`, `IncomeDetail`, `TdsCertificate` |
 | `accounts` | Password login for approved users; brute-force guard | `LoginGuard` |
-| `portal` | Staff web pages: users, Mifos, credit rules, settings, audit log, staff accounts, demo tools | (no extra tables; uses `registration` models) |
+| `portal` | Staff web pages: users, requests, Mifos, credit rules, settings, audit log, staff accounts, demo tools | (no extra tables; uses `registration` models) |
 | `integrations` | Mifos (real and mock), the outbox, the outside services (mocks), consents | `OutboxItem`, `MifosCustomer`, `Consent`, `ServiceCall`, `MockMifosRecord`, `MockPerson`, `MockFailure`, `MockPayment` |
 | `cde` | Credit decisions: 25 rules in versions, facts, saved decisions | `RuleSet`, `Rule`, `Decision` |
-| `los` | Borrow and lend requests, their checks and history | `BorrowRequest`, `LendRequest`, `StatusChange` |
+| `los` | Borrow and lend requests, their checks and history, staff decisions, questions and files | `BorrowRequest`, `LendRequest`, `StatusChange`, `Question`, `RequestDocument` |
+| `notify` | Messages in the app | `Notification` |
 | `demo` | Demo people, demo clock, failures on purpose, reset | (none of its own) |
 | `core` | Settings, roles, audit log, API basics, today's date (`clock.py`), welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord`, `DemoClock` |
 
@@ -116,6 +117,8 @@ All under `http://localhost:8000/`:
 | `api/borrow-requests/<id>/` | GET | Token | One request, with grade and reasons |
 | `api/borrow-requests/<id>/cancel/`, `.../retry/` | POST | Token | Cancel; finish checks that got no answer |
 | `api/lend-requests/`, `limits/`, `<id>/`, `<id>/cancel/`, `<id>/retry/` | as above | Token | The same for lending |
+| `api/borrow-requests/<id>/answer/`, `api/lend-requests/<id>/answer/` | POST | Token | Answer a question from staff, with up to 3 files |
+| `api/notifications/`, `api/notifications/read/` | GET, POST | Token | My messages; mark them as read |
 | `api/schema/` | GET | None | OpenAPI schema (YAML) |
 | `api/docs/` | GET | None | Swagger UI |
 
@@ -137,6 +140,9 @@ All under `/portal/`. Every page needs a staff account with the right role: see 
 | `portal/users/<id>/delete/` | Delete user (confirms first) |
 | `portal/users/<id>/roles/` | Take away or give back Borrower and Lender |
 | `portal/home/` | Sends each person to their first page |
+| `portal/requests/` | Borrow and lend requests that wait for staff, or for the user |
+| `portal/requests/<kind>/<id>/` (`approve/`, `ask/`, `decline/`, `again/`) | One request with all its checks, and the decision |
+| `portal/requests/files/<id>/` | One file a user added (never cached, every opening is logged) |
 | `portal/staff/`, `staff/add/`, `staff/<id>/roles/` | Staff accounts and their roles |
 | `portal/rules/`, `rules/versions/<n>/` | The credit rules, and old versions (Admin) |
 | `portal/rules/change/<code>/`, `rules/requests/<id>/` (`approve/`, `reject/`) | Ask for a change; another Admin decides |
@@ -186,6 +192,14 @@ Feature: `requests`
 | My requests | `requests/presentation/my_requests_screen.dart` |
 | One request | `requests/presentation/request_screen.dart` |
 
+Its answer form is in `requests/presentation/answer_form.dart`.
+
+Feature: `messages`
+
+| Screen | File |
+| --- | --- |
+| Messages | `messages/presentation/messages_screen.dart` |
+
 Feature: `health`
 
 | Screen | File |
@@ -196,12 +210,14 @@ Every screen has the "Demo" line on top (`core/widgets/demo_strip.dart`).
 
 ## What "approval" covers today
 
-Approval applies only to new **user registrations**. When a user submits their KYC application, a staff member opens it in the portal and chooses Approve or Reject.
+There are three approvals: new users, borrow requests and lend requests.
+
+**New users.** When a user submits their KYC application, a staff member opens it in the portal and chooses Approve or Reject.
 
 - Approved users can then create a password and log in with it. They get the Borrower and Lender roles, and a [customer in Mifos](features/09-mifos-customers.md).
 - Rejected users see the reason in the app and can reopen and resubmit.
 
-[Borrow and lend requests](features/13-borrow-and-lend-requests.md) exist since step 6. Some of them wait for staff, but staff can only see them under "All records". Their approval page comes in step 7.
+**[Borrow and lend requests](features/13-borrow-and-lend-requests.md).** Most are decided without staff. The others wait on the [Requests page](features/14-requests-waiting.md) of the portal (step 7).
 
 ## Where the code differs from docs/ARCHITECTURE.md
 

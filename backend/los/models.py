@@ -11,13 +11,20 @@ from core.setting_fields import GRADES
 from integrations.models import Consent
 
 
+def private_file_path(instance, filename):
+    """Random name, so a stored file reveals nothing about the user."""
+    return f"requests/{uuid.uuid4().hex}.{instance.kind.lower()}"
+
+
 class Request(models.Model):
     """What both kinds share. `status` changes only through `services.move`."""
 
     # Shared with the loan later, so both are easy to follow.
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    # What counts from now on. Staff may approve less than was asked for.
     amount = models.DecimalField(max_digits=14, decimal_places=2)
+    asked_amount = models.DecimalField(max_digits=14, decimal_places=2)
     consents = models.ManyToManyField(Consent, related_name="+")
     # Why it was declined, or needs staff: [{"code", "text", "limits", "unknown"}]
     reasons = models.JSONField(default=list, encoder=DjangoJSONEncoder)
@@ -34,6 +41,8 @@ class Request(models.Model):
 
 
 class BorrowRequest(Request):
+    kind = "borrow"
+
     class Status(models.TextChoices):
         SUBMITTED = "SUBMITTED"
         IN_REVIEW = "IN_REVIEW"
@@ -81,6 +90,8 @@ class BorrowRequest(Request):
 
 
 class LendRequest(Request):
+    kind = "lend"
+
     class Status(models.TextChoices):
         SUBMITTED = "SUBMITTED"
         IN_REVIEW = "IN_REVIEW"
@@ -101,7 +112,7 @@ class LendRequest(Request):
     status = models.CharField(max_length=12, choices=Status, default=Status.SUBMITTED)
     lowest_grade = models.CharField(max_length=3, choices=[(grade, grade) for grade in GRADES])
     longest_term_months = models.PositiveSmallIntegerField()
-    # Each of L1 to L5: [{"code", "passed", "effect"}]
+    # Each of L1 to L5: [{"code", "passed", "effect", "found"}]. "found" is for staff.
     checks = models.JSONField(default=list)
     # The last day it is open. Set when it opens.
     open_until = models.DateField(null=True, blank=True)
@@ -136,3 +147,59 @@ class StatusChange(models.Model):
 
     def __str__(self):
         return f"{self.old or 'New'} → {self.new}"
+
+
+class Question(models.Model):
+    """What staff asked, and the answer. The answer can hold personal details, so it is kept
+    only here and never in the history or the audit log."""
+
+    borrow_request = models.ForeignKey(
+        BorrowRequest, on_delete=models.PROTECT, null=True, blank=True, related_name="questions"
+    )
+    lend_request = models.ForeignKey(
+        LendRequest, on_delete=models.PROTECT, null=True, blank=True, related_name="questions"
+    )
+    text = models.CharField(max_length=400)
+    # As in StatusChange: removing staff must not need a change here.
+    asked_by_id = models.BigIntegerField()
+    asked_by = models.CharField(max_length=150)
+    asked_on = models.DateField()
+    answer = models.TextField(max_length=1000, blank=True)
+    answered_on = models.DateField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["pk"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(borrow_request__isnull=True)
+                ^ models.Q(lend_request__isnull=True),
+                name="question_about_one_request",
+            )
+        ]
+
+    def __str__(self):
+        return f"Question {self.pk}"
+
+    @property
+    def request(self):
+        return self.borrow_request or self.lend_request
+
+
+class RequestDocument(models.Model):
+    """A file the user added to an answer. Private: only `portal.views.request_file` serves it."""
+
+    class Kind(models.TextChoices):
+        PDF = "PDF"
+        JPEG = "JPEG"
+        PNG = "PNG"
+
+    question = models.ForeignKey(Question, on_delete=models.PROTECT, related_name="documents")
+    kind = models.CharField(max_length=4, choices=Kind)
+    file = models.FileField(upload_to=private_file_path)
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
+
+    def __str__(self):
+        return f"File {self.pk}"

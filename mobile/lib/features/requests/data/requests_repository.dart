@@ -44,6 +44,27 @@ class RequestsRepository {
       LendRequest.fromJson(item as Map<String, dynamic>),
   ];
 
+  /// [kind] is "borrow" or "lend", as in a message.
+  Future<MyRequest> request(String kind, String id) async => switch (kind) {
+    'borrow' => BorrowRequest.fromJson(await _api.getJson('$_borrow/$id/')),
+    _ => LendRequest.fromJson(await _api.getJson('$_lend/$id/')),
+  };
+
+  /// Answers the open question of our team.
+  Future<MyRequest> sendAnswer(
+    MyRequest request,
+    String text,
+    List<String> filePaths,
+  ) async => _parse(
+    request,
+    await _api.postForm(
+      '${_path(request)}/answer/',
+      {'text': text},
+      filesAs: 'files',
+      filePaths: filePaths,
+    ),
+  );
+
   Future<MyRequest> cancel(MyRequest request) async =>
       _parse(request, await _api.postJson('${_path(request)}/cancel/'));
 
@@ -68,20 +89,8 @@ final requestsRepositoryProvider = Provider<RequestsRepository>(
   (ref) => RequestsRepository(ref.watch(apiClientProvider)),
 );
 
-/// Runs [call]. An ended session signs the user out, as in the sign-up.
-Future<T> signedIn<T>(
-  Ref ref,
-  Future<T> Function(RequestsRepository) call,
-) async {
-  try {
-    return await call(ref.read(requestsRepositoryProvider));
-  } on ApiException catch (error) {
-    if (error.statusCode == 401) {
-      await ref.read(registrationProvider.notifier).signOut();
-    }
-    rethrow;
-  }
-}
+Future<T> _ask<T>(Ref ref, Future<T> Function(RequestsRepository) call) =>
+    signedIn(ref, () => call(ref.read(requestsRepositoryProvider)));
 
 /// The same for a button on a screen.
 final requestsActionsProvider = Provider<RequestsActions>(RequestsActions.new);
@@ -93,7 +102,7 @@ class RequestsActions {
   /// The list and the limits are read again after anything was sent.
   Future<T> send<T>(Future<T> Function(RequestsRepository) call) async {
     try {
-      return await signedIn(_ref, call);
+      return await _ask(_ref, call);
     } finally {
       _ref
         ..invalidate(myRequestsProvider)
@@ -103,22 +112,22 @@ class RequestsActions {
   }
 
   Future<LoanPreview> preview(BorrowDraft draft) =>
-      signedIn(_ref, (repository) => repository.preview(draft));
+      _ask(_ref, (repository) => repository.preview(draft));
 }
 
 final borrowLimitsProvider = FutureProvider.autoDispose<BorrowLimits>(
-  (ref) => signedIn(ref, (repository) => repository.borrowLimits()),
+  (ref) => _ask(ref, (repository) => repository.borrowLimits()),
   retry: (_, _) => null,
 );
 
 final lendLimitsProvider = FutureProvider.autoDispose<LendLimits>(
-  (ref) => signedIn(ref, (repository) => repository.lendLimits()),
+  (ref) => _ask(ref, (repository) => repository.lendLimits()),
   retry: (_, _) => null,
 );
 
 /// Both kinds together, newest first.
 final myRequestsProvider = FutureProvider.autoDispose<List<MyRequest>>(
-  (ref) => signedIn(ref, (repository) async {
+  (ref) => _ask(ref, (repository) async {
     final all = <MyRequest>[
       ...await repository.borrowRequests(),
       ...await repository.lendRequests(),
@@ -132,3 +141,11 @@ final myRequestsProvider = FutureProvider.autoDispose<List<MyRequest>>(
   }),
   retry: (_, _) => null,
 );
+
+/// One request, opened from a message.
+final requestProvider = FutureProvider.autoDispose
+    .family<MyRequest, (String kind, String id)>(
+      (ref, about) =>
+          _ask(ref, (repository) => repository.request(about.$1, about.$2)),
+      retry: (_, _) => null,
+    );

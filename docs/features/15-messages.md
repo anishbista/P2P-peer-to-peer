@@ -1,0 +1,58 @@
+# Messages in the app
+
+**Status:** Partly done. Messages about staff decisions work. Later steps add more
+**Last updated:** 2026-12-23
+**Used by:** Borrower, Lender
+**Where:** Mobile app, "Messages" on the home screen
+
+## What it does
+
+When our team decides on a request or asks a question, the user finds a message in the app, in English or Nepali.
+
+## How to use it
+
+1. The home screen shows how many messages are new.
+2. Tap "Messages". The newest is on top.
+3. Tap a message to open its request.
+
+## The rules
+
+- A message is sent when staff approve, approve less, ask a question or decline. Also when a repeated credit check declines a request.
+- There is no message when the answer comes at once, because the user already sees it on the screen.
+- Opening the list marks everything in it as read.
+- The app shows the latest 100 messages.
+- A user sees only their own messages.
+
+## What happens behind the scenes
+
+The message is saved together with the decision: both happen, or neither. It holds a code and the amounts, never personal details. The app turns the code into a sentence in the user's language. The number of new messages is read when the home screen opens and when the user comes back to the app. "Reset demo" removes the messages of demo people.
+
+## Real or mock
+
+| Part | Real or mock |
+| --- | --- |
+| Messages inside the app | Real |
+| Phone pop-ups and SMS | Not built |
+
+## When something goes wrong
+
+| What the person sees | Why | What to do |
+| --- | --- | --- |
+| No number beside "Messages" | Nothing is new, or there is no connection | Open "Messages" to be sure |
+| A message in English in the Nepali app | The app is older than the server | Update the app |
+
+## Try it with a demo person
+
+Sign in as Laxmi (9790000202) and ask to lend 400,000. In the portal, ask her a question. Go back to the app's home screen: it shows "1 new".
+
+## For developers
+
+- Code: `backend/notify/` (`services.tell` sends one, `TEXTS` lists them), `mobile/lib/features/messages/`
+- API: `GET /api/notifications/`, `POST /api/notifications/read/`
+- For a new message: add it to `TEXTS`, to `messageText` in the app, and to both `.arb` files
+- Tests: `backend/notify/tests/test_messages.py`, `mobile/test/features/requests/requests_test.dart`
+- Settings used: none
+
+## Changes
+
+- 2026-12-23: Built in step 7.

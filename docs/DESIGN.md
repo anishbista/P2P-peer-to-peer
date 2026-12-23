@@ -91,6 +91,8 @@ Borrow and lend requests. The Nepali words are in `mobile/lib/l10n/app_ne.arb`, 
 | OPEN (lend) | Open | success |
 | USED_UP (lend) | Fully pledged | success |
 
+A question from staff is a warning notice. New messages (`Messages` in the app) have a warning badge: "New", and "1 new" on the home screen. When staff approve less, the reason is a success notice.
+
 Rules pages (staff only, so web only): Approve, Passed, In use and On = success. Staff review, "Failed: ask staff" and Waiting = warning. Decline, "Failed: decline" and Rejected = danger. Skipped, Off and Old = muted.
 
 ## Components

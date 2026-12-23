@@ -11,6 +11,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../registration/presentation/error_text.dart';
 import '../data/requests_repository.dart';
 import '../domain/requests.dart';
+import 'answer_form.dart';
 import 'labels.dart';
 import 'requests_page.dart';
 
@@ -99,6 +100,15 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
                 color: AppColors.success,
                 soft: AppColors.successSoft,
               ),
+            if (request.openQuestion case final question?)
+              AnswerForm(
+                question: question,
+                busy: _busy,
+                error: _error,
+                onSend: (text, files) => _run(
+                  (repository) => repository.sendAnswer(request, text, files),
+                ),
+              ),
             if (request.reasons.isNotEmpty) ...[
               FormSection(l10n.reasonsTitle),
               for (final reason in request.reasons)
@@ -117,7 +127,14 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
               BorrowRequest() => _borrowRows(l10n, request),
               LendRequest() => _lendRows(l10n, request),
             }),
-            if (_error != null) Notice.error(errorText(l10n, _error!)),
+            for (final question in request.questions)
+              if (question.answer.isNotEmpty) ...[
+                FormSection(l10n.questionTitle),
+                AnsweredCard(question),
+              ],
+            // An error of the answer shows beside the answer.
+            if (_error != null && request.openQuestion == null)
+              Notice.error(errorText(l10n, _error!)),
             if (request.isUnfinished)
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.s2),
@@ -140,10 +157,17 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
     );
   }
 
+  /// Only when our team approved less.
+  List<(String, String)> _asked(AppLocalizations l10n, MyRequest request) => [
+    if (request.askedAmount != request.amount)
+      (l10n.askedAmount, formatMoney(request.askedAmount)),
+  ];
+
   List<(String, String)> _borrowRows(
     AppLocalizations l10n,
     BorrowRequest request,
   ) => [
+    ..._asked(l10n, request),
     (l10n.loanAmount, formatMoney(request.amount)),
     (l10n.loanLength, l10n.monthsCount(request.termMonths)),
     (l10n.purposeLabel, request.purpose),
@@ -163,6 +187,7 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
     AppLocalizations l10n,
     LendRequest request,
   ) => [
+    ..._asked(l10n, request),
     (l10n.amountLabel, formatMoney(request.amount)),
     (l10n.lowestGrade, gradeOptions(l10n)[request.lowestGrade]!),
     (l10n.longestLoan, l10n.monthsCount(request.longestTermMonths)),

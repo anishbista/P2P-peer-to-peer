@@ -20,7 +20,7 @@ from registration.models import IncomeDetail
 
 from .engine import Result, decide
 from .models import Decision, Rule, RuleSet
-from .rules import check_rules, describe, numbers_of, with_numbers
+from .rules import FACTS, Fact, check_rules, describe, numbers_of, with_numbers
 
 SEED_FILE = settings.BASE_DIR.parent / "seed" / "cde_rules.json"
 RULE_FIELDS = [field.name for field in Rule._meta.fields if field.name not in ("id", "rule_set")]
@@ -471,3 +471,9 @@ def compare_on(trials: list[Trial], old: RuleSet, new: RuleSet) -> list[dict]:
 def described(rule_set: RuleSet, limits: dict) -> list[tuple[Rule, str]]:
     """Each rule with what it needs, in words."""
     return [(rule, describe(rule, limits)) for rule in rule_set.rules.all()]
+
+
+def explained(decision: Decision) -> list[tuple[dict, str, Fact]]:
+    """Each rule's result as it was saved, with what the rule needed then, and its fact."""
+    words = {rule.code: words for rule, words in described(decision.rule_set, decision.limits)}
+    return [(rule, words[rule["code"]], FACTS[rule["field"]]) for rule in decision.rules]

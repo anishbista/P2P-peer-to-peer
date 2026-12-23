@@ -1037,4 +1037,104 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorRequestMoved =>
       'This request has changed. Open it again to see where it is.';
+
+  @override
+  String get messagesTitle => 'Messages';
+
+  @override
+  String get messagesHelp => 'What our team decided or asked';
+
+  @override
+  String get noMessages => 'You have no messages yet.';
+
+  @override
+  String get messageNew => 'New';
+
+  @override
+  String newMessages(int count) {
+    return '$count new';
+  }
+
+  @override
+  String messageBorrowApproved(String amount) {
+    return 'Your borrow request of $amount is approved.';
+  }
+
+  @override
+  String messageBorrowApprovedLess(String amount, String asked) {
+    return 'Your borrow request is approved for $amount of $asked.';
+  }
+
+  @override
+  String get messageBorrowQuestion =>
+      'We have a question about your borrow request.';
+
+  @override
+  String messageBorrowDeclined(String amount) {
+    return 'Your borrow request of $amount is declined.';
+  }
+
+  @override
+  String messageLendApproved(String amount) {
+    return 'Your lend request of $amount is open.';
+  }
+
+  @override
+  String messageLendApprovedLess(String amount, String asked) {
+    return 'Your lend request is open for $amount of $asked.';
+  }
+
+  @override
+  String get messageLendQuestion =>
+      'We have a question about your lend request.';
+
+  @override
+  String messageLendDeclined(String amount) {
+    return 'Your lend request of $amount is declined.';
+  }
+
+  @override
+  String get askedAmount => 'You asked for';
+
+  @override
+  String get questionTitle => 'Our question';
+
+  @override
+  String get answerLabel => 'Your answer';
+
+  @override
+  String get answerHelp =>
+      'You can add up to 3 files, for example a payslip or bank statement. Photo or PDF, 5 MB each.';
+
+  @override
+  String get yourAnswer => 'Your answer';
+
+  @override
+  String get sendAnswer => 'Send answer';
+
+  @override
+  String get removeFile => 'Remove file';
+
+  @override
+  String fileNumber(int number) {
+    return 'File $number';
+  }
+
+  @override
+  String filesAdded(int count) {
+    return 'Files added: $count';
+  }
+
+  @override
+  String get errorFileSize => 'Each file must be 5 MB or smaller.';
+
+  @override
+  String get errorFileType => 'Use a PDF, or a JPEG or PNG photo.';
+
+  @override
+  String get errorTooManyFiles => 'Add at most 3 files.';
+
+  @override
+  String get errorFileAccess =>
+      'Could not open this file. Check the app\'s permissions, or try another file.';
 }

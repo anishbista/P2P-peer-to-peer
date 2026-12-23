@@ -22,12 +22,14 @@ from core.models import APP_ROLES, STAFF_ROLES
 from core.services import may_open
 from demo import services as demo_tools
 from integrations import services as integrations
+from los import services as los
 from registration import services as registration
 from registration.models import Application
 
 from . import services
 from .forms import (
     SECTION_FORMS,
+    ApproveForm,
     LoginForm,
     PersonalForm,
     PhoneForm,
@@ -58,6 +60,7 @@ def page_for(page: str):
 
 
 user_page, settings_page = page_for("users"), page_for("settings")
+requests_page = page_for("requests")
 audit_page, staff_page = page_for("audit"), page_for("staff")
 mifos_page = page_for("mifos")
 demo_page = page_for("demo")
@@ -284,6 +287,138 @@ def user_delete(request, pk):
     return render(request, "portal/user_delete.html", {"application": application})
 
 
+# --- Borrow and lend requests that need a person ---
+
+
+@requests_page
+@require_GET
+def requests_waiting(request):
+    tabs = {"IN_REVIEW": los.waiting(), "NEEDS_INFO": los.waiting("NEEDS_INFO")}
+    status = request.GET.get("status", "")
+    if status not in tabs:
+        status = "IN_REVIEW"
+    context = {
+        "status": status,
+        "counts": {name: len(rows) for name, rows in tabs.items()},
+        "page": Paginator(tabs[status], 20).get_page(request.GET.get("page")),
+    }
+    return render(request, "portal/requests.html", context)
+
+
+def _find_request(kind, pk):
+    found = los.find_request(kind, pk)
+    if found is None:
+        raise Http404
+    return found
+
+
+@requests_page
+@require_GET
+def request_detail(request, kind, pk):
+    """Leaves out what may never count: gender, marital status and home district."""
+    item = _find_request(kind, pk)
+    context = {
+        "item": item,
+        "application": registration.get_application(item.user),
+        "history": item.history.all(),
+        "questions": item.questions.prefetch_related("documents"),
+        "reason_length": los.REASON_LENGTH,
+    }
+    if item.status == "IN_REVIEW":
+        may = los.approval_for(item)
+        context |= {
+            "may": may,
+            # As a browser wants it in a number field: no commas.
+            "lowest": f"{may.lowest:.2f}",
+            "highest": f"{may.highest:.2f}",
+            "is_mine": item.user_id == request.user.pk,
+        }
+    if kind == "lend":
+        context["checks"] = [(check, los.LEND_CHECKS[check["code"]]) for check in item.checks]
+    elif item.decision:
+        context["groups"] = _by_group(cde.explained(item.decision))
+    return render(request, "portal/request_detail.html", context)
+
+
+def _decide(request, kind, pk, action, success):
+    """One of the staff actions. Back to the list, or to the request when it was refused."""
+    item = _find_request(kind, pk)
+    done = _attempt(request, lambda: action(item), success)
+    return redirect("portal:requests") if done else redirect("portal:request", kind, pk)
+
+
+@requests_page
+@require_POST
+def request_approve(request, kind, pk):
+    form = ApproveForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Enter an amount with at most 2 decimals.")
+        return redirect("portal:request", kind, pk)
+    return _decide(
+        request,
+        kind,
+        pk,
+        lambda item: los.approve(item, **form.cleaned_data, actor=request.user),
+        "Approved. The user gets a message in the app.",
+    )
+
+
+@requests_page
+@require_POST
+def request_ask(request, kind, pk):
+    return _decide(
+        request,
+        kind,
+        pk,
+        lambda item: los.ask_question(item, text=request.POST.get("text", ""), actor=request.user),
+        "Question sent. The request comes back here when the user answers.",
+    )
+
+
+@requests_page
+@require_POST
+def request_decline(request, kind, pk):
+    return _decide(
+        request,
+        kind,
+        pk,
+        lambda item: los.decline(item, reason=request.POST.get("reason", ""), actor=request.user),
+        "Declined. The user sees your reason in the app.",
+    )
+
+
+@requests_page
+@require_POST
+def request_again(request, kind, pk):
+    if kind != "borrow":
+        raise Http404
+    item = _find_request(kind, pk)
+    _attempt(
+        request,
+        lambda: los.run_again(item, actor=request.user),
+        "The credit check ran again. Look at the new results.",
+    )
+    return redirect("portal:request", kind, pk)
+
+
+@requests_page
+@require_GET
+@cache_control(private=True, no_store=True)
+def request_file(request, pk):
+    """The only place added files are served. Every opening goes in the audit log."""
+    document = los.open_document(pk, actor=request.user)
+    if document is None or not document.file.storage.exists(document.file.name):
+        raise Http404
+    kind = document.kind
+    return FileResponse(
+        document.file.open("rb"),
+        # A PDF can hold scripts, so it does not open inside our own site.
+        as_attachment=kind == "PDF",
+        filename=f"file-{pk}.{kind.lower()}",
+        content_type="application/pdf" if kind == "PDF" else f"image/{kind.lower()}",
+    )
+
+
 @staff_page
 def user_roles(request, pk):
     application = _find(pk)
@@ -388,8 +523,12 @@ RULE_GROUPS = [
 
 def _by_group(rows):
     """(title, rows) for each group. Each row has its rule first."""
+
+    def group(rule):
+        return rule["group"] if isinstance(rule, dict) else rule.group
+
     return [
-        (key, title, [row for row in rows if row[0].group == key]) for key, title in RULE_GROUPS
+        (key, title, [row for row in rows if group(row[0]) == key]) for key, title in RULE_GROUPS
     ]
 
 

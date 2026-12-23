@@ -107,8 +107,9 @@ One page in the web console, "Requests waiting", holds both kinds of request, ol
 - Actions: approve, approve a smaller amount, ask a question, decline. A reason is required.
 - Staff can never approve past a failed CDE STOP rule, L1 or L2.
 - Staff cannot decide their own request.
+- Staff cannot approve a borrower with grade D.
 - A borrower with no credit history can be approved up to `starter_limit_no_history` (Rs 50,000).
-- If a CDE result is older than `decision_valid_days`, run it again before approving.
+- If a CDE result is older than `decision_valid_days`, run it again before approving. The same when the scenario was switched since.
 
 ## Documents
 

@@ -477,5 +477,100 @@
   "errorTerm": "This number of months is not allowed.",
   "errorTooManyRequests": "You already have an open borrow request. Cancel it, or wait until it ends, before you ask again.",
   "errorRole": "Your account is not set up for this. Contact support.",
-  "errorRequestMoved": "This request has changed. Open it again to see where it is."
+  "errorRequestMoved": "This request has changed. Open it again to see where it is.",
+  "messagesTitle": "Messages",
+  "messagesHelp": "What our team decided or asked",
+  "noMessages": "You have no messages yet.",
+  "messageNew": "New",
+  "newMessages": "{count} new",
+  "@newMessages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "messageBorrowApproved": "Your borrow request of {amount} is approved.",
+  "@messageBorrowApproved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messageBorrowApprovedLess": "Your borrow request is approved for {amount} of {asked}.",
+  "@messageBorrowApprovedLess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "asked": {
+        "type": "String"
+      }
+    }
+  },
+  "messageBorrowQuestion": "We have a question about your borrow request.",
+  "messageBorrowDeclined": "Your borrow request of {amount} is declined.",
+  "@messageBorrowDeclined": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLendApproved": "Your lend request of {amount} is open.",
+  "@messageLendApproved": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLendApprovedLess": "Your lend request is open for {amount} of {asked}.",
+  "@messageLendApprovedLess": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "asked": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLendQuestion": "We have a question about your lend request.",
+  "messageLendDeclined": "Your lend request of {amount} is declined.",
+  "@messageLendDeclined": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "askedAmount": "You asked for",
+  "questionTitle": "Our question",
+  "answerLabel": "Your answer",
+  "answerHelp": "You can add up to 3 files, for example a payslip or bank statement. Photo or PDF, 5 MB each.",
+  "yourAnswer": "Your answer",
+  "sendAnswer": "Send answer",
+  "removeFile": "Remove file",
+  "fileNumber": "File {number}",
+  "@fileNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "filesAdded": "Files added: {count}",
+  "@filesAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorFileSize": "Each file must be 5 MB or smaller.",
+  "errorFileType": "Use a PDF, or a JPEG or PNG photo.",
+  "errorTooManyFiles": "Add at most 3 files.",
+  "errorFileAccess": "Could not open this file. Check the app's permissions, or try another file."
 }

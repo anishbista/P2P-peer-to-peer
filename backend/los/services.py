@@ -3,16 +3,17 @@
 It never scores anyone (the CDE does) and Mifos works out every instalment.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.contrib.auth import get_user_model
 from django.db import connection, transaction
 from django.db.models import Q, Sum
+from PIL import Image
 
 from cde import services as cde
-from cde.engine import FAILED, plain
+from cde.engine import FAILED, NO_SCORE_GRADE, plain
 from cde.models import Decision
 from core.clock import today
 from core.exceptions import Conflict, DomainError, NotAllowed
@@ -22,10 +23,11 @@ from core.setting_fields import GRADES
 from integrations import services as integrations
 from integrations.mifos.interface import MifosRefused, MifosUnavailable, Schedule
 from integrations.outside.interface import Service, ServiceUnavailable
+from notify import services as notify
 from registration import services as registration
 from registration.models import Application
 
-from .models import BorrowRequest, LendRequest, StatusChange
+from .models import BorrowRequest, LendRequest, Question, RequestDocument, StatusChange
 
 ALWAYS = "ALWAYS"
 NAME_MATCH_NEEDED = 90  # percent; docs/LOS.md, check L4
@@ -49,16 +51,15 @@ OPEN_LEND = [Lend.SUBMITTED, Lend.IN_REVIEW, Lend.NEEDS_INFO, Lend.OPEN]
 
 
 def _write_history(request, old: str, *, actor, note: str):
-    link = "borrow_request" if isinstance(request, BorrowRequest) else "lend_request"
     StatusChange.objects.create(
-        **{link: request},
+        **{f"{request.kind}_request": request},
         old=old,
         new=request.status,
         actor_id=getattr(actor, "pk", None),
         actor=actor_name(actor),
         note=note[:500],
     )
-    action = "borrow.status" if link == "borrow_request" else "lend.status"
+    action = f"{request.kind}.status"
     record(actor, action, str(request), old=old or None, new=str(request.status), note=note)
 
 
@@ -224,6 +225,7 @@ def ask_to_borrow(
         request = BorrowRequest.objects.create(
             user=user,
             amount=amount,
+            asked_amount=amount,
             term_months=term_months,
             purpose=purpose,
             asked_on=today(),
@@ -292,16 +294,18 @@ def _codes(reasons: list[dict]) -> str:
 STAFF_ALWAYS = ("ALWAYS", "Our team checks every request at the moment.")
 
 
-def _decide_borrow(request: BorrowRequest):
-    user = request.user
-    consents = {consent.service: consent for consent in request.consents.all()}
-    decision = cde.decide_for(
-        user,
+def _borrow_decision(request: BorrowRequest) -> Decision:
+    return cde.decide_for(
+        request.user,
         amount=request.amount,
         term_months=request.term_months,
-        consents=consents,
-        open_here=_open_totals(user, besides=request),
+        consents={consent.service: consent for consent in request.consents.all()},
+        open_here=_open_totals(request.user, besides=request),
     )
+
+
+def _borrow_outcome(request: BorrowRequest, decision: Decision) -> tuple[str, str, dict]:
+    """The next status by the table in docs/LOS.md, a note for the history, and what to save."""
     reasons = _rule_reasons(decision)
     limits = platform_settings()
     approved = decision.result == Decision.Result.APPROVE
@@ -317,14 +321,13 @@ def _decide_borrow(request: BorrowRequest):
     else:
         status = Borrow.LISTED if approved and not reasons else Borrow.IN_REVIEW
     rate = decision.offered_rate_pct if approved else limits["max_rate_pct"]
-    move(
-        request,
-        status,
-        note=f"Decision {decision.pk}: {decision.result}. {_codes(reasons)}".strip(),
-        decision=decision,
-        reasons=reasons,
-        **_terms(request, rate),
-    )
+    note = f"Decision {decision.pk}: {decision.result}. {_codes(reasons)}".strip()
+    return status, note, {"decision": decision, "reasons": reasons, **_terms(request, rate)}
+
+
+def _decide_borrow(request: BorrowRequest):
+    status, note, changes = _borrow_outcome(request, _borrow_decision(request))
+    move(request, status, note=note, **changes)
 
 
 # --- Lend requests ---
@@ -383,6 +386,7 @@ def ask_to_lend(
         request = LendRequest.objects.create(
             user=user,
             amount=amount,
+            asked_amount=amount,
             lowest_grade=lowest_grade,
             longest_term_months=longest_term_months,
             asked_on=today(),
@@ -392,8 +396,17 @@ def ask_to_lend(
     return finish_checks(request)
 
 
-def _lend_checks(request: LendRequest, limits: dict) -> list[tuple[bool, str, dict]]:
-    """(passed, what a failure leads to, reason) of L1 to L5. All of them always run."""
+LEND_CHECKS = {
+    "L1": "Approved and not blocked",
+    "L2": "Within the total lending limit",
+    "L3": "Small enough to pass without staff",
+    "L4": "Bank account name matches the ID",
+    "L5": "Phone not linked to another account",
+}
+
+
+def _lend_checks(request: LendRequest, limits: dict) -> list[tuple[bool, str, str, dict]]:
+    """(passed, what a failure leads to, what we found, reason) of L1 to L5. All always run."""
     user = request.user
     bank = integrations.check_bank_account(user, consent=request.consents.get())
     others = integrations.other_accounts_on_phone(user)
@@ -404,11 +417,13 @@ def _lend_checks(request: LendRequest, limits: dict) -> list[tuple[bool, str, di
         (
             approved and user.is_active,
             "STOP",
+            "Yes" if approved and user.is_active else "No",
             _reason("L1", "Your account is not approved or is blocked."),
         ),
         (
             total <= cap,
             "STOP",
+            f"NPR {plain(total)} of at most NPR {plain(cap)}",
             _reason(
                 "L2",
                 f"This would take you over the lending limit of NPR {plain(cap)}.",
@@ -418,6 +433,7 @@ def _lend_checks(request: LendRequest, limits: dict) -> list[tuple[bool, str, di
         (
             request.amount <= alone,
             "REVIEW",
+            f"NPR {plain(request.amount)}, without staff up to NPR {plain(alone)}",
             _reason(
                 "L3",
                 f"For more than NPR {plain(alone)} we ask where the money comes from.",
@@ -427,33 +443,46 @@ def _lend_checks(request: LendRequest, limits: dict) -> list[tuple[bool, str, di
         (
             bank.name_match_pct >= NAME_MATCH_NEEDED,
             "REVIEW",
+            f"{plain(bank.name_match_pct)}%, needs {NAME_MATCH_NEEDED}%",
             _reason("L4", "The name on your bank account does not match your ID closely enough."),
         ),
         # Unknown counts as passed, as in rule R18.
-        (not others, "REVIEW", _reason("L5", "This phone is linked to another account.")),
+        (
+            not others,
+            "REVIEW",
+            "Unknown" if others is None else f"{others} other accounts",
+            _reason("L5", "This phone is linked to another account."),
+        ),
     ]
+
+
+def _open_until(limits: dict):
+    return today() + timedelta(days=limits["lend_request_days"])
 
 
 def _decide_lend(request: LendRequest):
     limits = platform_settings()
     checks = _lend_checks(request, limits)
-    reasons = [reason for passed, _, reason in checks if not passed]
-    if any(not passed and effect == "STOP" for passed, effect, _ in checks):
+    reasons = [reason for passed, _, _, reason in checks if not passed]
+    if any(not passed and effect == "STOP" for passed, effect, _, _ in checks):
         status = Lend.DECLINED
     else:
         if limits["lend_approval_mode"] == ALWAYS:
             reasons.append(_reason(*STAFF_ALWAYS))
         status = Lend.IN_REVIEW if reasons else Lend.OPEN
-    changes = {}
-    if status == Lend.OPEN:
-        changes["open_until"] = today() + timedelta(days=limits["lend_request_days"])
+    changes = {"open_until": _open_until(limits)} if status == Lend.OPEN else {}
     move(
         request,
         status,
         note=f"Checks failed: {_codes(reasons)}" if reasons else "All checks passed",
         checks=[
-            {"code": reason["code"], "passed": passed, "effect": "" if passed else effect}
-            for passed, effect, reason in checks
+            {
+                "code": reason["code"],
+                "passed": passed,
+                "effect": "" if passed else effect,
+                "found": found,
+            }
+            for passed, effect, found, reason in checks
         ],
         reasons=reasons,
         **changes,
@@ -467,16 +496,309 @@ def close_expired():
         move(request, Lend.EXPIRED, note="Its time is over")
 
 
+# --- Questions from staff, answered by the user ---
+
+MAX_FILES = 3
+MAX_FILE_BYTES = 5 * 1024 * 1024
+
+
+def _locked(request):
+    """The request as it is now. Others who want to change it wait until we are done."""
+    return type(request).objects.select_for_update().get(pk=request.pk)
+
+
+def _file_kind(upload) -> str:
+    """By what is inside the file, not by its name."""
+    if upload.size > MAX_FILE_BYTES:
+        raise DomainError("file_too_large", "Each file must be 5 MB or smaller.", field="files")
+    start = upload.read(5)
+    upload.seek(0)
+    if start == b"%PDF-":
+        return RequestDocument.Kind.PDF
+    try:
+        image = Image.open(upload)
+        image.verify()
+        kind = image.format
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError):
+        kind = None
+    upload.seek(0)
+    if kind not in (RequestDocument.Kind.JPEG, RequestDocument.Kind.PNG):
+        raise DomainError("file_type", "Add a PDF, JPEG or PNG file.", field="files")
+    return kind
+
+
+@transaction.atomic
+def answer(request, *, text: str, files=()):
+    """The user's answer, with up to three files. The request goes back to staff."""
+    request = _locked(request)
+    if request.status != "NEEDS_INFO":
+        raise Conflict("move_not_allowed", "There is no open question about this request.")
+    text = text.strip()
+    if not text:
+        raise DomainError("invalid_input", "Type an answer.", field="text")
+    if len(files) > MAX_FILES:
+        raise DomainError("too_many_files", f"Add at most {MAX_FILES} files.", field="files")
+    kinds = [_file_kind(file) for file in files]  # all of them, before the first is saved
+    question = request.questions.filter(answered_on=None).last()
+    question.answer = text
+    question.answered_on = today()
+    question.save(update_fields=["answer", "answered_on"])
+    for file, kind in zip(files, kinds, strict=True):
+        RequestDocument.objects.create(question=question, kind=kind, file=file)
+    move(request, "IN_REVIEW", actor=request.user, note=f"Answered, files added: {len(files)}")
+    return request
+
+
+# --- Staff: only the requests that need a person ---
+
+STARTER_RULE = "R12"  # too little credit history
+NOT_ACCEPTED_GRADE = "D"  # docs/CDE_RULES.md
+REASON_LENGTH = 400
+MODELS = {Model.kind: Model for Model in (BorrowRequest, LendRequest)}
+
+
+def waiting(status: str = "IN_REVIEW") -> list[tuple]:
+    """(request, days since it was asked for), both kinds together, oldest first."""
+    found = [
+        request
+        for Model in MODELS.values()
+        for request in Model.objects.filter(status=status).select_related(
+            "user__registration__personal"
+        )
+    ]
+    now = today()
+    return [
+        (request, max((now - request.asked_on).days, 0))
+        for request in sorted(found, key=lambda request: request.created_at)
+    ]
+
+
+def find_request(kind: str, pk):
+    Model = MODELS.get(kind)
+    return Model.objects.filter(pk=pk).first() if Model else None
+
+
+@dataclass(frozen=True)
+class Approval:
+    """What staff may approve. The page shows it, and `approve` checks it again."""
+
+    lowest: Decimal
+    highest: Decimal
+    # Why less than the person asked for, or why nothing at all.
+    limited_by: str = ""
+    problem: DomainError | None = None
+    run_again: bool = False
+
+
+def _out_of_date(decision: Decision, limits: dict) -> bool:
+    """Too old, or made in the other scenario, where another legal cap and score apply."""
+    age = (today() - decision.made_on).days
+    return age > limits["decision_valid_days"] or decision.scenario != limits["active_scenario"]
+
+
+def _has_no_history(decision: Decision) -> bool:
+    return decision.grade == NO_SCORE_GRADE or any(
+        rule["code"] == STARTER_RULE and rule["outcome"] == FAILED for rule in decision.rules
+    )
+
+
+def _stopped() -> DomainError:
+    text = "A stop rule failed. Nobody can approve this request."
+    return NotAllowed("stop_rule_failed", text)
+
+
+def _borrow_approval(request: BorrowRequest, limits: dict) -> Approval:
+    user, decision = request.user, request.decision
+    lowest, highest, limited_by = limits["min_loan_amount"], request.amount, ""
+    problem, run_again = None, False
+    if _out_of_date(decision, limits):
+        run_again = True
+        text = "The credit check is out of date. Run it again first."
+        problem = Conflict("decision_out_of_date", text)
+    elif decision.result == Decision.Result.DECLINE:
+        problem = _stopped()
+    elif decision.grade == NOT_ACCEPTED_GRADE:
+        problem = NotAllowed("grade_not_accepted", "Grade D is not accepted.")
+    elif _has_no_history(decision):
+        starter = limits["starter_limit_no_history"]
+        room = starter - cde.owed_here(user) - _open_totals(user, besides=request).amount
+        if room < highest:
+            highest = max(room, Decimal(0))
+            limited_by = (
+                f"Without credit history a person can owe at most NPR {plain(starter)} in total."
+            )
+    return Approval(lowest, highest, limited_by, problem, run_again)
+
+
+def _lend_approval(request: LendRequest, limits: dict) -> Approval:
+    user, cap = request.user, limits["lender_cap_total"]
+    highest, limited_by, problem = request.amount, "", None
+    if any(check["effect"] == "STOP" for check in request.checks):
+        problem = _stopped()
+    room = cap - _lent_already(user) - _offered(user, besides=request)
+    if room < highest:
+        highest = max(room, Decimal(0))
+        limited_by = f"One person can lend at most NPR {plain(cap)} in total."
+    return Approval(limits["min_pledge"], highest, limited_by, problem)
+
+
+def approval_for(request) -> Approval:
+    is_borrow = request.kind == "borrow"
+    find = _borrow_approval if is_borrow else _lend_approval
+    may = find(request, platform_settings())
+    if may.problem is None:
+        try:
+            # Staff can have blocked the person since they asked.
+            _check_person(request.user, Role.BORROWER if is_borrow else Role.LENDER)
+            if may.highest < may.lowest:
+                raise NotAllowed("no_room", f"Nothing can be approved. {may.limited_by}".strip())
+        except NotAllowed as error:
+            may = replace(may, problem=error)
+    return may
+
+
+def _for_staff(request, actor):
+    """The request, locked, if this person may decide on it now."""
+    request = _locked(request)
+    if request.user_id == actor.pk:
+        raise NotAllowed("own_request", "You cannot decide on your own request.")
+    if request.status != "IN_REVIEW":
+        raise Conflict("move_not_allowed", "This request is no longer waiting for staff.")
+    return request
+
+
+def _staff_text(text: str) -> str:
+    text = " ".join(text.split())
+    if not text:
+        raise DomainError("reason_required", "Give a reason.", field="reason")
+    if len(text) > REASON_LENGTH:
+        raise DomainError(
+            "reason_too_long", f"Use at most {REASON_LENGTH} characters.", field="reason"
+        )
+    return text
+
+
+def _tell(request, what: str, **data):
+    notify.tell(
+        request.user, f"{request.kind}_{what}", about=request.kind, about_id=request.pk, **data
+    )
+
+
+@transaction.atomic
+def approve(request, *, amount: Decimal, reason: str, actor):
+    """List a borrow request or open a lend request, for the amount asked for or less.
+
+    The user sees the reason only when the amount is lower.
+    """
+    request = _for_staff(request, actor)
+    reason = _staff_text(reason)
+    may, limits = approval_for(request), platform_settings()
+    if may.problem:
+        raise may.problem
+    if amount > may.highest:
+        text = f"You can approve at most NPR {plain(may.highest)}. {may.limited_by}".strip()
+        raise DomainError("amount_too_high", text, field="amount")
+    if amount < may.lowest:
+        text = f"The smallest amount is NPR {plain(may.lowest)}."
+        raise DomainError("amount_too_low", text, field="amount")
+    amount = _money(amount)
+    is_less = amount < request.asked_amount
+    request.amount = amount
+    changes = {"amount": amount, "reasons": [_reason("STAFF", reason)] if is_less else []}
+    if request.kind == "borrow":
+        rate = limits["rate_by_grade"].get(request.decision.grade, limits["max_rate_pct"])
+        changes |= {"fee": _fee(amount, limits), **_terms(request, rate)}
+    else:
+        changes["open_until"] = _open_until(limits)
+    asked = plain(request.asked_amount)
+    note = f"NPR {plain(amount)} of NPR {asked}. {reason}" if is_less else reason
+    status = "LISTED" if request.kind == "borrow" else "OPEN"
+    move(request, status, actor=actor, note=note, **changes)
+    if is_less:
+        _tell(request, "approved_less", amount=plain(amount), asked=asked)
+    else:
+        _tell(request, "approved", amount=plain(amount))
+    return request
+
+
+@transaction.atomic
+def ask_question(request, *, text: str, actor):
+    request = _for_staff(request, actor)
+    text = _staff_text(text)
+    Question.objects.create(
+        **{f"{request.kind}_request": request},
+        text=text,
+        asked_by_id=actor.pk,
+        asked_by=actor_name(actor),
+        asked_on=today(),
+    )
+    move(request, "NEEDS_INFO", actor=actor, note=text)
+    _tell(request, "question")
+    return request
+
+
+@transaction.atomic
+def decline(request, *, reason: str, actor):
+    """The user sees the reason."""
+    request = _for_staff(request, actor)
+    reason = _staff_text(reason)
+    move(request, "DECLINED", actor=actor, note=reason, reasons=[_reason("STAFF", reason)])
+    _tell(request, "declined", amount=plain(request.amount))
+    return request
+
+
+def run_again(request: BorrowRequest, *, actor) -> BorrowRequest:
+    """A new credit check for a request whose last one is out of date.
+
+    A "no" declines it, as the first time. Otherwise staff still decide, also after a clear
+    "yes": someone was already looking at it. Not in one transaction: see `cde.decide_for`.
+    """
+    with transaction.atomic():
+        request = _for_staff(request, actor)
+        if not approval_for(request).run_again:
+            raise Conflict("decision_valid", "The credit check is still valid.")
+    status, note, changes = _borrow_outcome(request, _borrow_decision(request))
+    with transaction.atomic():
+        request = _for_staff(request, actor)
+        if status == Borrow.DECLINED:
+            move(request, status, actor=actor, note=note, **changes)
+            _tell(request, "declined", amount=plain(request.amount))
+            return request
+        changes["reasons"] = changes["reasons"] or request.reasons
+        for name, value in changes.items():
+            setattr(request, name, value)
+        request.save(update_fields=list(changes))
+        _write_history(request, request.status, actor=actor, note=note)
+    return request
+
+
+@transaction.atomic
+def open_document(pk: int, *, actor) -> RequestDocument | None:
+    """For staff. Writes down who opened the file, every time."""
+    document = (
+        RequestDocument.objects.select_related("question__borrow_request", "question__lend_request")
+        .filter(pk=pk)
+        .first()
+    )
+    if document:
+        record(actor, "request.file_opened", f"{document} of {document.question.request}")
+    return document
+
+
 # --- Reading and cancelling ---
 
 
 def borrow_requests(user):
-    return BorrowRequest.objects.filter(user=user).select_related("decision")
+    return (
+        BorrowRequest.objects.filter(user=user)
+        .select_related("decision")
+        .prefetch_related("questions__documents")
+    )
 
 
 def lend_requests(user):
     close_expired()
-    return LendRequest.objects.filter(user=user)
+    return LendRequest.objects.filter(user=user).prefetch_related("questions__documents")
 
 
 def cancel(request):
@@ -501,6 +823,11 @@ def forget_requests(users):
         StatusChange.objects.filter(
             Q(borrow_request__user__in=users) | Q(lend_request__user__in=users)
         ).delete()
+        questions = Question.objects.filter(
+            Q(borrow_request__user__in=users) | Q(lend_request__user__in=users)
+        )
+        RequestDocument.objects.filter(question__in=questions).delete()
+        questions.delete()
         BorrowRequest.objects.filter(user__in=users).delete()
         LendRequest.objects.filter(user__in=users).delete()
         cursor.execute("SET LOCAL p2p.demo_reset = 'off'")

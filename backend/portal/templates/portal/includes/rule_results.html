@@ -1,0 +1,19 @@
+{% load ui %}
+{% for key, title, rows in groups %}
+<h2 class="section-title">{{ title }}</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Rule</th><th>What we know</th><th>{% if key == "POINTS" %}How points are given{% else %}Passes when{% endif %}</th><th>Result</th></tr></thead>
+    <tbody>
+      {% for rule, words, about in rows %}
+      <tr>
+        <td>{{ rule.name }}<br><span class="muted">{{ rule.code }}</span></td>
+        <td>{{ rule.value|fact }}{% if rule.value is not None %}{% if about.unit != "%" %} {% endif %}{{ about.unit }}{% endif %}<br><span class="muted">{{ about.label }}</span></td>
+        <td>{{ words }}</td>
+        <td class="keep">{% if rule.outcome == "scored" %}{{ rule.points }} of {{ rule.max_points }}{% elif rule.effect %}{% status_badge rule.effect %}{% else %}{% status_badge rule.outcome %}{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}

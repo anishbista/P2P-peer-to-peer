@@ -290,6 +290,7 @@ def switch_scenario(scenario: str, *, actor):
 
 PAGE_ROLES = {
     "users": [Role.REVIEWER],
+    "requests": [Role.REVIEWER],
     "mifos": [Role.FINANCE],
     "rules": [Role.ADMIN],
     "settings": [Role.ADMIN],

@@ -40,6 +40,7 @@ class ApiClient {
     : _client = client ?? http.Client();
 
   static const _timeout = Duration(seconds: 30);
+  static const _uploadTimeout = Duration(minutes: 2);
 
   final http.Client _client;
   final String baseUrl;
@@ -77,6 +78,21 @@ class ApiClient {
     return request;
   });
 
+  /// Sends text together with any number of files, all under the name [filesAs].
+  Future<Map<String, dynamic>> postForm(
+    String path,
+    Map<String, String> fields, {
+    required String filesAs,
+    required List<String> filePaths,
+  }) => _sendOnce(() async {
+    final request = http.MultipartRequest('POST', _uri(path))
+      ..fields.addAll(fields);
+    for (final file in filePaths) {
+      request.files.add(await http.MultipartFile.fromPath(filesAs, file));
+    }
+    return request;
+  }, timeout: _uploadTimeout);
+
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
 
   http.Request _jsonRequest(
@@ -90,11 +106,12 @@ class ApiClient {
   /// Repeats the request once, with the same key, if the connection drops:
   /// the first one may have arrived even though its answer did not.
   Future<Map<String, dynamic>> _sendOnce(
-    FutureOr<http.BaseRequest> Function() build,
-  ) async {
+    FutureOr<http.BaseRequest> Function() build, {
+    Duration timeout = _timeout,
+  }) async {
     final key = _newKey();
     Future<Map<String, dynamic>> attempt() async =>
-        _send((await build())..headers['Idempotency-Key'] = key);
+        _send((await build())..headers['Idempotency-Key'] = key, timeout);
     try {
       return await attempt();
     } on SocketException {
@@ -112,13 +129,16 @@ class ApiClient {
     ).join();
   }
 
-  Future<Map<String, dynamic>> _send(http.BaseRequest request) async {
+  Future<Map<String, dynamic>> _send(
+    http.BaseRequest request, [
+    Duration timeout = _timeout,
+  ]) async {
     if (authToken != null) {
       request.headers['Authorization'] = 'Token $authToken';
     }
     final response = await http.Response.fromStream(
-      await _client.send(request).timeout(_timeout),
-    ).timeout(_timeout);
+      await _client.send(request).timeout(timeout),
+    ).timeout(timeout);
     final body = utf8.decode(response.bodyBytes, allowMalformed: true);
     if (response.statusCode >= 400) {
       throw ApiException(response.statusCode, body);

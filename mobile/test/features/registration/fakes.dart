@@ -1,7 +1,10 @@
 import 'package:p2p_mobile/core/api/api_client.dart';
 import 'package:p2p_mobile/core/device/biometric_auth.dart';
+import 'package:p2p_mobile/core/device/pdf_picker.dart';
 import 'package:p2p_mobile/core/device/photo_picker.dart';
 import 'package:p2p_mobile/core/storage/session_store.dart';
+import 'package:p2p_mobile/features/messages/data/messages_repository.dart';
+import 'package:p2p_mobile/features/messages/domain/messages.dart';
 import 'package:p2p_mobile/features/registration/data/registration_repository.dart';
 import 'package:p2p_mobile/features/registration/domain/registration.dart';
 
@@ -253,4 +256,29 @@ class FakeBiometricAuth implements BiometricAuth {
   Future<bool> isAvailable() async => available;
   @override
   Future<bool> authenticate(String reason) async => succeeds;
+}
+
+class FakePdfPicker implements PdfPicker {
+  /// Null: the user closed the picker.
+  static String? path;
+
+  @override
+  Future<String?> pick() async => path;
+}
+
+class FakeMessages implements MessagesRepository {
+  FakeMessages([this.all = const []]);
+  List<Message> all;
+  int? readUpTo;
+
+  @override
+  Future<int> unread() async => all
+      .where((message) => !message.isRead && message.id > (readUpTo ?? 0))
+      .length;
+
+  @override
+  Future<List<Message>> messages() async => all;
+
+  @override
+  Future<void> markRead(int upTo) async => readUpTo = upTo;
 }

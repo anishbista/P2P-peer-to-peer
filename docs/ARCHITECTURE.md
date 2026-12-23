@@ -31,6 +31,11 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | CDE rules | Staff change a rule | A change is a full new `RuleSet`, waiting for another Admin. The request and the version are the same row |
 | Schedule previews in Mifos | On the loan product | On a second product, "P2P Preview", without limits. Mifos refuses a preview outside the limits of its product, and the CDE must be able to explain such a loan |
 | No answer from a service | Not mentioned | The CDE makes no decision. "If data is missing" in the rules is for a service that answers but does not know |
+| `ApprovalTask` in `los` | A table for the staff queue | Not needed: the queue is every request with status `IN_REVIEW`. Questions from staff are in `Question` |
+| Addresses to answer staff | `.../answer` and `.../documents` | One address, `.../answer/`, takes the text and the files together, so an answer is never saved without its files |
+| A credit check that is out of date | Older than `decision_valid_days` | Also when it was made in the other scenario. Staff run it again with a button and then decide on the new result |
+| Grade D | `CDE_RULES.md`: not accepted | Staff cannot approve it either |
+| `notify` | App messages and mock SMS | Messages in the app only |
 | Address of a decision | `GET borrow-requests/{id}/decision` | Part of `GET borrow-requests/{id}/`: grade, reasons and limit. Points and rule results stay with staff |
 | Extra addresses for requests | Not mentioned | `.../limits/` (what this person may ask for) and `.../{id}/retry/` (finish the checks after an outage) |
 | History of a request | StatusChange | One table for both kinds. The audit log gets a line too |

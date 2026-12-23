@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../../core/api/api_client.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Translates backend error codes (registration, accounts and los).
+/// Translates backend error codes (registration, accounts, los and notify).
 String errorText(AppLocalizations l10n, Object error) {
   if (error is SocketException ||
       error is http.ClientException ||
@@ -25,6 +25,9 @@ String errorText(AppLocalizations l10n, Object error) {
     'tax_exceeds_income' => l10n.errorTax,
     'image_too_large' => l10n.errorImageSize,
     'image_type' => l10n.errorImageType,
+    'file_too_large' => l10n.errorFileSize,
+    'file_type' => l10n.errorFileType,
+    'too_many_files' => l10n.errorTooManyFiles,
     'face_not_verified' => l10n.errorFace,
     'login_failed' => l10n.errorLogin,
     'login_locked' => l10n.errorLoginLocked,

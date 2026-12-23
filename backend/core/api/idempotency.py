@@ -23,18 +23,23 @@ HEADER = "Idempotency-Key"
 KEEP_ANSWER = timedelta(days=1)
 
 
+def _digest(file) -> str:
+    digest = hashlib.sha256()
+    for chunk in file.chunks():
+        digest.update(chunk)
+    file.seek(0)
+    return digest.hexdigest()
+
+
 def _fingerprint(request) -> str:
     """A keyed hash of the whole request, so a key cannot be reused for something else."""
     parts = {}
     data = request.data if hasattr(request.data, "items") else {"": request.data}
-    for name, value in data.items():
-        if hasattr(value, "chunks"):
-            digest = hashlib.sha256()
-            for chunk in value.chunks():
-                digest.update(chunk)
-            value.seek(0)
-            value = digest.hexdigest()
-        parts[name] = value
+    # A form can hold several files under one name, and items() gives only the last one.
+    fields = data.lists() if hasattr(data, "lists") else ((k, [v]) for k, v in data.items())
+    for name, values in fields:
+        values = [_digest(value) if hasattr(value, "chunks") else value for value in values]
+        parts[name] = values[0] if len(values) == 1 else values
     text = json.dumps(parts, sort_keys=True, default=str)
     return salted_hmac(HEADER, text, algorithm="sha256").hexdigest()
 

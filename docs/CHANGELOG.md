@@ -4,6 +4,11 @@ Newest change first.
 
 ## 2026-12-23
 
+- **Step 7:** "Requests" in the portal: staff approve, approve less, ask a question or decline, only for requests that need a person.
+- **Step 7:** Users answer questions from staff in the app, and can add photos and PDFs. The audit log records who opens a file.
+- **Step 7:** "Messages" in the app: what staff decided or asked, in English or Nepali.
+- **Step 7:** Staff cannot approve grade D, more than NPR 50,000 without credit history, or on a credit check that is out of date.
+- **Step 7:** Sending several files at once is now compared correctly when a request is repeated.
 - **Step 6:** Borrow requests in the app: see the cost first, then get an answer with reasons in English or Nepali.
 - **Step 6:** Lend requests in the app, with five checks. No money moves.
 - **Step 6:** "My requests" in the app: where each request is, and a way to cancel it.

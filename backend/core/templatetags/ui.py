@@ -61,6 +61,20 @@ STATUS = {
     "STOP": ("failed", "Failed: decline"),
     "REVIEW": ("pending", "Failed: ask staff"),
     "skipped": ("muted", "Skipped"),
+    # Borrow and lend requests
+    "request_SUBMITTED": ("muted", "Not finished"),
+    "request_IN_REVIEW": ("pending", "Being checked"),
+    "request_NEEDS_INFO": ("pending", "We have a question"),
+    "request_LISTED": ("completed", "Approved"),
+    "request_SIGNING": ("pending", "Ready to sign"),
+    "request_FUNDING": ("pending", "Collecting the money"),
+    "request_PAID_OUT": ("completed", "Paid out"),
+    "request_DECLINED": ("failed", "Declined"),
+    "request_CANCELLED": ("muted", "Cancelled"),
+    "request_EXPIRED": ("muted", "Time is over"),
+    "request_REFUNDED": ("failed", "Not paid out"),
+    "request_OPEN": ("completed", "Open"),
+    "request_USED_UP": ("completed", "Fully pledged"),
     "result_APPROVE": ("completed", "Approve"),
     "result_REVIEW": ("pending", "Staff review"),
     "result_DECLINE": ("failed", "Decline"),
@@ -82,6 +96,12 @@ def status_badge(status):
 @register.filter
 def result_badge(result):
     return status_badge(f"result_{result}")
+
+
+@register.filter
+def request_badge(status):
+    """A borrow or lend request. The same words and colours as in the app: docs/DESIGN.md."""
+    return status_badge(f"request_{status}")
 
 
 @register.filter
