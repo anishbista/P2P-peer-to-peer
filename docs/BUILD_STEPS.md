@@ -14,7 +14,7 @@ Type `/clear` between steps so each one starts fresh.
 | 0 | A clear picture of the code you already have | Done |
 | 1 | Foundation: roles, settings, audit log, mobile API | Done |
 | 2 | Mifos running and connected | Done |
-| 3 | Approved users become Mifos customers | Not started |
+| 3 | Approved users become Mifos customers | Done |
 | 4 | Mock services, demo people, demo clock | Not started |
 | 5 | CDE with 25 rules | Not started |
 | 6 | LOS: borrow and lend requests on mobile | Not started |

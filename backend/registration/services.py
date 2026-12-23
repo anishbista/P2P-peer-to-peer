@@ -15,6 +15,7 @@ from rest_framework.authtoken.models import Token
 from core.exceptions import NotAllowed
 from core.models import APP_ROLES, is_app_user
 from core.services import record, set_roles
+from integrations import services as integrations
 
 from . import providers
 from .exceptions import RegistrationError, StepNotAllowed, TooManyRequests
@@ -382,7 +383,18 @@ def approve(application_id: int, *, reviewer) -> Application:
     """An approved user may both borrow and lend. An Admin can take either role away."""
     application = _decide(application_id, reviewer=reviewer, status=Application.Status.APPROVED)
     set_roles(application.user, APP_ROLES, actor=reviewer)
+    integrations.queue_customer(application.user_id)
     return application
+
+
+@transaction.atomic
+def queue_missing_customers() -> int:
+    """Ask Mifos for a customer for each approved user who has none. Returns how many."""
+    approved = Application.objects.filter(status=Application.Status.APPROVED).order_by("pk")
+    missing = integrations.users_without_customer(approved.values_list("user_id", flat=True))
+    for user_id in missing:
+        integrations.queue_customer(user_id)
+    return len(missing)
 
 
 @transaction.atomic

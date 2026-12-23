@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import models
 from django.utils import timezone
@@ -18,7 +19,7 @@ class OutboxItem(models.Model):
     # Items of one group are sent in order: a later one waits for the earlier ones.
     group = models.CharField(max_length=60, blank=True)
     action = models.CharField(max_length=40, choices=ACTIONS)
-    # Money is kept as text, never as a float.
+    # Money is kept as text, never as a float. No personal details: this row is never deleted.
     payload = models.JSONField(encoder=DjangoJSONEncoder)
     status = models.CharField(max_length=10, choices=Status, default=Status.WAITING, db_index=True)
     attempts = models.PositiveIntegerField(default=0)
@@ -41,6 +42,26 @@ class OutboxItem(models.Model):
     def wire_key(self) -> str:
         """The idempotency key Mifos sees. It allows 50 characters."""
         return f"{self.key}-{self.round}"
+
+
+class MifosCustomer(models.Model):
+    """The number of a user's customer record in Mifos."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mifos_customers"
+    )
+    # The mock and the real Mifos each give their own numbers.
+    mode = models.CharField(max_length=10)
+    client_id = models.PositiveBigIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "mode"], name="one_mifos_customer_per_user")
+        ]
+
+    def __str__(self):
+        return f"{self.client_id} ({self.mode})"
 
 
 class MockMifosRecord(models.Model):

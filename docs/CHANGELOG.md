@@ -4,6 +4,9 @@ Newest change first.
 
 ## 2026-12-23
 
+- **Step 3:** Approving a user creates a customer in Mifos. The user's page shows the number.
+- **Step 3:** Mifos follows changes of name and phone. Deleting a user wipes both there and closes the customer.
+- **Step 3:** New command `create_mifos_customers` for users approved earlier.
 - **Step 2:** Mifos 1.16.1 runs in Docker, with its web app. `MIFOS_MODE` chooses the real one or a mock; the mock is the default.
 - **Step 2:** New commands: `setup_mifos` (one-time setup, safe to repeat) and `send_outbox` (sends waiting changes).
 - **Step 2:** Added the outbox: changes for Mifos wait safely while it is down and arrive once.

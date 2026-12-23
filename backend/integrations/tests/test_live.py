@@ -8,6 +8,7 @@ from threading import Thread
 import pytest
 
 from integrations.mifos.interface import (
+    CUSTOMER_CREATE,
     ESCROW_DEPOSIT,
     LENDERS_ESCROW,
     MifosRefused,
@@ -119,3 +120,25 @@ def test_business_date_comes_from_mifos_when_it_keeps_one(mifos):
     ]
     status = LiveMifos().status()
     assert (status.version, status.business_date) == ("1.16.1", date(2027, 1, 5))
+
+
+def test_a_customer_is_only_name_phone_and_our_id(mifos):
+    person = {"id": 1, "code": "legalFormType.person"}
+    mifos.answers = [
+        (200, {}, {"officeId": 1, "clientLegalFormOptions": [person]}),
+        (200, {}, {"clientId": 9, "changes": {"mobileNo": "+9779812345678"}}),
+    ]
+    payload = {"customer": "user-12", "name": "Sita Rai", "phone": "+9779812345678"}
+    assert LiveMifos().apply(CUSTOMER_CREATE, payload, key="k") == {"clientId": 9}
+    body = mifos.calls[1][3]
+    del body["activationDate"]
+    assert body == {
+        "fullname": "Sita Rai",
+        "mobileNo": "+9779812345678",
+        "externalId": "user-12",
+        "officeId": 1,
+        "legalFormId": 1,
+        "active": True,
+        "locale": "en",
+        "dateFormat": "yyyy-MM-dd",
+    }

@@ -23,7 +23,9 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Loan product limits in Mifos | 3 to 36 instalments, rate from settings | All from settings, and kept in step through the outbox |
 | Mifos idempotency header | The docs spell it `Idemptency-Key` | 1.16.1 uses `Idempotency-Key`. The compose file sets it anyway |
 | Mifos details found while testing | Not mentioned | A schedule preview needs a client (we use the trustee). Escrow moves need a payment type ("Money Transfer") |
-| Tables of `integrations` | OutboxItem, ServiceCall | OutboxItem and MockMifosRecord. ServiceCall does not exist yet |
+| Tables of `integrations` | OutboxItem, ServiceCall | OutboxItem, MifosCustomer and MockMifosRecord. ServiceCall does not exist yet |
+| Our id on a Mifos client | User UUID | `user-<number>`, because our users have plain numbers. The audit log uses the same number |
+| Calls about a client | Only `POST clients`, at approval | Also `PUT` when the name or phone changes, and `close` when the user is deleted. Mifos refuses a phone number that another client has |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
 
 ## 1. The big picture

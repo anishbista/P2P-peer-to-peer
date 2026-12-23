@@ -27,7 +27,7 @@
       {% for item in unsent %}
       <tr>
         <td>{{ item.created_at|date:"j M Y, H:i" }}</td>
-        <td>{{ item.get_action_display }}<br><span class="muted">Outbox item {{ item.pk }}</span></td>
+        <td>{{ item.get_action_display }}<br><span class="muted">Outbox item {{ item.pk }}{% if item.payload.user_id %}, user {{ item.payload.user_id }}{% endif %}</span></td>
         <td>{% status_badge item.status %}</td>
         <td>{{ item.attempts }}</td>
         <td>{% if item.status == "waiting" %}{{ item.next_try_at|date:"H:i:s" }}{% else %}Only when you ask{% endif %}</td>
@@ -57,7 +57,7 @@
       {% for item in recent %}
       <tr>
         <td>{{ item.sent_at|date:"j M Y, H:i:s" }}</td>
-        <td>{{ item.get_action_display }}<br><span class="muted">Outbox item {{ item.pk }}</span></td>
+        <td>{{ item.get_action_display }}<br><span class="muted">Outbox item {{ item.pk }}{% if item.payload.user_id %}, user {{ item.payload.user_id }}{% endif %}</span></td>
         <td>{% status_badge item.status %}</td>
         <td>{{ item.attempts }}</td>
       </tr>

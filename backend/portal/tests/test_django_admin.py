@@ -7,14 +7,21 @@ from django.contrib import admin
 from django.urls import reverse
 
 from core.models import AuditLog, IdempotencyRecord, PlatformSetting
-from integrations.models import MockMifosRecord, OutboxItem
+from integrations.models import MifosCustomer, MockMifosRecord, OutboxItem
 from registration import services as registration
 from registration.models import Application, NidDocument, OtpRequest
 from registration.tests.conftest import TDS, advance, checked_image
 
 # Every app in this folder, so a new app's models are covered without editing this test.
 LOCAL_APPS = [app for app in apps.get_app_configs() if Path(app.path).parent == settings.BASE_DIR]
-READ_ONLY = [AuditLog, IdempotencyRecord, PlatformSetting, OutboxItem, MockMifosRecord]
+READ_ONLY = [
+    AuditLog,
+    IdempotencyRecord,
+    PlatformSetting,
+    OutboxItem,
+    MockMifosRecord,
+    MifosCustomer,
+]
 MODELS = [model for app in LOCAL_APPS for model in app.get_models()]
 
 
@@ -56,6 +63,8 @@ def test_read_only_records(admin_client, full_user, model):
         model.objects.create(key="k", action="escrow.deposit", payload={})
     if model is MockMifosRecord:
         model.objects.create(kind="client", reference="k")
+    if model is MifosCustomer:
+        model.objects.create(user=full_user, mode="mock", client_id=5)
     record = model.objects.first()
     assert admin_client.post(url(model, "change", record.pk), {"note": "x"}).status_code == 403
     assert admin_client.post(url(model, "delete", record.pk), {"post": "yes"}).status_code == 403

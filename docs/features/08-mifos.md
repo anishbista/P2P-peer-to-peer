@@ -31,13 +31,14 @@ Mifos is ready-made banking software. It keeps the loan accounts, works out the 
 - Each change has its own key. Mifos never does the same key twice, so a repeat is safe.
 - **No answer:** the change is sent again after 10 seconds, then 20, then 40, and so on, up to 15 minutes. It never gives up.
 - **Mifos says no:** the change stops and waits for staff.
-- Changes to one escrow account are sent in order. If one is refused, the later ones for that account wait too.
+- Changes to one escrow account, or about one user, are sent in order. If one is refused, the later ones for the same account or user wait too.
+- The outbox never holds a name or phone number, only the user's number.
 - Only Mifos works out a schedule. The one exception is the mock.
 - The loan product in Mifos follows four settings: "Smallest loan" (only as its suggested amount), "Shortest loan in months", "Longest loan in months" and "Highest yearly interest rate". Changing one, or the scenario, puts a change in the outbox.
 
 ## What happens behind the scenes
 
-`setup_mifos` creates one of each: the currency NPR, the loan product "P2P Personal Loan", the savings product "Escrow", the client "P2P Escrow Trustee", and its two accounts (lenders' escrow and borrowers' escrow). A small program, `send_outbox`, looks at the outbox every 5 seconds and sends what is due. Each "Try again" is written in the audit log. Nothing in the app uses schedules or escrow moves yet; later steps do.
+`setup_mifos` creates one of each: the currency NPR, the loan product "P2P Personal Loan", the savings product "Escrow", the client "P2P Escrow Trustee", and its two accounts (lenders' escrow and borrowers' escrow). A small program, `send_outbox`, looks at the outbox every 5 seconds and sends what is due. Each "Try again" is written in the audit log. The outbox also creates and updates [customers](09-mifos-customers.md). Nothing in the app uses schedules or escrow moves yet; later steps do.
 
 ## Real or mock
 
@@ -73,4 +74,5 @@ No demo person is needed. In `backend/`, run `uv run python manage.py setup_mifo
 
 ## Changes
 
+- 2026-12-23: The outbox carries customers too (step 3).
 - 2026-12-23: Built in step 2.

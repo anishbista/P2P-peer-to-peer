@@ -18,14 +18,23 @@ LENDERS_ESCROW = "lenders-escrow"
 BORROWERS_ESCROW = "borrowers-escrow"
 ESCROW_ACCOUNTS = [LENDERS_ESCROW, BORROWERS_ESCROW]
 
+# What Mifos shows after a user is deleted here.
+DELETED_NAME = "Deleted user"
+
 # Changes that can be put in the outbox.
 PRODUCT_TERMS = "loan_product.terms"
 ESCROW_DEPOSIT = "escrow.deposit"
 ESCROW_WITHDRAWAL = "escrow.withdrawal"
+CUSTOMER_CREATE = "customer.create"
+CUSTOMER_UPDATE = "customer.update"
+CUSTOMER_CLOSE = "customer.close"
 ACTIONS = {
     PRODUCT_TERMS: "Loan limits and highest rate",
     ESCROW_DEPOSIT: "Money into escrow",
     ESCROW_WITHDRAWAL: "Money out of escrow",
+    CUSTOMER_CREATE: "New customer",
+    CUSTOMER_UPDATE: "Customer's name and phone",
+    CUSTOMER_CLOSE: "Close a deleted user's customer",
 }
 
 

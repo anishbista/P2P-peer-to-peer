@@ -17,6 +17,10 @@ from core.clock import today
 
 from .interface import (
     CURRENCY,
+    CUSTOMER_CLOSE,
+    CUSTOMER_CREATE,
+    CUSTOMER_UPDATE,
+    DELETED_NAME,
     ESCROW_ACCOUNTS,
     ESCROW_DEPOSIT,
     ESCROW_PRODUCT_NAME,
@@ -35,6 +39,9 @@ from .interface import (
     Schedule,
     SetupItem,
 )
+
+CLOSURE_CODE = "ClientClosureReason"
+NAME_LENGTH = 160  # the most Mifos can keep
 
 TIMEOUT = 30
 STATUS_TIMEOUT = 3  # A staff page waits for this one.
@@ -342,6 +349,8 @@ class LiveMifos(MifosClient):
                 # setup_mifos will create it with the settings of that moment.
                 return {"skipped": "The loan product does not exist yet."}
             return self._change("PUT", path, self._terms_body(ProductTerms(**payload)), key=key)
+        if action in (CUSTOMER_CREATE, CUSTOMER_UPDATE, CUSTOMER_CLOSE):
+            return self._customer(action, payload, key)
         command = {ESCROW_DEPOSIT: "deposit", ESCROW_WITHDRAWAL: "withdrawal"}[action]
         account = urllib.parse.quote(payload["account"], safe="")
         body = {
@@ -353,3 +362,41 @@ class LiveMifos(MifosClient):
         }
         path = f"savingsaccounts/external-id/{account}/transactions?command={command}"
         return self._change("POST", path, body, key=key)
+
+    def _customer(self, action: str, payload: dict, key: str) -> dict:
+        """Returns only the number: the full answer would repeat the name and phone."""
+        path = f"clients/external-id/{payload['customer']}"
+        if action == CUSTOMER_CLOSE:
+            return self._close_customer(path, key)
+        body = {"fullname": payload["name"][:NAME_LENGTH], "mobileNo": payload["phone"]}
+        if action == CUSTOMER_UPDATE:
+            return {"clientId": self._change("PUT", path, body, key=key)["clientId"]}
+        template = self._get("clients/template")
+        body |= {
+            "officeId": template["officeId"],
+            "externalId": payload["customer"],
+            "legalFormId": _code(template, "clientLegalFormOptions", "legalFormType.person"),
+            "active": True,
+            "activationDate": today(),
+            **FORMAT,
+        }
+        return {"clientId": self._change("POST", "clients", body, key=key)["clientId"]}
+
+    def _close_customer(self, path: str, key: str) -> dict:
+        if not self._find(path):
+            return {"skipped": "There is no such customer."}
+        reason = self._closure_reason()
+        self._change("PUT", path, {"fullname": DELETED_NAME, "mobileNo": None}, key=key)
+        body = {"closureDate": today(), "closureReasonId": reason, **FORMAT}
+        return {
+            "clientId": self._change("POST", f"{path}?command=close", body, key=key)["clientId"]
+        }
+
+    def _closure_reason(self) -> int:
+        """Mifos wants a reason from its own list, and that list starts empty."""
+        code = next(c["id"] for c in self._get("codes") if c["name"] == CLOSURE_CODE)
+        for value in self._get(f"codes/{code}/codevalues"):
+            if value["name"] == DELETED_NAME:
+                return value["id"]
+        body = {"name": DELETED_NAME, "isActive": True}
+        return self._change("POST", f"codes/{code}/codevalues", body)["subResourceId"]

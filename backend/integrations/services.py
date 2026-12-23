@@ -1,11 +1,13 @@
 """Mifos and its outbox. Pages, commands and later steps all call these functions."""
 
 import json
+import uuid
 from dataclasses import asdict
 from datetime import date, timedelta
 from decimal import Decimal
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
@@ -18,6 +20,9 @@ from core.services import platform_settings, record
 from .mifos import get_client
 from .mifos.interface import (
     ACTIONS,
+    CUSTOMER_CLOSE,
+    CUSTOMER_CREATE,
+    CUSTOMER_UPDATE,
     ESCROW_ACCOUNTS,
     ESCROW_DEPOSIT,
     ESCROW_WITHDRAWAL,
@@ -29,7 +34,7 @@ from .mifos.interface import (
     Schedule,
     SetupItem,
 )
-from .models import OutboxItem
+from .models import MifosCustomer, OutboxItem
 
 FIRST_PAUSE = timedelta(seconds=10)
 LONGEST_PAUSE = timedelta(minutes=15)
@@ -112,6 +117,78 @@ def queue_escrow_move(
     return enqueue(kind, payload, key=reference, group=account)
 
 
+# --- Customers: an approved user is a client in Mifos ---
+# The outbox holds only the user's number. Name and phone are looked up while sending.
+
+
+def _customer_group(user_id: int) -> str:
+    return f"user-{user_id}"
+
+
+def _create_key(user_id: int) -> str:
+    return f"customer-{settings.MIFOS_MODE}-{user_id}"
+
+
+def _create_item(user_id: int) -> OutboxItem | None:
+    return OutboxItem.objects.filter(key=_create_key(user_id)).first()
+
+
+def _queue_customer(action: str, user_id: int, key: str) -> OutboxItem:
+    return enqueue(action, {"user_id": user_id}, key=key, group=_customer_group(user_id))
+
+
+def queue_customer(user_id: int) -> OutboxItem:
+    """Call when a user is approved. A second call changes nothing."""
+    return _queue_customer(CUSTOMER_CREATE, user_id, _create_key(user_id))
+
+
+def queue_customer_update(user_id: int):
+    """The name or phone changed. Does nothing for a user who never became a customer."""
+    if _create_item(user_id):
+        _queue_customer(CUSTOMER_UPDATE, user_id, uuid.uuid4().hex)
+
+
+def queue_customer_close(user_id: int):
+    """The user was deleted: wipe the name and phone in Mifos, and close the customer."""
+    if not _create_item(user_id):
+        return
+    # A refused item would hold this one back for ever, and its error may name the user.
+    OutboxItem.objects.filter(group=_customer_group(user_id)).exclude(
+        status=OutboxItem.Status.SENT
+    ).update(status=OutboxItem.Status.WAITING, next_try_at=timezone.now(), last_error="")
+    _queue_customer(CUSTOMER_CLOSE, user_id, f"close-{_create_key(user_id)}")
+
+
+def users_without_customer(user_ids) -> list[int]:
+    """Those of `user_ids` for whom no customer was asked yet, in the Mifos in use now."""
+    asked = set(OutboxItem.objects.filter(action=CUSTOMER_CREATE).values_list("key", flat=True))
+    return [user_id for user_id in user_ids if _create_key(user_id) not in asked]
+
+
+def customer_state(user_id: int) -> dict:
+    """For the user's page: the number in Mifos, or how far the request is."""
+    customer = MifosCustomer.objects.filter(user_id=user_id, mode=settings.MIFOS_MODE).first()
+    item = _create_item(user_id)
+    return {
+        "client_id": customer.client_id if customer else None,
+        "status": item.status if item else "",
+        "is_mock": settings.MIFOS_MODE == "mock",
+    }
+
+
+def _customer_details(user_id: int) -> dict | None:
+    """What Mifos needs to know, and nothing more. None when the user was deleted."""
+    user = (
+        get_user_model()
+        .objects.select_related("registration__personal")
+        .filter(pk=user_id, registration__personal__isnull=False)
+        .first()
+    )
+    if user is None:
+        return None
+    return {"name": user.registration.personal.full_name, "phone": user.username}
+
+
 # --- Outbox: sending ---
 
 
@@ -133,15 +210,43 @@ def _pause(attempts: int) -> timedelta:
 
 
 def _apply(item: OutboxItem) -> dict:
+    """Send one item, with the user's name and phone added when it is about a customer."""
+    payload, details = item.payload, {}
+    if item.action in (CUSTOMER_CREATE, CUSTOMER_UPDATE, CUSTOMER_CLOSE):
+        payload = {"customer": f"user-{payload['user_id']}"}
+        if item.action != CUSTOMER_CLOSE:
+            details = _customer_details(item.payload["user_id"])
+            if details is None:
+                return {"skipped": "The user was deleted."}
+    try:
+        return _apply_once(item, payload | details)
+    except (MifosUnavailable, MifosRefused) as error:
+        # Mifos repeats what we sent. Our record of the problem may not hold personal details.
+        for name, value in details.items():
+            error.message = error.message.replace(value, f"({name})")
+        raise
+
+
+def _apply_once(item: OutboxItem, payload: dict) -> dict:
     client = get_client()
     try:
-        return client.apply(item.action, item.payload, key=item.wire_key)
+        return client.apply(item.action, payload, key=item.wire_key)
     except MifosRefused as error:
         if not error.replayed:
             raise
     # Mifos repeated an old "no", which proves that key saved nothing. Ask anew.
     item.round += 1
-    return client.apply(item.action, item.payload, key=item.wire_key)
+    return client.apply(item.action, payload, key=item.wire_key)
+
+
+def _save_customer(item: OutboxItem):
+    user_id = item.payload["user_id"]
+    if "clientId" in item.result and get_user_model().objects.filter(pk=user_id).exists():
+        MifosCustomer.objects.update_or_create(
+            user_id=user_id,
+            mode=settings.MIFOS_MODE,
+            defaults={"client_id": item.result["clientId"]},
+        )
 
 
 @transaction.atomic
@@ -163,6 +268,8 @@ def _send_next() -> OutboxItem | None:
         item.status = OutboxItem.Status.SENT
         item.sent_at = timezone.now()
         item.last_error = ""
+        if item.action == CUSTOMER_CREATE:
+            _save_customer(item)
     item.save()
     return item
 

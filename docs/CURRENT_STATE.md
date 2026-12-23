@@ -1,6 +1,6 @@
 # Current state
 
-> Written in build step 0, updated in step 2 (2026-12-23). Describes what the code does today.
+> Written in build step 0, updated in step 3 (2026-12-23). Describes what the code does today.
 
 ## How to run the project
 
@@ -57,8 +57,8 @@ cd mobile && flutter test
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-23 (backend in step 2, mobile in step 1), on PostgreSQL, with Mifos stopped:**
-- Backend: **210 passed, 0 failed**
+**Test results as of 2026-12-23 (backend in step 3, mobile in step 1), on PostgreSQL, with Mifos stopped:**
+- Backend: **226 passed, 0 failed**
 - Mobile: **38 passed, 0 failed**
 - Lint: clean on both sides
 - Device test on the phone (the whole sign-up): **passed**. Keep the phone unlocked while it runs, or it fails.
@@ -70,7 +70,7 @@ cd mobile && flutter analyze
 | `registration` | KYC onboarding: OTP, personal details, NID, face, income, TDS, submit, review | `OtpRequest`, `Application`, `PersonalDetail`, `NidDocument`, `FaceCheck`, `IncomeDetail`, `TdsCertificate` |
 | `accounts` | Password login for approved users; brute-force guard | `LoginGuard` |
 | `portal` | Staff web pages: users, Mifos, settings, audit log, staff accounts | (no extra tables; uses `registration` models) |
-| `integrations` | Mifos (real and mock), the outbox | `OutboxItem`, `MockMifosRecord` |
+| `integrations` | Mifos (real and mock), the outbox | `OutboxItem`, `MifosCustomer`, `MockMifosRecord` |
 | `core` | Settings, roles, audit log, API basics, today's date (`clock.py`), welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord` |
 
 The `User` model is Django's built-in `auth.User`. Phone number is stored as `username` (format `+977XXXXXXXXXX`). Tokens are DRF `authtoken.Token`.
@@ -176,7 +176,7 @@ Every screen has the "Demo" line on top (`core/widgets/demo_strip.dart`).
 
 Approval applies only to new **user registrations**. When a user submits their KYC application, a staff member opens it in the portal and chooses Approve or Reject.
 
-- Approved users can then create a password and log in with it. They get the Borrower and Lender roles.
+- Approved users can then create a password and log in with it. They get the Borrower and Lender roles, and a [customer in Mifos](features/09-mifos-customers.md).
 - Rejected users see the reason in the app and can reopen and resubmit.
 
 There are no borrow-request or lend-request approvals yet — those are planned for steps 6 and 7.

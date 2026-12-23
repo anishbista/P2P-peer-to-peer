@@ -45,11 +45,11 @@ After a user submits their KYC application, a staff member reviews it and either
 - Editing personal, NID, income, or TDS data follows the same checks as the mobile app (age, PAN, amounts). NID and TDS data can be edited only after the user has uploaded the photo.
 - Mobile number edits: the new number must not belong to another user.
 - Deactivating signs the user out immediately (their session token is deleted).
-- Deleting removes everything: user, details, all photos. This cannot be undone. (Step 6 will stop staff deleting users who have lending records.)
+- Deleting removes everything: user, details, all photos. In Mifos the name and phone are wiped, though its own history keeps them. This cannot be undone. (Step 6 will stop staff deleting users who have lending records.)
 
 ## What happens behind the scenes
 
-When a staff member approves an application, the system sets the application status to `approved` and records who reviewed it and when. When rejected, the status becomes `rejected` and the reason is stored. Each decision and each change to a user is written in the [audit log](06-audit-log.md). The user sees the new status when they open the app or tap "Check again". No other systems are notified yet — Mifos integration is added in step 3.
+When a staff member approves an application, the system sets the application status to `approved` and records who reviewed it and when. When rejected, the status becomes `rejected` and the reason is stored. Each decision and each change to a user is written in the [audit log](06-audit-log.md). The user sees the new status when they open the app or tap "Check again". Approval also creates a [customer in Mifos](09-mifos-customers.md), our banking software.
 
 ## Real or mock
 
@@ -57,7 +57,7 @@ When a staff member approves an application, the system sets the application sta
 | --- | --- |
 | Review decision | Real |
 | Telling the user | They see it in the app when they look. No message is sent yet |
-| Mifos customer creation | Not yet built (step 3) |
+| Mifos customer creation | Real or mock, see [Mifos customers](09-mifos-customers.md) |
 
 ## When something goes wrong
 
@@ -87,5 +87,6 @@ There are no demo people seeded yet (step 4). To try it manually:
 
 ## Changes
 
+- 2026-12-23 (step 3): Approval creates a Mifos customer, and deleting closes it.
 - 2026-12-23 (step 1): Approval gives both app roles, needs the Reviewer or Admin role, and is logged. Corrected mistakes on this page.
 - 2026-12-23: Feature documented in step 0.

@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from core.admin import ReadOnlyAdmin
 
-from .models import MockMifosRecord, OutboxItem
+from .models import MifosCustomer, MockMifosRecord, OutboxItem
 
 
 @admin.register(OutboxItem)
@@ -12,6 +12,14 @@ class OutboxItemAdmin(ReadOnlyAdmin):
     list_display = ["id", "action", "status", "attempts", "next_try_at", "sent_at", "last_error"]
     list_filter = ["status", "action"]
     search_fields = ["key", "action"]
+
+
+@admin.register(MifosCustomer)
+class MifosCustomerAdmin(ReadOnlyAdmin):
+    list_display = ["user", "client_id", "mode", "created_at"]
+    list_filter = ["mode"]
+    list_select_related = ["user"]
+    search_fields = ["user__username"]
 
 
 @admin.register(MockMifosRecord)

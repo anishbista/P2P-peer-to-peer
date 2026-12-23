@@ -1,7 +1,7 @@
 import time
 
 from django.core.management.base import BaseCommand
-from django.db import OperationalError, close_old_connections
+from django.db import DatabaseError, close_old_connections
 
 from integrations.services import send_outbox
 
@@ -24,8 +24,8 @@ class Command(BaseCommand):
                 close_old_connections()
                 try:
                     self._send()
-                except OperationalError as error:
-                    self.stderr.write(f"The database does not answer: {error}")
+                except DatabaseError as error:
+                    self.stderr.write(f"Database problem, trying again soon: {error}")
                 time.sleep(every)
         except KeyboardInterrupt:
             self.stdout.write("Stopped.")

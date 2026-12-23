@@ -14,6 +14,10 @@ from core.clock import today
 
 from .interface import (
     CURRENCY,
+    CUSTOMER_CLOSE,
+    CUSTOMER_CREATE,
+    CUSTOMER_UPDATE,
+    DELETED_NAME,
     ESCROW_ACCOUNTS,
     ESCROW_DEPOSIT,
     ESCROW_PRODUCT_NAME,
@@ -107,24 +111,61 @@ class MockMifos(MifosClient):
     @transaction.atomic
     def _do(self, action: str, payload: dict, key: str) -> dict:
         problem = self._problem(action, payload)
+        result = {"mock": True}
         if action == PRODUCT_TERMS and not problem:
             self._save_terms(payload)
-        answer = {"refused": problem} if problem else {"result": {"mock": True}}
-        data = {"action": action, "payload": payload, **answer}
-        self.records.create(kind="command", reference=key, data=data)
-        return data
+        if "customer" in payload and not problem:
+            result |= self._customer(action, payload)
+        answer = {"refused": problem} if problem else {"result": result}
+        kept = {"action": action, "payload": payload, **answer}
+        if "customer" in payload:  # name and phone are not kept a second time
+            kept["payload"] = {"customer": payload["customer"]}
+            if problem and "phone" in payload:
+                kept["refused"] = problem.replace(payload["phone"], "(phone)")
+        self.records.create(kind="command", reference=key, data=kept)
+        return answer
 
     def _problem(self, action: str, payload: dict) -> str:
         if settings.MIFOS_MOCK_FAILURE == "refused":
             return "The mock Mifos is set to refuse."
         if action == PRODUCT_TERMS:
             return ""
+        if "customer" in payload:
+            return self._customer_problem(action, payload)
         account = payload["account"]
         if not self.records.filter(kind="savings_account", reference=account).exists():
             return f"The account {account} does not exist. Run setup_mifos first."
         if action == ESCROW_WITHDRAWAL and Decimal(payload["amount"]) > self.balance(account):
             return "Not enough money in the account."
         return ""
+
+    def _customer_problem(self, action: str, payload: dict) -> str:
+        clients = self.records.filter(kind="client")
+        exists = clients.filter(reference=payload["customer"]).exists()
+        if action == CUSTOMER_CREATE and exists:
+            return f"Client with externalId `{payload['customer']}` already exists"
+        if action == CUSTOMER_UPDATE and not exists:
+            return "Client does not exist"
+        others = clients.exclude(reference=payload["customer"])
+        if action != CUSTOMER_CLOSE and others.filter(data__phone=payload["phone"]).exists():
+            return f"Client with mobileNo `{payload['phone']}` already exists"
+        return ""
+
+    def _customer(self, action: str, payload: dict) -> dict:
+        reference = payload["customer"]
+        if action == CUSTOMER_CLOSE:
+            data = {"name": DELETED_NAME, "phone": None, "closed": True}
+        else:
+            data = {"name": payload["name"], "phone": payload["phone"], "closed": False}
+        if action == CUSTOMER_CREATE:
+            client = self.records.create(kind="client", reference=reference, data=data)
+        else:
+            client = self.records.filter(kind="client", reference=reference).first()
+            if client is None:
+                return {"skipped": "There is no such customer."}
+            client.data = data
+            client.save()
+        return {"clientId": client.pk}
 
     def balance(self, account: str) -> Decimal:
         moves = self.records.filter(

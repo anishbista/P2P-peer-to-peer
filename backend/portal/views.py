@@ -158,6 +158,7 @@ def user_detail(request, pk):
         "sections": sections,
         "photos": photos,
         "roles": sorted(core.roles_of(application.user)),
+        "customer": integrations.customer_state(application.user_id),
         "can_set_roles": application.status == Application.Status.APPROVED
         and may_open(request.user, "staff"),
     }
