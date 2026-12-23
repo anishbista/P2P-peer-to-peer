@@ -36,7 +36,7 @@ A role says what a person may do. Borrowers and lenders use only the mobile app.
 
 ## What happens behind the scenes
 
-Each role is a group in Django. Every page checks the role again when it opens, so knowing the address is not enough. The mobile API refuses staff accounts, even if a staff login name is a phone number. Every role change is written in the audit log. Borrower and Lender are saved, but nothing in the app uses them until borrow and lend requests exist (step 6).
+Each role is a group in Django. Every page checks the role again when it opens, so knowing the address is not enough. The mobile API refuses staff accounts, even if a staff login name is a phone number. Every role change is written in the audit log. The app shows "Borrow" only to borrowers and "Lend" only to lenders, and the server checks it again.
 
 ## Real or mock
 

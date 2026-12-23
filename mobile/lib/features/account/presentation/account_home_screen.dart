@@ -11,11 +11,15 @@ import '../../registration/data/registration_controller.dart';
 import '../../registration/domain/registration.dart';
 import '../../registration/presentation/error_text.dart';
 import '../../registration/presentation/registration_scaffold.dart';
+import '../../requests/presentation/borrow_screen.dart';
+import '../../requests/presentation/lend_screen.dart';
+import '../../requests/presentation/my_requests_screen.dart';
+import '../../requests/presentation/requests_page.dart';
 import '../data/app_lock.dart';
 import 'account_card.dart';
 import 'password_screen.dart';
 
-/// Home of an approved user: their verified details and login settings.
+/// Home of an approved user: borrow and lend, their details, login settings.
 class AccountHomeScreen extends ConsumerStatefulWidget {
   const AccountHomeScreen({super.key, required this.registration});
   final Registration registration;
@@ -101,6 +105,39 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (registration.canBorrow || registration.canLend) ...[
+              FormSection(l10n.homeLoans),
+              Card(
+                child: Column(
+                  children: [
+                    if (registration.canBorrow) ...[
+                      _link(
+                        Icons.south_west,
+                        l10n.borrowTitle,
+                        l10n.borrowTileHelp,
+                        const BorrowScreen(),
+                      ),
+                      const Divider(),
+                    ],
+                    if (registration.canLend) ...[
+                      _link(
+                        Icons.north_east,
+                        l10n.lendTitle,
+                        l10n.lendTileHelp,
+                        const LendScreen(),
+                      ),
+                      const Divider(),
+                    ],
+                    _link(
+                      Icons.list_alt,
+                      l10n.myRequests,
+                      l10n.myRequestsHelp,
+                      const MyRequestsScreen(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             FormSection(l10n.homeDetails),
             Card(
               child: Column(
@@ -152,6 +189,15 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
       ),
     );
   }
+
+  Widget _link(IconData icon, String title, String help, Widget page) =>
+      ListTile(
+        leading: Icon(icon),
+        title: Text(title),
+        subtitle: Text(help),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => openPage(context, page),
+      );
 
   Widget _detail(IconData icon, String label, String value) => ListTile(
     leading: Icon(icon),

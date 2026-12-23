@@ -1,6 +1,6 @@
 # Current state
 
-> Written in build step 0, updated in step 5 (2026-12-23). Describes what the code does today.
+> Written in build step 0, updated in step 6 (2026-12-23). Describes what the code does today.
 
 ## How to run the project
 
@@ -57,11 +57,11 @@ cd mobile && flutter test
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-23 (step 5), on PostgreSQL, with Mifos stopped:**
-- Backend: **372 passed, 0 failed**
-- Mobile: **39 passed, 0 failed** (run in step 4; step 5 changed nothing in the app)
+**Test results as of 2026-12-23 (step 6), on PostgreSQL, with Mifos stopped:**
+- Backend: **438 passed, 0 failed**
+- Mobile: **52 passed, 0 failed**
 - Lint: clean on both sides
-- Device test on the phone (the whole sign-up): **passed**. Keep the phone unlocked while it runs, or it fails.
+- Device test on the phone (the whole sign-up): **passed** in step 4, not run again since. Keep the phone unlocked while it runs, or it fails.
 
 ## Django apps
 
@@ -72,6 +72,7 @@ cd mobile && flutter analyze
 | `portal` | Staff web pages: users, Mifos, credit rules, settings, audit log, staff accounts, demo tools | (no extra tables; uses `registration` models) |
 | `integrations` | Mifos (real and mock), the outbox, the outside services (mocks), consents | `OutboxItem`, `MifosCustomer`, `Consent`, `ServiceCall`, `MockMifosRecord`, `MockPerson`, `MockFailure`, `MockPayment` |
 | `cde` | Credit decisions: 25 rules in versions, facts, saved decisions | `RuleSet`, `Rule`, `Decision` |
+| `los` | Borrow and lend requests, their checks and history | `BorrowRequest`, `LendRequest`, `StatusChange` |
 | `demo` | Demo people, demo clock, failures on purpose, reset | (none of its own) |
 | `core` | Settings, roles, audit log, API basics, today's date (`clock.py`), welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord`, `DemoClock` |
 
@@ -109,6 +110,12 @@ All under `http://localhost:8000/`:
 | `api/auth/password/` | POST | Token | Create or change password |
 | `api/auth/password/forgot/` | POST | None | Send OTP for password reset |
 | `api/auth/password/reset/` | POST | None | Reset password with OTP |
+| `api/borrow-requests/` | GET, POST | Token | My borrow requests; ask to borrow |
+| `api/borrow-requests/limits/` | GET | Token | What I may ask for |
+| `api/borrow-requests/preview/` | POST | Token | What a loan would cost |
+| `api/borrow-requests/<id>/` | GET | Token | One request, with grade and reasons |
+| `api/borrow-requests/<id>/cancel/`, `.../retry/` | POST | Token | Cancel; finish checks that got no answer |
+| `api/lend-requests/`, `limits/`, `<id>/`, `<id>/cancel/`, `<id>/retry/` | as above | Token | The same for lending |
 | `api/schema/` | GET | None | OpenAPI schema (YAML) |
 | `api/docs/` | GET | None | Swagger UI |
 
@@ -170,6 +177,15 @@ Feature: `account`
 | Create / change password | `account/presentation/password_screen.dart` |
 | Account home | `account/presentation/account_home_screen.dart` |
 
+Feature: `requests`
+
+| Screen | File |
+| --- | --- |
+| Borrow: form and cost | `requests/presentation/borrow_screen.dart` |
+| Lend | `requests/presentation/lend_screen.dart` |
+| My requests | `requests/presentation/my_requests_screen.dart` |
+| One request | `requests/presentation/request_screen.dart` |
+
 Feature: `health`
 
 | Screen | File |
@@ -185,9 +201,7 @@ Approval applies only to new **user registrations**. When a user submits their K
 - Approved users can then create a password and log in with it. They get the Borrower and Lender roles, and a [customer in Mifos](features/09-mifos-customers.md).
 - Rejected users see the reason in the app and can reopen and resubmit.
 
-There are no borrow-request or lend-request approvals yet — those are planned for steps 6 and 7.
-
-**No request screens exist** that steps 6 or 7 would need to reuse.
+[Borrow and lend requests](features/13-borrow-and-lend-requests.md) exist since step 6. Some of them wait for staff, but staff can only see them under "All records". Their approval page comes in step 7.
 
 ## Where the code differs from docs/ARCHITECTURE.md
 

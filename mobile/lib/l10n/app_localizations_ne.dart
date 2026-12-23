@@ -651,4 +651,388 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get scenarioCapLifted =>
       'परिदृश्य: ब्याज सीमा हटाइएको (अहिले कानुनी छैन)';
+
+  @override
+  String get homeLoans => 'ऋण लिने र दिने';
+
+  @override
+  String get borrowTitle => 'ऋण लिनुहोस्';
+
+  @override
+  String get borrowTileHelp => 'ऋण माग्नुहोस्, पहिले खर्च हेर्नुहोस्';
+
+  @override
+  String get lendTitle => 'ऋण दिनुहोस्';
+
+  @override
+  String get lendTileHelp => 'कति ऋण दिन चाहनुहुन्छ, बताउनुहोस्';
+
+  @override
+  String get myRequests => 'मेरा अनुरोधहरू';
+
+  @override
+  String get myRequestsHelp => 'प्रत्येक अनुरोधको अवस्था हेर्नुहोस्';
+
+  @override
+  String get noRequests => 'तपाईंको कुनै अनुरोध छैन।';
+
+  @override
+  String get borrowRequestName => 'ऋण लिने अनुरोध';
+
+  @override
+  String get lendRequestName => 'ऋण दिने अनुरोध';
+
+  @override
+  String get borrowHelp =>
+      'तपाईंलाई के चाहिन्छ बताउनुहोस्। पठाउनुअघि खर्च देख्नुहुन्छ।';
+
+  @override
+  String get amountLabel => 'रकम (NPR)';
+
+  @override
+  String amountRange(String min, String max) {
+    return '$min देखि $max सम्म';
+  }
+
+  @override
+  String get monthsLabel => 'अवधि (महिना)';
+
+  @override
+  String monthsRange(int min, int max) {
+    return '$min देखि $max महिना सम्म';
+  }
+
+  @override
+  String get purposeLabel => 'ऋण केका लागि हो?';
+
+  @override
+  String get purposeHelp => 'ऋणदाताले यो देख्छन्। नाम वा नम्बर नलेख्नुहोस्।';
+
+  @override
+  String get borrowConsent =>
+      'यो अनुरोधका लागि मेरो कर्जा इतिहास, आम्दानी र बैंक खाता जाँच गर्न म सहमत छु।';
+
+  @override
+  String get seeCost => 'खर्च हेर्नुहोस्';
+
+  @override
+  String get noRoomToBorrow => 'तपाईं अहिले थप ऋण लिन सक्नुहुन्न।';
+
+  @override
+  String get seeMyRequests => 'मेरा अनुरोधहरू हेर्नुहोस्';
+
+  @override
+  String get previewTitle => 'कति खर्च लाग्छ';
+
+  @override
+  String get previewHelp => 'अहिलेसम्म केही पठाइएको छैन।';
+
+  @override
+  String get loanAmount => 'ऋण रकम';
+
+  @override
+  String get loanLength => 'अवधि';
+
+  @override
+  String monthsCount(int count) {
+    return '$count महिना';
+  }
+
+  @override
+  String get monthlyPayment => 'मासिक किस्ता';
+
+  @override
+  String get totalInterest => 'जम्मा ब्याज';
+
+  @override
+  String get yearlyRate => 'वार्षिक ब्याज';
+
+  @override
+  String get platformFee => 'प्लेटफर्म शुल्क';
+
+  @override
+  String get rateNote =>
+      'यो आजको सबैभन्दा उच्च ब्याजदर हो। जाँचपछि तपाईंको दर यति नै वा कम हुन्छ।';
+
+  @override
+  String get feeNote => 'शुल्क छुट्टै तिरिन्छ। यो ऋणबाट काटिँदैन।';
+
+  @override
+  String get sendRequest => 'अनुरोध पठाउनुहोस्';
+
+  @override
+  String get changeRequest => 'परिवर्तन गर्नुहोस्';
+
+  @override
+  String get lendHelp => 'कति ऋण दिने, योजना बनाउनुहोस्।';
+
+  @override
+  String get lendNoMoney =>
+      'अहिले कुनै पैसा सर्दैन। यो योजना मात्र हो, र प्रत्येक ऋण तपाईं आफैंले पुष्टि गर्नुहुन्छ।';
+
+  @override
+  String get lendRisk => 'ऋणीले पैसा नतिरे तपाईंको पैसा डुब्न सक्छ।';
+
+  @override
+  String lendAmountHelp(String min, String max) {
+    return 'कम्तीमा $min। तपाईं $max सम्म दिन सक्नुहुन्छ।';
+  }
+
+  @override
+  String get lowestGrade => 'तपाईंलाई मान्य न्यूनतम ग्रेड';
+
+  @override
+  String get gradeA => 'A मात्र: धेरै बलियो';
+
+  @override
+  String get gradeB => 'B वा माथि: राम्रो';
+
+  @override
+  String get gradeC => 'C वा माथि: हाम्रो टोलीले जाँचेको';
+
+  @override
+  String get gradeNew => 'सबै, कर्जा इतिहास नभएका पनि';
+
+  @override
+  String get longestLoan => 'तपाईंलाई मान्य सबैभन्दा लामो अवधि (महिना)';
+
+  @override
+  String get lendConsent =>
+      'यो अनुरोधका लागि मेरो बैंक खाताको नाम जाँच गर्न म सहमत छु।';
+
+  @override
+  String get gradeLabel => 'ग्रेड';
+
+  @override
+  String get askedOn => 'अनुरोध मिति';
+
+  @override
+  String get openUntil => 'यो मितिसम्म खुला';
+
+  @override
+  String get reasonsTitle => 'कारणहरू';
+
+  @override
+  String canBorrowUpTo(String amount) {
+    return 'तपाईं $amount सम्म ऋण लिन सक्नुहुन्छ।';
+  }
+
+  @override
+  String get cancelRequest => 'अनुरोध रद्द गर्नुहोस्';
+
+  @override
+  String get cancelTitle => 'यो अनुरोध रद्द गर्ने?';
+
+  @override
+  String get cancelBody => 'यो फिर्ता हुँदैन। पछि नयाँ अनुरोध गर्न सक्नुहुन्छ।';
+
+  @override
+  String get keepRequest => 'राख्नुहोस्';
+
+  @override
+  String get statusUnfinished => 'अधुरो';
+
+  @override
+  String get statusUnfinishedHelp =>
+      'एउटा जाँचले जवाफ दिएन, त्यसैले केही निर्णय भएको छैन। केही बेरमा फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get statusInReview => 'जाँच हुँदै';
+
+  @override
+  String get statusInReviewTitle => 'हाम्रो टोलीले तपाईंको अनुरोध जाँच्दैछ';
+
+  @override
+  String get statusInReviewHelp => 'जवाफ यहीँ देख्नुहुनेछ।';
+
+  @override
+  String get statusNeedsInfo => 'हाम्रो एउटा प्रश्न छ';
+
+  @override
+  String get statusNeedsInfoHelp =>
+      'हाम्रो टोलीलाई तपाईंबाट केही जानकारी चाहिएको छ।';
+
+  @override
+  String get statusListed => 'स्वीकृत';
+
+  @override
+  String get statusListedHelp =>
+      'तपाईंको अनुरोध स्वीकृत भयो। अब ऋण दिने कि नदिने, ऋणदाताले निर्णय गर्छन्।';
+
+  @override
+  String get statusSigning => 'हस्ताक्षर गर्न तयार';
+
+  @override
+  String get statusSigningHelp =>
+      'पर्याप्त ऋणदाता तयार छन्। अब सबैले सम्झौतामा हस्ताक्षर गर्छन्।';
+
+  @override
+  String get statusFunding => 'पैसा जम्मा हुँदै';
+
+  @override
+  String get statusFundingHelp => 'ऋणदाताहरू पैसा पठाउँदैछन्।';
+
+  @override
+  String get statusPaidOut => 'भुक्तानी भयो';
+
+  @override
+  String get statusPaidOutHelp => 'पैसा तपाईंको बैंक खातामा पठाइयो।';
+
+  @override
+  String get statusDeclined => 'अस्वीकृत';
+
+  @override
+  String get statusDeclinedHelp =>
+      'हामी यो अनुरोध स्वीकार गर्न सक्दैनौं। कारणहरू तल छन्।';
+
+  @override
+  String get statusCancelled => 'रद्द';
+
+  @override
+  String get statusCancelledHelp => 'तपाईंले यो अनुरोध रद्द गर्नुभयो।';
+
+  @override
+  String get statusExpired => 'समय सकियो';
+
+  @override
+  String get statusExpiredHelp =>
+      'यो अनुरोध आफैं सकियो। नयाँ अनुरोध गर्न सक्नुहुन्छ।';
+
+  @override
+  String get statusRefunded => 'भुक्तानी भएन';
+
+  @override
+  String get statusRefundedHelp =>
+      'एउटा भुक्तानी असफल भयो, त्यसैले ऋणदाताले पैसा फिर्ता पाए।';
+
+  @override
+  String get statusOpen => 'खुला';
+
+  @override
+  String get statusOpenHelp =>
+      'कुनै पैसा सरेको छैन। प्रत्येक ऋण तपाईं आफैंले पुष्टि गर्नुहुन्छ।';
+
+  @override
+  String get statusUsedUp => 'सबै रकम प्रतिबद्ध';
+
+  @override
+  String get statusUsedUpHelp => 'यो सबै रकम ऋणीहरूलाई दिने वचन भइसक्यो।';
+
+  @override
+  String get reasonUnknown => 'हाम्रो एउटा जाँचका लागि जानकारी उपलब्ध छैन।';
+
+  @override
+  String get reasonR01 => 'तपाईंको पहिचान अझै स्वीकृत भएको छैन।';
+
+  @override
+  String reasonR02(String min, String max) {
+    return 'ऋणीको उमेर $min देखि $max वर्ष हुनुपर्छ।';
+  }
+
+  @override
+  String get reasonR03 => 'तपाईं कर्जाको कालोसूचीमा हुनुहुन्छ।';
+
+  @override
+  String get reasonR04 => 'तपाईंको क्रेडिट स्कोर आज चाहिने स्तरभन्दा कम छ।';
+
+  @override
+  String reasonR05(String days) {
+    return 'अन्यत्र तपाईंको ऋण $days दिनभन्दा बढी ढिला भएको छ।';
+  }
+
+  @override
+  String get reasonR06 => 'यो ऋणले तपाईंको ऋण सीमा नाघ्छ।';
+
+  @override
+  String reasonR07(String min, String max) {
+    return 'ऋणको अवधि $min देखि $max महिना हुनुपर्छ।';
+  }
+
+  @override
+  String get reasonR08 => 'ब्याजदर तोकिएको सीमाभन्दा बढी छ।';
+
+  @override
+  String reasonR09(String percent) {
+    return 'तपाईंका सबै किस्ताले आम्दानीको $percent% भन्दा बढी लिन्छ।';
+  }
+
+  @override
+  String get reasonR10 => 'तपाईंको मासिक आम्दानी न्यूनतमभन्दा कम छ।';
+
+  @override
+  String get reasonR11 => 'यस प्लेटफर्ममा तपाईंको ऋण तिर्न ढिला भएको छ।';
+
+  @override
+  String get reasonR12 => 'स्वतः मूल्याङ्कन गर्न कर्जा इतिहास पर्याप्त छैन।';
+
+  @override
+  String reasonR13(String percent) {
+    return 'तपाईंका किस्ताले आम्दानीको $percent% भन्दा बढी लिन्छ।';
+  }
+
+  @override
+  String get reasonR14 =>
+      'तपाईंले पछिल्लो ९० दिनमा धेरै पटक कर्जा माग्नुभएको छ।';
+
+  @override
+  String reasonR15(String count) {
+    return 'तपाईंका $count भन्दा बढी चालु ऋण छन्।';
+  }
+
+  @override
+  String get reasonR16 => 'तपाईंको आम्दानी स्वतः पुष्टि गर्न सकिएन।';
+
+  @override
+  String get reasonBankName => 'बैंक खाताको नाम परिचयपत्रसँग पर्याप्त मिलेन।';
+
+  @override
+  String get reasonPhone => 'यो फोन अर्को खातासँग जोडिएको छ।';
+
+  @override
+  String get reasonPoints => 'जम्मा अङ्क पुगेन।';
+
+  @override
+  String get reasonNoScore => 'क्रेडिट स्कोर छैन।';
+
+  @override
+  String reasonAmount(String amount) {
+    return 'NPR $amount भन्दा माथिका सबै अनुरोध हाम्रो टोलीले जाँच्छ।';
+  }
+
+  @override
+  String get reasonAlways => 'अहिले सबै अनुरोध हाम्रो टोलीले जाँच्छ।';
+
+  @override
+  String get reasonL1 => 'तपाईंको खाता स्वीकृत छैन वा रोकिएको छ।';
+
+  @override
+  String reasonL2(String amount) {
+    return 'यसले NPR $amount को ऋण दिने सीमा नाघ्छ।';
+  }
+
+  @override
+  String reasonL3(String amount) {
+    return 'NPR $amount भन्दा बढी रकमको स्रोत हामी सोध्छौं।';
+  }
+
+  @override
+  String get errorAmountLow => 'यो रकम धेरै सानो छ।';
+
+  @override
+  String get errorAmountHigh => 'यो तपाईंले माग्न सक्ने रकमभन्दा बढी हो।';
+
+  @override
+  String get errorTerm => 'यति महिनाको अवधि मिल्दैन।';
+
+  @override
+  String get errorTooManyRequests =>
+      'तपाईंको ऋण लिने अनुरोध पहिले नै खुला छ। फेरि माग्नुअघि त्यसलाई रद्द गर्नुहोस् वा सकिने प्रतीक्षा गर्नुहोस्।';
+
+  @override
+  String get errorRole =>
+      'तपाईंको खातामा यो सुविधा छैन। सहायतालाई सम्पर्क गर्नुहोस्।';
+
+  @override
+  String get errorRequestMoved =>
+      'यो अनुरोध परिवर्तन भइसकेको छ। हालको अवस्था हेर्न फेरि खोल्नुहोस्।';
 }

@@ -162,6 +162,208 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/borrow-requests/:
+    get:
+      operationId: borrow_requests_list
+      tags:
+      - borrow-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowRequestList'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: borrow_requests_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      tags:
+      - borrow-requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BorrowInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BorrowInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BorrowInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/borrow-requests/{id}/:
+    get:
+      operationId: borrow_requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - borrow-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/borrow-requests/{id}/cancel/:
+    post:
+      operationId: borrow_requests_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - borrow-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/borrow-requests/{id}/retry/:
+    post:
+      operationId: borrow_requests_retry_create
+      description: Finish the checks of a SUBMITTED request, after a service did not
+        answer.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - borrow-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/borrow-requests/limits/:
+    get:
+      operationId: borrow_requests_limits_retrieve
+      tags:
+      - borrow-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowLimits'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/borrow-requests/preview/:
+    post:
+      operationId: borrow_requests_preview_create
+      description: What the loan would cost. Nothing is saved and nobody is checked.
+      tags:
+      - borrow-requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PreviewInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PreviewInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preview'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/health/:
     get:
       operationId: health
@@ -176,6 +378,176 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Health'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/lend-requests/:
+    get:
+      operationId: lend_requests_list
+      tags:
+      - lend-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LendRequestList'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: lend_requests_create
+      description: 'A plan, not a payment: no money moves.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      tags:
+      - lend-requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LendInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LendInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LendInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LendRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/lend-requests/{id}/:
+    get:
+      operationId: lend_requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lend-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LendRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/lend-requests/{id}/cancel/:
+    post:
+      operationId: lend_requests_cancel_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lend-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LendRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/lend-requests/{id}/retry/:
+    post:
+      operationId: lend_requests_retry_create
+      description: Finish the checks of a SUBMITTED request, after a service did not
+        answer.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lend-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LendRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/lend-requests/limits/:
+    get:
+      operationId: lend_requests_limits_retrieve
+      tags:
+      - lend-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LendLimits'
           description: ''
         default:
           description: Any error
@@ -672,7 +1044,7 @@ components:
         phone:
           type: string
         status:
-          $ref: '#/components/schemas/StatusEnum'
+          $ref: '#/components/schemas/ApplicationStatusEnum'
         current_step:
           allOf:
           - $ref: '#/components/schemas/CurrentStepEnum'
@@ -712,6 +1084,11 @@ components:
           maxLength: 500
         has_password:
           type: boolean
+        roles:
+          type: array
+          items:
+            type: string
+          readOnly: true
       required:
       - completed_steps
       - current_step
@@ -720,7 +1097,20 @@ components:
       - nid
       - personal
       - phone
+      - roles
       - tds
+    ApplicationStatusEnum:
+      enum:
+      - in_progress
+      - submitted
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `in_progress` - In Progress
+        * `submitted` - Submitted
+        * `approved` - Approved
+        * `rejected` - Rejected
     Biometric:
       type: object
       properties:
@@ -731,6 +1121,168 @@ components:
     BlankEnum:
       enum:
       - ''
+    BorrowInput:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        term_months:
+          type: integer
+          maximum: 1000
+          minimum: 1
+        purpose:
+          type: string
+          description: Lenders will see this.
+          maxLength: 100
+        consent:
+          type: boolean
+          description: The user agrees to the check of credit history, income and
+            bank account.
+      required:
+      - amount
+      - consent
+      - purpose
+      - term_months
+    BorrowLimits:
+      type: object
+      properties:
+        min_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        max_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: What this person can still ask for.
+        min_term_months:
+          type: integer
+        max_term_months:
+          type: integer
+        fee_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        max_rate_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        can_ask:
+          type: boolean
+          description: 'False: too many open borrow requests.'
+      required:
+      - can_ask
+      - fee_pct
+      - max_amount
+      - max_rate_pct
+      - max_term_months
+      - min_amount
+      - min_term_months
+    BorrowRequest:
+      type: object
+      description: Points and rule results stay with staff.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/BorrowRequestStatusEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        term_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        purpose:
+          type: string
+          maxLength: 100
+        rate_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        monthly_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+        total_interest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+        fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        grade:
+          type: string
+          nullable: true
+        approved_limit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: '"You can borrow up to ...". Only when the decision is yes.'
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reason'
+        asked_on:
+          type: string
+          format: date
+        can_cancel:
+          type: boolean
+          readOnly: true
+      required:
+      - amount
+      - asked_on
+      - can_cancel
+      - fee
+      - id
+      - purpose
+      - reasons
+      - term_months
+    BorrowRequestList:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BorrowRequest'
+      required:
+      - results
+    BorrowRequestStatusEnum:
+      enum:
+      - SUBMITTED
+      - IN_REVIEW
+      - NEEDS_INFO
+      - LISTED
+      - SIGNING
+      - FUNDING
+      - PAID_OUT
+      - DECLINED
+      - CANCELLED
+      - EXPIRED
+      - REFUNDED
+      type: string
+      description: |-
+        * `SUBMITTED` - Submitted
+        * `IN_REVIEW` - In Review
+        * `NEEDS_INFO` - Needs Info
+        * `LISTED` - Listed
+        * `SIGNING` - Signing
+        * `FUNDING` - Funding
+        * `PAID_OUT` - Paid Out
+        * `DECLINED` - Declined
+        * `CANCELLED` - Cancelled
+        * `EXPIRED` - Expired
+        * `REFUNDED` - Refunded
     CurrentStepEnum:
       enum:
       - personal
@@ -834,6 +1386,147 @@ components:
       required:
       - monthly_income
       - source
+    Instalment:
+      type: object
+      properties:
+        number:
+          type: integer
+        due_date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        principal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        interest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - due_date
+      - interest
+      - number
+      - principal
+    LendInput:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        lowest_grade:
+          $ref: '#/components/schemas/LowestGradeEnum'
+        longest_term_months:
+          type: integer
+          maximum: 1000
+          minimum: 1
+        consent:
+          type: boolean
+          description: The user agrees to the check of their bank account.
+      required:
+      - amount
+      - consent
+      - longest_term_months
+      - lowest_grade
+    LendLimits:
+      type: object
+      properties:
+        min_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        max_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: What this person can still offer.
+        min_term_months:
+          type: integer
+        max_term_months:
+          type: integer
+        open_days:
+          type: integer
+      required:
+      - max_amount
+      - max_term_months
+      - min_amount
+      - min_term_months
+      - open_days
+    LendRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/LendRequestStatusEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        lowest_grade:
+          $ref: '#/components/schemas/LowestGradeEnum'
+        longest_term_months:
+          type: integer
+          maximum: 32767
+          minimum: 0
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reason'
+        asked_on:
+          type: string
+          format: date
+        open_until:
+          type: string
+          format: date
+          nullable: true
+        can_cancel:
+          type: boolean
+          readOnly: true
+      required:
+      - amount
+      - asked_on
+      - can_cancel
+      - id
+      - longest_term_months
+      - lowest_grade
+      - reasons
+    LendRequestList:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LendRequest'
+      required:
+      - results
+    LendRequestStatusEnum:
+      enum:
+      - SUBMITTED
+      - IN_REVIEW
+      - NEEDS_INFO
+      - OPEN
+      - USED_UP
+      - DECLINED
+      - CANCELLED
+      - EXPIRED
+      type: string
+      description: |-
+        * `SUBMITTED` - Submitted
+        * `IN_REVIEW` - In Review
+        * `NEEDS_INFO` - Needs Info
+        * `OPEN` - Open
+        * `USED_UP` - Used Up
+        * `DECLINED` - Declined
+        * `CANCELLED` - Cancelled
+        * `EXPIRED` - Expired
     Login:
       type: object
       properties:
@@ -846,6 +1539,18 @@ components:
       required:
       - password
       - phone
+    LowestGradeEnum:
+      enum:
+      - A
+      - B
+      - C
+      - NEW
+      type: string
+      description: |-
+        * `A` - A
+        * `B` - B
+        * `C` - C
+        * `NEW` - NEW
     Nid:
       type: object
       properties:
@@ -1014,6 +1719,64 @@ components:
       - municipality
       - province
       - ward
+    Preview:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        term_months:
+          type: integer
+        rate_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          description: The highest rate allowed. The final rate is the same or lower.
+        monthly_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        total_interest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        fee_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        fee:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Paid separately, never taken from the loan.
+        instalments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Instalment'
+      required:
+      - amount
+      - fee
+      - fee_pct
+      - instalments
+      - monthly_amount
+      - rate_pct
+      - term_months
+      - total_interest
+    PreviewInput:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        term_months:
+          type: integer
+          maximum: 1000
+          minimum: 1
+      required:
+      - amount
+      - term_months
     ProvinceEnum:
       enum:
       - koshi
@@ -1032,6 +1795,28 @@ components:
         * `lumbini` - Lumbini
         * `karnali` - Karnali
         * `sudurpashchim` - Sudurpashchim
+    Reason:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Stable. The app translates it.
+        text:
+          type: string
+          description: The same thing in plain English.
+        limits:
+          type: array
+          items:
+            type: string
+          description: The numbers in the text, in order.
+        unknown:
+          type: boolean
+          description: 'True: we have no information for this check.'
+      required:
+      - code
+      - limits
+      - text
+      - unknown
     ResetPassword:
       type: object
       properties:
@@ -1152,18 +1937,6 @@ components:
         * `agriculture` - Agriculture
         * `remittance` - Remittance
         * `other` - Other
-    StatusEnum:
-      enum:
-      - in_progress
-      - submitted
-      - approved
-      - rejected
-      type: string
-      description: |-
-        * `in_progress` - In Progress
-        * `submitted` - Submitted
-        * `approved` - Approved
-        * `rejected` - Rejected
     Submit:
       type: object
       properties:

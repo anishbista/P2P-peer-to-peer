@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../format/dates.dart';
 import '../theme/tokens.dart';
 
 /// Validators return an error message, or null when the value is fine.
@@ -60,10 +61,12 @@ class AppTextField extends StatelessWidget {
     this.prefixText,
     this.validator,
     this.style,
+    this.helper,
   });
 
   final TextEditingController controller;
   final String label;
+  final String? helper;
   final IconData? icon;
   final bool required;
   final bool digitsOnly;
@@ -88,6 +91,9 @@ class AppTextField extends StatelessWidget {
         ],
         decoration: InputDecoration(
           labelText: required ? label : '$label (${l10n.optional})',
+          helperText: helper,
+          helperMaxLines: 3,
+          errorMaxLines: 3,
           prefixIcon: icon == null ? null : Icon(icon),
           prefixText: prefixText,
         ),
@@ -292,7 +298,7 @@ class BirthDateField extends StatelessWidget {
             child: field.value == null
                 ? const SizedBox(height: 24) // As tall as the other fields.
                 : Text(
-                    field.value!.toIso8601String().substring(0, 10),
+                    bothDates(context, field.value!),
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
           ),

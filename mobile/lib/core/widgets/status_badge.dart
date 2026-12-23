@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../theme/tokens.dart';
 
 class StatusBadge extends StatelessWidget {
-  const StatusBadge(this.status, {super.key});
+  const StatusBadge(this.status, {super.key, this.label});
   final AppStatus status;
+
+  /// In the user's language. Without it, the English name of the colour.
+  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -22,11 +25,13 @@ class StatusBadge extends StatelessWidget {
         children: [
           Icon(Icons.circle, size: AppSpacing.s2, color: status.color),
           const SizedBox(width: AppSpacing.s2),
-          Text(
-            status.label,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: status.color,
-              fontWeight: FontWeight.w600,
+          Flexible(
+            child: Text(
+              label ?? status.label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: status.color,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

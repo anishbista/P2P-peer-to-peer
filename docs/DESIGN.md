@@ -28,6 +28,7 @@ Rules of thumb:
 | border-strong | #8BA39F | field outline |
 | text | #0E2426 | body text |
 | muted | #536967 | secondary text |
+| muted-soft | #E3EAE8 | badge of something that is over or not started |
 | success / success-soft | #1B7443 / #DDF2E5 | completed |
 | warning / warning-soft | #8A5208 / #FBEFD3 | pending |
 | danger / danger-soft | #B4232F / #FBE5E5 | failed, destructive |
@@ -72,6 +73,24 @@ Applications use the same colours: in progress = muted, submitted (Waiting for r
 
 Mifos page (staff only, so web only): Connected = success, Not connected = danger. Changes in the outbox: Waiting = warning, Sent = success, Refused = danger.
 
+Borrow and lend requests. The Nepali words are in `mobile/lib/l10n/app_ne.arb`, the choice of colour in `mobile/lib/features/requests/presentation/labels.dart`. The web uses the same ones.
+
+| Status | Label | Colour |
+|--------|-------|--------|
+| SUBMITTED | Not finished | muted |
+| IN_REVIEW | Being checked | warning |
+| NEEDS_INFO | We have a question | warning |
+| LISTED | Approved | success |
+| SIGNING | Ready to sign | warning |
+| FUNDING | Collecting the money | warning |
+| PAID_OUT | Paid out | success |
+| DECLINED | Declined | danger |
+| CANCELLED | Cancelled | muted |
+| EXPIRED | Time is over | muted |
+| REFUNDED | Not paid out | danger |
+| OPEN (lend) | Open | success |
+| USED_UP (lend) | Fully pledged | success |
+
 Rules pages (staff only, so web only): Approve, Passed, In use and On = success. Staff review, "Failed: ask staff" and Waiting = warning. Decline, "Failed: decline" and Rejected = danger. Skipped, Off and Old = muted.
 
 ## Components
@@ -88,5 +107,6 @@ Rules pages (staff only, so web only): Approve, Passed, In use and On = success.
 - **Status badge:** pill with soft background, dot and label in the status colour.
 - **Account card:** copper, night text, weave and band. Approved users only.
 - **Icons:** Material Icons on both. The web copies live in `backend/static/fonts/` (made by `backend/static/fonts/build.sh`).
+- **Date:** in both calendars, the user's own first: "23 Dec 2026 (8 Poush 2083 BS)", in Nepali "८ पौष २०८३ (२३ डिसेम्बर २०२६)". Mobile: `bothDates`.
 - **Amount:** always with currency code, 2 decimals, right-aligned in lists.
 - **Motion:** the sheet's content rises 24 px into place, 350 ms, once per page. The sheet itself stays still and nothing fades, or the field shows through it. None when the system asks for reduced motion.

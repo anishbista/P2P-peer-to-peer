@@ -239,16 +239,44 @@ def restore_rules(*, actor):
 
 
 @dataclass(frozen=True)
+class OpenHere:
+    """The person's other borrow requests that may still become loans: total and a month."""
+
+    amount: Decimal = Decimal(0)
+    monthly: Decimal = Decimal(0)
+
+
+@dataclass(frozen=True)
 class Reports:
     bureau: BureauReport
     income: IncomeReport
     bank: BankReport
 
 
+def owed_here(user) -> Decimal:
+    """What is left to repay on loans here. There are none yet: step 10 fills this in."""
+    return Decimal(0)
+
+
+def _has_salary_or_business(application) -> bool:
+    income = getattr(application, "income", None)
+    return bool(income) and income.source in (
+        IncomeDetail.Source.SALARY,
+        IncomeDetail.Source.BUSINESS,
+    )
+
+
+def borrower_cap(user, limits: dict) -> Decimal:
+    """The most this person may owe here."""
+    high = _has_salary_or_business(registration.get_application(user))
+    cap = "borrower_cap_with_salary_or_business_account" if high else "borrower_cap_other"
+    return Decimal(limits[cap])
+
+
 def _platform_facts(user) -> dict:
     """What the user did here before. There are no loans yet: steps 10 to 12 fill this in."""
     return {
-        "platform.outstanding": Decimal(0),
+        "platform.outstanding": owed_here(user),
         "platform.days_late_now": None,
         "platform.loans_repaid": 0,
     }
@@ -262,17 +290,12 @@ def _identity_facts(user, limits: dict) -> dict:
     now = today()
     age = born and now.year - born.year - ((now.month, now.day) < (born.month, born.day))
     income = getattr(application, "income", None)
-    high_cap = income and income.source in (
-        IncomeDetail.Source.SALARY,
-        IncomeDetail.Source.BUSINESS,
-    )
-    cap = "borrower_cap_with_salary_or_business_account" if high_cap else "borrower_cap_other"
     return {
         # The rules file writes statuses in capitals.
         "user.kyc_status": application.status.upper(),
         "user.age_years": age,
         "user.income_source": income.source if income else None,
-        "application.borrower_cap": Decimal(limits[cap]),
+        "application.borrower_cap": borrower_cap(user, limits),
     }
 
 
@@ -282,7 +305,13 @@ def _ratio(part: Decimal, whole: Decimal) -> Decimal | None:
 
 
 def collect_facts(
-    user, *, amount: Decimal, term_months: int, limits: dict, reports: Reports
+    user,
+    *,
+    amount: Decimal,
+    term_months: int,
+    limits: dict,
+    reports: Reports,
+    open_here: OpenHere = OpenHere(),
 ) -> dict:
     """Everything the rules ask for, and the amounts it was worked out from. None: unknown."""
     bureau, income, bank = reports.bureau, reports.income, reports.bank
@@ -290,19 +319,22 @@ def collect_facts(
     schedule = integrations.preview_schedule(amount=amount, rate_pct=rate, months=term_months)
     instalment = schedule.monthly_amount
     platform = _platform_facts(user)
-    all_instalments = bureau.existing_instalments + instalment
+    all_instalments = bureau.existing_instalments + open_here.monthly + instalment
     return {
         **_identity_facts(user, limits),
         **{f"bureau.{name}": value for name, value in asdict(bureau).items()},
         **{f"income.{name}": value for name, value in asdict(income).items()},
         **{f"bank.{name}": value for name, value in asdict(bank).items()},
         **platform,
+        # Not loans yet, but together they must not break a limit.
+        "platform.open_requests": open_here.amount,
+        "platform.open_instalments": open_here.monthly,
         "device.other_accounts": integrations.other_accounts_on_phone(user),
         "application.amount": amount,
         "application.term_months": term_months,
         "application.rate_pct": rate,
         "application.instalment": instalment,
-        "application.p2p_total_after": platform["platform.outstanding"] + amount,
+        "application.p2p_total_after": platform["platform.outstanding"] + open_here.amount + amount,
         "application.burden_pct": _ratio(all_instalments * 100, income.monthly),
         "bank.balance_to_instalment": _ratio(bank.average_balance, instalment),
     }
@@ -315,7 +347,14 @@ def _run(facts: dict, limits: dict, rule_set: RuleSet) -> Result:
     return decide(facts=facts, rules=rule_set.rules.all(), grades=rule_set.grades, limits=limits)
 
 
-def decide_for(user, *, amount: Decimal, term_months: int, consents: dict) -> Decision:
+def decide_for(
+    user,
+    *,
+    amount: Decimal,
+    term_months: int,
+    consents: dict,
+    open_here: OpenHere = OpenHere(),
+) -> Decision:
     """Check a borrower for one loan and save the decision.
 
     `consents` holds one consent each for the bureau, income and bank check. When a service or
@@ -329,7 +368,12 @@ def decide_for(user, *, amount: Decimal, term_months: int, consents: dict) -> De
         bank=integrations.check_bank_account(user, consent=consents[Service.BANK]),
     )
     facts = collect_facts(
-        user, amount=amount, term_months=term_months, limits=limits, reports=reports
+        user,
+        amount=amount,
+        term_months=term_months,
+        limits=limits,
+        reports=reports,
+        open_here=open_here,
     )
     rule_set = active_rules()
     result = asdict(_run(facts, limits, rule_set))

@@ -14,6 +14,7 @@ import 'package:p2p_mobile/core/storage/session_store.dart';
 import 'package:p2p_mobile/features/registration/data/registration_repository.dart';
 import 'package:p2p_mobile/features/registration/domain/registration.dart';
 import 'package:p2p_mobile/features/registration/presentation/steps/face_step.dart';
+import 'package:p2p_mobile/features/requests/data/requests_repository.dart';
 import 'package:p2p_mobile/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -28,6 +29,7 @@ Future<void> pumpApp(
   Size size = const Size(800, 2400),
   double textScale = 1,
   String scenario = 'LEGAL_CAP',
+  RequestsRepository? requests,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -41,6 +43,8 @@ Future<void> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         registrationRepositoryProvider.overrideWithValue(repository),
+        if (requests != null)
+          requestsRepositoryProvider.overrideWithValue(requests),
         platformSettingsProvider.overrideWith(
           (ref) async => PlatformSettings(activeScenario: scenario),
         ),

@@ -44,6 +44,7 @@ dependencies:
   intl: any
   flutter_localizations:
     sdk: flutter
+  nepali_utils: ^3.0.8
 
 dev_dependencies:
   flutter_test:

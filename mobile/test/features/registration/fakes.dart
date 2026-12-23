@@ -38,6 +38,7 @@ Registration registrationAt(
   RegistrationStatus? status,
   bool hasPassword = false,
   String rejectionReason = '',
+  Set<String> roles = const {},
 }) => Registration(
   phone: '+9779812345678',
   status:
@@ -46,6 +47,7 @@ Registration registrationAt(
           ? RegistrationStatus.submitted
           : RegistrationStatus.inProgress),
   hasPassword: hasPassword,
+  roles: roles,
   rejectionReason: rejectionReason,
   currentStep: step,
   completedSteps: RegistrationStep.values.take(step.index).toSet(),
@@ -55,10 +57,14 @@ Registration registrationAt(
   tdsSkipped: tdsSkipped,
 );
 
-Registration approved({bool hasPassword = false}) => registrationAt(
+Registration approved({
+  bool hasPassword = false,
+  Set<String> roles = const {'Borrower', 'Lender'},
+}) => registrationAt(
   RegistrationStep.done,
   status: RegistrationStatus.approved,
   hasPassword: hasPassword,
+  roles: roles,
 );
 
 /// Answers like the server; records what the app sent.

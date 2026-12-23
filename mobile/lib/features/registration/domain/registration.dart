@@ -63,6 +63,7 @@ class Registration {
     this.tdsSkipped = false,
     this.rejectionReason = '',
     this.hasPassword = false,
+    this.roles = const {},
   });
 
   factory Registration.fromJson(Map<String, dynamic> json) {
@@ -84,6 +85,7 @@ class Registration {
       tdsSkipped: json['tds_skipped'] as bool,
       rejectionReason: json['rejection_reason'] as String,
       hasPassword: json['has_password'] as bool,
+      roles: {for (final role in json['roles'] as List) role as String},
     );
   }
 
@@ -100,6 +102,12 @@ class Registration {
   /// Written by the admin; empty unless rejected.
   final String rejectionReason;
   final bool hasPassword;
+
+  /// Empty before approval.
+  final Set<String> roles;
+
+  bool get canBorrow => roles.contains('Borrower');
+  bool get canLend => roles.contains('Lender');
 }
 
 class PersonalDetails {

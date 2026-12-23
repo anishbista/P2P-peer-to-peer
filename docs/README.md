@@ -15,10 +15,10 @@ A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. S
 | [API basics](features/07-api-basics.md) | Done | Developers | `/api/docs/` |
 | [Mifos connection and outbox](features/08-mifos.md) | Done | Finance, Admin (staff) | Web portal |
 | [Mifos customers](features/09-mifos-customers.md) | Done | By itself, when Reviewer approves | Web portal |
-| [Outside services and consent](features/10-outside-services.md) | Partly done: the bureau, income, bank and wallet are not used yet | New users | Mobile app |
+| [Outside services and consent](features/10-outside-services.md) | Partly done: the wallet and bank transfers are not used yet | New users, Borrower, Lender | Mobile app |
 | [Demo tools: people, clock, failures, reset](features/11-demo-tools.md) | Done | Admin (staff) | Web portal |
-| [Credit decisions (CDE) and its rules](features/12-credit-decisions.md) | Partly done: borrowers cannot ask for a loan yet (step 6) | Admin (staff) | Web portal |
-| Borrow and lend requests | Planned (step 6) | Borrower, Lender | Mobile app |
+| [Credit decisions (CDE) and its rules](features/12-credit-decisions.md) | Done | Admin (staff) | Web portal |
+| [Borrow and lend requests](features/13-borrow-and-lend-requests.md) | Partly done: staff cannot decide yet (step 7) | Borrower, Lender | Mobile app |
 | Staff request approval | Planned (step 7) | Reviewer | Web portal |
 | Listings and pledges | Planned (step 8) | Lender | Mobile app |
 | Agreement and signing | Planned (step 9) | Borrower, Lender | Mobile app |

@@ -1,9 +1,9 @@
 # Outside services and consent
 
-**Status:** Partly done: the National ID check and SMS codes are in use. The credit bureau, income, bank and wallet are ready, but nothing uses them yet
+**Status:** Partly done: all checks of people and the SMS codes are in use. Bank transfers and the wallet are ready, but nothing uses them yet
 **Last updated:** 2026-12-23
-**Used by:** New users (National ID check); later steps use the rest
-**Where:** Mobile app, step 5 of sign-up. Records: staff web portal, "All records"
+**Used by:** New users (National ID check), borrowers (credit history, income, bank account), lenders (bank account)
+**Where:** Mobile app, step 5 of sign-up and [borrow and lend requests](13-borrow-and-lend-requests.md). Records: staff web portal, "All records"
 
 ## What it does
 

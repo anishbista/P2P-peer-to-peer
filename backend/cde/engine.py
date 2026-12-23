@@ -131,10 +131,11 @@ def _approved_limit(facts: dict, limits: dict) -> Decimal:
     """
     fact = {key: as_number(value) for key, value in facts.items()}
     room = fact["income.monthly"] * as_number(limits["review_burden_pct"]) / 100
-    room -= fact["bureau.existing_instalments"]
+    room -= fact["bureau.existing_instalments"] + (fact.get("platform.open_instalments") or 0)
     amount = fact["application.amount"]
     by_income = amount * room / fact["application.instalment"]
     by_cap = fact["application.borrower_cap"] - fact["platform.outstanding"]
+    by_cap -= fact.get("platform.open_requests") or 0
     limit = (min(by_income, by_cap) / LIMIT_STEP).to_integral_value(ROUND_FLOOR) * LIMIT_STEP
     return max(limit, amount)  # rounding down must not contradict the loan just approved
 

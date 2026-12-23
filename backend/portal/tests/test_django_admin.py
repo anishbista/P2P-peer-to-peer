@@ -18,6 +18,7 @@ from integrations.models import (
     OutboxItem,
     ServiceCall,
 )
+from los.models import BorrowRequest, LendRequest, StatusChange
 from registration import services as registration
 from registration.models import Application, NidDocument, OtpRequest
 from registration.tests.conftest import TDS, advance, checked_image
@@ -47,6 +48,26 @@ MAKE = {
         "points": 80,
         "grade": "B",
         "reasons": [],
+    },
+    BorrowRequest: lambda user: {
+        "user": user,
+        "amount": 50000,
+        "term_months": 12,
+        "purpose": "Books",
+        "fee": 1000,
+        "asked_on": TODAY,
+    },
+    LendRequest: lambda user: {
+        "user": user,
+        "amount": 50000,
+        "lowest_grade": "B",
+        "longest_term_months": 12,
+        "asked_on": TODAY,
+    },
+    StatusChange: lambda user: {
+        "lend_request": LendRequest.objects.create(**MAKE[LendRequest](user)),
+        "new": "SUBMITTED",
+        "actor": "System",
     },
     IdempotencyRecord: lambda user: {"scope": "public", "key": "k" * 16},
     DemoClock: lambda user: {"date": TODAY},

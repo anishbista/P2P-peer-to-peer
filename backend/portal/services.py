@@ -13,6 +13,7 @@ from cde import services as cde
 from core.exceptions import Conflict
 from core.models import IdempotencyRecord
 from core.services import record, set_roles
+from los import services as los
 from registration import services as registration
 from registration.exceptions import RegistrationError
 from registration.models import (
@@ -152,10 +153,10 @@ def set_active(application: Application, *, actor, active: bool):
 
 @transaction.atomic
 def delete_user(application: Application, *, actor):
-    if cde.has_decisions(application.user):
+    if cde.has_decisions(application.user) or los.has_requests(application.user):
         raise Conflict(
             "has_lending_records",
-            "This user has a credit decision, and those are never deleted. "
+            "This user has borrow or lend records, and those are never deleted. "
             "Deactivate the user instead.",
         )
     phone = application.user.username

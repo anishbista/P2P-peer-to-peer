@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "accounts",
     "integrations",
     "cde",
+    "los",
     "demo",
     "portal",
 ]

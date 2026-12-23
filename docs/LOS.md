@@ -54,6 +54,10 @@ stateDiagram-v2
   FUNDING --> REFUNDED: a transfer fails
 ```
 
+A borrower can have as many open requests as the setting `max_open_borrow_requests` allows. It starts at 1. If there are more, they count together towards the borrowing limit and the share of income.
+
+If a service or Mifos does not answer, the request stays `SUBMITTED` and nothing is decided. The person can try again or cancel. The same is true for lend requests.
+
 The borrower can cancel (`CANCELLED`) at any point before `FUNDING`. When a request reaches `PAID_OUT`, the LOS is finished and a loan starts.
 
 ## Lend request
@@ -86,6 +90,8 @@ stateDiagram-v2
   OPEN --> EXPIRED: 30 days pass
   OPEN --> CANCELLED: lender cancels
 ```
+
+The lender can also cancel before the request is `OPEN`. Check L4 needs the lender's consent, like every check of a person.
 
 If a pledge ends without a loan, its amount goes back to the lend request.
 

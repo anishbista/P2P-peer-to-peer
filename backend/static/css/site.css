@@ -70,7 +70,7 @@ form, figure { margin: 0; }
 .btn-wide { width: 100%; }
 .badge { display: inline-flex; align-items: center; gap: var(--s2); padding: 2px var(--s3); border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentcolor; }
-.badge-muted { background: #E3EAE8; color: var(--muted); }
+.badge-muted { background: var(--muted-soft); color: var(--muted); }
 .badge-pending { background: var(--warning-soft); color: var(--warning); }
 .badge-completed { background: var(--success-soft); color: var(--success); }
 .badge-failed { background: var(--danger-soft); color: var(--danger); }

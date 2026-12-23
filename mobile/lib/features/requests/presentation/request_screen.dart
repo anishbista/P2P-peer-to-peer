@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/format/dates.dart';
+import '../../../core/format/money.dart';
+import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/form_fields.dart';
+import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/sheet_page.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../registration/presentation/error_text.dart';
+import '../data/requests_repository.dart';
+import '../domain/requests.dart';
+import 'labels.dart';
+import 'requests_page.dart';
+
+/// One request: where it is, why, its numbers, and what the user can do.
+class RequestScreen extends ConsumerStatefulWidget {
+  const RequestScreen({super.key, required this.request});
+  final MyRequest request;
+
+  @override
+  ConsumerState<RequestScreen> createState() => _RequestScreenState();
+}
+
+class _RequestScreenState extends ConsumerState<RequestScreen> {
+  late MyRequest _request = widget.request;
+  bool _busy = false;
+  Object? _error;
+
+  Future<void> _run(
+    Future<MyRequest> Function(RequestsRepository repository) call,
+  ) async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final request = await ref.read(requestsActionsProvider).send(call);
+      if (mounted) setState(() => _request = request);
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _cancel() async {
+    final l10n = AppLocalizations.of(context);
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.cancelTitle),
+        content: Text(l10n.cancelBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.keepRequest),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.cancelRequest),
+          ),
+        ],
+      ),
+    );
+    if (sure == true && mounted) {
+      await _run((repository) => repository.cancel(_request));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final request = _request;
+    final status = statusText(l10n, request);
+    return RequestsPage(
+      body: SheetPage(
+        hero: PageHeading(
+          icon: switch (status.colour) {
+            AppStatus.completed => Icons.check,
+            AppStatus.failed => Icons.close,
+            AppStatus.pending => Icons.hourglass_top,
+            AppStatus.muted => Icons.remove,
+          },
+          title: status.title,
+          help: status.help,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (request case BorrowRequest(
+              status: BorrowStatus.listed,
+              :final approvedLimit?,
+            ))
+              Notice(
+                l10n.canBorrowUpTo(formatRoundMoney(approvedLimit)),
+                icon: Icons.check_circle_outline,
+                color: AppColors.success,
+                soft: AppColors.successSoft,
+              ),
+            if (request.reasons.isNotEmpty) ...[
+              FormSection(l10n.reasonsTitle),
+              for (final reason in request.reasons)
+                Notice(
+                  reasonText(l10n, reason),
+                  icon: Icons.info_outline,
+                  color: status.colour.color,
+                  soft: status.colour.soft,
+                ),
+            ],
+            FormSection(switch (request) {
+              BorrowRequest() => l10n.borrowRequestName,
+              LendRequest() => l10n.lendRequestName,
+            }),
+            DetailCard(switch (request) {
+              BorrowRequest() => _borrowRows(l10n, request),
+              LendRequest() => _lendRows(l10n, request),
+            }),
+            if (_error != null) Notice.error(errorText(l10n, _error!)),
+            if (request.isUnfinished)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s2),
+                child: FilledButton(
+                  onPressed: _busy
+                      ? null
+                      : () => _run((repository) => repository.retry(request)),
+                  child: Text(l10n.retryButton),
+                ),
+              ),
+            if (request.canCancel)
+              TextButton(
+                onPressed: _busy ? null : _cancel,
+                style: TextButton.styleFrom(foregroundColor: AppColors.danger),
+                child: Text(l10n.cancelRequest),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<(String, String)> _borrowRows(
+    AppLocalizations l10n,
+    BorrowRequest request,
+  ) => [
+    (l10n.loanAmount, formatMoney(request.amount)),
+    (l10n.loanLength, l10n.monthsCount(request.termMonths)),
+    (l10n.purposeLabel, request.purpose),
+    if (request.monthlyAmount case final monthly?)
+      (l10n.monthlyPayment, formatMoney(monthly)),
+    if (request.ratePct case final rate?)
+      (l10n.yearlyRate, formatPercent(rate)),
+    if (request.totalInterest case final interest?)
+      (l10n.totalInterest, formatMoney(interest)),
+    (l10n.platformFee, formatMoney(request.fee)),
+    if (request.grade case final grade? when grade != 'NEW')
+      (l10n.gradeLabel, grade),
+    (l10n.askedOn, bothDates(context, request.askedOn)),
+  ];
+
+  List<(String, String)> _lendRows(
+    AppLocalizations l10n,
+    LendRequest request,
+  ) => [
+    (l10n.amountLabel, formatMoney(request.amount)),
+    (l10n.lowestGrade, gradeOptions(l10n)[request.lowestGrade]!),
+    (l10n.longestLoan, l10n.monthsCount(request.longestTermMonths)),
+    (l10n.askedOn, bothDates(context, request.askedOn)),
+    if (request.openUntil case final date?)
+      (l10n.openUntil, bothDates(context, date)),
+  ];
+}

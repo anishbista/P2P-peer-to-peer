@@ -1,6 +1,6 @@
 # Credit decisions: the CDE and its 25 rules
 
-**Status:** Partly done. The rules, the decision and the staff pages work. Borrowers cannot ask for a loan yet (step 6), so real use starts then
+**Status:** Done. [Borrow requests](13-borrow-and-lend-requests.md) use it
 **Last updated:** 2026-12-23
 **Used by:** Admin
 **Where:** Staff web portal, "Rules" in the menu
@@ -32,6 +32,7 @@ The credit decision engine (CDE) answers one question: is this borrower acceptab
 - Some limits, such as the lowest credit score of 721 and the 50% of income, come from the [settings](05-platform-settings.md). One Admin can change those alone.
 - The person who asked for a change cannot approve it, but can take it back. Only one change can wait at a time.
 - A change makes a new version of all rules. Versions and decisions are never changed or deleted.
+- Other open borrow requests of the same person count towards the borrowing limit and the share of income.
 - A user with a decision can be deactivated, but not deleted.
 - Staff cannot add a new rule on the web. That needs a developer.
 - Caste, religion, ethnicity, gender, marital status and home district can never be used.
@@ -63,7 +64,7 @@ Each request for a change, approval and rejection is written in the audit log. "
 | "Another change is waiting." | One change at a time | Approve or reject that one |
 | "No decision: ..." on "Try a person" | A service or Mifos does not answer | Check "Fail on purpose" on the Demo tools page, or start Mifos |
 | "Mifos is not set up yet. Run setup_mifos first." | The real Mifos misses the product for previews | A developer runs `setup_mifos` again; it is safe to repeat |
-| "This user has a credit decision, and those are never deleted." | Decisions must stay | Deactivate the user |
+| "This user has borrow or lend records, and those are never deleted." | Decisions must stay | Deactivate the user |
 
 ## Try it with a demo person
 
@@ -72,7 +73,7 @@ On "Try a person", choose Ramesh and the 10% legal cap: he is declined, because 
 ## For developers
 
 - Code: `backend/cde/` (`engine.py` is the pure decision, `rules.py` says what a rule may look like, `services.py` does the rest), pages in `backend/portal/`
-- Later steps call `cde.services.decide_for(user, amount=..., term_months=..., consents=...)`. Not inside a transaction that may be undone
+- `los` calls `cde.services.decide_for(user, amount=..., term_months=..., consents=..., open_here=...)`. `open_here` holds the person's other open borrow requests. Not inside a transaction that may be undone
 - The facts about loans here are in `_platform_facts`; steps 10 to 12 must fill them in
 - `seed/cde_rules.json` is loaded once, as version 1. Later changes of that file reach an existing database only through "Reset demo"
 - Database triggers refuse changes to rules and decisions
@@ -81,4 +82,5 @@ On "Try a person", choose Ramesh and the 10% legal cap: he is declined, because 
 
 ## Changes
 
+- 2026-12-23 (step 6): Borrow requests use the decisions. Other open requests count too.
 - 2026-12-23: Built in step 5.

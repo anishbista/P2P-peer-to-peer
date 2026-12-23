@@ -33,6 +33,9 @@ BASE_FIELDS = {
     "starter_limit_no_history": SettingField(
         "Most a borrower without credit history can owe", "money", BORROW
     ),
+    "max_open_borrow_requests": SettingField(
+        "Most open borrow requests one person can have", "whole", BORROW, high=20
+    ),
     "min_monthly_income": SettingField("Smallest monthly income", "money", BORROW),
     "lender_cap_per_borrower": SettingField(
         "Most one lender can lend to one borrower", "money", LEND

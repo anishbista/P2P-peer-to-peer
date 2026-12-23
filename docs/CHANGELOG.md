@@ -4,6 +4,12 @@ Newest change first.
 
 ## 2026-12-23
 
+- **Step 6:** Borrow requests in the app: see the cost first, then get an answer with reasons in English or Nepali.
+- **Step 6:** Lend requests in the app, with five checks. No money moves.
+- **Step 6:** "My requests" in the app: where each request is, and a way to cancel it.
+- **Step 6:** New setting "Most open borrow requests one person can have". It starts at 1.
+- **Step 6:** The app shows dates in both calendars, AD and BS.
+- **Step 6:** A user with a borrow or lend request can only be deactivated. "Reset demo" removes the requests of demo people.
 - **Step 5:** The credit decision engine: 25 rules with versions, points, grade, rate, limit and reasons. Every decision is saved with all it was based on and can never be changed.
 - **Step 5:** Added the "Rules" page. One Admin asks for a change and another approves it, after seeing what it does to the demo borrowers.
 - **Step 5:** Added "Try a person": all 25 results for a demo borrower, without saving anything.

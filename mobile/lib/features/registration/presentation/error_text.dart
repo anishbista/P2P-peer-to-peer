@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../../core/api/api_client.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Translates backend error codes (registration and accounts services.py).
+/// Translates backend error codes (registration, accounts and los).
 String errorText(AppLocalizations l10n, Object error) {
   if (error is SocketException ||
       error is http.ClientException ||
@@ -36,7 +36,15 @@ String errorText(AppLocalizations l10n, Object error) {
     'nid_not_found' => l10n.errorNidNotFound,
     'nid_used' => l10n.errorNidUsed,
     'consent_required' => l10n.errorConsent,
-    'provider_unavailable' => l10n.errorUnavailable,
+    'provider_unavailable' ||
+    'mifos_unavailable' ||
+    'mifos_refused' => l10n.errorUnavailable,
+    'amount_too_low' => l10n.errorAmountLow,
+    'amount_too_high' => l10n.errorAmountHigh,
+    'term_not_allowed' => l10n.errorTerm,
+    'too_many_requests' => l10n.errorTooManyRequests,
+    'role_missing' => l10n.errorRole,
+    'move_not_allowed' || 'cannot_cancel' => l10n.errorRequestMoved,
     _ => error.statusCode == 400 ? l10n.errorInput : l10n.errorGeneric,
   };
 }

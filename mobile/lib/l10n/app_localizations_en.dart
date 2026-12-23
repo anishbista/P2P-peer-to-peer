@@ -648,4 +648,393 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scenarioCapLifted => 'Scenario: cap lifted (not legal today)';
+
+  @override
+  String get homeLoans => 'Borrow and lend';
+
+  @override
+  String get borrowTitle => 'Borrow';
+
+  @override
+  String get borrowTileHelp => 'Ask for a loan and see the cost first';
+
+  @override
+  String get lendTitle => 'Lend';
+
+  @override
+  String get lendTileHelp => 'Say how much you want to lend';
+
+  @override
+  String get myRequests => 'My requests';
+
+  @override
+  String get myRequestsHelp => 'See where each one is';
+
+  @override
+  String get noRequests => 'You have no requests yet.';
+
+  @override
+  String get borrowRequestName => 'Borrow request';
+
+  @override
+  String get lendRequestName => 'Lend request';
+
+  @override
+  String get borrowHelp =>
+      'Tell us what you need. You see the cost before you send anything.';
+
+  @override
+  String get amountLabel => 'Amount (NPR)';
+
+  @override
+  String amountRange(String min, String max) {
+    return 'Between $min and $max';
+  }
+
+  @override
+  String get monthsLabel => 'Length in months';
+
+  @override
+  String monthsRange(int min, int max) {
+    return 'Between $min and $max months';
+  }
+
+  @override
+  String get purposeLabel => 'What is the loan for?';
+
+  @override
+  String get purposeHelp =>
+      'Lenders will see this. Do not write names or numbers.';
+
+  @override
+  String get borrowConsent =>
+      'I agree that my credit history, income and bank account are checked for this request.';
+
+  @override
+  String get seeCost => 'See what it costs';
+
+  @override
+  String get noRoomToBorrow => 'You cannot borrow more at the moment.';
+
+  @override
+  String get seeMyRequests => 'See my requests';
+
+  @override
+  String get previewTitle => 'What it costs';
+
+  @override
+  String get previewHelp => 'Nothing has been sent yet.';
+
+  @override
+  String get loanAmount => 'Loan amount';
+
+  @override
+  String get loanLength => 'Length';
+
+  @override
+  String monthsCount(int count) {
+    return '$count months';
+  }
+
+  @override
+  String get monthlyPayment => 'Monthly payment';
+
+  @override
+  String get totalInterest => 'Total interest';
+
+  @override
+  String get yearlyRate => 'Yearly interest';
+
+  @override
+  String get platformFee => 'Platform fee';
+
+  @override
+  String get rateNote =>
+      'This is the highest rate today. After the check, your rate is the same or lower.';
+
+  @override
+  String get feeNote =>
+      'The fee is paid separately. It is never taken from the loan.';
+
+  @override
+  String get sendRequest => 'Send request';
+
+  @override
+  String get changeRequest => 'Change it';
+
+  @override
+  String get lendHelp => 'Make a plan for how much you want to lend.';
+
+  @override
+  String get lendNoMoney =>
+      'No money moves now. This is only a plan, and you confirm every loan yourself.';
+
+  @override
+  String get lendRisk =>
+      'If a borrower does not pay back, you can lose your money.';
+
+  @override
+  String lendAmountHelp(String min, String max) {
+    return 'At least $min. You can offer up to $max.';
+  }
+
+  @override
+  String get lowestGrade => 'Lowest grade you accept';
+
+  @override
+  String get gradeA => 'Only A: very strong';
+
+  @override
+  String get gradeB => 'B or better: good';
+
+  @override
+  String get gradeC => 'C or better: checked by our team';
+
+  @override
+  String get gradeNew => 'Everyone, also without credit history';
+
+  @override
+  String get longestLoan => 'Longest loan you accept, in months';
+
+  @override
+  String get lendConsent =>
+      'I agree that the name on my bank account is checked for this request.';
+
+  @override
+  String get gradeLabel => 'Grade';
+
+  @override
+  String get askedOn => 'Asked on';
+
+  @override
+  String get openUntil => 'Open until';
+
+  @override
+  String get reasonsTitle => 'Reasons';
+
+  @override
+  String canBorrowUpTo(String amount) {
+    return 'You can borrow up to $amount.';
+  }
+
+  @override
+  String get cancelRequest => 'Cancel request';
+
+  @override
+  String get cancelTitle => 'Cancel this request?';
+
+  @override
+  String get cancelBody =>
+      'This cannot be undone. You can make a new request later.';
+
+  @override
+  String get keepRequest => 'Keep it';
+
+  @override
+  String get statusUnfinished => 'Not finished';
+
+  @override
+  String get statusUnfinishedHelp =>
+      'One of our checks did not answer, so nothing is decided. Try again in a moment.';
+
+  @override
+  String get statusInReview => 'Being checked';
+
+  @override
+  String get statusInReviewTitle => 'Our team is checking your request';
+
+  @override
+  String get statusInReviewHelp => 'You will see the answer here.';
+
+  @override
+  String get statusNeedsInfo => 'We have a question';
+
+  @override
+  String get statusNeedsInfoHelp => 'Our team needs something from you.';
+
+  @override
+  String get statusListed => 'Approved';
+
+  @override
+  String get statusListedHelp =>
+      'Your request is approved. Next, lenders decide if they want to lend to you.';
+
+  @override
+  String get statusSigning => 'Ready to sign';
+
+  @override
+  String get statusSigningHelp =>
+      'Enough lenders want to lend. Everyone signs the agreement now.';
+
+  @override
+  String get statusFunding => 'Collecting the money';
+
+  @override
+  String get statusFundingHelp => 'The lenders are sending their money.';
+
+  @override
+  String get statusPaidOut => 'Paid out';
+
+  @override
+  String get statusPaidOutHelp => 'The money was sent to your bank account.';
+
+  @override
+  String get statusDeclined => 'Declined';
+
+  @override
+  String get statusDeclinedHelp =>
+      'We cannot accept this request. The reasons are below.';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get statusCancelledHelp => 'You cancelled this request.';
+
+  @override
+  String get statusExpired => 'Time is over';
+
+  @override
+  String get statusExpiredHelp =>
+      'This request ended by itself. You can make a new one.';
+
+  @override
+  String get statusRefunded => 'Not paid out';
+
+  @override
+  String get statusRefundedHelp =>
+      'A transfer failed, so the lenders got their money back.';
+
+  @override
+  String get statusOpen => 'Open';
+
+  @override
+  String get statusOpenHelp =>
+      'No money has moved. You confirm every loan yourself.';
+
+  @override
+  String get statusUsedUp => 'Fully pledged';
+
+  @override
+  String get statusUsedUpHelp => 'All of this amount is promised to borrowers.';
+
+  @override
+  String get reasonUnknown => 'We have no information for one of our checks.';
+
+  @override
+  String get reasonR01 => 'Your identity is not approved yet.';
+
+  @override
+  String reasonR02(String min, String max) {
+    return 'Borrowers must be between $min and $max years old.';
+  }
+
+  @override
+  String get reasonR03 => 'You are on the credit blacklist.';
+
+  @override
+  String get reasonR04 => 'Your credit score is below the level needed today.';
+
+  @override
+  String reasonR05(String days) {
+    return 'You have a loan elsewhere that is more than $days days late.';
+  }
+
+  @override
+  String get reasonR06 => 'This loan would take you over your borrowing limit.';
+
+  @override
+  String reasonR07(String min, String max) {
+    return 'The loan must run between $min and $max months.';
+  }
+
+  @override
+  String get reasonR08 => 'The interest rate is above the allowed maximum.';
+
+  @override
+  String reasonR09(String percent) {
+    return 'All your instalments together would take more than $percent% of your income.';
+  }
+
+  @override
+  String get reasonR10 => 'Your monthly income is below the minimum.';
+
+  @override
+  String get reasonR11 => 'You have a late loan on this platform.';
+
+  @override
+  String get reasonR12 =>
+      'There is too little credit history to score you automatically.';
+
+  @override
+  String reasonR13(String percent) {
+    return 'Your instalments would take more than $percent% of your income.';
+  }
+
+  @override
+  String get reasonR14 =>
+      'You applied for credit many times in the last 90 days.';
+
+  @override
+  String reasonR15(String count) {
+    return 'You already have more than $count active loans.';
+  }
+
+  @override
+  String get reasonR16 => 'We could not confirm your income automatically.';
+
+  @override
+  String get reasonBankName =>
+      'The name on your bank account does not match your ID closely enough.';
+
+  @override
+  String get reasonPhone => 'This phone is linked to another account.';
+
+  @override
+  String get reasonPoints => 'Too few points in total.';
+
+  @override
+  String get reasonNoScore => 'There is no credit score.';
+
+  @override
+  String reasonAmount(String amount) {
+    return 'Our team checks every request above NPR $amount.';
+  }
+
+  @override
+  String get reasonAlways => 'Our team checks every request at the moment.';
+
+  @override
+  String get reasonL1 => 'Your account is not approved or is blocked.';
+
+  @override
+  String reasonL2(String amount) {
+    return 'This would take you over the lending limit of NPR $amount.';
+  }
+
+  @override
+  String reasonL3(String amount) {
+    return 'For more than NPR $amount we ask where the money comes from.';
+  }
+
+  @override
+  String get errorAmountLow => 'This amount is too small.';
+
+  @override
+  String get errorAmountHigh => 'This is more than you can ask for.';
+
+  @override
+  String get errorTerm => 'This number of months is not allowed.';
+
+  @override
+  String get errorTooManyRequests =>
+      'You already have an open borrow request. Cancel it, or wait until it ends, before you ask again.';
+
+  @override
+  String get errorRole =>
+      'Your account is not set up for this. Contact support.';
+
+  @override
+  String get errorRequestMoved =>
+      'This request has changed. Open it again to see where it is.';
 }

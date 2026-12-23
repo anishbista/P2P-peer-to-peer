@@ -251,5 +251,231 @@
   "errorTitle": "We could not load your account",
   "errorStaff": "Staff accounts cannot use the app. Use the web portal.",
   "demoLabel": "Demo",
-  "scenarioCapLifted": "Scenario: cap lifted (not legal today)"
+  "scenarioCapLifted": "Scenario: cap lifted (not legal today)",
+  "homeLoans": "Borrow and lend",
+  "borrowTitle": "Borrow",
+  "borrowTileHelp": "Ask for a loan and see the cost first",
+  "lendTitle": "Lend",
+  "lendTileHelp": "Say how much you want to lend",
+  "myRequests": "My requests",
+  "myRequestsHelp": "See where each one is",
+  "noRequests": "You have no requests yet.",
+  "borrowRequestName": "Borrow request",
+  "lendRequestName": "Lend request",
+  "borrowHelp": "Tell us what you need. You see the cost before you send anything.",
+  "amountLabel": "Amount (NPR)",
+  "amountRange": "Between {min} and {max}",
+  "@amountRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "monthsLabel": "Length in months",
+  "monthsRange": "Between {min} and {max} months",
+  "@monthsRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "purposeLabel": "What is the loan for?",
+  "purposeHelp": "Lenders will see this. Do not write names or numbers.",
+  "borrowConsent": "I agree that my credit history, income and bank account are checked for this request.",
+  "seeCost": "See what it costs",
+  "noRoomToBorrow": "You cannot borrow more at the moment.",
+  "seeMyRequests": "See my requests",
+  "previewTitle": "What it costs",
+  "previewHelp": "Nothing has been sent yet.",
+  "loanAmount": "Loan amount",
+  "loanLength": "Length",
+  "monthsCount": "{count} months",
+  "@monthsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthlyPayment": "Monthly payment",
+  "totalInterest": "Total interest",
+  "yearlyRate": "Yearly interest",
+  "platformFee": "Platform fee",
+  "rateNote": "This is the highest rate today. After the check, your rate is the same or lower.",
+  "feeNote": "The fee is paid separately. It is never taken from the loan.",
+  "sendRequest": "Send request",
+  "changeRequest": "Change it",
+  "lendHelp": "Make a plan for how much you want to lend.",
+  "lendNoMoney": "No money moves now. This is only a plan, and you confirm every loan yourself.",
+  "lendRisk": "If a borrower does not pay back, you can lose your money.",
+  "lendAmountHelp": "At least {min}. You can offer up to {max}.",
+  "@lendAmountHelp": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "lowestGrade": "Lowest grade you accept",
+  "gradeA": "Only A: very strong",
+  "gradeB": "B or better: good",
+  "gradeC": "C or better: checked by our team",
+  "gradeNew": "Everyone, also without credit history",
+  "longestLoan": "Longest loan you accept, in months",
+  "lendConsent": "I agree that the name on my bank account is checked for this request.",
+  "gradeLabel": "Grade",
+  "askedOn": "Asked on",
+  "openUntil": "Open until",
+  "reasonsTitle": "Reasons",
+  "canBorrowUpTo": "You can borrow up to {amount}.",
+  "@canBorrowUpTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelRequest": "Cancel request",
+  "cancelTitle": "Cancel this request?",
+  "cancelBody": "This cannot be undone. You can make a new request later.",
+  "keepRequest": "Keep it",
+  "statusUnfinished": "Not finished",
+  "statusUnfinishedHelp": "One of our checks did not answer, so nothing is decided. Try again in a moment.",
+  "statusInReview": "Being checked",
+  "statusInReviewTitle": "Our team is checking your request",
+  "statusInReviewHelp": "You will see the answer here.",
+  "statusNeedsInfo": "We have a question",
+  "statusNeedsInfoHelp": "Our team needs something from you.",
+  "statusListed": "Approved",
+  "statusListedHelp": "Your request is approved. Next, lenders decide if they want to lend to you.",
+  "statusSigning": "Ready to sign",
+  "statusSigningHelp": "Enough lenders want to lend. Everyone signs the agreement now.",
+  "statusFunding": "Collecting the money",
+  "statusFundingHelp": "The lenders are sending their money.",
+  "statusPaidOut": "Paid out",
+  "statusPaidOutHelp": "The money was sent to your bank account.",
+  "statusDeclined": "Declined",
+  "statusDeclinedHelp": "We cannot accept this request. The reasons are below.",
+  "statusCancelled": "Cancelled",
+  "statusCancelledHelp": "You cancelled this request.",
+  "statusExpired": "Time is over",
+  "statusExpiredHelp": "This request ended by itself. You can make a new one.",
+  "statusRefunded": "Not paid out",
+  "statusRefundedHelp": "A transfer failed, so the lenders got their money back.",
+  "statusOpen": "Open",
+  "statusOpenHelp": "No money has moved. You confirm every loan yourself.",
+  "statusUsedUp": "Fully pledged",
+  "statusUsedUpHelp": "All of this amount is promised to borrowers.",
+  "reasonUnknown": "We have no information for one of our checks.",
+  "reasonR01": "Your identity is not approved yet.",
+  "reasonR02": "Borrowers must be between {min} and {max} years old.",
+  "@reasonR02": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonR03": "You are on the credit blacklist.",
+  "reasonR04": "Your credit score is below the level needed today.",
+  "reasonR05": "You have a loan elsewhere that is more than {days} days late.",
+  "@reasonR05": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonR06": "This loan would take you over your borrowing limit.",
+  "reasonR07": "The loan must run between {min} and {max} months.",
+  "@reasonR07": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonR08": "The interest rate is above the allowed maximum.",
+  "reasonR09": "All your instalments together would take more than {percent}% of your income.",
+  "@reasonR09": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonR10": "Your monthly income is below the minimum.",
+  "reasonR11": "You have a late loan on this platform.",
+  "reasonR12": "There is too little credit history to score you automatically.",
+  "reasonR13": "Your instalments would take more than {percent}% of your income.",
+  "@reasonR13": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonR14": "You applied for credit many times in the last 90 days.",
+  "reasonR15": "You already have more than {count} active loans.",
+  "@reasonR15": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonR16": "We could not confirm your income automatically.",
+  "reasonBankName": "The name on your bank account does not match your ID closely enough.",
+  "reasonPhone": "This phone is linked to another account.",
+  "reasonPoints": "Too few points in total.",
+  "reasonNoScore": "There is no credit score.",
+  "reasonAmount": "Our team checks every request above NPR {amount}.",
+  "@reasonAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonAlways": "Our team checks every request at the moment.",
+  "reasonL1": "Your account is not approved or is blocked.",
+  "reasonL2": "This would take you over the lending limit of NPR {amount}.",
+  "@reasonL2": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonL3": "For more than NPR {amount} we ask where the money comes from.",
+  "@reasonL3": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorAmountLow": "This amount is too small.",
+  "errorAmountHigh": "This is more than you can ask for.",
+  "errorTerm": "This number of months is not allowed.",
+  "errorTooManyRequests": "You already have an open borrow request. Cancel it, or wait until it ends, before you ask again.",
+  "errorRole": "Your account is not set up for this. Contact support.",
+  "errorRequestMoved": "This request has changed. Open it again to see where it is."
 }

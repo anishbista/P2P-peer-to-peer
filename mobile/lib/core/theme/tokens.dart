@@ -15,6 +15,7 @@ abstract final class AppColors {
   static const borderStrong = Color(0xFF8BA39F);
   static const text = Color(0xFF0E2426);
   static const muted = Color(0xFF536967);
+  static const mutedSoft = Color(0xFFE3EAE8);
   static const success = Color(0xFF1B7443);
   static const successSoft = Color(0xFFDDF2E5);
   static const warning = Color(0xFF8A5208);
@@ -48,7 +49,8 @@ abstract final class AppFonts {
 enum AppStatus {
   pending('Pending', AppColors.warning, AppColors.warningSoft),
   completed('Completed', AppColors.success, AppColors.successSoft),
-  failed('Failed', AppColors.danger, AppColors.dangerSoft);
+  failed('Failed', AppColors.danger, AppColors.dangerSoft),
+  muted('Closed', AppColors.muted, AppColors.mutedSoft);
 
   const AppStatus(this.label, this.color, this.soft);
   final String label;

@@ -1,0 +1,134 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/api/api_client.dart';
+import '../../registration/data/registration_controller.dart';
+import '../domain/requests.dart';
+
+/// One method per endpoint of /api/borrow-requests/ and /api/lend-requests/.
+class RequestsRepository {
+  RequestsRepository(this._api);
+  final ApiClient _api;
+
+  static const _borrow = '/api/borrow-requests';
+  static const _lend = '/api/lend-requests';
+
+  Future<BorrowLimits> borrowLimits() async =>
+      BorrowLimits.fromJson(await _api.getJson('$_borrow/limits/'));
+
+  Future<LendLimits> lendLimits() async =>
+      LendLimits.fromJson(await _api.getJson('$_lend/limits/'));
+
+  Future<LoanPreview> preview(BorrowDraft draft) async => LoanPreview.fromJson(
+    await _api.postJson('$_borrow/preview/', {
+      'amount': draft.amount,
+      'term_months': draft.termMonths,
+    }),
+  );
+
+  Future<BorrowRequest> askToBorrow(BorrowDraft draft) async =>
+      BorrowRequest.fromJson(
+        await _api.postJson('$_borrow/', draft.toJson(), true),
+      );
+
+  Future<LendRequest> askToLend(LendDraft draft) async => LendRequest.fromJson(
+    await _api.postJson('$_lend/', draft.toJson(), true),
+  );
+
+  Future<List<BorrowRequest>> borrowRequests() async => [
+    for (final item in (await _api.getJson('$_borrow/'))['results'] as List)
+      BorrowRequest.fromJson(item as Map<String, dynamic>),
+  ];
+
+  Future<List<LendRequest>> lendRequests() async => [
+    for (final item in (await _api.getJson('$_lend/'))['results'] as List)
+      LendRequest.fromJson(item as Map<String, dynamic>),
+  ];
+
+  Future<MyRequest> cancel(MyRequest request) async =>
+      _parse(request, await _api.postJson('${_path(request)}/cancel/'));
+
+  /// Finishes the checks after a service did not answer.
+  Future<MyRequest> retry(MyRequest request) async => _parse(
+    request,
+    await _api.postJson('${_path(request)}/retry/', const {}, true),
+  );
+
+  String _path(MyRequest request) => switch (request) {
+    BorrowRequest() => '$_borrow/${request.id}',
+    LendRequest() => '$_lend/${request.id}',
+  };
+
+  MyRequest _parse(MyRequest old, Map<String, dynamic> json) => switch (old) {
+    BorrowRequest() => BorrowRequest.fromJson(json),
+    LendRequest() => LendRequest.fromJson(json),
+  };
+}
+
+final requestsRepositoryProvider = Provider<RequestsRepository>(
+  (ref) => RequestsRepository(ref.watch(apiClientProvider)),
+);
+
+/// Runs [call]. An ended session signs the user out, as in the sign-up.
+Future<T> signedIn<T>(
+  Ref ref,
+  Future<T> Function(RequestsRepository) call,
+) async {
+  try {
+    return await call(ref.read(requestsRepositoryProvider));
+  } on ApiException catch (error) {
+    if (error.statusCode == 401) {
+      await ref.read(registrationProvider.notifier).signOut();
+    }
+    rethrow;
+  }
+}
+
+/// The same for a button on a screen.
+final requestsActionsProvider = Provider<RequestsActions>(RequestsActions.new);
+
+class RequestsActions {
+  RequestsActions(this._ref);
+  final Ref _ref;
+
+  /// The list and the limits are read again after anything was sent.
+  Future<T> send<T>(Future<T> Function(RequestsRepository) call) async {
+    try {
+      return await signedIn(_ref, call);
+    } finally {
+      _ref
+        ..invalidate(myRequestsProvider)
+        ..invalidate(borrowLimitsProvider)
+        ..invalidate(lendLimitsProvider);
+    }
+  }
+
+  Future<LoanPreview> preview(BorrowDraft draft) =>
+      signedIn(_ref, (repository) => repository.preview(draft));
+}
+
+final borrowLimitsProvider = FutureProvider.autoDispose<BorrowLimits>(
+  (ref) => signedIn(ref, (repository) => repository.borrowLimits()),
+  retry: (_, _) => null,
+);
+
+final lendLimitsProvider = FutureProvider.autoDispose<LendLimits>(
+  (ref) => signedIn(ref, (repository) => repository.lendLimits()),
+  retry: (_, _) => null,
+);
+
+/// Both kinds together, newest first.
+final myRequestsProvider = FutureProvider.autoDispose<List<MyRequest>>(
+  (ref) => signedIn(ref, (repository) async {
+    final all = <MyRequest>[
+      ...await repository.borrowRequests(),
+      ...await repository.lendRequests(),
+    ];
+    // Keeps the server's order for requests of the same day.
+    final order = {for (final (index, item) in all.indexed) item.id: index};
+    return all..sort((a, b) {
+      final byDate = b.askedOn.compareTo(a.askedOn);
+      return byDate != 0 ? byDate : order[a.id]!.compareTo(order[b.id]!);
+    });
+  }),
+  retry: (_, _) => null,
+);

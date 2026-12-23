@@ -1297,6 +1297,684 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scenario: cap lifted (not legal today)'**
   String get scenarioCapLifted;
+
+  /// No description provided for @homeLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrow and lend'**
+  String get homeLoans;
+
+  /// No description provided for @borrowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrow'**
+  String get borrowTitle;
+
+  /// No description provided for @borrowTileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a loan and see the cost first'**
+  String get borrowTileHelp;
+
+  /// No description provided for @lendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lend'**
+  String get lendTitle;
+
+  /// No description provided for @lendTileHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Say how much you want to lend'**
+  String get lendTileHelp;
+
+  /// No description provided for @myRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'My requests'**
+  String get myRequests;
+
+  /// No description provided for @myRequestsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'See where each one is'**
+  String get myRequestsHelp;
+
+  /// No description provided for @noRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no requests yet.'**
+  String get noRequests;
+
+  /// No description provided for @borrowRequestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrow request'**
+  String get borrowRequestName;
+
+  /// No description provided for @lendRequestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Lend request'**
+  String get lendRequestName;
+
+  /// No description provided for @borrowHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what you need. You see the cost before you send anything.'**
+  String get borrowHelp;
+
+  /// No description provided for @amountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (NPR)'**
+  String get amountLabel;
+
+  /// No description provided for @amountRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {min} and {max}'**
+  String amountRange(String min, String max);
+
+  /// No description provided for @monthsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Length in months'**
+  String get monthsLabel;
+
+  /// No description provided for @monthsRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {min} and {max} months'**
+  String monthsRange(int min, int max);
+
+  /// No description provided for @purposeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the loan for?'**
+  String get purposeLabel;
+
+  /// No description provided for @purposeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Lenders will see this. Do not write names or numbers.'**
+  String get purposeHelp;
+
+  /// No description provided for @borrowConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree that my credit history, income and bank account are checked for this request.'**
+  String get borrowConsent;
+
+  /// No description provided for @seeCost.
+  ///
+  /// In en, this message translates to:
+  /// **'See what it costs'**
+  String get seeCost;
+
+  /// No description provided for @noRoomToBorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot borrow more at the moment.'**
+  String get noRoomToBorrow;
+
+  /// No description provided for @seeMyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'See my requests'**
+  String get seeMyRequests;
+
+  /// No description provided for @previewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What it costs'**
+  String get previewTitle;
+
+  /// No description provided for @previewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing has been sent yet.'**
+  String get previewHelp;
+
+  /// No description provided for @loanAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan amount'**
+  String get loanAmount;
+
+  /// No description provided for @loanLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get loanLength;
+
+  /// No description provided for @monthsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} months'**
+  String monthsCount(int count);
+
+  /// No description provided for @monthlyPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly payment'**
+  String get monthlyPayment;
+
+  /// No description provided for @totalInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Total interest'**
+  String get totalInterest;
+
+  /// No description provided for @yearlyRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly interest'**
+  String get yearlyRate;
+
+  /// No description provided for @platformFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform fee'**
+  String get platformFee;
+
+  /// No description provided for @rateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the highest rate today. After the check, your rate is the same or lower.'**
+  String get rateNote;
+
+  /// No description provided for @feeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The fee is paid separately. It is never taken from the loan.'**
+  String get feeNote;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Send request'**
+  String get sendRequest;
+
+  /// No description provided for @changeRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Change it'**
+  String get changeRequest;
+
+  /// No description provided for @lendHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a plan for how much you want to lend.'**
+  String get lendHelp;
+
+  /// No description provided for @lendNoMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'No money moves now. This is only a plan, and you confirm every loan yourself.'**
+  String get lendNoMoney;
+
+  /// No description provided for @lendRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'If a borrower does not pay back, you can lose your money.'**
+  String get lendRisk;
+
+  /// No description provided for @lendAmountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'At least {min}. You can offer up to {max}.'**
+  String lendAmountHelp(String min, String max);
+
+  /// No description provided for @lowestGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest grade you accept'**
+  String get lowestGrade;
+
+  /// No description provided for @gradeA.
+  ///
+  /// In en, this message translates to:
+  /// **'Only A: very strong'**
+  String get gradeA;
+
+  /// No description provided for @gradeB.
+  ///
+  /// In en, this message translates to:
+  /// **'B or better: good'**
+  String get gradeB;
+
+  /// No description provided for @gradeC.
+  ///
+  /// In en, this message translates to:
+  /// **'C or better: checked by our team'**
+  String get gradeC;
+
+  /// No description provided for @gradeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone, also without credit history'**
+  String get gradeNew;
+
+  /// No description provided for @longestLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest loan you accept, in months'**
+  String get longestLoan;
+
+  /// No description provided for @lendConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree that the name on my bank account is checked for this request.'**
+  String get lendConsent;
+
+  /// No description provided for @gradeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade'**
+  String get gradeLabel;
+
+  /// No description provided for @askedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Asked on'**
+  String get askedOn;
+
+  /// No description provided for @openUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Open until'**
+  String get openUntil;
+
+  /// No description provided for @reasonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reasons'**
+  String get reasonsTitle;
+
+  /// No description provided for @canBorrowUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'You can borrow up to {amount}.'**
+  String canBorrowUpTo(String amount);
+
+  /// No description provided for @cancelRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel request'**
+  String get cancelRequest;
+
+  /// No description provided for @cancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this request?'**
+  String get cancelTitle;
+
+  /// No description provided for @cancelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. You can make a new request later.'**
+  String get cancelBody;
+
+  /// No description provided for @keepRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get keepRequest;
+
+  /// No description provided for @statusUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished'**
+  String get statusUnfinished;
+
+  /// No description provided for @statusUnfinishedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'One of our checks did not answer, so nothing is decided. Try again in a moment.'**
+  String get statusUnfinishedHelp;
+
+  /// No description provided for @statusInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Being checked'**
+  String get statusInReview;
+
+  /// No description provided for @statusInReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team is checking your request'**
+  String get statusInReviewTitle;
+
+  /// No description provided for @statusInReviewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You will see the answer here.'**
+  String get statusInReviewHelp;
+
+  /// No description provided for @statusNeedsInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'We have a question'**
+  String get statusNeedsInfo;
+
+  /// No description provided for @statusNeedsInfoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team needs something from you.'**
+  String get statusNeedsInfoHelp;
+
+  /// No description provided for @statusListed.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get statusListed;
+
+  /// No description provided for @statusListedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your request is approved. Next, lenders decide if they want to lend to you.'**
+  String get statusListedHelp;
+
+  /// No description provided for @statusSigning.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to sign'**
+  String get statusSigning;
+
+  /// No description provided for @statusSigningHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Enough lenders want to lend. Everyone signs the agreement now.'**
+  String get statusSigningHelp;
+
+  /// No description provided for @statusFunding.
+  ///
+  /// In en, this message translates to:
+  /// **'Collecting the money'**
+  String get statusFunding;
+
+  /// No description provided for @statusFundingHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The lenders are sending their money.'**
+  String get statusFundingHelp;
+
+  /// No description provided for @statusPaidOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out'**
+  String get statusPaidOut;
+
+  /// No description provided for @statusPaidOutHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The money was sent to your bank account.'**
+  String get statusPaidOutHelp;
+
+  /// No description provided for @statusDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get statusDeclined;
+
+  /// No description provided for @statusDeclinedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'We cannot accept this request. The reasons are below.'**
+  String get statusDeclinedHelp;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @statusCancelledHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled this request.'**
+  String get statusCancelledHelp;
+
+  /// No description provided for @statusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is over'**
+  String get statusExpired;
+
+  /// No description provided for @statusExpiredHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This request ended by itself. You can make a new one.'**
+  String get statusExpiredHelp;
+
+  /// No description provided for @statusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not paid out'**
+  String get statusRefunded;
+
+  /// No description provided for @statusRefundedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer failed, so the lenders got their money back.'**
+  String get statusRefundedHelp;
+
+  /// No description provided for @statusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get statusOpen;
+
+  /// No description provided for @statusOpenHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No money has moved. You confirm every loan yourself.'**
+  String get statusOpenHelp;
+
+  /// No description provided for @statusUsedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Fully pledged'**
+  String get statusUsedUp;
+
+  /// No description provided for @statusUsedUpHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'All of this amount is promised to borrowers.'**
+  String get statusUsedUpHelp;
+
+  /// No description provided for @reasonUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'We have no information for one of our checks.'**
+  String get reasonUnknown;
+
+  /// No description provided for @reasonR01.
+  ///
+  /// In en, this message translates to:
+  /// **'Your identity is not approved yet.'**
+  String get reasonR01;
+
+  /// No description provided for @reasonR02.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowers must be between {min} and {max} years old.'**
+  String reasonR02(String min, String max);
+
+  /// No description provided for @reasonR03.
+  ///
+  /// In en, this message translates to:
+  /// **'You are on the credit blacklist.'**
+  String get reasonR03;
+
+  /// No description provided for @reasonR04.
+  ///
+  /// In en, this message translates to:
+  /// **'Your credit score is below the level needed today.'**
+  String get reasonR04;
+
+  /// No description provided for @reasonR05.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a loan elsewhere that is more than {days} days late.'**
+  String reasonR05(String days);
+
+  /// No description provided for @reasonR06.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan would take you over your borrowing limit.'**
+  String get reasonR06;
+
+  /// No description provided for @reasonR07.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan must run between {min} and {max} months.'**
+  String reasonR07(String min, String max);
+
+  /// No description provided for @reasonR08.
+  ///
+  /// In en, this message translates to:
+  /// **'The interest rate is above the allowed maximum.'**
+  String get reasonR08;
+
+  /// No description provided for @reasonR09.
+  ///
+  /// In en, this message translates to:
+  /// **'All your instalments together would take more than {percent}% of your income.'**
+  String reasonR09(String percent);
+
+  /// No description provided for @reasonR10.
+  ///
+  /// In en, this message translates to:
+  /// **'Your monthly income is below the minimum.'**
+  String get reasonR10;
+
+  /// No description provided for @reasonR11.
+  ///
+  /// In en, this message translates to:
+  /// **'You have a late loan on this platform.'**
+  String get reasonR11;
+
+  /// No description provided for @reasonR12.
+  ///
+  /// In en, this message translates to:
+  /// **'There is too little credit history to score you automatically.'**
+  String get reasonR12;
+
+  /// No description provided for @reasonR13.
+  ///
+  /// In en, this message translates to:
+  /// **'Your instalments would take more than {percent}% of your income.'**
+  String reasonR13(String percent);
+
+  /// No description provided for @reasonR14.
+  ///
+  /// In en, this message translates to:
+  /// **'You applied for credit many times in the last 90 days.'**
+  String get reasonR14;
+
+  /// No description provided for @reasonR15.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have more than {count} active loans.'**
+  String reasonR15(String count);
+
+  /// No description provided for @reasonR16.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm your income automatically.'**
+  String get reasonR16;
+
+  /// No description provided for @reasonBankName.
+  ///
+  /// In en, this message translates to:
+  /// **'The name on your bank account does not match your ID closely enough.'**
+  String get reasonBankName;
+
+  /// No description provided for @reasonPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is linked to another account.'**
+  String get reasonPhone;
+
+  /// No description provided for @reasonPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Too few points in total.'**
+  String get reasonPoints;
+
+  /// No description provided for @reasonNoScore.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no credit score.'**
+  String get reasonNoScore;
+
+  /// No description provided for @reasonAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team checks every request above NPR {amount}.'**
+  String reasonAmount(String amount);
+
+  /// No description provided for @reasonAlways.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team checks every request at the moment.'**
+  String get reasonAlways;
+
+  /// No description provided for @reasonL1.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not approved or is blocked.'**
+  String get reasonL1;
+
+  /// No description provided for @reasonL2.
+  ///
+  /// In en, this message translates to:
+  /// **'This would take you over the lending limit of NPR {amount}.'**
+  String reasonL2(String amount);
+
+  /// No description provided for @reasonL3.
+  ///
+  /// In en, this message translates to:
+  /// **'For more than NPR {amount} we ask where the money comes from.'**
+  String reasonL3(String amount);
+
+  /// No description provided for @errorAmountLow.
+  ///
+  /// In en, this message translates to:
+  /// **'This amount is too small.'**
+  String get errorAmountLow;
+
+  /// No description provided for @errorAmountHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'This is more than you can ask for.'**
+  String get errorAmountHigh;
+
+  /// No description provided for @errorTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'This number of months is not allowed.'**
+  String get errorTerm;
+
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have an open borrow request. Cancel it, or wait until it ends, before you ask again.'**
+  String get errorTooManyRequests;
+
+  /// No description provided for @errorRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is not set up for this. Contact support.'**
+  String get errorRole;
+
+  /// No description provided for @errorRequestMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has changed. Open it again to see where it is.'**
+  String get errorRequestMoved;
 }
 
 class _AppLocalizationsDelegate

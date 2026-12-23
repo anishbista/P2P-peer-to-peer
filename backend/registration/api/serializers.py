@@ -1,6 +1,7 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from core.services import roles_of
 from registration import services
 from registration.models import (
     Application,
@@ -103,6 +104,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
 
     phone = serializers.CharField(source="user.username")
     has_password = serializers.BooleanField(source="user.has_usable_password")
+    roles = serializers.SerializerMethodField()
     current_step = serializers.SerializerMethodField()
     completed_steps = serializers.SerializerMethodField()
     personal = serializers.SerializerMethodField()
@@ -125,7 +127,13 @@ class ApplicationSerializer(serializers.ModelSerializer):
             "biometric_enabled",
             "rejection_reason",
             "has_password",
+            "roles",
         ]
+
+    @extend_schema_field(serializers.ListField(child=serializers.CharField()))
+    def get_roles(self, application):
+        """Borrower, Lender, both, or none before approval."""
+        return sorted(roles_of(application.user))
 
     @extend_schema_field(serializers.ChoiceField(choices=[*services.STEPS, "done"]))
     def get_current_step(self, application):

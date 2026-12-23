@@ -45,7 +45,7 @@ After a user submits their KYC application, a staff member reviews it and either
 - Editing personal, NID, income, or TDS data follows the same checks as the mobile app (age, PAN, amounts). NID and TDS data can be edited only after the user has uploaded the photo.
 - Mobile number edits: the new number must not belong to another user.
 - Deactivating signs the user out immediately (their session token is deleted).
-- Deleting removes everything: user, details, all photos. In Mifos the name and phone are wiped, though its own history keeps them. This cannot be undone. A user with a [credit decision](12-credit-decisions.md) cannot be deleted, only deactivated.
+- Deleting removes everything: user, details, all photos. In Mifos the name and phone are wiped, though its own history keeps them. This cannot be undone. A user with a [borrow or lend request](13-borrow-and-lend-requests.md) or a credit decision cannot be deleted, only deactivated.
 
 ## What happens behind the scenes
 

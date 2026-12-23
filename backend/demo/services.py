@@ -27,6 +27,7 @@ from core.services import record, restore_settings
 from integrations import services as integrations
 from integrations.models import Consent, MockFailure, MockPayment, MockPerson
 from integrations.outside.mocks import FAILURES, NO_REPLY
+from los import services as los
 from registration import services as registration
 from registration.exceptions import RegistrationError
 from registration.models import (
@@ -100,6 +101,7 @@ def move_clock(*, months: int = 0, actor):
         integrations.set_mifos_date(new)
         DemoClock.objects.update_or_create(pk=1, defaults={"date": new})
         record(actor, "demo.clock", "Demo clock", old=str(old), new=str(new))
+        los.close_expired()
     try:
         integrations.run_mifos_end_of_day()
     except DomainError as error:
@@ -363,6 +365,7 @@ def _forget_what_they_did():
     ):
         if row.user.registration.personal.full_name != names[row.code]:
             integrations.queue_customer_update(row.user_id)  # Mifos gets the old name back
+    los.forget_requests(users)
     cde.forget_decisions(users)
     Application.objects.filter(user__in=users).delete()  # details and photos go with it
     Consent.objects.filter(user__in=users).delete()  # and the checks made with them
