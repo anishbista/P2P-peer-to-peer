@@ -2026,4 +2026,145 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get errorBooksNotReady =>
       'तपाईंको पछिल्लो भुक्तानी खातामा चढ्दैछ। एकछिनपछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get homeHelp => 'सहयोग र जानकारी';
+
+  @override
+  String get complaintsTitle => 'गुनासो';
+
+  @override
+  String get complaintsHelp =>
+      'के गडबड भयो, हामीलाई भन्नुहोस्। हाम्रो टोलीको मान्छेले जवाफ दिन्छ।';
+
+  @override
+  String get complaintNew => 'गुनासो पठाउनुहोस्';
+
+  @override
+  String get complaintNewHelp => 'हाम्रो टोलीले पढेर एपमै जवाफ दिन्छ।';
+
+  @override
+  String get noComplaints => 'तपाईंले कुनै गुनासो पठाउनुभएको छैन।';
+
+  @override
+  String get complaintTopic => 'यो केको बारेमा हो?';
+
+  @override
+  String get complaintText => 'के गडबड भयो?';
+
+  @override
+  String get complaintTextHelp =>
+      'आफ्नो पासवर्ड वा SMS मा आएको कोड कहिल्यै नलेख्नुहोस्।';
+
+  @override
+  String get complaintSend => 'पठाउनुहोस्';
+
+  @override
+  String get complaintOpen => 'जवाफ आउन बाँकी';
+
+  @override
+  String get complaintAnswered => 'जवाफ आयो';
+
+  @override
+  String complaintSentOn(String date) {
+    return '$date मा पठाइएको';
+  }
+
+  @override
+  String complaintDue(String date) {
+    return 'हाम्रो टोलीले $date सम्ममा जवाफ दिन्छ। त्यसपछि तपाईंलाई सन्देश आउँछ।';
+  }
+
+  @override
+  String get complaintAnswer => 'हाम्रो जवाफ';
+
+  @override
+  String get complaintYours => 'तपाईंले लेखेको कुरा';
+
+  @override
+  String get topicPayment => 'भुक्तानी';
+
+  @override
+  String get topicLoan => 'ऋण वा अनुरोध';
+
+  @override
+  String get topicAccount => 'मेरो खाता वा परिचयपत्र जाँच';
+
+  @override
+  String get topicStaff => 'मसँग गरिएको व्यवहार';
+
+  @override
+  String get topicOther => 'अरू कुरा';
+
+  @override
+  String messageComplaintAnswered(String until) {
+    return 'तपाईंले $until मा पठाएको गुनासोको जवाफ आएको छ।';
+  }
+
+  @override
+  String get figuresTitle => 'हाम्रा ऋणको अवस्था';
+
+  @override
+  String get figuresLinkHelp => 'ढिला भएका र डुबेका ऋण, सबैले हेर्न मिल्ने';
+
+  @override
+  String figuresAsOf(String date) {
+    return 'यस प्लेटफर्मका सबै ऋण जोडेर, $date मा। कसैको नाम छैन।';
+  }
+
+  @override
+  String get figuresRisk =>
+      'ऋण दिनेको पैसा डुब्न सक्छ। अहिलेसम्म जे भयो, त्यसले पछि के हुन्छ भन्ने बताउँदैन।';
+
+  @override
+  String get figuresNoLoans => 'अहिलेसम्म कुनै ऋण दिइएको छैन।';
+
+  @override
+  String get figuresLate => 'ढिला भएका ऋण';
+
+  @override
+  String get figuresRunning => 'चलिरहेका ऋण';
+
+  @override
+  String get figuresStillOut => 'फिर्ता आउन बाँकी पैसा';
+
+  @override
+  String get figuresLateLoans => 'ढिला भएका ऋणको संख्या';
+
+  @override
+  String get figuresLateMoney => 'ढिला भएका ऋणमा रहेको पैसा';
+
+  @override
+  String figuresVeryLate(int days) {
+    return '$days दिनभन्दा बढी ढिला';
+  }
+
+  @override
+  String get figuresLosses => 'डुबेको पैसा';
+
+  @override
+  String get figuresLent => 'अहिलेसम्म दिइएको सबै ऋण';
+
+  @override
+  String get figuresWrittenOff => 'डुबेको मानिएका ऋण';
+
+  @override
+  String get figuresLost => 'डुबेको पैसा';
+
+  @override
+  String get figuresHelp =>
+      'ब्याज बाहेक। ढिला भएको भाग फिर्ता आउन बाँकी पैसाको हो। डुबेको भाग अहिलेसम्म दिइएको सबै ऋणको हो।';
+
+  @override
+  String get figuresMonths => 'हरेक महिना';
+
+  @override
+  String figuresMonthLate(String part) {
+    return 'ढिला भएका ऋणमा: $part';
+  }
+
+  @override
+  String figuresMonthLost(String part) {
+    return 'अहिलेसम्म डुबेको: $part';
+  }
 }

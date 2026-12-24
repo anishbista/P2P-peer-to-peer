@@ -20,11 +20,12 @@ A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. S
 | [Credit decisions (CDE) and its rules](features/12-credit-decisions.md) | Done | Admin (staff) | Web portal |
 | [Borrow and lend requests](features/13-borrow-and-lend-requests.md) | Done | Borrower, Lender | Mobile app |
 | [Requests waiting for staff](features/14-requests-waiting.md) | Done | Reviewer, Admin (staff); Borrower and Lender answer questions | Web portal, mobile app |
-| [Messages in the app](features/15-messages.md) | Partly done: about staff decisions, pledges, signing, payments, repayments and late loans | Borrower, Lender | Mobile app |
+| [Messages in the app](features/15-messages.md) | Done | Borrower, Lender | Mobile app |
 | [Listings and pledges](features/16-listings-and-pledges.md) | Done | Lender, Borrower | Mobile app |
 | [Agreement and signing](features/17-agreement-and-signing.md) | Done | Borrower, Lender | Mobile app |
 | [Funding and payout](features/18-funding-and-payout.md) | Done | Borrower, Lender, Finance (staff) | Mobile app, web portal |
 | [Repayment and sharing it out](features/19-repayment.md) | Done | Borrower, Lender, Finance (staff) | Mobile app, web portal |
 | [Late loans, default and loss](features/20-late-loans.md) | Done | Borrower, Lender, Reviewer, Finance (staff) | Mobile app, web portal |
-| Staff dashboard | Planned (step 13) | Reviewer, Finance | Web portal |
+| [Dashboard, daily check, public figures and downloads](features/21-dashboard-and-daily-check.md) | Done | Reviewer, Finance, Auditor (staff); everyone | Web portal, mobile app |
+| [Complaints](features/22-complaints.md) | Done | Users; Reviewer, Finance (staff) | Mobile app, web portal |
 | Full demo and guides | Planned (step 14) | Everyone | — |

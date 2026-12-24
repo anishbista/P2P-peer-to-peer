@@ -18,11 +18,13 @@
       <a class="brand" href="{% url 'portal:home' %}"><img src="{% static 'img/mark.svg' %}" alt=""> P2P</a>
       <nav class="row menu" aria-label="Main">
         {% with here=request.resolver_match.url_name open=menu %}
+        {% if "dashboard" in open %}<a href="{% url 'portal:dashboard' %}"{% if here == "dashboard" or here|slice:":5" == "check" %} aria-current="true"{% endif %}>{% icon "dashboard" %} Dashboard</a>{% endif %}
         {% if "users" in open %}<a href="{% url 'portal:users' %}"{% if here|slice:":4" == "user" %} aria-current="true"{% endif %}>{% icon "group" %} Users</a>{% endif %}
         {% if "requests" in open %}<a href="{% url 'portal:requests' %}"{% if here|slice:":7" == "request" %} aria-current="true"{% endif %}>{% icon "hourglass" %} Requests</a>{% endif %}
         {% if "mifos" in open %}<a href="{% url 'portal:mifos' %}"{% if here == "mifos" %} aria-current="true"{% endif %}>{% icon "bank" %} Mifos</a>{% endif %}
         {% if "escrow" in open %}<a href="{% url 'portal:escrow' %}"{% if here|slice:":6" == "escrow" %} aria-current="true"{% endif %}>{% icon "receipt" %} Escrow</a>{% endif %}
         {% if "late" in open %}<a href="{% url 'portal:late' %}"{% if here|slice:":4" == "late" %} aria-current="true"{% endif %}>{% icon "calendar" %} Late loans</a>{% endif %}
+        {% if "complaints" in open %}<a href="{% url 'portal:complaints' %}"{% if here|slice:":9" == "complaint" %} aria-current="true"{% endif %}>{% icon "feedback" %} Complaints</a>{% endif %}
         {% if "rules" in open %}<a href="{% url 'portal:rules' %}"{% if here|slice:":5" == "rules" %} aria-current="true"{% endif %}>{% icon "rule" %} Rules</a>{% endif %}
         {% if "settings" in open %}<a href="{% url 'portal:settings' %}"{% if here == "settings" %} aria-current="true"{% endif %}>{% icon "tune" %} Settings</a>{% endif %}
         {% if "audit" in open %}<a href="{% url 'portal:audit' %}"{% if here == "audit" %} aria-current="true"{% endif %}>{% icon "history" %} Audit log</a>{% endif %}

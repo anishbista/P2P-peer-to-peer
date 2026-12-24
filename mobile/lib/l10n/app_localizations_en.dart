@@ -2035,4 +2035,144 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorBooksNotReady =>
       'Your last payment is still being booked. Try again in a moment.';
+
+  @override
+  String get homeHelp => 'Help and facts';
+
+  @override
+  String get complaintsTitle => 'Complaints';
+
+  @override
+  String get complaintsHelp => 'Tell us what went wrong. A person answers.';
+
+  @override
+  String get complaintNew => 'Send a complaint';
+
+  @override
+  String get complaintNewHelp => 'Our team reads it and answers in the app.';
+
+  @override
+  String get noComplaints => 'You have not sent a complaint.';
+
+  @override
+  String get complaintTopic => 'What is it about?';
+
+  @override
+  String get complaintText => 'What went wrong?';
+
+  @override
+  String get complaintTextHelp =>
+      'Never write your password or a code from an SMS.';
+
+  @override
+  String get complaintSend => 'Send';
+
+  @override
+  String get complaintOpen => 'Waiting for an answer';
+
+  @override
+  String get complaintAnswered => 'Answered';
+
+  @override
+  String complaintSentOn(String date) {
+    return 'Sent on $date';
+  }
+
+  @override
+  String complaintDue(String date) {
+    return 'Our team answers by $date. You get a message then.';
+  }
+
+  @override
+  String get complaintAnswer => 'Our answer';
+
+  @override
+  String get complaintYours => 'What you wrote';
+
+  @override
+  String get topicPayment => 'A payment';
+
+  @override
+  String get topicLoan => 'A loan or a request';
+
+  @override
+  String get topicAccount => 'My account or ID check';
+
+  @override
+  String get topicStaff => 'How I was treated';
+
+  @override
+  String get topicOther => 'Something else';
+
+  @override
+  String messageComplaintAnswered(String until) {
+    return 'We have answered the complaint you sent on $until.';
+  }
+
+  @override
+  String get figuresTitle => 'How our loans are doing';
+
+  @override
+  String get figuresLinkHelp => 'Late loans and losses, for everyone to see';
+
+  @override
+  String figuresAsOf(String date) {
+    return 'All loans on this platform together, on $date. No names.';
+  }
+
+  @override
+  String get figuresRisk =>
+      'Lenders can lose money. What happened so far does not tell what comes next.';
+
+  @override
+  String get figuresNoLoans => 'No loan was paid out yet.';
+
+  @override
+  String get figuresLate => 'Late loans';
+
+  @override
+  String get figuresRunning => 'Running loans';
+
+  @override
+  String get figuresStillOut => 'Money not back yet';
+
+  @override
+  String get figuresLateLoans => 'Loans that are late';
+
+  @override
+  String get figuresLateMoney => 'Money in late loans';
+
+  @override
+  String figuresVeryLate(int days) {
+    return 'More than $days days late';
+  }
+
+  @override
+  String get figuresLosses => 'Losses';
+
+  @override
+  String get figuresLent => 'All money lent so far';
+
+  @override
+  String get figuresWrittenOff => 'Loans written off';
+
+  @override
+  String get figuresLost => 'Money lost';
+
+  @override
+  String get figuresHelp =>
+      'Without interest. The part of money in late loans is of the money not back yet. The part lost is of all money lent so far.';
+
+  @override
+  String get figuresMonths => 'Month by month';
+
+  @override
+  String figuresMonthLate(String part) {
+    return 'In late loans: $part';
+  }
+
+  @override
+  String figuresMonthLost(String part) {
+    return 'Lost so far: $part';
+  }
 }

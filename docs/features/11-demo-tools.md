@@ -39,7 +39,7 @@ These tools make it possible to show the platform without waiting and without re
 
 "Next day" first sends what waits for Mifos. Then it moves the date in Mifos and here, and starts the end-of-day job in Mifos. "Next month" does the same in one jump, to the same day of the next month.
 
-When the date moves, demo borrowers pay their [instalments](19-repayment.md) by themselves, as `repayment_script` in `seed/demo_people.json` says. Sita, Ramesh, Anita and Nirmala pay on time. Maya pays three and stops, so her loan becomes [late](20-late-loans.md). The crowd and people who signed up themselves never pay by themselves.
+When the date moves, demo borrowers pay their [instalments](19-repayment.md) by themselves, as `repayment_script` in `seed/demo_people.json` says. Sita, Ramesh, Anita and Nirmala pay on time. Maya pays three and stops, so her loan becomes [late](20-late-loans.md). At the end the [daily check](21-dashboard-and-daily-check.md) runs for the new day. The crowd and people who signed up themselves never pay by themselves.
 
 The demo people are added as if staff had approved them. Their approvals are not in the audit log, and only the 19 have pictures. Kiran goes through the real sign-up until the ID check stops him. Approved people become [Mifos customers](09-mifos-customers.md). After a reset they are still the same customers, unless they were deleted.
 

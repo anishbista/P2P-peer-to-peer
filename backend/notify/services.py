@@ -68,6 +68,7 @@ TEXTS = {
     "You have lost NPR {lost}. If the borrower still pays, you get your part.",
     "lent_recovered": "NPR {amount} from the loan that was written off is in your bank account: "
     "NPR {principal} of the money you lent and NPR {interest} interest.",
+    "complaint_answered": "We have answered the complaint you sent on {until}.",
     "lent_closed": "The borrower has paid back the whole loan that you lent NPR {amount} for.",
 }
 

@@ -7,6 +7,7 @@ import '../../../core/widgets/icon_badge.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../complaints/presentation/complaints_screen.dart';
 import '../../loans/presentation/loans_screen.dart';
 import '../../loans/presentation/portfolio_screen.dart';
 import '../../market/data/market_repository.dart';
@@ -77,6 +78,7 @@ String messageText(
     ),
     'lent_recovered' => l10n.messageLentRecovered(amount, principal, interest),
     'lent_closed' => l10n.messageLentClosed(amount),
+    'complaint_answered' => l10n.messageComplaintAnswered(until),
     _ => message.text,
   };
 }
@@ -135,6 +137,7 @@ class _MessageTile extends StatelessWidget {
                 ('pledge', final id) => _PledgeOf(id),
                 ('loan', final id) => LoanScreen(id: id),
                 ('lent', final id) => LentLoanScreen(pledgeId: id),
+                ('complaint', final id) => ComplaintScreen(id: id),
                 _ => _RequestOf(target),
               }),
         child: Padding(
@@ -147,6 +150,7 @@ class _MessageTile extends StatelessWidget {
                 'pledge' => Icons.handshake_outlined,
                 'loan' => Icons.payments_outlined,
                 'lent' => Icons.savings_outlined,
+                'complaint' => Icons.feedback_outlined,
                 _ => Icons.notifications_outlined,
               }),
               const SizedBox(width: AppSpacing.s4),

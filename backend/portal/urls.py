@@ -8,6 +8,13 @@ app_name = "portal"
 urlpatterns = [
     path("", views.users, name="users"),
     path("home/", views.home, name="home"),
+    path("dashboard/", views.dashboard, name="dashboard"),
+    path("check/", views.check, name="check"),
+    path("check/run/", views.check_run, name="check-run"),
+    path("export/<slug:what>/", views.export, name="export"),
+    path("complaints/", views.complaints, name="complaints"),
+    path("complaints/<uuid:pk>/", views.complaint, name="complaint"),
+    path("complaints/<uuid:pk>/answer/", views.complaint_answer, name="complaint-answer"),
     path("login/", views.LoginView.as_view(), name="login"),
     path("logout/", LogoutView.as_view(next_page="portal:login"), name="logout"),
     path("users/add/", views.user_create, name="user-create"),

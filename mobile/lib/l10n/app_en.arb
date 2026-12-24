@@ -1300,5 +1300,95 @@
   },
   "errorAmountChanged": "The amount has changed. Look at what it costs now.",
   "errorPayoffNotYet": "You paid an instalment before its day. You can pay everything back from that day on.",
-  "errorBooksNotReady": "Your last payment is still being booked. Try again in a moment."
+  "errorBooksNotReady": "Your last payment is still being booked. Try again in a moment.",
+  "homeHelp": "Help and facts",
+  "complaintsTitle": "Complaints",
+  "complaintsHelp": "Tell us what went wrong. A person answers.",
+  "complaintNew": "Send a complaint",
+  "complaintNewHelp": "Our team reads it and answers in the app.",
+  "noComplaints": "You have not sent a complaint.",
+  "complaintTopic": "What is it about?",
+  "complaintText": "What went wrong?",
+  "complaintTextHelp": "Never write your password or a code from an SMS.",
+  "complaintSend": "Send",
+  "complaintOpen": "Waiting for an answer",
+  "complaintAnswered": "Answered",
+  "complaintSentOn": "Sent on {date}",
+  "@complaintSentOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "complaintDue": "Our team answers by {date}. You get a message then.",
+  "@complaintDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "complaintAnswer": "Our answer",
+  "complaintYours": "What you wrote",
+  "topicPayment": "A payment",
+  "topicLoan": "A loan or a request",
+  "topicAccount": "My account or ID check",
+  "topicStaff": "How I was treated",
+  "topicOther": "Something else",
+  "messageComplaintAnswered": "We have answered the complaint you sent on {until}.",
+  "@messageComplaintAnswered": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "figuresTitle": "How our loans are doing",
+  "figuresLinkHelp": "Late loans and losses, for everyone to see",
+  "figuresAsOf": "All loans on this platform together, on {date}. No names.",
+  "@figuresAsOf": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "figuresRisk": "Lenders can lose money. What happened so far does not tell what comes next.",
+  "figuresNoLoans": "No loan was paid out yet.",
+  "figuresLate": "Late loans",
+  "figuresRunning": "Running loans",
+  "figuresStillOut": "Money not back yet",
+  "figuresLateLoans": "Loans that are late",
+  "figuresLateMoney": "Money in late loans",
+  "figuresVeryLate": "More than {days} days late",
+  "@figuresVeryLate": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "figuresLosses": "Losses",
+  "figuresLent": "All money lent so far",
+  "figuresWrittenOff": "Loans written off",
+  "figuresLost": "Money lost",
+  "figuresHelp": "Without interest. The part of money in late loans is of the money not back yet. The part lost is of all money lent so far.",
+  "figuresMonths": "Month by month",
+  "figuresMonthLate": "In late loans: {part}",
+  "@figuresMonthLate": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "figuresMonthLost": "Lost so far: {part}",
+  "@figuresMonthLost": {
+    "placeholders": {
+      "part": {
+        "type": "String"
+      }
+    }
+  }
 }

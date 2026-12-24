@@ -9,7 +9,7 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.views import LoginView as DjangoLoginView
 from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import date_format
 from django.views.decorators.cache import cache_control
@@ -18,8 +18,10 @@ from django.views.decorators.http import require_GET, require_POST
 from agreements import services as agreements
 from cde import services as cde
 from cde.rules import FACTS, numbers_of, uses_setting
+from complaints import services as complaint_box
+from complaints.models import Complaint
 from core import services as core
-from core.exceptions import DomainError
+from core.exceptions import DomainError, NotAllowed
 from core.models import APP_ROLES, STAFF_ROLES
 from core.services import may_open
 from demo import services as demo_tools
@@ -32,6 +34,8 @@ from money.models import MoneyMove
 from recovery import services as recovery
 from registration import services as registration
 from registration.models import Application
+from reports import exports, figures
+from reports import services as reports
 
 from . import services
 from .forms import (
@@ -73,6 +77,8 @@ audit_page, staff_page = page_for("audit"), page_for("staff")
 mifos_page, escrow_page = page_for("mifos"), page_for("escrow")
 demo_page, late_page = page_for("demo"), page_for("late")
 rules_page = page_for("rules")
+dashboard_page, check_page = page_for("dashboard"), page_for("check")
+complaints_page = page_for("complaints")
 
 SECTION_TITLES = {
     "personal": ("Personal details", "person"),
@@ -96,6 +102,98 @@ def home(request):
         return redirect("portal:login")
     menu = core.staff_menu(request.user)
     return redirect(f"portal:{menu[0]}") if menu else render(request, "portal/no_pages.html")
+
+
+@dashboard_page
+@require_GET
+def dashboard(request):
+    context = {
+        "shown": figures.dashboard(),
+        "check": reports.last_check(),
+        "may_check": may_open(request.user, "check"),
+        "may_export": may_open(request.user, exports.PAGES["loans"]),
+    }
+    return render(request, "portal/dashboard.html", context)
+
+
+@check_page
+@require_GET
+def check(request):
+    page = Paginator(reports.checks_done(), 20).get_page(request.GET.get("page"))
+    context = {"last": reports.last_check(), "page": page}
+    return render(request, "portal/check.html", context)
+
+
+@check_page
+@require_POST
+def check_run(request):
+    reports.run_check(actor=request.user)
+    return redirect("portal:check")
+
+
+@user_passes_test(lambda user: user.is_active and user.is_staff, login_url="portal:login")
+@require_POST
+def export(request, what):
+    """A POST, because the audit log keeps who took a file."""
+    if what not in exports.PAGES:
+        raise Http404
+    try:
+        name, lines = exports.export(
+            what, actor=request.user, status=request.POST.get("status", "")
+        )
+    except NotAllowed:
+        raise PermissionDenied from None
+    response = StreamingHttpResponse(lines, content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="{name}"'
+    response["Cache-Control"] = "no-store"
+    return response
+
+
+@complaints_page
+@require_GET
+def complaints(request):
+    status = request.GET.get("status", "")
+    if status not in Complaint.Status.values:
+        status = Complaint.Status.OPEN
+    page = Paginator(complaint_box.listed(status), 20).get_page(request.GET.get("page"))
+    context = {
+        "status": status,
+        "counts": {name: complaint_box.listed(name).count() for name in Complaint.Status.values},
+        "page": page,
+        "rows": [(item, complaint_box.days_left(item)) for item in page],
+    }
+    return render(request, "portal/complaints.html", context)
+
+
+def _find_complaint(pk) -> Complaint:
+    found = complaint_box.find(pk)
+    if found is None:
+        raise Http404
+    return found
+
+
+@complaints_page
+@require_GET
+def complaint(request, pk):
+    item = _find_complaint(pk)
+    context = {
+        "item": item,
+        "days_left": complaint_box.days_left(item),
+        "longest": complaint_box.TEXT_LENGTH,
+    }
+    return render(request, "portal/complaint.html", context)
+
+
+@complaints_page
+@require_POST
+def complaint_answer(request, pk):
+    item, text = _find_complaint(pk), request.POST.get("text", "")
+    done = _attempt(
+        request,
+        lambda: complaint_box.answer(item, text=text, actor=request.user),
+        "Answered. The user gets a message in the app.",
+    )
+    return redirect("portal:complaints") if done else redirect("portal:complaint", pk)
 
 
 def _find(pk) -> Application:

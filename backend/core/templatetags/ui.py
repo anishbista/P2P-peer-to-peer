@@ -19,11 +19,15 @@ ICONS = {
     "check": 0xE159,
     "chevron": 0xE15F,
     "calendar": 0xF051F,
+    "dashboard": 0xEFA1,
     "database": 0xF3EC,
     "delete": 0xE1BB,
+    "download": 0xEFF2,
     "edit": 0xF00D,
     "error": 0xE238,
     "face": 0xF040,
+    "fact_check": 0xF045,
+    "feedback": 0xF04F,
     "group": 0xF0D9,
     "history": 0xE314,
     "hourglass": 0xE327,
@@ -102,6 +106,13 @@ STATUS = {
     "instalment_LATE": ("pending", "Late"),
     "instalment_OPEN": ("muted", "To pay"),
     "instalment_NOT_NEEDED": ("muted", "Not needed"),
+    # The daily check
+    "check_GOOD": ("completed", "All good"),
+    "check_UNKNOWN": ("pending", "Could not compare everything"),
+    "check_PROBLEM": ("failed", "Problem found"),
+    # Complaints
+    "complaint_OPEN": ("pending", "Waiting for an answer"),
+    "complaint_ANSWERED": ("completed", "Answered"),
     # Agreements
     "signed": ("completed", "Signed"),
     "unsigned": ("pending", "Not signed yet"),
@@ -165,6 +176,16 @@ def instalment_badge(state):
 @register.filter
 def write_off_badge(status):
     return status_badge(f"write_off_{status}")
+
+
+@register.filter
+def check_badge(result):
+    return status_badge(f"check_{result}")
+
+
+@register.filter
+def complaint_badge(status):
+    return status_badge(f"complaint_{status}")
 
 
 @register.filter

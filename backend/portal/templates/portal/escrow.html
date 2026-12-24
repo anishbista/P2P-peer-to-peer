@@ -74,7 +74,8 @@
 </div>
 {% endif %}
 
-<h2 class="section-title">All transfers</h2>
+<div class="row spread"><h2 class="section-title">All transfers</h2>
+<form method="post" action="{% url 'portal:export' 'transfers' %}">{% csrf_token %}<input type="hidden" name="status" value="{{ status }}"><button class="btn btn-secondary btn-small">{% icon "download" %} Download this list (CSV)</button></form></div>
 <p class="row"><a class="btn btn-small {% if not status %}btn-primary{% else %}btn-secondary{% endif %}" href="?">All</a>
 {% for name, badge in statuses %}<a class="btn btn-small {% if status == name %}btn-primary{% else %}btn-secondary{% endif %}" href="?status={{ name }}">{% status_label badge %}</a>{% endfor %}</p>
 {% if page.object_list %}

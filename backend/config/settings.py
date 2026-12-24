@@ -56,6 +56,8 @@ INSTALLED_APPS = [
     "loans",
     "money",
     "recovery",
+    "reports",
+    "complaints",
     "demo",
     "portal",
 ]

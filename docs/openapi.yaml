@@ -567,6 +567,93 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/complaints/:
+    get:
+      operationId: complaints_list
+      description: What this person complained about, newest first.
+      tags:
+      - complaints
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplaintList'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: complaints_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      tags:
+      - complaints
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComplaintInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ComplaintInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ComplaintInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/complaints/{id}/:
+    get:
+      operationId: complaints_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - complaints
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Complaint'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/health/:
     get:
       operationId: health
@@ -1221,6 +1308,26 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationList'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/platform-figures/:
+    get:
+      operationId: platform_figures_retrieve
+      description: Late loans and losses of the whole platform. No person and no single
+        loan.
+      tags:
+      - platform-figures
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PlatformFigures'
           description: ''
         default:
           description: Any error
@@ -2184,6 +2291,77 @@ components:
           type: boolean
       required:
       - sent
+    Complaint:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        topic:
+          allOf:
+          - $ref: '#/components/schemas/TopicEnum'
+          readOnly: true
+        text:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ComplaintStatusEnum'
+          readOnly: true
+        sent_on:
+          type: string
+          format: date
+          readOnly: true
+        due_on:
+          type: string
+          format: date
+          readOnly: true
+        answer:
+          type: string
+          readOnly: true
+        answered_on:
+          type: string
+          format: date
+          readOnly: true
+          nullable: true
+      required:
+      - answer
+      - answered_on
+      - due_on
+      - id
+      - sent_on
+      - status
+      - text
+      - topic
+    ComplaintInput:
+      type: object
+      properties:
+        topic:
+          $ref: '#/components/schemas/TopicEnum'
+        text:
+          type: string
+          maxLength: 1000
+      required:
+      - text
+      - topic
+    ComplaintList:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Complaint'
+      required:
+      - results
+    ComplaintStatusEnum:
+      enum:
+      - OPEN
+      - ANSWERED
+      type: string
+      description: |-
+        * `OPEN` - Open
+        * `ANSWERED` - Answered
     CurrentStepEnum:
       enum:
       - personal
@@ -2224,6 +2402,70 @@ components:
           format: uri
       required:
       - selfie
+    Figures:
+      type: object
+      properties:
+        as_of:
+          type: string
+          format: date
+        loans:
+          type: integer
+          description: All loans ever paid out.
+        lent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: The money of all loans ever paid out.
+        running:
+          type: integer
+        still_out:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Money lent in running loans that did not come back yet.
+        late_loans:
+          type: integer
+          description: Running loans with a late instalment.
+        late_out:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: All the money still out in late loans.
+        late_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+          description: '`late_out` of `still_out`.'
+        defaulted_loans:
+          type: integer
+          description: Late for the longest time.
+        written_off_loans:
+          type: integer
+        lost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Written off, and not paid back since.
+        lost_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+          description: '`lost` of `lent`.'
+      required:
+      - as_of
+      - defaulted_loans
+      - late_loans
+      - late_out
+      - late_pct
+      - lent
+      - loans
+      - lost
+      - lost_pct
+      - running
+      - still_out
+      - written_off_loans
     ForgotPassword:
       type: object
       properties:
@@ -2881,6 +3123,75 @@ components:
             $ref: '#/components/schemas/Listed'
       required:
       - results
+    Month:
+      type: object
+      properties:
+        as_of:
+          type: string
+          format: date
+        loans:
+          type: integer
+          description: All loans ever paid out.
+        lent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: The money of all loans ever paid out.
+        running:
+          type: integer
+        still_out:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Money lent in running loans that did not come back yet.
+        late_loans:
+          type: integer
+          description: Running loans with a late instalment.
+        late_out:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: All the money still out in late loans.
+        late_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+          description: '`late_out` of `still_out`.'
+        defaulted_loans:
+          type: integer
+          description: Late for the longest time.
+        written_off_loans:
+          type: integer
+        lost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Written off, and not paid back since.
+        lost_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+          nullable: true
+          description: '`lost` of `lent`.'
+        month:
+          type: string
+          format: date
+          description: The first day of the month.
+      required:
+      - as_of
+      - defaulted_loans
+      - late_loans
+      - late_out
+      - late_pct
+      - lent
+      - loans
+      - lost
+      - lost_pct
+      - month
+      - running
+      - still_out
+      - written_off_loans
     NextPayment:
       type: object
       properties:
@@ -3018,7 +3329,7 @@ components:
         about:
           type: string
           description: 'What it opens: "borrow", "lend", "pledge", "loan", "lent"
-            (the pledge of a lender whose loan runs) or empty.'
+            (the pledge of a lender whose loan runs), "complaint" or empty.'
         about_id:
           type: string
           format: uuid
@@ -3249,6 +3560,23 @@ components:
       - municipality
       - province
       - ward
+    PlatformFigures:
+      type: object
+      properties:
+        now:
+          $ref: '#/components/schemas/Figures'
+        default_after_days:
+          type: integer
+          description: Later than this is defaulted.
+        months:
+          type: array
+          items:
+            $ref: '#/components/schemas/Month'
+          description: As saved at the end of each, newest first.
+      required:
+      - default_after_days
+      - months
+      - now
     Pledge:
       type: object
       properties:
@@ -3775,6 +4103,20 @@ components:
           format: uri
       required:
       - image
+    TopicEnum:
+      enum:
+      - PAYMENT
+      - LOAN
+      - ACCOUNT
+      - STAFF
+      - OTHER
+      type: string
+      description: |-
+        * `PAYMENT` - A payment
+        * `LOAN` - A loan or a request
+        * `ACCOUNT` - Account or ID check
+        * `STAFF` - How I was treated
+        * `OTHER` - Something else
     Totals:
       type: object
       properties:

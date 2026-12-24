@@ -43,7 +43,7 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Cancelling a pledge | `DELETE pledges/{id}` | `POST .../pledges/{id}/cancel/`, like the other cancel addresses |
 | A listing | Not said | Has no status: the borrow request has it. It has its own id, so lenders never see the id of the request. `market` follows the LOS through the signal `los.signals.request_moved` |
 | "Reasons" that lenders see | Not said | The points rules as Strong, Fair, Weak or Nothing known, never a number |
-| Listings and pledges in the web console | A page | On the page of each request. A page of its own can come with the dashboard (step 13) |
+| Listings and pledges in the web console | A page | On the page of each request |
 | Names in the agreement | "Every party", and other lenders as "Lender 2" | One file for everyone, so lenders are only numbers in it and the borrower a first name. The app tells each lender their number |
 | Signing | `POST agreements/{id}/sign` | Also `.../file/` (the PDF, only for its signers) and `.../code/`. No Idempotency-Key: repeating it changes nothing, and the key would forget wrong codes |
 | BS dates on the server | Not said | Our own table, `seed/bs_calendar.json`, equal to the app's package. A Python package we tried differs from the app from 2084 BS on |
@@ -60,6 +60,9 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | `recovery` | LateCase, LossRecord | `WriteOff` (one asks, another decides) and `LossRecord`. No LateCase: the late days follow from the instalments, and the history is in the audit log |
 | Caught up after a default | Not said | The loan stays `DEFAULTED` until it is paid in full or written off |
 | Money after a write-off | Not said | The same instalments, sent to Mifos as `recoverypayment`. The loan stays `WRITTEN_OFF`, as in Mifos |
+| Dashboard and daily check | Under "Staff web console" and Mifos, without an app | App `reports`: tables `DailyCheck` and `MonthlyFigure`. Also the public figures and the CSV files |
+| Complaints | `POST complaints`, without an app | App `complaints`: one text and one answer, no files. `GET` and `POST complaints/`, `GET complaints/{id}/` |
+| Public figures | Not said | `GET platform-figures/`, without a sign-in |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
 
 ## 1. The big picture

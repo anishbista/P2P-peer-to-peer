@@ -7,6 +7,7 @@ import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../figures/presentation/figures_screen.dart';
 import '../../registration/presentation/error_text.dart';
 import '../../requests/presentation/labels.dart';
 import '../../requests/presentation/lend_screen.dart';
@@ -60,6 +61,14 @@ class _BrowseScreenState extends ConsumerState<BrowseScreen> {
               ),
               const SizedBox(height: AppSpacing.s4),
             ],
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: () => openPage(context, const FiguresScreen()),
+                icon: const Icon(Icons.insights),
+                label: Text(l10n.figuresTitle),
+              ),
+            ),
             Card(
               child: ExpansionTile(
                 leading: const Icon(Icons.tune),

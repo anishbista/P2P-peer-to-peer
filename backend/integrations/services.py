@@ -212,6 +212,12 @@ def loan_was_sent(reference: str) -> bool:
     return OutboxItem.objects.filter(key=f"{reference}-d", status=OutboxItem.Status.SENT).exists()
 
 
+def stuck_items(longest: timedelta) -> list[OutboxItem]:
+    """Changes that Mifos refused, or that wait for longer than this."""
+    old = Q(status=OutboxItem.Status.WAITING, created_at__lt=timezone.now() - longest)
+    return list(OutboxItem.objects.filter(Q(status=OutboxItem.Status.REFUSED) | old).order_by("pk"))
+
+
 def unsent_in_group(group: str) -> int:
     return OutboxItem.objects.filter(group=group).exclude(status=OutboxItem.Status.SENT).count()
 

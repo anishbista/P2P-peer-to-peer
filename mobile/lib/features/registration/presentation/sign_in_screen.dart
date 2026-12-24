@@ -7,6 +7,8 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/presentation/login_screen.dart';
+import '../../figures/presentation/figures_screen.dart';
+import '../../requests/presentation/requests_page.dart';
 import '../data/registration_controller.dart';
 import '../data/registration_repository.dart';
 import 'registration_scaffold.dart';
@@ -145,6 +147,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ],
         ),
       ),
+      Align(
+        alignment: Alignment.centerLeft,
+        child: TextButton.icon(
+          onPressed: () => openPage(context, const FiguresScreen()),
+          icon: const Icon(Icons.insights),
+          label: Text(l10n.figuresTitle),
+        ),
+      ),
+      const SizedBox(height: AppSpacing.s2),
     ],
   );
 

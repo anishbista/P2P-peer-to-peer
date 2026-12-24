@@ -19,6 +19,8 @@ urlpatterns = [
     path("api/", include("money.api.urls")),
     path("api/", include("loans.api.urls")),
     path("api/", include("notify.api.urls")),
+    path("api/", include("reports.api.urls")),
+    path("api/", include("complaints.api.urls")),
     # Web (Django templates)
     path("portal/", include("portal.urls")),
     path("", include("core.urls")),

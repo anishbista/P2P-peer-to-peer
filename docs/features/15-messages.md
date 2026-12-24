@@ -1,6 +1,6 @@
 # Messages in the app
 
-**Status:** Partly done. Messages about staff decisions, pledges, signing, [payments](18-funding-and-payout.md), [repayments](19-repayment.md) and [late loans](20-late-loans.md) work. Later steps add more
+**Status:** Done. Messages about staff decisions, pledges, signing, [payments](18-funding-and-payout.md), [repayments](19-repayment.md), [late loans](20-late-loans.md) and [complaints](22-complaints.md)
 **Last updated:** 2026-12-24
 **Used by:** Borrower, Lender
 **Where:** Mobile app, "Messages" on the home screen
@@ -23,6 +23,7 @@ When our team decides on a request or asks a question, the user finds a message 
 - Those who have to pay get a message, and a reminder each day. Everyone hears when the borrower is paid, or when money goes back.
 - Borrowers get a reminder before an instalment is due and on the day, and hear when a payment arrived or failed. Lenders hear each time money comes back, and when the loan is closed.
 - A late borrower gets a reminder on the first late day and then every 7 days. Lenders hear when a loan is late, caught up, defaulted or written off.
+- Who sent a complaint hears when it is answered.
 - There is no message when the answer comes at once, because the user already sees it on the screen.
 - Opening the list marks everything in it as read.
 - The app shows the latest 100 messages.

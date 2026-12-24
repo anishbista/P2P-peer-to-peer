@@ -3553,6 +3553,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your last payment is still being booked. Try again in a moment.'**
   String get errorBooksNotReady;
+
+  /// No description provided for @homeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and facts'**
+  String get homeHelp;
+
+  /// No description provided for @complaintsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complaints'**
+  String get complaintsTitle;
+
+  /// No description provided for @complaintsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what went wrong. A person answers.'**
+  String get complaintsHelp;
+
+  /// No description provided for @complaintNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a complaint'**
+  String get complaintNew;
+
+  /// No description provided for @complaintNewHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team reads it and answers in the app.'**
+  String get complaintNewHelp;
+
+  /// No description provided for @noComplaints.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not sent a complaint.'**
+  String get noComplaints;
+
+  /// No description provided for @complaintTopic.
+  ///
+  /// In en, this message translates to:
+  /// **'What is it about?'**
+  String get complaintTopic;
+
+  /// No description provided for @complaintText.
+  ///
+  /// In en, this message translates to:
+  /// **'What went wrong?'**
+  String get complaintText;
+
+  /// No description provided for @complaintTextHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Never write your password or a code from an SMS.'**
+  String get complaintTextHelp;
+
+  /// No description provided for @complaintSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get complaintSend;
+
+  /// No description provided for @complaintOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for an answer'**
+  String get complaintOpen;
+
+  /// No description provided for @complaintAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get complaintAnswered;
+
+  /// No description provided for @complaintSentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent on {date}'**
+  String complaintSentOn(String date);
+
+  /// No description provided for @complaintDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team answers by {date}. You get a message then.'**
+  String complaintDue(String date);
+
+  /// No description provided for @complaintAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Our answer'**
+  String get complaintAnswer;
+
+  /// No description provided for @complaintYours.
+  ///
+  /// In en, this message translates to:
+  /// **'What you wrote'**
+  String get complaintYours;
+
+  /// No description provided for @topicPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment'**
+  String get topicPayment;
+
+  /// No description provided for @topicLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'A loan or a request'**
+  String get topicLoan;
+
+  /// No description provided for @topicAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'My account or ID check'**
+  String get topicAccount;
+
+  /// No description provided for @topicStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'How I was treated'**
+  String get topicStaff;
+
+  /// No description provided for @topicOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get topicOther;
+
+  /// No description provided for @messageComplaintAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'We have answered the complaint you sent on {until}.'**
+  String messageComplaintAnswered(String until);
+
+  /// No description provided for @figuresTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How our loans are doing'**
+  String get figuresTitle;
+
+  /// No description provided for @figuresLinkHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Late loans and losses, for everyone to see'**
+  String get figuresLinkHelp;
+
+  /// No description provided for @figuresAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'All loans on this platform together, on {date}. No names.'**
+  String figuresAsOf(String date);
+
+  /// No description provided for @figuresRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'Lenders can lose money. What happened so far does not tell what comes next.'**
+  String get figuresRisk;
+
+  /// No description provided for @figuresNoLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'No loan was paid out yet.'**
+  String get figuresNoLoans;
+
+  /// No description provided for @figuresLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late loans'**
+  String get figuresLate;
+
+  /// No description provided for @figuresRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running loans'**
+  String get figuresRunning;
+
+  /// No description provided for @figuresStillOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Money not back yet'**
+  String get figuresStillOut;
+
+  /// No description provided for @figuresLateLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans that are late'**
+  String get figuresLateLoans;
+
+  /// No description provided for @figuresLateMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in late loans'**
+  String get figuresLateMoney;
+
+  /// No description provided for @figuresVeryLate.
+  ///
+  /// In en, this message translates to:
+  /// **'More than {days} days late'**
+  String figuresVeryLate(int days);
+
+  /// No description provided for @figuresLosses.
+  ///
+  /// In en, this message translates to:
+  /// **'Losses'**
+  String get figuresLosses;
+
+  /// No description provided for @figuresLent.
+  ///
+  /// In en, this message translates to:
+  /// **'All money lent so far'**
+  String get figuresLent;
+
+  /// No description provided for @figuresWrittenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans written off'**
+  String get figuresWrittenOff;
+
+  /// No description provided for @figuresLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Money lost'**
+  String get figuresLost;
+
+  /// No description provided for @figuresHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Without interest. The part of money in late loans is of the money not back yet. The part lost is of all money lent so far.'**
+  String get figuresHelp;
+
+  /// No description provided for @figuresMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Month by month'**
+  String get figuresMonths;
+
+  /// No description provided for @figuresMonthLate.
+  ///
+  /// In en, this message translates to:
+  /// **'In late loans: {part}'**
+  String figuresMonthLate(String part);
+
+  /// No description provided for @figuresMonthLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost so far: {part}'**
+  String figuresMonthLost(String part);
 }
 
 class _AppLocalizationsDelegate

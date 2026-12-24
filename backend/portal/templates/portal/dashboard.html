@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Dashboard · P2P{% endblock %}
+{% block heading %}
+<h1>Dashboard</h1>
+<p class="help">All loans together, counted now. The date is {{ shown.figures.as_of|date:"j M Y" }}.</p>
+{% endblock %}
+{% block content %}
+{% with now=shown.figures %}
+{% if may_check %}
+<section class="card row spread">
+  <div><strong>Daily check</strong><br><span class="muted">{% if check %}{{ check.checked_on|date:"j M Y" }}, {{ check.loans }} loan{{ check.loans|pluralize }} equal in Mifos{% else %}Not done yet{% endif %}</span></div>
+  {% if check %}{{ check.result|check_badge }}{% endif %}
+  <a class="btn btn-secondary btn-small" href="{% url 'portal:check' %}">{% icon "fact_check" %} Open the daily check</a>
+</section>
+{% endif %}
+
+<h2 class="section-title">Loans</h2>
+<div class="figures">
+  <section class="card"><span class="muted">Running loans</span><strong>{{ now.running }}</strong><span class="caption">{{ now.loans }} paid out so far, {{ shown.closed }} paid back</span></section>
+  <section class="card"><span class="muted">Money lent</span><strong>NPR {{ now.lent|floatformat:"2g" }}</strong><span class="caption">NPR {{ shown.repaid|floatformat:"2g" }} of it came back</span></section>
+  <section class="card"><span class="muted">Still out in running loans</span><strong>NPR {{ now.still_out|floatformat:"2g" }}</strong><span class="caption">Without interest</span></section>
+  <section class="card"><span class="muted">On time</span><strong>{% if shown.on_time_pct is None %}No loans yet{% else %}{{ shown.on_time_pct }}%{% endif %}</strong><span class="caption">{{ shown.on_time }} of {{ now.running }} running loan{{ now.running|pluralize }} with nothing late today</span></section>
+  <section class="card"><span class="muted">Time to find all lenders</span><strong>{% if shown.days_to_fill is None %}No loans yet{% else %}{{ shown.days_to_fill }} day{{ shown.days_to_fill|pluralize }}{% endif %}</strong><span class="caption">On average, from {{ shown.filled }} loan{{ shown.filled|pluralize }}</span></section>
+  <section class="card"><span class="muted">Lost</span><strong>NPR {{ now.lost|floatformat:"2g" }}</strong><span class="caption">NPR {{ shown.written_off|floatformat:"2g" }} written off, NPR {{ shown.recovered|floatformat:"2g" }} came back since</span></section>
+</div>
+
+<h2 class="section-title">Late loans</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Days late</th><th>Loans</th><th>Money still out</th></tr></thead>
+    <tbody>
+      {% for group in shown.late %}
+      <tr><td><a href="{% url 'portal:late' %}?group={{ group.key }}">{{ group.label }}</a></td><td>{{ group.loans }}</td><td class="keep">NPR {{ group.left|floatformat:"2g" }}</td></tr>
+      {% endfor %}
+      <tr><td><strong>Together</strong></td><td><strong>{{ now.late_loans }}</strong></td><td class="keep"><strong>NPR {{ now.late_out|floatformat:"2g" }}</strong></td></tr>
+      <tr><td><a href="{% url 'portal:late' %}?group=written_off">Written off</a></td><td>{{ now.written_off_loans }}</td><td class="keep">NPR {{ now.lost|floatformat:"2g" }} still lost</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="caption">Everyone can see the late loans and losses in the app, for today and for each past month.</p>
+{% if may_export %}
+<h2 class="section-title">For a spreadsheet</h2>
+<section class="card row spread">
+  <p>Every loan on one line. People are numbers in it, without names or phone numbers.</p>
+  <form method="post" action="{% url 'portal:export' 'loans' %}">{% csrf_token %}<button class="btn btn-secondary btn-small">{% icon "download" %} Download all loans (CSV)</button></form>
+</section>
+{% endif %}
+{% endwith %}
+{% endblock %}

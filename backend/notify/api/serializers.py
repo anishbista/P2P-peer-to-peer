@@ -12,7 +12,7 @@ class NotificationSerializer(serializers.ModelSerializer):
     )
     about = serializers.CharField(
         help_text='What it opens: "borrow", "lend", "pledge", "loan", "lent" (the pledge of a '
-        "lender whose loan runs) or empty."
+        'lender whose loan runs), "complaint" or empty.'
     )
     is_read = serializers.SerializerMethodField()
 

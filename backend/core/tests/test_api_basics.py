@@ -111,6 +111,8 @@ def test_docs_check(monkeypatch, tmp_path):
         "loans",
         "money",
         "recovery",
+        "reports",
+        "complaints",
         "demo",
     ]
     monkeypatch.setattr(docs_check, "apps_without_page", lambda: ["loans"])

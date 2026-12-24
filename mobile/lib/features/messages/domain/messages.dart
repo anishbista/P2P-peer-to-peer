@@ -35,17 +35,18 @@ class Message {
   /// The amounts in the text.
   final Map<String, String> data;
 
-  /// What a tap opens: "borrow", "lend", "pledge", "loan" or
-  /// "lent", with its id.
+  /// What a tap opens: "borrow", "lend", "pledge", "loan",
+  /// "lent" or "complaint", with its id.
   final String about;
   final String? aboutId;
 
   /// Null when there is nothing this version of the app can open.
   (String, String)? get target => switch ((about, aboutId)) {
-    ('borrow' || 'lend' || 'pledge' || 'loan' || 'lent', final id?) => (
-      about,
-      id,
-    ),
+    (
+      'borrow' || 'lend' || 'pledge' || 'loan' || 'lent' || 'complaint',
+      final id?,
+    ) =>
+      (about, id),
     _ => null,
   };
 }

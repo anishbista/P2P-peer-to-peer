@@ -6,6 +6,7 @@ from django.db import DatabaseError, close_old_connections
 from integrations.services import send_outbox
 from money import services as money
 from recovery import services as recovery
+from reports import services as reports
 
 
 class Command(BaseCommand):
@@ -28,6 +29,7 @@ class Command(BaseCommand):
                     self._send()
                     money.daily_work()
                     recovery.daily_work()
+                    reports.daily_work()
                 except DatabaseError as error:
                     self.stderr.write(f"Database problem, trying again soon: {error}")
                 time.sleep(every)

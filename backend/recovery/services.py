@@ -14,6 +14,7 @@ from datetime import date
 from decimal import Decimal
 
 from django.db import connection, transaction
+from django.db.models import Sum
 
 from cde.engine import plain
 from core.clock import today
@@ -262,27 +263,51 @@ def _late_loan(loan: Loan, days: int) -> LateLoan:
     return LateLoan(loan, days, _late_amount(loan), money.principal_left(loan), waiting)
 
 
-def late_groups() -> list[Group]:
-    """The late loans by their days, and those that were written off. The longest late first."""
+@dataclass(frozen=True)
+class DayRange:
+    key: str
+    label: str
+    first: int
+    last: int | None  # None: no end
+
+    def __contains__(self, days: int) -> bool:
+        return self.first <= days and (self.last is None or days <= self.last)
+
+
+def day_ranges() -> list[DayRange]:
+    """How staff group late loans, from the settings."""
     limits = platform_settings()
     first, second = limits["late_group_days"], limits["default_after_days_late"]
+    return [
+        DayRange("first", f"1 to {first} days", 1, first),
+        DayRange("second", f"{first + 1} to {second} days", first + 1, second),
+        DayRange("third", f"More than {second} days", second + 1, None),
+    ]
+
+
+def late_groups() -> list[Group]:
+    """The late loans by their days, and those that were written off. The longest late first."""
     late = [
         _late_loan(loan, loans.days_since(loan.late_since))
         for loan in _with_people(loans.late_loans()).exclude(status=Status.WRITTEN_OFF)
     ]
     written_off = _with_people(loans.with_late_days(Loan.objects.filter(status=Status.WRITTEN_OFF)))
     return [
-        Group("first", f"1 to {first} days", [x for x in late if x.days <= first]),
-        Group(
-            "second", f"{first + 1} to {second} days", [x for x in late if first < x.days <= second]
+        *(
+            Group(span.key, span.label, [item for item in late if item.days in span])
+            for span in day_ranges()
         ),
-        Group("third", f"More than {second} days", [x for x in late if x.days > second]),
         Group(
             "written_off",
             "Written off",
             [_late_loan(loan, loans.days_since(loan.late_since)) for loan in written_off],
         ),
     ]
+
+
+def total_written_off() -> Decimal:
+    """Of all loans, as it was on the day of each write-off."""
+    return LossRecord.objects.aggregate(total=Sum("amount"))["total"] or Decimal(0)
 
 
 @dataclass(frozen=True)

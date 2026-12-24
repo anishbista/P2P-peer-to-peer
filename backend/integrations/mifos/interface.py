@@ -130,6 +130,12 @@ class MifosLoan:
     # Paid back completely.
     is_closed: bool = False
     is_written_off: bool = False
+    # Of the money lent, without interest: still owed, and given up by a write-off.
+    principal_left: Decimal = Decimal(0)
+    principal_written_off: Decimal = Decimal(0)
+    interest_paid: Decimal = Decimal(0)
+    # Paid after a write-off, with interest. Mifos does not count it in `interest_paid`.
+    recovered: Decimal = Decimal(0)
 
 
 @dataclass(frozen=True)

@@ -21,6 +21,7 @@ from rest_framework.authtoken.models import Token
 from accounts.models import LoginGuard
 from agreements import services as agreements
 from cde import services as cde
+from complaints import services as complaints
 from core.clock import add_months, moved_to, today
 from core.exceptions import DomainError, NotAllowed
 from core.models import DemoClock, IdempotencyRecord
@@ -45,6 +46,7 @@ from registration.models import (
     OtpRequest,
     PersonalDetail,
 )
+from reports import services as reports
 
 from .people import SEED_FILE, DemoPerson, demo_people
 
@@ -105,6 +107,8 @@ def move_clock(*, months: int = 0, actor):
         _one_at_a_time()
         old = today()
         new = add_months(old, months) if months else old + timedelta(days=1)
+        if new.month != old.month:
+            reports.save_month(old)  # before anything of the new month counts
         integrations.set_mifos_date(new)
         DemoClock.objects.update_or_create(pk=1, defaults={"date": new})
         record(actor, "demo.clock", "Demo clock", old=str(old), new=str(new))
@@ -113,6 +117,7 @@ def move_clock(*, months: int = 0, actor):
         recovery.daily_work()  # after that, or people who pay on time would be late
     # So the books of Mifos have the payments of the new day before it closes that day.
     integrations.send_outbox()
+    reports.daily_work()
     try:
         integrations.run_mifos_end_of_day()
     except DomainError as error:
@@ -404,6 +409,8 @@ def _forget_what_they_did():
     ):
         if row.user.registration.personal.full_name != names[row.code]:
             integrations.queue_customer_update(row.user_id)  # Mifos gets the old name back
+    reports.forget_reports()
+    complaints.forget(users)
     recovery.forget_write_offs(users)
     money.forget_money(users)
     market.end_loans_with(users)

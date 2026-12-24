@@ -4,6 +4,12 @@ Newest change first.
 
 ## 2026-12-24
 
+- **Step 13:** New first page for staff, "Dashboard": running loans, money lent, on-time share, late loans by group, losses, and the time to find all lenders.
+- **Step 13:** A daily check compares every loan, both escrow accounts and the waiting changes with Mifos. It runs by itself, or with "Check now".
+- **Step 13:** "How our loans are doing" in the app: late loans and losses of the whole platform, for everyone to see, also for each past month.
+- **Step 13:** Complaints: sent in the app, answered by staff, with a last day to answer.
+- **Step 13:** Downloads for a spreadsheet: loans, transfers and the audit log, without names or phone numbers.
+- **Step 13:** New settings "Days to answer a complaint" (7) and "Minutes before a change that waits for Mifos counts as stuck" (60).
 - **Step 12:** Late days are counted every day. A loan becomes Late, and Defaulted after more than 90 days.
 - **Step 12:** Polite reminders to a late borrower, once a week, only in the app. Honest messages to the lenders.
 - **Step 12:** New page "Late loans" for staff: 1 to 30, 31 to 90 and more than 90 days, and what was written off.

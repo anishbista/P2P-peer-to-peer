@@ -16,12 +16,13 @@ class SettingField:
     high: int | None = None
 
 
-BORROW, LEND, LOAN, DECISION, STAFF = (
+BORROW, LEND, LOAN, DECISION, STAFF, CARE = (
     "Borrowers",
     "Lenders",
     "Loans and listings",
     "Decisions",
     "When staff must approve",
+    "Complaints and daily check",
 )
 
 BASE_FIELDS = {
@@ -81,6 +82,10 @@ BASE_FIELDS = {
     ),
     "auto_approve_lend_up_to": SettingField(
         "Largest lend request approved without staff", "money", STAFF
+    ),
+    "complaint_days": SettingField("Days to answer a complaint", "whole", CARE, high=90),
+    "outbox_stuck_minutes": SettingField(
+        "Minutes before a change that waits for Mifos counts as stuck", "whole", CARE, high=1440
     ),
 }
 

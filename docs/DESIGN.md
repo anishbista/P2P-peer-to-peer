@@ -99,6 +99,8 @@ Transfers (staff only, so web only): Done = success, Waiting for the person and 
 
 Agreements: Signed and Unchanged = success, "Not yet" (web: "Not signed yet") = warning, Changed or missing = danger, Not made yet = muted. The PDF uses the same fonts and colours.
 
+Daily check (staff only): All good = success, Could not compare everything = warning, Problem found = danger. Complaints: Waiting for an answer = warning, Answered = success, Too late (staff only) = danger. The dashboard shows each number on a card of its own (`.figures` in `site.css`): what it is in muted, the number at 26, a caption below.
+
 A question from staff is a warning notice. New messages (`Messages` in the app) have a warning badge: "New", and "1 new" on the home screen. When staff approve less, the reason is a success notice.
 
 Rules pages (staff only, so web only): Approve, Passed, In use and On = success. Staff review, "Failed: ask staff" and Waiting = warning. Decline, "Failed: decline" and Rejected = danger. Skipped, Off and Old = muted.

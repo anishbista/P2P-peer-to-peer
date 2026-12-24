@@ -53,7 +53,7 @@ def test_admin_login_and_lock(client, admin_user):
     accounts.clear_login_attempts("admin")
     response = client.post(url("login"), {"username": "admin", "password": "password"})
     assert response.url == url("home")
-    assert client.get(url("home")).url == url("users")
+    assert client.get(url("home")).url == url("dashboard")
 
 
 def test_app_user_cannot_use_admin_login(client, application):

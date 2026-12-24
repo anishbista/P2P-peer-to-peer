@@ -8,6 +8,8 @@ import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../complaints/presentation/complaints_screen.dart';
+import '../../figures/presentation/figures_screen.dart';
 import '../../loans/presentation/loans_screen.dart';
 import '../../loans/presentation/portfolio_screen.dart';
 import '../../market/presentation/browse_screen.dart';
@@ -205,6 +207,26 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
                 ),
               ),
             ],
+            FormSection(l10n.homeHelp),
+            Card(
+              child: Column(
+                children: [
+                  _link(
+                    Icons.insights,
+                    l10n.figuresTitle,
+                    l10n.figuresLinkHelp,
+                    const FiguresScreen(),
+                  ),
+                  const Divider(),
+                  _link(
+                    Icons.feedback_outlined,
+                    l10n.complaintsTitle,
+                    l10n.complaintsHelp,
+                    const ComplaintsScreen(),
+                  ),
+                ],
+              ),
+            ),
             FormSection(l10n.homeDetails),
             Card(
               child: Column(

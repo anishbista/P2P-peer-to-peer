@@ -878,7 +878,7 @@ class Compared:
         return self.in_mifos == self.ours
 
 
-def _compare(account: str) -> Compared:
+def compare_escrow(account: str) -> Compared:
     try:
         in_mifos, problem = integrations.escrow_balance_in_mifos(account), ""
     except (MifosUnavailable, MifosRefused) as error:
@@ -889,7 +889,7 @@ def _compare(account: str) -> Compared:
 
 def escrow_overview() -> dict:
     return {
-        "accounts": [_compare(account) for account in ESCROW_ACCOUNTS],
+        "accounts": [compare_escrow(account) for account in ESCROW_ACCOUNTS],
         "stays": in_escrow(),
         "failed": undelivered(),
         "strange": BankMessage.objects.filter(outcome__in=[Outcome.UNKNOWN, Outcome.WRONG_AMOUNT])[

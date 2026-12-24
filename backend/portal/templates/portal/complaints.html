@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Complaints · P2P{% endblock %}
+{% block heading %}
+<h1>Complaints</h1>
+<p class="help">Sent from the app. The one to answer first is on top.</p>
+<nav class="tabs" aria-label="Filter by status">
+  <a href="?"{% if status == "OPEN" %} aria-current="true"{% endif %}><strong>{{ counts.OPEN }}</strong>Waiting for an answer</a>
+  <a href="?status=ANSWERED"{% if status == "ANSWERED" %} aria-current="true"{% endif %}><strong>{{ counts.ANSWERED }}</strong>Answered</a>
+</nav>
+{% endblock %}
+{% block content %}
+{% if rows %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Person</th><th>About</th><th>Sent on</th><th>{% if status == "OPEN" %}Answer until{% else %}Answered on{% endif %}</th><th class="wide-only"></th></tr></thead>
+    <tbody>
+      {% for item, days in rows %}
+      <tr>
+        <td><div class="person"><div><a href="{% url 'portal:complaint' item.pk %}">{{ item.user.registration.personal.full_name|default:item.user.username }}</a></div></div></td>
+        <td>{{ item.get_topic_display }}<br><span class="muted">{{ item.text|truncatechars:70 }}</span></td>
+        <td class="keep">{{ item.sent_on|date:"j M Y" }}</td>
+        <td class="keep">{% if status == "OPEN" %}{{ item.due_on|date:"j M Y" }}{% if days < 0 %}<br><span class="badge badge-failed">Too late</span>{% elif days < 2 %}<br><span class="badge badge-pending">{% if days %}Tomorrow{% else %}Today{% endif %}</span>{% endif %}{% else %}{{ item.answered_on|date:"j M Y" }}{% endif %}</td>
+        <td class="wide-only go">{% icon "chevron" %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty"><span class="icon-badge">{% icon "check" %}</span><p>{% if status == "OPEN" %}No complaint is waiting for an answer.{% else %}No complaint was answered yet.{% endif %}</p></div>
+{% endif %}
+{% if page.has_other_pages %}
+<nav class="row spread" aria-label="Pages">
+  <span>{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;status={{ status }}">Previous</a>{% endif %}</span>
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  <span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;status={{ status }}">Next</a>{% endif %}</span>
+</nav>
+{% endif %}
+{% endblock %}

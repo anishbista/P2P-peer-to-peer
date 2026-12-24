@@ -33,7 +33,9 @@
     "lend_approval_mode": "WHEN_NEEDED",
     "auto_approve_borrow_up_to": 300000,
     "auto_approve_lend_up_to": 300000,
-    "lend_request_days": 30
+    "lend_request_days": 30,
+    "complaint_days": 7,
+    "outbox_stuck_minutes": 60
   },
   "scenarios": {
     "LEGAL_CAP": {

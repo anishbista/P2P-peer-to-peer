@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Daily check · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:dashboard' %}">{% icon "back" %} Dashboard</a>
+<div class="row spread">
+  <div>
+    <h1>Daily check</h1>
+    <p class="help">Compares our books with Mifos: every loan, both escrow accounts, and the changes on their way. It runs once a day by itself. It never corrects anything.</p>
+  </div>
+  <form method="post" action="{% url 'portal:check-run' %}">{% csrf_token %}<button class="btn btn-secondary">{% icon "refresh" %} Check now</button></form>
+</div>
+{% endblock %}
+{% block content %}
+{% if last %}
+<h2 class="section-title">The last check</h2>
+<section class="card stack">
+  <div class="row spread"><span>{{ last.checked_on|date:"j M Y" }}, by {{ last.actor }}</span>{{ last.result|check_badge }}</div>
+  <p>{{ last.loans }} loan{{ last.loans|pluralize }} {{ last.loans|pluralize:"is,are" }} the same here and in Mifos.</p>
+</section>
+{% if last.findings %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Where</th><th>What was found</th><th></th></tr></thead>
+    <tbody>
+      {% for finding in last.findings %}
+      <tr><td class="keep">{{ finding.area }}</td><td>{{ finding.text }}</td><td class="keep">{% if finding.level == "PROBLEM" %}<span class="badge badge-failed">Problem</span>{% else %}<span class="badge badge-pending">Not compared</span>{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+<h2 class="section-title">All checks</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>For the day</th><th>Done at</th><th>By</th><th>Equal loans</th><th>Findings</th><th>Result</th></tr></thead>
+    <tbody>
+      {% for item in page %}
+      <tr>
+        <td class="keep">{{ item.checked_on|date:"j M Y" }}</td>
+        <td class="keep">{{ item.at|date:"j M Y, H:i" }}</td>
+        <td>{{ item.actor }}</td>
+        <td>{{ item.loans }}</td>
+        <td>{% for finding in item.findings %}{{ finding.text }}{% if not forloop.last %}<br>{% endif %}{% empty %}None{% endfor %}</td>
+        <td>{{ item.result|check_badge }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="row spread" aria-label="Pages">
+  <span>{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}</span>
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  <span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}">Older</a>{% endif %}</span>
+</nav>
+{% endif %}
+{% else %}
+<div class="card empty"><span class="icon-badge">{% icon "fact_check" %}</span><p>No check was done yet. The first one runs by itself when there is a loan.</p></div>
+{% endif %}
+{% endblock %}

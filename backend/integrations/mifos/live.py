@@ -412,13 +412,17 @@ class LiveMifos(MifosClient):
         found = self._find(f"{path}?associations=repaymentSchedule")
         if found is None:
             return None
-        status = found["status"]
+        status, books = found["status"], found.get("summary") or {}
         schedule = self._schedule(found["repaymentSchedule"])
         return MifosLoan(
             status["active"],
             schedule,
             is_closed=status["closedObligationsMet"],
             is_written_off=status["closedWrittenOff"],
+            principal_left=Decimal(books.get("principalOutstanding") or 0),
+            principal_written_off=Decimal(books.get("principalWrittenOff") or 0),
+            interest_paid=Decimal(books.get("interestPaid") or 0),
+            recovered=Decimal(books.get("totalRecovered") or 0),
         )
 
     def payoff(self, reference: str, on: date) -> Payoff:

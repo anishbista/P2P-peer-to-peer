@@ -289,11 +289,14 @@ def switch_scenario(scenario: str, *, actor):
 # --- What staff may open ---
 
 PAGE_ROLES = {
+    "dashboard": [Role.REVIEWER, Role.FINANCE],
     "users": [Role.REVIEWER],
     "requests": [Role.REVIEWER],
     "mifos": [Role.FINANCE],
     "escrow": [Role.FINANCE],
     "late": [Role.REVIEWER, Role.FINANCE],
+    "check": [Role.FINANCE],
+    "complaints": [Role.REVIEWER, Role.FINANCE],
     "rules": [Role.ADMIN],
     "settings": [Role.ADMIN],
     "audit": [Role.AUDITOR],

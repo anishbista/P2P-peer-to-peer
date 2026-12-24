@@ -30,9 +30,8 @@ def refused(db, settings):
     return item
 
 
-def test_finance_starts_on_the_mifos_page(staff_client):
+def test_finance_sees_the_connection(staff_client):
     client = staff_client("Finance")
-    assert client.get(reverse("portal:home")).url == PAGE
     page = client.get(PAGE).content.decode()
     assert "Connected" in page
     assert "Mock (a stand-in" in page

@@ -230,7 +230,11 @@ class MockMifos(MifosClient):
     def _loan(self, action: str, payload: dict) -> dict:
         if action in LOAN_PAYMENTS:
             loan = self._loan_record(payload["loan"])
-            loan.data["paid"] = loan.data.get("paid", 0) + 1
+            if action == LOAN_PAY_OFF:
+                payoff = self._payoff(loan, date.fromisoformat(payload["date"]))
+                loan.data["early_interest"] = payoff.interest
+            else:
+                loan.data["paid"] = loan.data.get("paid", 0) + 1
             # A loan that was written off stays that way, also when all of it comes back.
             if action == LOAN_PAY_OFF or (action != LOAN_RECOVER and not self._unpaid(loan)):
                 loan.data["stage"] = "closed"
@@ -241,7 +245,7 @@ class MockMifos(MifosClient):
             loan = self.records.create(kind="loan", reference=payload["loan"], data=data)
         elif action == LOAN_WRITE_OFF:
             loan = self._loan_record(payload["loan"])
-            loan.data["stage"] = "written off"
+            loan.data |= {"stage": "written off", "given_up_after": loan.data.get("paid", 0)}
             loan.save()
         else:
             loan = self._loan_record(payload["loan"])
@@ -261,7 +265,24 @@ class MockMifos(MifosClient):
             self._schedule_of(record),
             is_closed=stage == "closed",
             is_written_off=stage == "written off",
+            **self._books(record),
         )
+
+    def _books(self, record) -> dict:
+        """What was paid, still owed and given up, as the summary of the real one shows it."""
+        stage, items = record.data["stage"], self._schedule_of(record).instalments
+        paid, given_up = record.data.get("paid", 0), record.data.get("given_up_after")
+        left = sum((item.principal for item in items[paid:]), Decimal(0))
+        interest = sum((item.interest for item in items[: min(paid, given_up or paid)]), Decimal(0))
+        interest += Decimal(record.data.get("early_interest", 0))
+        if stage != "written off":
+            left = left if stage == "active" else Decimal(0)
+            return {"principal_left": left, "interest_paid": interest}
+        return {
+            "interest_paid": interest,
+            "principal_written_off": sum((i.principal for i in items[given_up:]), Decimal(0)),
+            "recovered": sum((item.amount for item in items[given_up:paid]), Decimal(0)),
+        }
 
     def _schedule_of(self, record) -> Schedule:
         data = record.data

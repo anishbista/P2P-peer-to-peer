@@ -8,6 +8,7 @@ from django.urls import reverse
 
 from agreements.models import Agreement, Signature
 from cde.models import Decision, Rule, RuleSet
+from complaints.models import Complaint
 from core.models import AuditLog, DemoClock, IdempotencyRecord, PlatformSetting
 from integrations.models import (
     Consent,
@@ -28,6 +29,7 @@ from recovery.models import LossRecord, WriteOff
 from registration import services as registration
 from registration.models import Application, NidDocument, OtpRequest
 from registration.tests.conftest import TDS, advance, checked_image
+from reports.models import DailyCheck, MonthlyFigure
 
 # Every app in this folder, so a new app's models are covered without editing this test.
 LOCAL_APPS = [app for app in apps.get_app_configs() if Path(app.path).parent == settings.BASE_DIR]
@@ -176,6 +178,26 @@ MAKE = {
             loan=share.loan, reason="x", amount=1, days_late=91, asked_on=TODAY
         ),
         "amount": 1,
+    },
+    DailyCheck: lambda user: {
+        "checked_on": TODAY,
+        "actor": "System",
+        "result": "GOOD",
+        "loans": 0,
+    },
+    MonthlyFigure: lambda user: {
+        "month": "2026-12-01",
+        "as_of": TODAY,
+        **dict.fromkeys(["loans", "running", "late_loans"], 0),
+        **dict.fromkeys(["defaulted_loans", "written_off_loans"], 0),
+        **dict.fromkeys(["lent", "still_out", "late_out", "lost"], 0),
+    },
+    Complaint: lambda user: {
+        "user": user,
+        "topic": "OTHER",
+        "text": "x",
+        "sent_on": TODAY,
+        "due_on": TODAY,
     },
     Notification: lambda user: {"user": user, "code": "borrow_question", "sent_on": TODAY},
     IdempotencyRecord: lambda user: {"scope": "public", "key": "k" * 16},
