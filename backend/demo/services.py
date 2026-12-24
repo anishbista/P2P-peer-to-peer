@@ -4,7 +4,7 @@ Nothing here may run on a real platform: every function that changes something c
 """
 
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from io import BytesIO
 
@@ -95,6 +95,14 @@ def overview() -> dict:
 # --- Clock ---
 
 
+def _months_later(day: date, months: int) -> date:
+    """The same day of a later month. From the last day of a month to the last day of that one:
+    31 January, 28 February and then 28 March would never reach what is due on 31 March."""
+    if (day + timedelta(days=1)).day == 1:
+        return add_months(day.replace(day=1), months + 1) - timedelta(days=1)
+    return add_months(day, months)
+
+
 def move_clock(*, months: int = 0, actor):
     """Move the date by a day, or by `months`, here and in Mifos. Then Mifos closes the day.
 
@@ -106,7 +114,7 @@ def move_clock(*, months: int = 0, actor):
     with transaction.atomic():
         _one_at_a_time()
         old = today()
-        new = add_months(old, months) if months else old + timedelta(days=1)
+        new = _months_later(old, months) if months else old + timedelta(days=1)
         if new.month != old.month:
             reports.save_month(old)  # before anything of the new month counts
         integrations.set_mifos_date(new)

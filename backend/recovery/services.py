@@ -16,7 +16,7 @@ from decimal import Decimal
 from django.db import connection, transaction
 from django.db.models import Sum
 
-from cde.engine import plain
+from cde.engine import rupees
 from core.clock import today
 from core.exceptions import Conflict, DomainError, NotAllowed
 from core.models import AuditLog
@@ -71,7 +71,7 @@ def _remind(loan: Loan):
     last = notify.last_told(loan.borrower, "loan_late", "loan_defaulted", about_id=loan.pk)
     pause = platform_settings()["late_reminder_days"]
     if last is None or (today() - last).days >= pause:
-        _tell_borrower(loan, "late", amount=plain(_late_amount(loan)), until=str(since))
+        _tell_borrower(loan, "late", amount=rupees(_late_amount(loan)), until=str(since))
 
 
 # --- Messages ---
@@ -90,7 +90,7 @@ def tell_everyone(loan: Loan, old: str):
             _tell_borrower(loan, "defaulted", days=longest)
             shares, holdings = money.holdings_of(loan)
             for share, holding in zip(shares, holdings, strict=True):
-                left = plain(share.amount - holding.principal)
+                left = rupees(share.amount - holding.principal)
                 _tell_lender(share, "defaulted", days=longest, left=left)
 
 
@@ -99,7 +99,7 @@ def _tell_borrower(loan: Loan, what: str, **data):
 
 
 def _tell_lender(share: LenderShare, what: str, **data):
-    amount = plain(share.amount)
+    amount = rupees(share.amount)
     notify.tell(
         share.lender, f"lent_{what}", about="lent", about_id=share.pledge_id, amount=amount, **data
     )
@@ -161,7 +161,7 @@ def ask_write_off(loan: Loan, *, reason: str, actor) -> WriteOff:
         asked_by=actor,
         asked_on=today(),
     )
-    note = f"NPR {plain(write_off.amount)}. {write_off.reason}"[:500]
+    note = f"NPR {rupees(write_off.amount)}. {write_off.reason}"[:500]
     record(actor, "write_off.asked", str(loan), new=str(write_off.status), note=note)
     return write_off
 
@@ -197,13 +197,13 @@ def approve_write_off(pk: int, *, amount: Decimal, actor) -> WriteOff:
     write_off.amount, write_off.days_late = lost, loans.days_late(loan)
     _decide(write_off, WriteOff.Status.APPROVED, actor=actor)
     losses = _share_loss(write_off)
-    note = f"NPR {plain(lost)}. {write_off.reason}"[:500]
+    note = f"NPR {rupees(lost)}. {write_off.reason}"[:500]
     record(actor, "write_off.approved", str(loan), new=str(write_off.status), note=note)
-    loans.move(loan, Status.WRITTEN_OFF, note=f"NPR {plain(lost)} lost", actor=actor)
+    loans.move(loan, Status.WRITTEN_OFF, note=f"NPR {rupees(lost)} lost", actor=actor)
     integrations.queue_write_off(str(loan.pk), user_id=loan.borrower_id, on=today())
-    _tell_borrower(loan, "written_off", amount=plain(lost))
+    _tell_borrower(loan, "written_off", amount=rupees(lost))
     for loss in losses:
-        _tell_lender(loss.share, "written_off", lost=plain(loss.amount))
+        _tell_lender(loss.share, "written_off", lost=rupees(loss.amount))
     return write_off
 
 

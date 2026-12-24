@@ -143,6 +143,26 @@ def test_clock_moves_us_and_mifos(demo):
     )
 
 
+@pytest.mark.parametrize(
+    ("start", "expected"),
+    [
+        (date(2027, 1, 24), [date(2027, 2, 24), date(2027, 3, 24), date(2027, 4, 24)]),
+        (date(2027, 1, 31), [date(2027, 2, 28), date(2027, 3, 31), date(2027, 4, 30)]),
+        (date(2027, 1, 30), [date(2027, 2, 28), date(2027, 3, 31), date(2027, 4, 30)]),
+        (date(2027, 12, 31), [date(2028, 1, 31), date(2028, 2, 29), date(2028, 3, 31)]),
+    ],
+)
+def test_next_month_never_falls_behind(db, start, expected):
+    """Or a loan paid out on the 31st would have nothing due when its month is over."""
+    integrations.setup_mifos()
+    DemoClock.objects.create(date=start)
+    seen = []
+    for _ in expected:
+        services.move_clock(months=1, actor=None)
+        seen.append(today())
+    assert seen == expected
+
+
 def test_clock_stays_when_mifos_does_not_answer(db, fail):
     fail("mifos", "no_reply")
     with pytest.raises(DomainError):

@@ -77,7 +77,7 @@ The password of all demo people is `demo-himal-2083`.
 2. Sign in as Prakash (`9790000201`). Open "Find loans" and Sita's loan: the app asks for a lend request first.
 3. Make one: 100,000, "B or better", 24 months.
 4. Try to pledge 25,001: refused. Pledge 25,000: "Promised".
-5. Do the same with seven more lenders: `9790000204` and `9790000206` to `9790000211`. After the eighth, Sita sees "Ready to sign". Go on with [Agreement and signing](17-agreement-and-signing.md).
+5. Seven more lenders are needed. "Let the other lenders act" on the [Demo tools](11-demo-tools.md) page does it for seven of them: Hari to Binod. Then Sita sees "Ready to sign". Go on with [Agreement and signing](17-agreement-and-signing.md).
 
 To see a loan expire, stop before the eighth lender. Click "Next day" on the [Demo tools](11-demo-tools.md) page eight times.
 

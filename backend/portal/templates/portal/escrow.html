@@ -7,7 +7,7 @@
 {% endblock %}
 {% block content %}
 {% for stay in stays %}{% if stay.is_overdue %}
-<p class="notice notice-error">{% icon "error" %} NPR {{ stay.amount|fact }} for the loan of {{ stay.request.user.registration.personal.full_name }} is in escrow since {{ stay.since|date:"j M Y" }}. That is too long.</p>
+<p class="notice notice-error">{% icon "error" %} NPR {{ stay.amount|rupees }} for the loan of {{ stay.request.user.registration.personal.full_name }} is in escrow since {{ stay.since|date:"j M Y" }}. That is too long.</p>
 {% endif %}{% endfor %}
 
 {% for account in accounts %}

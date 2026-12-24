@@ -3,6 +3,7 @@ from decimal import Decimal
 from io import StringIO
 
 import pytest
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.management import call_command
 from django.db import transaction
 from django.utils import timezone
@@ -202,3 +203,28 @@ def test_two_senders_never_take_the_same_item():
         with ThreadPoolExecutor(1) as pool:
             assert pool.submit(second_sender).result(timeout=10) == []
     assert len(services.send_outbox()) == 1
+
+
+def test_the_watching_program_survives_a_reset(db, monkeypatch, capsys):
+    """A record can vanish while it works on it. It stopped then, and nobody noticed."""
+    from integrations.management.commands import send_outbox as command
+
+    rounds, slept = [], []
+
+    def work():
+        rounds.append(1)
+        if len(rounds) == 1:
+            raise ObjectDoesNotExist("BorrowRequest matching query does not exist.")
+
+    def sleep(seconds):
+        slept.append(seconds)
+        if len(rounds) == 2 or len(slept) > 5:
+            raise KeyboardInterrupt
+
+    # The test needs its connection until the end.
+    monkeypatch.setattr(command, "close_old_connections", lambda: None)
+    monkeypatch.setattr(command.recovery, "daily_work", work)
+    monkeypatch.setattr(command.time, "sleep", sleep)
+    call_command("send_outbox", watch=True)
+    assert len(rounds) == 2
+    assert "looking again" in capsys.readouterr().err

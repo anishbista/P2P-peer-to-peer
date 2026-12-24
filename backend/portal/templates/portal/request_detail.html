@@ -6,7 +6,7 @@
 <div class="row spread">
   <div>
     <h1>{{ application.personal.full_name }}</h1>
-    <p class="help">Wants to {{ item.kind }} NPR {{ item.asked_amount|fact }}</p>
+    <p class="help">Wants to {{ item.kind }} NPR {{ item.asked_amount|rupees }}</p>
   </div>
   {{ item.status|request_badge }}
 </div>
@@ -38,14 +38,14 @@
     <h2 class="section-title">The request</h2>
     <section class="card">
       <dl>
-        <div><dt>Asked for</dt><dd>NPR {{ item.asked_amount|fact }}</dd></div>
-        {% if item.amount != item.asked_amount %}<div><dt>Approved</dt><dd>NPR {{ item.amount|fact }}</dd></div>{% endif %}
+        <div><dt>Asked for</dt><dd>NPR {{ item.asked_amount|rupees }}</dd></div>
+        {% if item.amount != item.asked_amount %}<div><dt>Approved</dt><dd>NPR {{ item.amount|rupees }}</dd></div>{% endif %}
         {% if item.kind == "borrow" %}
         <div><dt>Length</dt><dd>{{ item.term_months }} months</dd></div>
         <div><dt>For</dt><dd>{{ item.purpose }}</dd></div>
         {% if item.decision %}
         <div><dt>Credit check</dt><dd>{{ item.decision.result|result_badge }} {{ item.decision.points }} points, grade {{ item.decision.grade }}, on {{ item.decision.made_on|date:"j M Y" }}</dd></div>
-        <div><dt>Payment</dt><dd>NPR {{ item.monthly_amount|fact }} a month at {{ item.rate_pct|fact }}% a year</dd></div>
+        <div><dt>Payment</dt><dd>NPR {{ item.monthly_amount|rupees }} a month at {{ item.rate_pct|fact }}% a year</dd></div>
         {% endif %}
         {% else %}
         <div><dt>Lowest grade</dt><dd>{{ item.lowest_grade }}</dd></div>
@@ -55,7 +55,7 @@
         <div><dt>Asked on</dt><dd>{{ item.asked_on|date:"j M Y" }}</dd></div>
         {% if listing %}
         <div><dt>Lenders can pledge until</dt><dd>{{ listing.open_until|date:"j M Y" }}</dd></div>
-        <div><dt>Pledged now</dt><dd>NPR {{ pledged|fact }} of NPR {{ item.amount|fact }}</dd></div>
+        <div><dt>Pledged now</dt><dd>NPR {{ pledged|rupees }} of NPR {{ item.amount|rupees }}</dd></div>
         {% endif %}
       </dl>
     </section>
@@ -69,7 +69,7 @@
           {% for pledge in pledges %}
           <tr>
             <td>{% if item.kind == "borrow" %}<a href="{% url 'portal:request' 'lend' pledge.lend_request_id %}">{{ pledge.lender.registration.personal.full_name }}</a>{% else %}<a href="{% url 'portal:request' 'borrow' pledge.listing.request_id %}">{{ pledge.listing.request.user.registration.personal.full_name }}</a>{% endif %}</td>
-            <td class="keep">NPR {{ pledge.amount|fact }}</td>
+            <td class="keep">NPR {{ pledge.amount|rupees }}</td>
             <td class="keep">{{ pledge.pledged_on|date:"j M Y" }}</td>
             <td>{{ pledge.status|pledge_badge }}</td>
           </tr>
@@ -157,7 +157,7 @@
         {% csrf_token %}
         <div class="field"><label for="amount">Amount to approve (NPR)</label><input id="amount" name="amount" type="number" step="0.01" min="{{ lowest }}" max="{{ highest }}" value="{{ highest }}" required></div>
         <div class="field"><label for="approve-reason">Reason</label><textarea id="approve-reason" name="reason" rows="2" maxlength="{{ reason_length }}" aria-describedby="approve-help" required></textarea></div>
-        <p class="caption field" id="approve-help">Type a lower amount to approve less than NPR {{ item.asked_amount|fact }}. Then the user sees your reason. Otherwise only staff do.</p>
+        <p class="caption field" id="approve-help">Type a lower amount to approve less than NPR {{ item.asked_amount|rupees }}. Then the user sees your reason. Otherwise only staff do.</p>
         <button class="btn btn-primary btn-wide">{% icon "check" %} Approve</button>
       </form>
       {% endif %}
@@ -189,7 +189,7 @@
       <dl>
         <div><dt>Mobile</dt><dd>{{ item.user.username }}</dd></div>
         <div><dt>Work</dt><dd>{{ application.income.get_source_display|default:"Not given" }}</dd></div>
-        <div><dt>Says they earn</dt><dd>{% if application.income %}NPR {{ application.income.monthly_income|fact }} a month{% else %}Not given{% endif %}</dd></div>
+        <div><dt>Says they earn</dt><dd>{% if application.income %}NPR {{ application.income.monthly_income|rupees }} a month{% else %}Not given{% endif %}</dd></div>
         <div><dt>Account</dt><dd>{% if item.user.is_active %}{% status_badge application.status %}{% else %}<span class="badge badge-muted">Deactivated</span>{% endif %}</dd></div>
         <div><dt>Number in audit log</dt><dd>User {{ item.user_id }}</dd></div>
       </dl>

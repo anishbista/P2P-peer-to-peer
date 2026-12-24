@@ -24,7 +24,7 @@ The API is how the mobile app talks to our server. This page covers what all its
 
 ## What happens behind the scenes
 
-When the app asks for a code, uploads a photo, submits or answers a question, it sends a new key. If the connection drops, it repeats the request once with the same key. So a photo or a code is never handled twice. Every later step that creates something or moves money will need a key.
+When the app asks for a code, uploads a photo, submits or answers a question, it sends a new key. If the connection drops, it repeats the request once with the same key. So a photo or a code is never handled twice. Everything else that creates something or moves money needs a key too: a request, a pledge, a payment and a complaint. Signing needs none, because signing twice changes nothing.
 
 ## Real or mock
 

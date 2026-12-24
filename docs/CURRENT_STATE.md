@@ -1,6 +1,6 @@
 # Current state
 
-> Written in build step 0, updated in step 13 (2026-12-24). Describes what the code does today.
+> Written in build step 0, updated in step 14 (2026-12-24). Describes what the code does today.
 
 ## How to run the project
 
@@ -57,8 +57,8 @@ cd mobile && flutter test
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-24 (step 13), on PostgreSQL, with Mifos stopped:**
-- Backend: **772 passed, 0 failed**
+**Test results as of 2026-12-24 (step 14), on PostgreSQL, with Mifos stopped:**
+- Backend: **797 passed, 0 failed**
 - Mobile: **120 passed, 0 failed**
 - Lint: clean on both sides
 - Device test on the phone (the whole sign-up): **passed** in step 4, not run again since. Keep the phone unlocked while it runs, or it fails.
@@ -170,7 +170,7 @@ All under `/portal/`. Every page needs a staff account with the right role: see 
 | `portal/rules/try/` | Try a person |
 | `portal/settings/`, `settings/scenario/` | All limits, and the scenario switch |
 | `portal/audit/` | Audit log |
-| `portal/demo/`, `demo/clock/`, `demo/failures/`, `demo/reset/` | Demo tools (Admin) |
+| `portal/demo/`, `demo/maya/`, `demo/lenders/`, `demo/clock/`, `demo/failures/`, `demo/reset/` | Demo tools (Admin) |
 | `portal/escrow/`, `escrow/<id>/retry/` | Both escrow balances, all transfers, money that did not reach its person (Finance) |
 | `portal/late/`, `late/<loan id>/` (`ask/`, `<write-off>/approve/`, `<write-off>/reject/`) | Late loans in groups; one loan, and its write-off (Reviewer, Finance) |
 | `portal/dashboard/` | All loans together (Reviewer, Finance) |

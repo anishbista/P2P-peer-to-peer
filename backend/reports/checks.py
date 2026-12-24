@@ -10,7 +10,7 @@ from decimal import Decimal
 
 from django.db.models import Sum
 
-from cde.engine import plain
+from cde.engine import rupees
 from core.services import platform_settings
 from integrations import services as integrations
 from integrations.mifos.interface import ESCROW_ACCOUNTS, MifosLoan, MifosRefused, MifosUnavailable
@@ -62,7 +62,7 @@ def _own_problems(loan: Loan) -> list[str]:
     shares, holdings = money.holdings_of(loan)
     owned = sum((share.amount for share in shares), Decimal(0))
     if owned != loan.amount:
-        problems.append(f"the shares add up to NPR {plain(owned)}, not {plain(loan.amount)}")
+        problems.append(f"the shares add up to NPR {rupees(owned)}, not {rupees(loan.amount)}")
     problems += _unfair(shares, holdings)
     for repayment in loan.repayments.filter(move__status="DONE").annotate(
         principals=Sum("parts__principal"), interests=Sum("parts__interest")
@@ -112,7 +112,7 @@ def _differences(loan: Loan, found: MifosLoan) -> list[str]:
             ),
         ]
     problems = [
-        f"{label} NPR {plain(mine)}, but it should be NPR {plain(theirs)}"
+        f"{label} NPR {rupees(mine)}, but it should be NPR {rupees(theirs)}"
         for label, mine, theirs in rows
         if mine != theirs
     ]
@@ -176,17 +176,17 @@ def _check_escrow() -> list[Finding]:
             text = f"{books.name}: {books.waiting} changes are still on their way to Mifos"
             findings.append(Finding(ESCROW, UNKNOWN, text))
         elif not books.same:
-            text = f"{books.name}: NPR {plain(books.ours)} by our records, "
-            text += f"but NPR {plain(books.in_mifos)} in Mifos"
+            text = f"{books.name}: NPR {rupees(books.ours)} by our records, "
+            text += f"but NPR {rupees(books.in_mifos)} in Mifos"
             findings.append(Finding(ESCROW, PROBLEM, text))
         expected = sum((stay.amount for stay in stays if stay.account == account), Decimal(0))
         if books.ours != expected:
-            text = f"{books.name}: it holds NPR {plain(books.ours)}, "
-            text += f"but NPR {plain(expected)} is on its way to someone"
+            text = f"{books.name}: it holds NPR {rupees(books.ours)}, "
+            text += f"but NPR {rupees(expected)} is on its way to someone"
             findings.append(Finding(ESCROW, PROBLEM, text))
     for stay in stays:
         if stay.is_overdue:
-            text = f"NPR {plain(stay.amount)} of {stay.request} is in escrow since {stay.since}"
+            text = f"NPR {rupees(stay.amount)} of {stay.request} is in escrow since {stay.since}"
             findings.append(Finding(ESCROW, PROBLEM, text))
     return findings
 

@@ -1,5 +1,6 @@
 import time
 
+from django.core.exceptions import ObjectDoesNotExist
 from django.core.management.base import BaseCommand
 from django.db import DatabaseError, close_old_connections
 
@@ -32,6 +33,9 @@ class Command(BaseCommand):
                     reports.daily_work()
                 except DatabaseError as error:
                     self.stderr.write(f"Database problem, trying again soon: {error}")
+                except ObjectDoesNotExist as error:
+                    # "Reset demo" removed something while we were working on it.
+                    self.stderr.write(f"A record is gone, looking again: {error}")
                 time.sleep(every)
         except KeyboardInterrupt:
             self.stdout.write("Stopped.")

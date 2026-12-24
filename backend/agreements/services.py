@@ -14,7 +14,7 @@ from django.db import connection, transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
-from cde.engine import plain
+from cde.engine import rupees
 from core.clock import today
 from core.exceptions import Conflict, DomainError
 from core.services import platform_settings, record
@@ -263,7 +263,7 @@ def _tell(signature: Signature, what: str, **data):
         f"{kind}_{what}",
         about=kind,
         about_id=about_id,
-        amount=plain(amount),
+        amount=rupees(amount),
         **data,
     )
 

@@ -19,7 +19,7 @@ from django.db import connection, transaction
 from django.db.models import Q, Sum
 
 from agreements import services as agreements
-from cde.engine import plain
+from cde.engine import rupees
 from core.clock import today
 from core.exceptions import Conflict
 from core.models import AuditLog
@@ -118,7 +118,7 @@ def _set(move: MoneyMove, status: str, *, actor=None):
     else:
         move.ended_on = today()
     move.save(update_fields=["status", "asked_on", "ended_on"])
-    note = f"{move.get_kind_display()}, NPR {plain(move.amount)}"
+    note = f"{move.get_kind_display()}, NPR {rupees(move.amount)}"
     record(actor, "money.status", str(move), old=str(old), new=str(status), note=note)
 
 
@@ -135,7 +135,7 @@ def _ask(
         asked_on=today(),
         **about,
     )
-    note = f"{move.get_kind_display()}, NPR {plain(move.amount)}"
+    note = f"{move.get_kind_display()}, NPR {rupees(move.amount)}"
     record(actor, "money.status", str(move), new=str(move.status), note=note)
     return move
 
@@ -264,7 +264,7 @@ def _act_on(move: MoneyMove):
             _book(ESCROW_DEPOSIT, move)
             _repayment_arrived(move)
         case Kind.REPAYMENT:
-            _tell_loan(move.repayment.loan, "payment_failed", amount=plain(move.amount))
+            _tell_loan(move.repayment.loan, "payment_failed", amount=rupees(move.amount))
         case Kind.PAYBACK if done:
             _book(ESCROW_WITHDRAWAL, move)
             _tell_lent(move.part)
@@ -556,7 +556,7 @@ def _repayment_arrived(move: MoneyMove):
         was_written_off=was_written_off,
     )
     parts = _share_out(repayment)
-    _tell_loan(loan, "payment_arrived", amount=plain(move.amount))
+    _tell_loan(loan, "payment_arrived", amount=rupees(move.amount))
     for part in parts:
         if part.amount:
             _pay_lender(move.request, part)
@@ -564,7 +564,7 @@ def _repayment_arrived(move: MoneyMove):
         if not was_written_off:  # that stays, for staff and for Mifos
             note = "Paid back early" if closes_early else "Every instalment is paid"
             loans.move(loan, Loan.Status.CLOSED, note=note)
-        _tell_loan(loan, "closed", amount=plain(loan.amount))
+        _tell_loan(loan, "closed", amount=rupees(loan.amount))
         for part in parts:
             _tell_lent_closed(part.share)
     elif loan.status == Loan.Status.LATE:
@@ -608,7 +608,7 @@ def _tell_borrower(request: BorrowRequest, what: str, amount: Decimal, **data):
         f"borrow_{what}",
         about="borrow",
         about_id=request.pk,
-        amount=plain(amount),
+        amount=rupees(amount),
         **data,
     )
 
@@ -619,7 +619,7 @@ def _tell_lender(pledge: Pledge, what: str, **data):
         f"pledge_{what}",
         about="pledge",
         about_id=pledge.pk,
-        amount=plain(pledge.amount),
+        amount=rupees(pledge.amount),
         **data,
     )
 
@@ -635,14 +635,14 @@ def _tell_lent(part: LenderPart):
         "lent_recovered" if was_written_off else "lent_paid",
         about="lent",
         about_id=part.share.pledge_id,
-        amount=plain(part.amount),
-        principal=plain(part.principal),
-        interest=plain(part.interest),
+        amount=rupees(part.amount),
+        principal=rupees(part.principal),
+        interest=rupees(part.interest),
     )
 
 
 def _tell_lent_closed(share: LenderShare):
-    amount = plain(share.amount)
+    amount = rupees(share.amount)
     notify.tell(share.lender, "lent_closed", about="lent", about_id=share.pledge_id, amount=amount)
 
 
@@ -721,7 +721,7 @@ def _remind_borrowers():
         code = "due_today" if due.instalment.due_date == now else "due_soon"
         day = str(due.instalment.due_date)
         if not notify.was_told(loan.borrower, f"loan_{code}", about_id=loan.pk, until=day):
-            _tell_loan(loan, code, amount=plain(due.instalment.amount), until=day)
+            _tell_loan(loan, code, amount=rupees(due.instalment.amount), until=day)
 
 
 @dataclass
@@ -776,7 +776,7 @@ def _warn():
         target = str(stay.request)
         known = AuditLog.objects.filter(action="escrow.overdue", target=target, new_value=now)
         if stay.is_overdue and not known.exists():
-            note = f"NPR {plain(stay.amount)} since {stay.since}"
+            note = f"NPR {rupees(stay.amount)} since {stay.since}"
             record(None, "escrow.overdue", target, new=now, note=note)
 
 

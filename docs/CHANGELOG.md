@@ -4,6 +4,15 @@ Newest change first.
 
 ## 2026-12-24
 
+- **Step 14:** A [main README](../README.md) for new people, a 10-minute [demo script](DEMO_SCRIPT.md), and guides with pictures for borrowers, lenders and staff.
+- **Step 14:** Two buttons on the Demo tools page: "Prepare Maya's loan" and "Let the other lenders act". One person with one phone can now show everything.
+- **Step 14:** [What is mock](WHAT_IS_MOCK.md) and [Before going live](BEFORE_GOING_LIVE.md).
+- **Step 14:** Tests take all 19 demo people from the sign-up to the end of their story, and do the demo script twice in a row.
+- **Step 14:** Corrected: `send_outbox --watch` could stop when "Reset demo" ran at the same moment.
+- **Step 14:** Corrected: when the demo started on the 29th to 31st, "Next month" fell behind the due dates, and people who pay on time stopped paying.
+- **Step 14:** Tests no longer depend on the day they run.
+- **Step 14:** Amounts in texts always have two decimals or none: NPR 2,197.90, not NPR 2,197.9.
+- **Step 14:** All feature pages checked against the code. Pages 02, 05, 06, 07, 11, 15 to 18, 20 and 21 corrected.
 - **Step 13:** New first page for staff, "Dashboard": running loans, money lent, on-time share, late loans by group, losses, and the time to find all lenders.
 - **Step 13:** A daily check compares every loan, both escrow accounts and the waiting changes with Mifos. It runs by itself, or with "Check now".
 - **Step 13:** "How our loans are doing" in the app: late loans and losses of the whole platform, for everyone to see, also for each past month.

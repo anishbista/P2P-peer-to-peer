@@ -70,7 +70,7 @@ Signatures and agreements cannot be changed or deleted, not even in the database
 
 1. Fill Sita's loan as in [Listings and pledges](16-listings-and-pledges.md).
 2. As Prakash (`9790000201`), open "Messages", read and sign with `123456`. You are "Lender 1" if he pledged first.
-3. Do the same with Sita and the other seven lenders. After the last one, Sita's request says "Collecting the money". Go on with [Funding and payout](18-funding-and-payout.md).
+3. Do the same with Sita. "Let the other lenders act" on the [Demo tools](11-demo-tools.md) page signs for the other seven. After the last one, Sita's request says "Collecting the money". Go on with [Funding and payout](18-funding-and-payout.md).
 
 To see reminders and the end of a loan, leave one signature out. Click "Next day" on the [Demo tools](11-demo-tools.md) page four times.
 

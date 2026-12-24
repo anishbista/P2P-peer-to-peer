@@ -14,7 +14,7 @@ from django.db.models import Q, Sum
 from PIL import Image
 
 from cde import services as cde
-from cde.engine import FAILED, NO_SCORE_GRADE, plain
+from cde.engine import FAILED, NO_SCORE_GRADE, plain, rupees
 from cde.models import Decision
 from core.clock import today
 from core.exceptions import Conflict, DomainError, NotAllowed
@@ -189,10 +189,10 @@ def _check_borrow(user, amount: Decimal, term_months: int) -> dict:
             f"You can have {most} open borrow request{'s' if most > 1 else ''} at a time.",
         )
     if amount < mine.min_amount:
-        text = f"The smallest loan is NPR {plain(mine.min_amount)}."
+        text = f"The smallest loan is NPR {rupees(mine.min_amount)}."
         raise DomainError("amount_too_low", text, field="amount")
     if amount > mine.max_amount:
-        text = f"You can ask for at most NPR {plain(mine.max_amount)}."
+        text = f"You can ask for at most NPR {rupees(mine.max_amount)}."
         raise DomainError("amount_too_high", text, field="amount")
     _check_months(term_months, limits, "term_months")
     return limits
@@ -333,8 +333,8 @@ def _borrow_outcome(request: BorrowRequest, decision: Decision) -> tuple[str, st
     if approved:
         largest = limits["auto_approve_borrow_up_to"]
         if request.amount > largest:
-            text = f"Our team checks every request above NPR {plain(largest)}."
-            reasons.append(_reason("AMOUNT", text, limits=[plain(largest)]))
+            text = f"Our team checks every request above NPR {rupees(largest)}."
+            reasons.append(_reason("AMOUNT", text, limits=[rupees(largest)]))
         if limits["borrow_approval_mode"] == ALWAYS:
             reasons.append(_reason(*STAFF_ALWAYS))
     if decision.result == Decision.Result.DECLINE:
@@ -415,7 +415,7 @@ def ask_to_lend(
         one_at_a_time(user)
         mine, limits = lend_limits(user), platform_settings()
         if amount < mine.min_amount:
-            text = f"The smallest amount is NPR {plain(mine.min_amount)}."
+            text = f"The smallest amount is NPR {rupees(mine.min_amount)}."
             raise DomainError("amount_too_low", text, field="amount")
         _check_months(longest_term_months, limits, "longest_term_months")
         # An amount over the total limit is saved, and check L2 declines it.
@@ -459,21 +459,21 @@ def _lend_checks(request: LendRequest, limits: dict) -> list[tuple[bool, str, st
         (
             total <= cap,
             "STOP",
-            f"NPR {plain(total)} of at most NPR {plain(cap)}",
+            f"NPR {rupees(total)} of at most NPR {rupees(cap)}",
             _reason(
                 "L2",
-                f"This would take you over the lending limit of NPR {plain(cap)}.",
-                limits=[plain(cap)],
+                f"This would take you over the lending limit of NPR {rupees(cap)}.",
+                limits=[rupees(cap)],
             ),
         ),
         (
             request.amount <= alone,
             "REVIEW",
-            f"NPR {plain(request.amount)}, without staff up to NPR {plain(alone)}",
+            f"NPR {rupees(request.amount)}, without staff up to NPR {rupees(alone)}",
             _reason(
                 "L3",
-                f"For more than NPR {plain(alone)} we ask where the money comes from.",
-                limits=[plain(alone)],
+                f"For more than NPR {rupees(alone)} we ask where the money comes from.",
+                limits=[rupees(alone)],
             ),
         ),
         (
@@ -669,7 +669,7 @@ def _borrow_approval(request: BorrowRequest, limits: dict) -> Approval:
         if room < highest:
             highest = max(room, Decimal(0))
             limited_by = (
-                f"Without credit history a person can owe at most NPR {plain(starter)} in total."
+                f"Without credit history a person can owe at most NPR {rupees(starter)} in total."
             )
     return Approval(lowest, highest, limited_by, problem, run_again)
 
@@ -682,7 +682,7 @@ def _lend_approval(request: LendRequest, limits: dict) -> Approval:
     room = cap - lent_by(user) - _offered(user, besides=request)
     if room < highest:
         highest = max(room, Decimal(0))
-        limited_by = f"One person can lend at most NPR {plain(cap)} in total."
+        limited_by = f"One person can lend at most NPR {rupees(cap)} in total."
     return Approval(limits["min_pledge"], highest, limited_by, problem)
 
 
@@ -740,10 +740,10 @@ def approve(request, *, amount: Decimal, reason: str, actor):
     if may.problem:
         raise may.problem
     if amount > may.highest:
-        text = f"You can approve at most NPR {plain(may.highest)}. {may.limited_by}".strip()
+        text = f"You can approve at most NPR {rupees(may.highest)}. {may.limited_by}".strip()
         raise DomainError("amount_too_high", text, field="amount")
     if amount < may.lowest:
-        text = f"The smallest amount is NPR {plain(may.lowest)}."
+        text = f"The smallest amount is NPR {rupees(may.lowest)}."
         raise DomainError("amount_too_low", text, field="amount")
     amount = _money(amount)
     is_less = amount < request.asked_amount
@@ -754,14 +754,14 @@ def approve(request, *, amount: Decimal, reason: str, actor):
         changes |= {"fee": _fee(amount, limits), **_terms(request, rate)}
     else:
         changes["open_until"] = _open_until(limits)
-    asked = plain(request.asked_amount)
-    note = f"NPR {plain(amount)} of NPR {asked}. {reason}" if is_less else reason
+    asked = rupees(request.asked_amount)
+    note = f"NPR {rupees(amount)} of NPR {asked}. {reason}" if is_less else reason
     status = "LISTED" if request.kind == "borrow" else "OPEN"
     move(request, status, actor=actor, note=note, **changes)
     if is_less:
-        _tell(request, "approved_less", amount=plain(amount), asked=asked)
+        _tell(request, "approved_less", amount=rupees(amount), asked=asked)
     else:
-        _tell(request, "approved", amount=plain(amount))
+        _tell(request, "approved", amount=rupees(amount))
     return request
 
 
@@ -787,7 +787,7 @@ def decline(request, *, reason: str, actor):
     request = _for_staff(request, actor)
     reason = _staff_text(reason)
     move(request, "DECLINED", actor=actor, note=reason, reasons=[_reason("STAFF", reason)])
-    _tell(request, "declined", amount=plain(request.amount))
+    _tell(request, "declined", amount=rupees(request.amount))
     return request
 
 
@@ -806,7 +806,7 @@ def run_again(request: BorrowRequest, *, actor) -> BorrowRequest:
         request = _for_staff(request, actor)
         if status == Borrow.DECLINED:
             move(request, status, actor=actor, note=note, **changes)
-            _tell(request, "declined", amount=plain(request.amount))
+            _tell(request, "declined", amount=rupees(request.amount))
             return request
         changes["reasons"] = changes["reasons"] or request.reasons
         for name, value in changes.items():

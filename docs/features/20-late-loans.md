@@ -80,9 +80,9 @@ A write-off and its losses cannot be changed or deleted, not even in the databas
 
 Start `uv run python manage.py send_outbox --watch` first. You need two staff accounts, for example one Reviewer and one Finance.
 
-1. Bring Maya's loan of NPR 100,000 to "Paid out" with four lenders of NPR 25,000 each, as in [Funding and payout](18-funding-and-payout.md).
+1. On the [Demo tools](11-demo-tools.md) page, click "Prepare Maya's loan". Her loan of NPR 100,000 is paid out, with four lenders of NPR 25,000 each.
 2. Click "Next month" on the Demo tools page. She pays three times by herself, then stops.
-3. After the fifth click her loan is Late, in the group 1 to 30 days. After the sixth it is in the group 31 to 90 days. After the seventh it is Defaulted.
+3. After the fifth click her loan is Late, in the group 1 to 30 days. After the sixth it is in the group 31 to 90 days. After the seventh it is Defaulted. From August to October click "Next day" once or twice more, because three months with February in them have less than 91 days.
 4. Ask for the write-off with one account and approve it with the other. The loss is **NPR 75,925.71**.
 5. Sign in to the app as one of her lenders. "Lost" shows about **NPR 18,981.43**.
 6. Sign in as Maya and pay an instalment. The lenders get their part, and "Lost" goes down.

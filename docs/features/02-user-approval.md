@@ -13,7 +13,7 @@ After a user submits their KYC application, a staff member reviews it and either
 
 **To approve a user:**
 1. Sign in at `http://localhost:8000/portal/`.
-2. The user list opens. Use the status filter or search to find submitted applications.
+2. Open "Users" in the menu. Use the status filter or search to find submitted applications.
 3. Click on a user's name to open their detail page.
 4. Check their personal details, NID, face photo, income, and TDS certificate (each section is shown; click a photo to see it full size).
 5. Click Approve. A message confirms the action. The user can now create a password in the app, and gets the Borrower and Lender roles.
@@ -56,7 +56,7 @@ When a staff member approves an application, the system sets the application sta
 | Part | Real or mock |
 | --- | --- |
 | Review decision | Real |
-| Telling the user | They see it in the app when they look. No message is sent yet |
+| Telling the user | They see it in the app when they look. No message is sent |
 | Mifos customer creation | Real or mock, see [Mifos customers](09-mifos-customers.md) |
 
 ## When something goes wrong

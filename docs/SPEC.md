@@ -5,7 +5,7 @@
 > Fill each section by asking Claude: "Interview me about <feature>, then write it here."
 
 ## Product summary
-A peer-to-peer lending prototype for Nepal, modelled on Indian P2P lending platforms. Users register and complete KYC in the mobile app. Lending and borrowing are planned: see `LOS.md` and `BUILD_STEPS.md`.
+A peer-to-peer lending prototype for Nepal, modelled on Indian P2P lending platforms. Users register and complete KYC in the mobile app. Lending and borrowing are described in `LOS.md`, and each feature in `features/`.
 
 ## Roles
 | Role | Can do |

@@ -7,13 +7,13 @@
 
 ## What it does
 
-When our team decides on a request or asks a question, the user finds a message in the app, in English or Nepali.
+When something happens that a user should know, they find a message in the app, in English or Nepali: a decision, a full loan, a payment, a late loan, an answer.
 
 ## How to use it
 
 1. The home screen shows how many messages are new.
 2. Tap "Messages". The newest is on top.
-3. Tap a message to open its request, pledge or loan.
+3. Tap a message to open its request, pledge, loan or complaint.
 
 ## The rules
 
@@ -61,6 +61,8 @@ Sign in as Laxmi (9790000202) and ask to lend 400,000. In the portal, ask her a 
 
 ## Changes
 
+- 2026-12-24: Amounts always have two decimals or none, for example NPR 2,197.90 (step 14).
+- 2026-12-24: Messages about late loans and complaints (steps 12 and 13).
 - 2026-12-24: Messages about instalments and closed loans (step 11).
 - 2026-12-24: Messages about payments (step 10).
 - 2026-12-24: Reminders to sign, and messages about signed agreements (step 9).

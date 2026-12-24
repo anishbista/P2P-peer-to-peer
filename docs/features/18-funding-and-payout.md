@@ -78,7 +78,7 @@ Transfers, bank messages, shares and loans cannot be deleted or changed, not eve
 
 Start `uv run python manage.py send_outbox --watch` first, or the books in Mifos do not follow.
 
-**It works:** bring Sita's loan to the last signature, as in [Agreement and signing](17-agreement-and-signing.md). As Sita, pay the fee of NPR 4,000. As each of the eight lenders, send NPR 25,000. After the last one, Sita sees "Paid out", and the Escrow page shows NPR 0.00.
+**It works:** bring Sita's loan to the last signature, as in [Agreement and signing](17-agreement-and-signing.md). As Sita, pay the fee of NPR 4,000. On the [Demo tools](11-demo-tools.md) page, "Let the other lenders act" sends the money of seven lenders. As Prakash, send NPR 25,000. Then Sita sees "Paid out", and the Escrow page shows NPR 0.00.
 
 **It fails:** let Sarita (`9790000204`) be one of the lenders. She has only NPR 10,000 in the bank. When she sends, her transfer fails, the others are refunded and escrow is empty.
 

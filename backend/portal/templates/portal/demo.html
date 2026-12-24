@@ -19,6 +19,14 @@
     <form method="post" action="{% url 'portal:demo-clock' %}">{% csrf_token %}<input type="hidden" name="step" value="month"><button class="btn btn-secondary">{% icon "calendar" %} Next month</button></form>
   </div>
 </section>
+<h2 class="section-title">Helpers for a presentation</h2>
+<section class="card stack">
+  <p>Demo people who act by themselves, so one phone is enough. They follow the same rules as everyone.</p>
+  <dl>
+    <div><dt>Before the audience comes</dt><dd><form method="post" action="{% url 'portal:demo-maya' %}">{% csrf_token %}<button class="btn btn-secondary btn-small">{% icon "person" %} Prepare Maya's loan</button></form><span class="caption">She asks, four lenders pledge, everyone signs and pays. Her loan is paid out.</span></dd></div>
+    <div><dt>During the demo</dt><dd><form method="post" action="{% url 'portal:demo-lenders' %}">{% csrf_token %}<button class="btn btn-primary btn-small">{% icon "group" %} Let the other lenders act</button></form><span class="caption">Seven lenders, from Hari to Binod, take their next step: pledge, sign, or send their money. Click again for the step after that. Prakash is yours to play.</span></dd></div>
+  </dl>
+</section>
 <h2 class="section-title">Fail on purpose</h2>
 <form class="card stack" method="post" action="{% url 'portal:demo-failures' %}">
   {% csrf_token %}

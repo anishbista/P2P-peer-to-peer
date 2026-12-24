@@ -22,7 +22,7 @@
           <span class="icon-badge" aria-hidden="true">{{ personal.first_name|slice:":1" }}{{ personal.last_name|slice:":1" }}</span>
           <div><a href="{% url 'portal:request' item.kind item.pk %}">{{ personal.full_name }}</a></div>
         </div></td>
-        <td>{% if item.kind == "borrow" %}Borrow{% else %}Lend{% endif %}<br><strong class="keep">NPR {{ item.amount|fact }}</strong></td>
+        <td>{% if item.kind == "borrow" %}Borrow{% else %}Lend{% endif %}<br><strong class="keep">NPR {{ item.amount|rupees }}</strong></td>
         <td>{% for reason in item.reasons %}{{ reason.text }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td>
         <td class="keep">{% if days %}{{ days }} day{{ days|pluralize }}{% else %}Since today{% endif %}</td>
         <td class="wide-only go">{% icon "chevron" %}</td>

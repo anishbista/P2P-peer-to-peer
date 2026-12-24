@@ -1,6 +1,6 @@
 # P2P lending platform — feature list
 
-A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. See `docs/BUILD_STEPS.md` for the build order.
+A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. How to start it is in the [main README](../README.md). [What is mock](WHAT_IS_MOCK.md) and [Before going live](BEFORE_GOING_LIVE.md) say what is missing for real use.
 
 ## Features
 
@@ -26,6 +26,6 @@ A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. S
 | [Funding and payout](features/18-funding-and-payout.md) | Done | Borrower, Lender, Finance (staff) | Mobile app, web portal |
 | [Repayment and sharing it out](features/19-repayment.md) | Done | Borrower, Lender, Finance (staff) | Mobile app, web portal |
 | [Late loans, default and loss](features/20-late-loans.md) | Done | Borrower, Lender, Reviewer, Finance (staff) | Mobile app, web portal |
-| [Dashboard, daily check, public figures and downloads](features/21-dashboard-and-daily-check.md) | Done | Reviewer, Finance, Auditor (staff); everyone | Web portal, mobile app |
+| [Dashboard, daily check, public figures and downloads](features/21-dashboard-and-daily-check.md) | Done | Reviewer, Finance (staff); Auditor only downloads the audit log; everyone sees the public figures | Web portal, mobile app |
 | [Complaints](features/22-complaints.md) | Done | Users; Reviewer, Finance (staff) | Mobile app, web portal |
-| Full demo and guides | Planned (step 14) | Everyone | — |
+| [Demo script](DEMO_SCRIPT.md) and guides for [borrowers](guides/borrower.md), [lenders](guides/lender.md) and [staff](guides/staff.md) | Done | Everyone | — |

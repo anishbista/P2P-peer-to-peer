@@ -59,6 +59,12 @@ def plain(value) -> str:
     return f"{number.normalize():,f}" if isinstance(number, Decimal) else str(value)
 
 
+def rupees(value) -> str:
+    """An amount of money in a text: 25000.00 -> 25,000, and 2197.90 -> 2,197.90, never 2,197.9"""
+    amount = Decimal(value)
+    return f"{amount:,.0f}" if amount == amount.to_integral_value() else f"{amount:,.2f}"
+
+
 def _limit(spec, facts: dict, limits: dict):
     if isinstance(spec, dict):
         return limits[spec["setting"]] if "setting" in spec else facts[spec["field"]]

@@ -205,6 +205,12 @@ def _crowd(rng) -> list[DemoPerson]:
     return people
 
 
+def seed_row(code: str) -> dict:
+    """What the seed file says about one person with a story."""
+    seed = json.loads(SEED_FILE.read_text())
+    return next(row for row in [*seed["borrowers"], *seed["lenders"]] if row["id"] == code)
+
+
 @cache
 def demo_people() -> list[DemoPerson]:
     return [*_with_story(random.Random(CROWD_SEED)), *_crowd(random.Random(CROWD_SEED + 1))]

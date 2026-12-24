@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from cde import engine
-from cde.engine import decide
+from cde.engine import decide, rupees
 from cde.models import Rule
 from cde.rules import FACTS, check_rules
 from cde.services import SEED_FILE
@@ -212,3 +212,11 @@ def test_no_rule_uses_a_forbidden_fact():
         assert not [w for w in words.split() if w in field.replace("name_match", "")], field
     assert {row["field"] for row in SEED["rules"]} <= set(FACTS)
     check_rules(rules(), most_active=25)
+
+
+@pytest.mark.parametrize(
+    ("amount", "text"),
+    [("25000.00", "25,000"), ("2197.90", "2,197.90"), ("0.01", "0.01"), ("1000000", "1,000,000")],
+)
+def test_amounts_in_a_text_have_two_decimals_or_none(amount, text):
+    assert rupees(Decimal(amount)) == text

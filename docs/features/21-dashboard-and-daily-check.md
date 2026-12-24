@@ -2,7 +2,7 @@
 
 **Status:** Done
 **Last updated:** 2026-12-24
-**Used by:** Reviewer, Finance, Auditor, Admin; everyone for the public figures
+**Used by:** Reviewer, Finance, Admin. Auditor only for the download of the audit log. Everyone for the public figures
 **Where:** Staff web portal: "Dashboard" in the menu. Mobile app: "How our loans are doing"
 
 ## What it does
@@ -86,7 +86,7 @@ If a payment comes in while the check is looking, it looks at that loan a second
 
 ## Try it with a demo person
 
-1. Bring Maya's loan to "Paid out", as in [Funding and payout](18-funding-and-payout.md), and click "Next month" on the Demo tools page. The daily check says "All good".
+1. On the [Demo tools](11-demo-tools.md) page, click "Prepare Maya's loan", and then "Next month". The daily check says "All good".
 2. Click on until her loan is late. The dashboard shows it in its group, and "On time" goes down.
 3. In the app, open "How our loans are doing". The same loan is in the late money, and each month has its own line.
 

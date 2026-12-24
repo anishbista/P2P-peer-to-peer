@@ -3,6 +3,7 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from cde.engine import plain
+from cde.engine import rupees as rupees_text
 from core import bs_dates
 
 register = template.Library()
@@ -196,6 +197,12 @@ def fact(value):
     if isinstance(value, bool):
         return "Yes" if value else "No"
     return plain(value)
+
+
+@register.filter
+def rupees(value):
+    """An amount inside a sentence. Tables show paisa always: floatformat:"2g"."""
+    return rupees_text(value)
 
 
 @register.filter

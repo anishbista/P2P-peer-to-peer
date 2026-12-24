@@ -24,7 +24,7 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Mifos idempotency header | The docs spell it `Idemptency-Key` | 1.16.1 uses `Idempotency-Key`. The compose file sets it anyway |
 | Mifos details found while testing | Not mentioned | A schedule preview needs a client (we use the trustee). Escrow moves need a payment type ("Money Transfer") |
 | Tables of `integrations` | OutboxItem, ServiceCall | OutboxItem, MifosCustomer, Consent, ServiceCall, and the tables of the mocks (names start with `Mock`) |
-| Demo people, clock buttons, reset | Not named | App `demo`. The date itself is in `core` (`DemoClock`, `core.clock.today()`) |
+| Demo people, clock buttons, reset, helpers for a presentation | Not named | App `demo`. The date itself is in `core` (`DemoClock`, `core.clock.today()`) |
 | Kiran's status | `REJECTED` in the seed file | `in_progress`: he is stopped in step 5 of the sign-up and never submits. Rule R01 declines both |
 | Our id on a Mifos client | User UUID | `user-<number>`, because our users have plain numbers. The audit log uses the same number |
 | Calls about a client | Only `POST clients`, at approval | Also `PUT` when the name or phone changes, and `close` when the user is deleted. Mifos refuses a phone number that another client has |

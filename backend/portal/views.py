@@ -24,6 +24,7 @@ from core import services as core
 from core.exceptions import DomainError, NotAllowed
 from core.models import APP_ROLES, STAFF_ROLES
 from core.services import may_open
+from demo import helpers as demo_helpers
 from demo import services as demo_tools
 from integrations import services as integrations
 from los import services as los
@@ -936,6 +937,27 @@ def demo_clock(request):
         lambda: demo_tools.move_clock(months=1 if month else 0, actor=request.user),
         "The date moved by a month." if month else "The date moved by a day.",
     )
+    return redirect("portal:demo")
+
+
+@demo_page
+@require_POST
+def demo_maya(request):
+    _attempt(
+        request,
+        lambda: demo_helpers.prepare_maya(actor=request.user),
+        "Maya's loan is paid out. She pays three instalments, and then stops.",
+    )
+    return redirect("portal:demo")
+
+
+@demo_page
+@require_POST
+def demo_lenders(request):
+    try:
+        messages.success(request, str(demo_helpers.let_lenders_act(actor=request.user)))
+    except DomainError as error:
+        messages.error(request, error.message)
     return redirect("portal:demo")
 
 

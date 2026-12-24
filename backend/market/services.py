@@ -12,7 +12,7 @@ from decimal import Decimal
 from django.db import connection, transaction
 from django.db.models import Q, Sum
 
-from cde.engine import POINTS, plain
+from cde.engine import POINTS, rupees
 from cde.models import Decision
 from core.clock import today
 from core.exceptions import Conflict, DomainError, NotAllowed
@@ -65,7 +65,7 @@ def follow(request: BorrowRequest, old: str):
             },
         )
     elif request.status == Borrow.SIGNING:
-        amount = plain(request.amount)
+        amount = rupees(request.amount)
         notify.tell(
             request.user, "borrow_filled", about="borrow", about_id=request.pk, amount=amount
         )
@@ -77,13 +77,13 @@ def follow(request: BorrowRequest, old: str):
     elif request.status in (Borrow.EXPIRED, Borrow.CANCELLED, Borrow.REFUNDED):
         _return_all(request)
         if request.status == Borrow.EXPIRED:
-            amount = plain(request.amount)
+            amount = rupees(request.amount)
             code = "borrow_unsigned" if old == Borrow.SIGNING else "borrow_expired"
             notify.tell(request.user, code, about="borrow", about_id=request.pk, amount=amount)
 
 
 def _tell(pledge: Pledge, code: str):
-    amount = plain(pledge.amount)
+    amount = rupees(pledge.amount)
     notify.tell(pledge.lender, code, about="pledge", about_id=pledge.pk, amount=amount)
 
 
@@ -257,9 +257,7 @@ def _too_much(code: str, text: str) -> DomainError:
 
 def _small_rest(left: Decimal, smallest: Decimal) -> DomainError:
     """Nobody could pledge a rest below the smallest pledge, so the loan would never fill."""
-    text = (
-        f"This loan needs NPR {plain(left)} more. Leave nothing, or at least NPR {plain(smallest)}."
-    )
+    text = f"This loan needs NPR {rupees(left)} more. Leave nothing, or at least NPR {rupees(smallest)}."
     return _too_much("small_rest", text)
 
 
@@ -293,13 +291,13 @@ def offer_for(user, listing: Listing) -> Offer:
     cap, smallest = limits["lender_cap_per_borrower"], limits["min_pledge"]
     room = max(cap - _promised_to(listing.request.user, user), Decimal(0))
     lowest = min(smallest, left)
-    text = f"You can lend at most NPR {plain(cap)} to one borrower."
+    text = f"You can lend at most NPR {rupees(cap)} to one borrower."
     options = [(room, _too_much("borrower_cap", text))]
-    text = f"Your lend request has NPR {plain(max(usable))} left."
+    text = f"Your lend request has NPR {rupees(max(usable))} left."
     options.append((max(usable), _too_much("lend_request_left", text)))
     highest, limited_by = min(options, key=lambda option: option[0])
     if highest >= left:
-        highest, text = left, f"This loan needs only NPR {plain(left)} more."
+        highest, text = left, f"This loan needs only NPR {rupees(left)} more."
         limited_by = _too_much("amount_left", text)
     elif highest > left - smallest:
         highest, limited_by = max(left - smallest, Decimal(0)), _small_rest(left, smallest)
@@ -331,7 +329,7 @@ def pledge(user, listing: Listing, *, amount: Decimal, accepts_risk: bool) -> Pl
         raise offer.limited_by
     smallest = platform_settings()["min_pledge"]
     if amount < offer.lowest:
-        text = f"The smallest pledge is NPR {plain(offer.lowest)}."
+        text = f"The smallest pledge is NPR {rupees(offer.lowest)}."
         raise DomainError("amount_too_low", text, field="amount")
     if 0 < offer.left - amount < smallest:
         raise _small_rest(offer.left, smallest)
@@ -345,7 +343,7 @@ def pledge(user, listing: Listing, *, amount: Decimal, accepts_risk: bool) -> Pl
         amount=amount,
         pledged_on=today(),
     )
-    record(user, "pledge.status", str(made), new=str(ACTIVE), note=f"{plain(amount)} to {listing}")
+    record(user, "pledge.status", str(made), new=str(ACTIVE), note=f"{rupees(amount)} to {listing}")
     if left_of(lend_request) == amount:  # worked out before this pledge
         los.move(lend_request, Lend.USED_UP, note="All of it is pledged")
     if offer.left == amount:

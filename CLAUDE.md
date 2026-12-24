@@ -29,6 +29,7 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 - Demo people: `cd backend && uv run python manage.py load_demo` (adds who is missing; `--reset` is the same as "Reset demo" in the portal)
 - Check that every app has a feature page: `cd backend && uv run python manage.py docs_check`
 - Backend tests: `cd backend && uv run pytest path/to/test.py` (single files while iterating, full suite before commit)
+- The tests always see the same date (`conftest.py`). For another one: `TEST_TODAY=2027-10-24 uv run pytest ...`
 - Backend lint: `cd backend && uv run ruff check .`
 - Migrations: `cd backend && uv run python manage.py makemigrations && uv run python manage.py migrate`
 - Regenerate API schema: `cd backend && uv run python manage.py spectacular --file ../docs/openapi.yaml`
@@ -91,6 +92,7 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 - Use `/build-step <number>` for the numbered steps in `docs/BUILD_STEPS.md`, and `/new-feature <name>` for any other feature.
 - If a doc and the code disagree, or a rule above would break, stop and ask. When this repo's names or folders differ from the docs, follow the repo and note it in the first section of `docs/ARCHITECTURE.md`.
 - Do not add tools or libraries that the docs do not name without asking.
+- `docs/DEMO_SCRIPT.md` and `backend/demo/tests/test_demo_script.py` belong together: change both.
 - Tests are written with the feature. `seed/demo_people.json` holds the correct result for each demo person.
 - One commit per finished step, with a clear message.
 

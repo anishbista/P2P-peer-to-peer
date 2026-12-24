@@ -22,13 +22,13 @@
 <section class="card stack">
   <div class="row spread"><h2>{{ trial.name }}</h2>{{ result.result|result_badge }}</div>
   <dl>
-    <div><dt>Asks for</dt><dd>NPR {{ trial.amount|fact }} for {{ trial.term_months }} months</dd></div>
+    <div><dt>Asks for</dt><dd>NPR {{ trial.amount|rupees }} for {{ trial.term_months }} months</dd></div>
     <div><dt>Points and grade</dt><dd>{{ result.points }} points, grade {{ result.grade }}</dd></div>
-    <div><dt>Instalment at the highest rate</dt><dd>NPR {{ instalment|fact }} a month</dd></div>
+    <div><dt>Instalment at the highest rate</dt><dd>NPR {{ instalment|rupees }} a month</dd></div>
     <div><dt>All instalments</dt><dd>{{ burden|fact }}{% if burden is not None %}% of the income{% endif %}</dd></div>
     {% if result.offered_rate_pct is not None %}
     <div><dt>Interest offered</dt><dd>{{ result.offered_rate_pct|fact }}% a year</dd></div>
-    <div><dt>Can borrow up to</dt><dd>NPR {{ result.approved_limit|fact }}</dd></div>
+    <div><dt>Can borrow up to</dt><dd>NPR {{ result.approved_limit|rupees }}</dd></div>
     {% endif %}
     {% if result.reasons %}<div><dt>Reasons</dt><dd>{% for reason in result.reasons %}{{ reason.text }}<br>{% endfor %}</dd></div>{% endif %}
   </dl>
