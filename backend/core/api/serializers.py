@@ -25,4 +25,5 @@ class SettingsSerializer(serializers.Serializer):
     lender_cap_total = serializers.DecimalField(max_digits=14, decimal_places=2)
     min_pledge = serializers.DecimalField(max_digits=14, decimal_places=2)
     listing_days = serializers.IntegerField()
+    signing_days = serializers.IntegerField()
     lend_request_days = serializers.IntegerField()

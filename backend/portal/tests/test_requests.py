@@ -1,8 +1,10 @@
 import pytest
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 
+from agreements.models import Agreement
 from core.models import AuditLog
-from core.services import switch_scenario, update_settings
+from core.services import set_roles, switch_scenario, update_settings
 from los import services as los
 from los.models import RequestDocument
 from los.tests.conftest import app, demo, mock_mode, person  # noqa: F401  (shared fixtures)
@@ -166,3 +168,30 @@ def test_pledges_on_the_request_pages(ask, staff):  # noqa: F811
     assert "Prakash Demo" in page
     assert url(lend_request) in page
     assert "Sita Demo" in text(staff.get(url(lend_request)))
+
+
+def test_the_agreement_on_the_request_page(ask, staff):  # noqa: F811
+    maya, request = ask("DEMO-B06", amount="25000")
+    lender, _ = ask("DEMO-L01")
+    data = {"amount": "25000", "accepts_risk": True}
+    lender.post(f"listings/{request.listing.pk}/pledges/", data)
+    agreement = Agreement.objects.get()
+    assert "Not made yet" in text(staff.get(url(request)))
+    maya.get(f"agreements/{agreement.pk}/")  # makes the file
+    page = text(staff.get(url(request)))
+    for words in ("Prakash Demo", "Lender 1", "0 of 2", "Not signed yet", "Unchanged"):
+        assert words in page
+    link = reverse("portal:request-agreement", args=[agreement.pk])
+    assert link in page
+
+    response = staff.get(link)
+    assert response["Content-Type"] == "application/pdf"
+    assert "no-store" in response["Cache-Control"]
+    assert AuditLog.objects.filter(action="agreement.file_opened").count() == 1
+    agreement.refresh_from_db()
+    with open(agreement.file.path, "ab") as file:
+        file.write(b"x")
+    assert "has changed since it was made" in text(staff.get(url(request)))
+    assert staff.get(link).status_code == 404
+    set_roles(get_user_model().objects.get(is_staff=True), ["Auditor"], actor=None)
+    assert staff.get(link).status_code == 403

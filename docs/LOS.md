@@ -58,6 +58,8 @@ A borrower can have as many open requests as the setting `max_open_borrow_reques
 
 If a service or Mifos does not answer, the request stays `SUBMITTED` and nothing is decided. The person can try again or cancel. The same is true for lend requests.
 
+Everyone has `signing_days` (3) to sign, with a reminder each day. A request reaches `FUNDING` only when everyone has signed and the file is unchanged.
+
 The borrower can cancel (`CANCELLED`) at any point before `FUNDING`. When a request reaches `PAID_OUT`, the LOS is finished and a loan starts.
 
 ## Lend request

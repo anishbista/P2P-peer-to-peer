@@ -4,6 +4,13 @@ Newest change first.
 
 ## 2026-12-24
 
+- **Step 9:** One agreement for each full loan: a PDF in English and Nepali, with every lender's share and every payment. "Sample, not reviewed by a lawyer".
+- **Step 9:** The borrower and all lenders read and sign it in the app with a code (mock). Lenders know each other only as "Lender 2", "Lender 3".
+- **Step 9:** A fingerprint shows if the file was changed. Then nobody can sign it.
+- **Step 9:** A loan moves on to funding only after the last signature.
+- **Step 9:** New setting "Days to sign the agreement" (3). A reminder each day, then the loan ends and all pledges go back.
+- **Step 9:** Staff see the signatures and open the agreement on the page of a request. The audit log records it.
+- **Step 9:** `send_outbox --watch` now also sends reminders and ends what is over.
 - **Step 8:** "Find loans" in the app: approved loans with grade, the reasons for it, and a filter. Lenders see only the first name of a borrower.
 - **Step 8:** Lenders pledge part of a loan after a clear warning. No money moves. "My pledges" shows them, and cancels them until the loan is full.
 - **Step 8:** An open lend request suggests loans that fit, and shows what is left of it.

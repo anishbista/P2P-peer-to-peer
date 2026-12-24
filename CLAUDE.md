@@ -25,7 +25,7 @@ Registration, login and user approval are **already built**. Extend them, do not
 Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `uv run`.
 - Start the database (needed by the server and the tests): `docker compose -f infra/docker-compose.yml up -d --wait`
 - Mifos (optional: `MIFOS_MODE` is `mock` unless you set `live`): `docker compose -f infra/docker-compose.mifos.yml up -d --wait`, then `cd backend && MIFOS_MODE=live uv run python manage.py setup_mifos`. Stop it afterwards, it uses over 1 GB: same file, `stop`
-- Send waiting changes to Mifos: `cd backend && uv run python manage.py send_outbox --watch` (same `MIFOS_MODE` as the server). For users approved earlier: `create_mifos_customers`
+- Send waiting changes to Mifos, remind people to sign, and end what is over: `cd backend && uv run python manage.py send_outbox --watch` (same `MIFOS_MODE` as the server). For users approved earlier: `create_mifos_customers`
 - Demo people: `cd backend && uv run python manage.py load_demo` (adds who is missing; `--reset` is the same as "Reset demo" in the portal)
 - Check that every app has a feature page: `cd backend && uv run python manage.py docs_check`
 - Backend tests: `cd backend && uv run pytest path/to/test.py` (single files while iterating, full suite before commit)
@@ -73,7 +73,7 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 - Reading photos (OCR) and liveness are mocked in `registration/providers.py`, only while `REGISTRATION_USE_MOCKS` is on (follows `DEBUG`). All other outside services are in `integrations/outside/`. A check of a person needs a consent (`integrations.services.give_consent`). Dev OTP: `123456`.
 - New outside services go in the `integrations` app: one interface, one mock, and later one live version, chosen by a setting. A mock gives the same answer for the same person every time, and can fail on purpose.
 - Secrets stay in `.env`. List every variable, without its value, in `env.example` (no leading dot: `.env.*` is git-ignored and Claude may not read it). Never commit real personal data.
-- Mobile signs in with a DRF token (`Authorization: Token ...`). KYC images are private: never serve `MEDIA_ROOT` or return image URLs in the API. The one exception is `portal/views.py: photo` (staff only, not cached). Documents added to borrow and lend requests follow the same rule: one staff-only, uncached view, which also records who opened each file.
+- Mobile signs in with a DRF token (`Authorization: Token ...`). KYC images are private: never serve `MEDIA_ROOT` or return image URLs in the API. The one exception is `portal/views.py: photo` (staff only, not cached). Documents added to borrow and lend requests follow the same rule: one staff-only, uncached view, which also records who opened each file. The agreement PDF goes to its signers through the API (`agreements/api/views.py`), uncached and checked against its fingerprint, and to staff through `portal/views.py: agreement_file`.
 - Approve/reject live in `registration/services.py`; password login in `backend/accounts/` + `mobile/lib/features/account/`; user CRUD in `portal/services.py`. Only approved users can have a password.
 - Shared look: weave, brand mark, badges and the sheet page are in `mobile/lib/core/widgets/` (`weave.dart`, `brand_mark.dart`, `sheet_page.dart`) and in `backend/static/img/` + `tokens.css`. Use them; do not restyle single screens.
 - Web icons: `{% icon "name" %}` from `core/templatetags/ui.py`; run `backend/static/fonts/build.sh` after adding one.

@@ -31,7 +31,7 @@ These tools make it possible to show the platform without waiting and without re
 - Clock times, such as those in the audit log, stay real.
 - A failure applies to everyone.
 
-**What "Reset demo" puts back:** the demo people and everything they did (also their [requests](13-borrow-and-lend-requests.md), [pledges](16-listings-and-pledges.md), added files and [messages](15-messages.md)), the date, the failures, the scenario, all limits and the [credit rules](12-credit-decisions.md).
+**What "Reset demo" puts back:** the demo people and everything they did (also their [requests](13-borrow-and-lend-requests.md), [pledges](16-listings-and-pledges.md), [agreements](17-agreement-and-signing.md), added files and [messages](15-messages.md)), the date, the failures, the scenario, all limits and the [credit rules](12-credit-decisions.md).
 **Others who met a demo person:** if another user pledged to a demo borrower, their amount comes back. If a demo lender pledged to a full loan of another user, that loan ends.
 **What stays:** staff accounts, users who signed up themselves, and the audit log.
 
@@ -74,6 +74,7 @@ Sign in to the app as Sita (`9790000101`). On the "Demo tools" page, click "Next
 
 ## Changes
 
+- 2026-12-24 (step 9): A reset also removes agreements and their files.
 - 2026-12-24 (step 8): A reset also removes listings and pledges.
 - 2026-12-23 (step 5): A reset also brings back the credit rules.
 - 2026-12-23: Built in step 4.

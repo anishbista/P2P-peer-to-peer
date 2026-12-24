@@ -1,0 +1,148 @@
+{% load ui %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loan agreement (sample)</title>
+<style>
+  @font-face { font-family: Mukta; src: url("Mukta-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: Mukta; src: url("Mukta-SemiBold.ttf"); font-weight: 600; }
+  @font-face { font-family: Mukta; src: url("Mukta-Bold.ttf"); font-weight: 700; }
+  @font-face { font-family: Martel; src: url("Martel-Bold.ttf"); font-weight: 700; }
+  @page {
+    size: A4; margin: 22mm 18mm 17mm;
+    @top-left { content: "Demo · डेमो"; font: 600 9pt Mukta; color: #A9562A; }
+    @top-right { content: "Sample, not reviewed by a lawyer · नमुना, वकिलले नजाँचेको"; font: 600 9pt Mukta; color: #A9562A; }
+    @bottom-left { content: "Loan {{ number }}"; font: 8pt Mukta; color: #536967; }
+    @bottom-right { content: counter(page) " / " counter(pages); font: 8pt Mukta; color: #536967; }
+  }
+  body { font: 10pt/1.45 Mukta; color: #0E2426; }
+  h1 { font: 700 19pt/1.4 Martel; margin: 0 0 4pt; }
+  h2 { font: 700 12.5pt/1.4 Martel; margin: 14pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  .part { break-before: page; }
+  .sample { border: 1pt solid #A9562A; border-radius: 6pt; padding: 6pt 9pt; color: #A9562A; font-weight: 600; }
+  .risk { border-radius: 6pt; padding: 6pt 9pt; background: #FBE5E5; color: #B4232F; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; }
+  th, td { text-align: left; padding: 2pt 6pt; border-bottom: .6pt solid #D3DFDC; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th { font-weight: 600; color: #536967; }
+  .n { text-align: right; }
+  .sum td { font-weight: 700; border-top: 1pt solid #0B5D57; }
+</style>
+</head>
+<body>
+
+<section>
+<h1>Loan agreement</h1>
+<p class="sample">Sample, not reviewed by a lawyer. This is a demo: the people and the money are not real.</p>
+<table>
+  <tr><th>Loan number</th><td>{{ number }}</td></tr>
+  <tr><th>Made on</th><td>{{ made_on|both_dates }}</td></tr>
+  <tr><th>Last day to sign</th><td>{{ sign_until|both_dates }}</td></tr>
+  <tr><th>Borrower</th><td>{{ borrower }}</td></tr>
+  <tr><th>Lenders</th><td>{{ shares|length }}, by number (part 2)</td></tr>
+  <tr><th>What the loan is for</th><td>{{ purpose }}</td></tr>
+</table>
+
+<h2>1. The loan</h2>
+<table>
+  <tr><th>Loan amount</th><td class="n">NPR {{ amount|floatformat:"2g" }}</td></tr>
+  <tr><th>Length</th><td class="n">{{ term_months }} months</td></tr>
+  <tr><th>Yearly interest, on what is still owed</th><td class="n">{{ rate_pct|fact }}%</td></tr>
+  <tr><th>Total interest</th><td class="n">NPR {{ schedule.total_interest|floatformat:"2g" }}</td></tr>
+  <tr><th>Total to pay back</th><td class="n">NPR {{ total_to_pay|floatformat:"2g" }}</td></tr>
+  <tr><th>Platform fee</th><td class="n">NPR {{ fee|floatformat:"2g" }}</td></tr>
+</table>
+<p>The borrower pays the platform fee separately. It is never taken from the loan or from the lenders' money.</p>
+
+<h2>2. The lenders and their shares</h2>
+<table class="shares">
+  <thead><tr><th>Lender</th><th class="n">Share of the loan</th></tr></thead>
+  <tbody>
+  {% for lender, share in shares %}<tr><td>Lender {{ lender }}</td><td class="n share">NPR {{ share|floatformat:"2g" }}</td></tr>
+  {% endfor %}<tr class="sum"><td>Together</td><td class="n">NPR {{ amount|floatformat:"2g" }}</td></tr>
+  </tbody>
+</table>
+<p>The app tells each lender their own number. The lenders do not learn each other's names. The platform keeps the full names of everyone who signs.</p>
+
+<h2>3. When the money moves</h2>
+<p>No money moves until the borrower and every lender have signed. Then each lender sends their share. The borrower is paid when all shares have arrived. The platform never holds the money. It passes through an escrow account, for at most {{ escrow_max_days }} day{{ escrow_max_days|pluralize }}. If one share does not arrive, there is no loan and the others get their money back.</p>
+
+<h2>4. Paying back</h2>
+<p>The borrower pays once a month. Each payment is divided among the lenders by their share. This table counts from {{ made_on|both_dates }}. If the borrower is paid on a later day, the dates move with it.</p>
+<table>
+  <thead><tr><th>No.</th><th>Date</th><th class="n">Loan</th><th class="n">Interest</th><th class="n">Payment</th></tr></thead>
+  <tbody>
+  {% for item in schedule.instalments %}<tr><td>{{ item.number }}</td><td>{{ item.due_date|both_dates }}</td><td class="n">{{ item.principal|floatformat:"2g" }}</td><td class="n">{{ item.interest|floatformat:"2g" }}</td><td class="n">{{ item.amount|floatformat:"2g" }}</td></tr>
+  {% endfor %}<tr class="sum"><td colspan="2">Together (NPR)</td><td class="n">{{ amount|floatformat:"2g" }}</td><td class="n">{{ schedule.total_interest|floatformat:"2g" }}</td><td class="n">{{ total_to_pay|floatformat:"2g" }}</td></tr>
+  </tbody>
+</table>
+
+<h2>5. If the borrower does not pay</h2>
+<p>A payment that is not made on its day is late. The platform reminds the borrower and tells the lenders. After more than {{ default_after_days }} days the loan counts as defaulted. The borrower still owes the money. Whatever arrives later is divided among the lenders by their share. Nobody may threaten the borrower or contact their family or friends.</p>
+
+<h2>6. The lenders carry the loss</h2>
+<p class="risk">If the borrower does not pay back, the lenders lose the money, each by their share. A lender can lose all of it. The platform does not pay it back.</p>
+
+<h2>7. Signing</h2>
+<p>Each person signs in the app with a code sent to their phone. The platform keeps who signed, when, and a fingerprint of this exact file. Another letter in the file would give another fingerprint. If one person has not signed by {{ sign_until|both_dates }}, there is no loan and nobody owes anything.</p>
+</section>
+
+<section class="part" lang="ne">
+<h1>ऋण सम्झौता</h1>
+<p class="sample">नमुना, वकिलले नजाँचेको। यो डेमो हो: मानिस र पैसा वास्तविक होइनन्।</p>
+<table>
+  <tr><th>ऋण नम्बर</th><td>{{ number }}</td></tr>
+  <tr><th>बनाएको मिति</th><td>{{ made_on|both_dates:"ne" }}</td></tr>
+  <tr><th>हस्ताक्षर गर्ने अन्तिम दिन</th><td>{{ sign_until|both_dates:"ne" }}</td></tr>
+  <tr><th>ऋणी</th><td>{{ borrower }}</td></tr>
+  <tr><th>ऋणदाता</th><td>{{ shares|length|nepali_digits }} जना, नम्बर अनुसार (भाग २)</td></tr>
+  <tr><th>ऋणको काम</th><td>{{ purpose }}</td></tr>
+</table>
+
+<h2>१. ऋण</h2>
+<table>
+  <tr><th>ऋण रकम</th><td class="n">NPR {{ amount|floatformat:"2g" }}</td></tr>
+  <tr><th>अवधि</th><td class="n">{{ term_months|nepali_digits }} महिना</td></tr>
+  <tr><th>वार्षिक ब्याज, तिर्न बाँकी रकममा</th><td class="n">{{ rate_pct|fact }}%</td></tr>
+  <tr><th>जम्मा ब्याज</th><td class="n">NPR {{ schedule.total_interest|floatformat:"2g" }}</td></tr>
+  <tr><th>जम्मा तिर्नुपर्ने</th><td class="n">NPR {{ total_to_pay|floatformat:"2g" }}</td></tr>
+  <tr><th>प्लेटफर्म शुल्क</th><td class="n">NPR {{ fee|floatformat:"2g" }}</td></tr>
+</table>
+<p>प्लेटफर्म शुल्क ऋणीले छुट्टै तिर्छन्। यो ऋणबाट वा ऋणदाताको पैसाबाट कहिल्यै काटिँदैन।</p>
+
+<h2>२. ऋणदाता र उनीहरूको हिस्सा</h2>
+<table>
+  <thead><tr><th>ऋणदाता</th><th class="n">ऋणको हिस्सा</th></tr></thead>
+  <tbody>
+  {% for lender, share in shares %}<tr><td>ऋणदाता {{ lender|nepali_digits }}</td><td class="n">NPR {{ share|floatformat:"2g" }}</td></tr>
+  {% endfor %}<tr class="sum"><td>जम्मा</td><td class="n">NPR {{ amount|floatformat:"2g" }}</td></tr>
+  </tbody>
+</table>
+<p>प्रत्येक ऋणदातालाई उनको नम्बर एपले बताउँछ। ऋणदाताहरूले एकअर्काको नाम थाहा पाउँदैनन्। हस्ताक्षर गर्ने सबैको पूरा नाम प्लेटफर्मले राख्छ।</p>
+
+<h2>३. पैसा कहिले सर्छ</h2>
+<p>ऋणी र सबै ऋणदाताले हस्ताक्षर नगरेसम्म कुनै पैसा सर्दैन। त्यसपछि प्रत्येक ऋणदाताले आफ्नो हिस्सा पठाउँछन्। सबै हिस्सा आएपछि मात्र ऋणीले पैसा पाउँछन्। प्लेटफर्मले पैसा कहिल्यै आफूसँग राख्दैन। पैसा बढीमा {{ escrow_max_days|nepali_digits }} दिन एस्क्रो खातामा रहन्छ। एउटा हिस्सा नआए ऋण हुँदैन र अरूले पैसा फिर्ता पाउँछन्।</p>
+
+<h2>४. ऋण तिर्ने</h2>
+<p>ऋणीले महिनाको एक पटक तिर्छन्। प्रत्येक किस्ता ऋणदाताहरूलाई हिस्सा अनुसार बाँडिन्छ। यो तालिका {{ made_on|both_dates:"ne" }} देखि गनिएको हो। ऋणीले पछि पैसा पाए मितिहरू पनि त्यति नै सर्छन्।</p>
+<table>
+  <thead><tr><th>क्र.</th><th>मिति</th><th class="n">ऋण</th><th class="n">ब्याज</th><th class="n">किस्ता</th></tr></thead>
+  <tbody>
+  {% for item in schedule.instalments %}<tr><td>{{ item.number|nepali_digits }}</td><td>{{ item.due_date|both_dates:"ne" }}</td><td class="n">{{ item.principal|floatformat:"2g" }}</td><td class="n">{{ item.interest|floatformat:"2g" }}</td><td class="n">{{ item.amount|floatformat:"2g" }}</td></tr>
+  {% endfor %}<tr class="sum"><td colspan="2">जम्मा (NPR)</td><td class="n">{{ amount|floatformat:"2g" }}</td><td class="n">{{ schedule.total_interest|floatformat:"2g" }}</td><td class="n">{{ total_to_pay|floatformat:"2g" }}</td></tr>
+  </tbody>
+</table>
+
+<h2>५. ऋणीले नतिरे</h2>
+<p>तोकिएको दिनमा नतिरेको किस्ता ढिला मानिन्छ। प्लेटफर्मले ऋणीलाई सम्झाउँछ र ऋणदाताहरूलाई जानकारी दिन्छ। {{ default_after_days|nepali_digits }} दिनभन्दा बढी ढिला भए ऋण नतिरेको मानिन्छ। ऋणीले त्यो पैसा तिर्नै पर्छ। पछि जति पैसा आउँछ, त्यो ऋणदाताहरूलाई हिस्सा अनुसार बाँडिन्छ। कसैले पनि ऋणीलाई धम्की दिन वा उनका परिवार र साथीलाई सम्पर्क गर्न पाउँदैन।</p>
+
+<h2>६. घाटा ऋणदाताले बेहोर्छन्</h2>
+<p class="risk">ऋणीले पैसा नतिरे ऋणदाताको पैसा डुब्छ, प्रत्येकको आफ्नो हिस्सा अनुसार। ऋणदाताको सबै पैसा डुब्न सक्छ। प्लेटफर्मले त्यो पैसा तिर्दैन।</p>
+
+<h2>७. हस्ताक्षर</h2>
+<p>प्रत्येक व्यक्तिले फोनमा आएको कोड राखेर एपमा हस्ताक्षर गर्छन्। कसले, कहिले हस्ताक्षर गर्‍यो र यही फाइलको डिजिटल छाप प्लेटफर्मले राख्छ। फाइलको एउटा अक्षर फेरिए पनि छाप फरक हुन्छ। {{ sign_until|both_dates:"ne" }} सम्म एक जनाले पनि हस्ताक्षर नगरे ऋण हुँदैन र कसैले केही तिर्नुपर्दैन।</p>
+</section>
+</body>
+</html>

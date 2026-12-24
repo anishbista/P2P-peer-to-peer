@@ -15,6 +15,7 @@ urlpatterns = [
     path("api/auth/", include("accounts.api.urls")),
     path("api/", include("los.api.urls")),
     path("api/", include("market.api.urls")),
+    path("api/", include("agreements.api.urls")),
     path("api/", include("notify.api.urls")),
     # Web (Django templates)
     path("portal/", include("portal.urls")),

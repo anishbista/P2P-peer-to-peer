@@ -26,6 +26,7 @@ urlpatterns = [
     path("requests/<slug:kind>/<uuid:pk>/ask/", views.request_ask, name="request-ask"),
     path("requests/<slug:kind>/<uuid:pk>/decline/", views.request_decline, name="request-decline"),
     path("requests/<slug:kind>/<uuid:pk>/again/", views.request_again, name="request-again"),
+    path("agreements/<uuid:pk>/", views.agreement_file, name="request-agreement"),
     path("staff/", views.staff, name="staff"),
     path("staff/add/", views.staff_create, name="staff-create"),
     path("staff/<int:pk>/roles/", views.staff_roles, name="staff-roles"),

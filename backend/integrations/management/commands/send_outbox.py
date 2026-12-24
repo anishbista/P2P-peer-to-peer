@@ -3,11 +3,12 @@ import time
 from django.core.management.base import BaseCommand
 from django.db import DatabaseError, close_old_connections
 
+from agreements.services import daily_work
 from integrations.services import send_outbox
 
 
 class Command(BaseCommand):
-    help = "Sends the changes that wait for Mifos. With --watch it keeps running."
+    help = "Sends the changes that wait for Mifos. With --watch it keeps running, and also ends what is over and sends reminders."
 
     def add_arguments(self, parser):
         parser.add_argument("--watch", action="store_true", help="keep sending until stopped")
@@ -24,6 +25,7 @@ class Command(BaseCommand):
                 close_old_connections()
                 try:
                     self._send()
+                    daily_work()
                 except DatabaseError as error:
                     self.stderr.write(f"Database problem, trying again soon: {error}")
                 time.sleep(every)

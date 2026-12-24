@@ -269,6 +269,7 @@ class BorrowRequest extends MyRequest {
     this.approvedLimit,
     this.pledged,
     this.openUntil,
+    this.agreement,
   });
 
   factory BorrowRequest.fromJson(Map<String, dynamic> json) => BorrowRequest(
@@ -289,6 +290,7 @@ class BorrowRequest extends MyRequest {
     grade: json['grade'] as String?,
     approvedLimit: json['approved_limit'] as String?,
     pledged: json['pledged'] as String?,
+    agreement: json['agreement'] as String?,
     openUntil: json['open_until'] == null
         ? null
         : DateTime.parse(json['open_until'] as String),
@@ -312,6 +314,9 @@ class BorrowRequest extends MyRequest {
   /// request is listed.
   final String? pledged;
   final DateTime? openUntil;
+
+  /// Id of the agreement. Null before the request is fully pledged.
+  final String? agreement;
 
   @override
   bool get isUnfinished => status == BorrowStatus.submitted;

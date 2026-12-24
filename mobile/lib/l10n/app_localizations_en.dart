@@ -864,13 +864,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusSigningHelp =>
-      'Lenders have promised the whole amount. Signing the agreement comes next. No money has moved yet.';
+      'Lenders have promised the whole amount. Everyone signs the agreement now. No money has moved yet.';
 
   @override
   String get statusFunding => 'Collecting the money';
 
   @override
-  String get statusFundingHelp => 'The lenders are sending their money.';
+  String get statusFundingHelp =>
+      'Everyone has signed the agreement. Next, the lenders send their money.';
 
   @override
   String get statusPaidOut => 'Paid out';
@@ -1329,7 +1330,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pledgeFullHelp =>
-      'Lenders have promised the whole amount. Signing the agreement comes next. No money has moved.';
+      'Lenders have promised the whole amount. Everyone signs the agreement now. No money has moved.';
 
   @override
   String get pledgeCancelled => 'Cancelled';
@@ -1362,7 +1363,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String messageBorrowFilled(String amount) {
-    return 'Lenders have promised all $amount of your loan. No money has moved yet.';
+    return 'Lenders have promised all $amount of your loan. Read and sign the agreement now.';
   }
 
   @override
@@ -1372,7 +1373,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String messagePledgeFilled(String amount) {
-    return 'The loan you promised $amount for has enough lenders. No money has moved yet.';
+    return 'The loan you promised $amount for has enough lenders. Read and sign the agreement now.';
   }
 
   @override
@@ -1431,4 +1432,133 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get borrowerLabel => 'Borrower';
+
+  @override
+  String get pledgeSigned => 'Everyone has signed';
+
+  @override
+  String get pledgeSignedHelp =>
+      'Next, each lender sends their share. No money has moved yet.';
+
+  @override
+  String get readAndSign => 'Read and sign';
+
+  @override
+  String get seeAgreement => 'See the agreement';
+
+  @override
+  String get agreementTitle => 'The agreement';
+
+  @override
+  String get agreementHelp =>
+      'Read it, then sign with a code we send to your phone.';
+
+  @override
+  String get agreementSignedHelp => 'You have signed. We wait for the others.';
+
+  @override
+  String get agreementDoneHelp => 'Everyone has signed.';
+
+  @override
+  String get agreementOverHelp => 'This agreement is no longer open.';
+
+  @override
+  String get youAre => 'You are';
+
+  @override
+  String get theBorrower => 'The borrower';
+
+  @override
+  String lenderNumber(int number) {
+    return 'Lender $number';
+  }
+
+  @override
+  String signerIsYou(String name) {
+    return '$name (you)';
+  }
+
+  @override
+  String get yourShare => 'Your share';
+
+  @override
+  String get signUntil => 'Last day to sign';
+
+  @override
+  String get whoSigned => 'Who has signed';
+
+  @override
+  String get signed => 'Signed';
+
+  @override
+  String get notSigned => 'Not yet';
+
+  @override
+  String get readAgreement => 'Read the agreement';
+
+  @override
+  String get openItFirst =>
+      'Open the agreement first. Then you can tick the box.';
+
+  @override
+  String get haveRead => 'I have read the agreement and I agree.';
+
+  @override
+  String get sendSigningCode => 'Send me a code';
+
+  @override
+  String get codeSentHelp =>
+      'We sent a 6-digit code to your phone. It works for this agreement only.';
+
+  @override
+  String get sendAnotherCode => 'Send another code';
+
+  @override
+  String get signButton => 'Sign';
+
+  @override
+  String get pdfFailed => 'This file could not be shown.';
+
+  @override
+  String messageBorrowSign(String amount, String until) {
+    return 'Please sign the agreement for your loan of $amount. The last day is $until.';
+  }
+
+  @override
+  String messagePledgeSign(String amount, String until) {
+    return 'Please sign the agreement for the loan you promised $amount for. The last day is $until.';
+  }
+
+  @override
+  String messageBorrowSigned(String amount) {
+    return 'Everyone has signed the agreement for your loan of $amount.';
+  }
+
+  @override
+  String messagePledgeSigned(String amount) {
+    return 'Everyone has signed the agreement for the loan you promised $amount for.';
+  }
+
+  @override
+  String messageBorrowUnsigned(String amount) {
+    return 'Not everyone signed the agreement for your loan of $amount in time.';
+  }
+
+  @override
+  String get errorAgreementNotReady =>
+      'The agreement is not ready yet. Try again in a moment.';
+
+  @override
+  String get errorAgreementChanged =>
+      'Something is wrong with this file, so nobody can sign it. Contact support.';
+
+  @override
+  String get errorSigningClosed => 'This agreement can no longer be signed.';
+
+  @override
+  String get errorRateNotAllowed =>
+      'The interest of this loan is above the highest rate allowed today, so it cannot be signed.';
+
+  @override
+  String get errorAlreadySigned => 'You have already signed this agreement.';
 }

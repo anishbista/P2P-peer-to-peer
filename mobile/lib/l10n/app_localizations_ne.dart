@@ -864,13 +864,14 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get statusSigningHelp =>
-      'ऋणदाताहरूले पूरा रकमको वचन दिए। अब सम्झौतामा हस्ताक्षर गर्ने चरण आउँछ। अहिलेसम्म कुनै पैसा सरेको छैन।';
+      'ऋणदाताहरूले पूरा रकमको वचन दिए। अब सबैले सम्झौतामा हस्ताक्षर गर्छन्। अहिलेसम्म कुनै पैसा सरेको छैन।';
 
   @override
   String get statusFunding => 'पैसा जम्मा हुँदै';
 
   @override
-  String get statusFundingHelp => 'ऋणदाताहरू पैसा पठाउँदैछन्।';
+  String get statusFundingHelp =>
+      'सबैले सम्झौतामा हस्ताक्षर गरे। अब ऋणदाताले पैसा पठाउने चरण आउँछ।';
 
   @override
   String get statusPaidOut => 'भुक्तानी भयो';
@@ -1327,7 +1328,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get pledgeFullHelp =>
-      'ऋणदाताहरूले पूरा रकमको वचन दिए। अब सम्झौतामा हस्ताक्षर गर्ने चरण आउँछ। कुनै पैसा सरेको छैन।';
+      'ऋणदाताहरूले पूरा रकमको वचन दिए। अब सबैले सम्झौतामा हस्ताक्षर गर्छन्। कुनै पैसा सरेको छैन।';
 
   @override
   String get pledgeCancelled => 'रद्द';
@@ -1359,7 +1360,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String messageBorrowFilled(String amount) {
-    return 'ऋणदाताहरूले तपाईंको ऋणको पूरा $amount को वचन दिए। अहिलेसम्म कुनै पैसा सरेको छैन।';
+    return 'ऋणदाताहरूले तपाईंको ऋणको पूरा $amount को वचन दिए। अब सम्झौता पढेर हस्ताक्षर गर्नुहोस्।';
   }
 
   @override
@@ -1369,7 +1370,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String messagePledgeFilled(String amount) {
-    return 'तपाईंले $amount को वचन दिएको ऋणले पर्याप्त ऋणदाता पायो। अहिलेसम्म कुनै पैसा सरेको छैन।';
+    return 'तपाईंले $amount को वचन दिएको ऋणले पर्याप्त ऋणदाता पायो। अब सम्झौता पढेर हस्ताक्षर गर्नुहोस्।';
   }
 
   @override
@@ -1424,4 +1425,135 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get borrowerLabel => 'ऋणी';
+
+  @override
+  String get pledgeSigned => 'सबैले हस्ताक्षर गरे';
+
+  @override
+  String get pledgeSignedHelp =>
+      'अब प्रत्येक ऋणदाताले आफ्नो हिस्सा पठाउने चरण आउँछ। अहिलेसम्म कुनै पैसा सरेको छैन।';
+
+  @override
+  String get readAndSign => 'पढेर हस्ताक्षर गर्नुहोस्';
+
+  @override
+  String get seeAgreement => 'सम्झौता हेर्नुहोस्';
+
+  @override
+  String get agreementTitle => 'सम्झौता';
+
+  @override
+  String get agreementHelp =>
+      'पहिले पढ्नुहोस्, अनि फोनमा आउने कोडले हस्ताक्षर गर्नुहोस्।';
+
+  @override
+  String get agreementSignedHelp =>
+      'तपाईंले हस्ताक्षर गर्नुभयो। अरूको प्रतीक्षा छ।';
+
+  @override
+  String get agreementDoneHelp => 'सबैले हस्ताक्षर गरे।';
+
+  @override
+  String get agreementOverHelp => 'यो सम्झौता अब खुला छैन।';
+
+  @override
+  String get youAre => 'तपाईं';
+
+  @override
+  String get theBorrower => 'ऋणी';
+
+  @override
+  String lenderNumber(int number) {
+    return 'ऋणदाता $number';
+  }
+
+  @override
+  String signerIsYou(String name) {
+    return '$name (तपाईं)';
+  }
+
+  @override
+  String get yourShare => 'तपाईंको हिस्सा';
+
+  @override
+  String get signUntil => 'हस्ताक्षर गर्ने अन्तिम दिन';
+
+  @override
+  String get whoSigned => 'कसले हस्ताक्षर गरे';
+
+  @override
+  String get signed => 'हस्ताक्षर भयो';
+
+  @override
+  String get notSigned => 'बाँकी';
+
+  @override
+  String get readAgreement => 'सम्झौता पढ्नुहोस्';
+
+  @override
+  String get openItFirst =>
+      'पहिले सम्झौता खोल्नुहोस्। त्यसपछि बाकसमा चिनो लगाउन सकिन्छ।';
+
+  @override
+  String get haveRead => 'मैले सम्झौता पढेँ र म सहमत छु।';
+
+  @override
+  String get sendSigningCode => 'मलाई कोड पठाउनुहोस्';
+
+  @override
+  String get codeSentHelp =>
+      'तपाईंको फोनमा ६ अङ्कको कोड पठायौं। यो यही सम्झौताका लागि मात्र हो।';
+
+  @override
+  String get sendAnotherCode => 'अर्को कोड पठाउनुहोस्';
+
+  @override
+  String get signButton => 'हस्ताक्षर गर्नुहोस्';
+
+  @override
+  String get pdfFailed => 'यो फाइल देखाउन सकिएन।';
+
+  @override
+  String messageBorrowSign(String amount, String until) {
+    return 'कृपया तपाईंको $amount को ऋणको सम्झौतामा हस्ताक्षर गर्नुहोस्। अन्तिम दिन $until हो।';
+  }
+
+  @override
+  String messagePledgeSign(String amount, String until) {
+    return 'कृपया तपाईंले $amount को वचन दिएको ऋणको सम्झौतामा हस्ताक्षर गर्नुहोस्। अन्तिम दिन $until हो।';
+  }
+
+  @override
+  String messageBorrowSigned(String amount) {
+    return 'तपाईंको $amount को ऋणको सम्झौतामा सबैले हस्ताक्षर गरे।';
+  }
+
+  @override
+  String messagePledgeSigned(String amount) {
+    return 'तपाईंले $amount को वचन दिएको ऋणको सम्झौतामा सबैले हस्ताक्षर गरे।';
+  }
+
+  @override
+  String messageBorrowUnsigned(String amount) {
+    return 'तपाईंको $amount को ऋणको सम्झौतामा समयमै सबैले हस्ताक्षर गरेनन्।';
+  }
+
+  @override
+  String get errorAgreementNotReady =>
+      'सम्झौता अझै तयार छैन। केही बेरमा फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get errorAgreementChanged =>
+      'यो फाइलमा समस्या छ, त्यसैले हस्ताक्षर गर्न मिल्दैन। सहायतालाई सम्पर्क गर्नुहोस्।';
+
+  @override
+  String get errorSigningClosed => 'यो सम्झौतामा अब हस्ताक्षर गर्न मिल्दैन।';
+
+  @override
+  String get errorRateNotAllowed =>
+      'यो ऋणको ब्याज आज मान्य सीमाभन्दा बढी छ, त्यसैले हस्ताक्षर गर्न मिल्दैन।';
+
+  @override
+  String get errorAlreadySigned =>
+      'तपाईंले यो सम्झौतामा पहिले नै हस्ताक्षर गर्नुभयो।';
 }

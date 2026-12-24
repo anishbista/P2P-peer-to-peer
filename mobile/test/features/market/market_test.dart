@@ -55,7 +55,9 @@ Pledge pledge({
   PledgeStatus status = PledgeStatus.active,
   BorrowStatus stage = BorrowStatus.listed,
   bool canCancel = true,
+  String? agreement,
 }) => Pledge(
+  agreement: agreement,
   id: 'p1',
   status: status,
   amount: '25000.00',

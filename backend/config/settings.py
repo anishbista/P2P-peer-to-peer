@@ -52,6 +52,7 @@ INSTALLED_APPS = [
     "notify",
     "los",
     "market",
+    "agreements",
     "demo",
     "portal",
 ]

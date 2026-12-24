@@ -516,13 +516,16 @@ def _decide_lend(request: LendRequest):
 @transaction.atomic
 def close_expired():
     """Requests whose last day is over. Runs when requests are read or the clock moves."""
-    for late in (
-        LendRequest.objects.filter(status=Lend.OPEN, open_until__lt=today()),
-        BorrowRequest.objects.filter(status=Borrow.LISTED, listing__open_until__lt=today()),
+    over, unsigned = "Its time is over", "Not everyone signed in time"
+    lends, borrows, now = LendRequest.objects, BorrowRequest.objects, today()
+    for late, note in (
+        (lends.filter(status=Lend.OPEN, open_until__lt=now), over),
+        (borrows.filter(status=Borrow.LISTED, listing__open_until__lt=now), over),
+        (borrows.filter(status=Borrow.SIGNING, agreement__sign_until__lt=now), unsigned),
     ):
         # Someone else is busy with a locked one, and closes it or uses it up.
         for request in late.select_for_update(skip_locked=True, of=("self",)).order_by("pk"):
-            move(request, "EXPIRED", note="Its time is over")
+            move(request, "EXPIRED", note=note)
 
 
 # --- Questions from staff, answered by the user ---
@@ -821,7 +824,7 @@ def borrow_requests(user):
     close_expired()
     return (
         BorrowRequest.objects.filter(user=user)
-        .select_related("decision", "listing")
+        .select_related("decision", "listing", "agreement")
         .prefetch_related("questions__documents", "listing__pledges")
     )
 

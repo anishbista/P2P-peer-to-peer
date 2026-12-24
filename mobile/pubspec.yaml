@@ -46,6 +46,8 @@ dependencies:
     sdk: flutter
   nepali_utils: ^3.0.8
   file_selector: ^1.0.4
+  # Exactly this one: 2.10 and later do not compile with Flutter 3.32.
+  pdfx: 2.9.2
 
 dev_dependencies:
   flutter_test:

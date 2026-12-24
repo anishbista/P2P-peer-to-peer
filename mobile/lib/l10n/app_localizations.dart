@@ -1685,7 +1685,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusSigningHelp.
   ///
   /// In en, this message translates to:
-  /// **'Lenders have promised the whole amount. Signing the agreement comes next. No money has moved yet.'**
+  /// **'Lenders have promised the whole amount. Everyone signs the agreement now. No money has moved yet.'**
   String get statusSigningHelp;
 
   /// No description provided for @statusFunding.
@@ -1697,7 +1697,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusFundingHelp.
   ///
   /// In en, this message translates to:
-  /// **'The lenders are sending their money.'**
+  /// **'Everyone has signed the agreement. Next, the lenders send their money.'**
   String get statusFundingHelp;
 
   /// No description provided for @statusPaidOut.
@@ -2465,7 +2465,7 @@ abstract class AppLocalizations {
   /// No description provided for @pledgeFullHelp.
   ///
   /// In en, this message translates to:
-  /// **'Lenders have promised the whole amount. Signing the agreement comes next. No money has moved.'**
+  /// **'Lenders have promised the whole amount. Everyone signs the agreement now. No money has moved.'**
   String get pledgeFullHelp;
 
   /// No description provided for @pledgeCancelled.
@@ -2525,7 +2525,7 @@ abstract class AppLocalizations {
   /// No description provided for @messageBorrowFilled.
   ///
   /// In en, this message translates to:
-  /// **'Lenders have promised all {amount} of your loan. No money has moved yet.'**
+  /// **'Lenders have promised all {amount} of your loan. Read and sign the agreement now.'**
   String messageBorrowFilled(String amount);
 
   /// No description provided for @messageBorrowExpired.
@@ -2537,7 +2537,7 @@ abstract class AppLocalizations {
   /// No description provided for @messagePledgeFilled.
   ///
   /// In en, this message translates to:
-  /// **'The loan you promised {amount} for has enough lenders. No money has moved yet.'**
+  /// **'The loan you promised {amount} for has enough lenders. Read and sign the agreement now.'**
   String messagePledgeFilled(String amount);
 
   /// No description provided for @messagePledgeReturned.
@@ -2629,6 +2629,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Borrower'**
   String get borrowerLabel;
+
+  /// No description provided for @pledgeSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has signed'**
+  String get pledgeSigned;
+
+  /// No description provided for @pledgeSignedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Next, each lender sends their share. No money has moved yet.'**
+  String get pledgeSignedHelp;
+
+  /// No description provided for @readAndSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Read and sign'**
+  String get readAndSign;
+
+  /// No description provided for @seeAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'See the agreement'**
+  String get seeAgreement;
+
+  /// No description provided for @agreementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The agreement'**
+  String get agreementTitle;
+
+  /// No description provided for @agreementHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Read it, then sign with a code we send to your phone.'**
+  String get agreementHelp;
+
+  /// No description provided for @agreementSignedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have signed. We wait for the others.'**
+  String get agreementSignedHelp;
+
+  /// No description provided for @agreementDoneHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has signed.'**
+  String get agreementDoneHelp;
+
+  /// No description provided for @agreementOverHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This agreement is no longer open.'**
+  String get agreementOverHelp;
+
+  /// No description provided for @youAre.
+  ///
+  /// In en, this message translates to:
+  /// **'You are'**
+  String get youAre;
+
+  /// No description provided for @theBorrower.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower'**
+  String get theBorrower;
+
+  /// No description provided for @lenderNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Lender {number}'**
+  String lenderNumber(int number);
+
+  /// No description provided for @signerIsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (you)'**
+  String signerIsYou(String name);
+
+  /// No description provided for @yourShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Your share'**
+  String get yourShare;
+
+  /// No description provided for @signUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day to sign'**
+  String get signUntil;
+
+  /// No description provided for @whoSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Who has signed'**
+  String get whoSigned;
+
+  /// No description provided for @signed.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed'**
+  String get signed;
+
+  /// No description provided for @notSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet'**
+  String get notSigned;
+
+  /// No description provided for @readAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the agreement'**
+  String get readAgreement;
+
+  /// No description provided for @openItFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the agreement first. Then you can tick the box.'**
+  String get openItFirst;
+
+  /// No description provided for @haveRead.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read the agreement and I agree.'**
+  String get haveRead;
+
+  /// No description provided for @sendSigningCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send me a code'**
+  String get sendSigningCode;
+
+  /// No description provided for @codeSentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to your phone. It works for this agreement only.'**
+  String get codeSentHelp;
+
+  /// No description provided for @sendAnotherCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Send another code'**
+  String get sendAnotherCode;
+
+  /// No description provided for @signButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signButton;
+
+  /// No description provided for @pdfFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be shown.'**
+  String get pdfFailed;
+
+  /// No description provided for @messageBorrowSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign the agreement for your loan of {amount}. The last day is {until}.'**
+  String messageBorrowSign(String amount, String until);
+
+  /// No description provided for @messagePledgeSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign the agreement for the loan you promised {amount} for. The last day is {until}.'**
+  String messagePledgeSign(String amount, String until);
+
+  /// No description provided for @messageBorrowSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has signed the agreement for your loan of {amount}.'**
+  String messageBorrowSigned(String amount);
+
+  /// No description provided for @messagePledgeSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has signed the agreement for the loan you promised {amount} for.'**
+  String messagePledgeSigned(String amount);
+
+  /// No description provided for @messageBorrowUnsigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Not everyone signed the agreement for your loan of {amount} in time.'**
+  String messageBorrowUnsigned(String amount);
+
+  /// No description provided for @errorAgreementNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The agreement is not ready yet. Try again in a moment.'**
+  String get errorAgreementNotReady;
+
+  /// No description provided for @errorAgreementChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Something is wrong with this file, so nobody can sign it. Contact support.'**
+  String get errorAgreementChanged;
+
+  /// No description provided for @errorSigningClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This agreement can no longer be signed.'**
+  String get errorSigningClosed;
+
+  /// No description provided for @errorRateNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'The interest of this loan is above the highest rate allowed today, so it cannot be signed.'**
+  String get errorRateNotAllowed;
+
+  /// No description provided for @errorAlreadySigned.
+  ///
+  /// In en, this message translates to:
+  /// **'You have already signed this agreement.'**
+  String get errorAlreadySigned;
 }
 
 class _AppLocalizationsDelegate

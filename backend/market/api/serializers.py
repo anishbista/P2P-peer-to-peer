@@ -135,11 +135,26 @@ class PledgeInputSerializer(serializers.Serializer):
 
 class PledgeSerializer(serializers.ModelSerializer):
     listing = ListingSerializer()
+    agreement = serializers.UUIDField(
+        source="signature.agreement_id",
+        default=None,
+        allow_null=True,
+        help_text="Id of the agreement. Null before the loan is full.",
+    )
     can_cancel = serializers.SerializerMethodField()
 
     class Meta:
         model = Pledge
-        fields = ["id", "status", "amount", "pledged_on", "ended_on", "listing", "can_cancel"]
+        fields = [
+            "id",
+            "status",
+            "amount",
+            "pledged_on",
+            "ended_on",
+            "listing",
+            "agreement",
+            "can_cancel",
+        ]
 
     def get_can_cancel(self, pledge) -> bool:
         return services.can_cancel(pledge)

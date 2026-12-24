@@ -57,7 +57,7 @@ The page says which one is in use, beside "Kind". The mock and the real Mifos do
 | What the person sees | Why | What to do |
 | --- | --- | --- |
 | "Mifos does not answer." | It is stopped or still starting | Start it. Waiting changes are sent by themselves |
-| "nothing is sending them" | `send_outbox` is not running | Ask a developer to start it |
+| "nothing is sending them" | `send_outbox` is not running | Ask a developer to start it. With `--watch` it also sends reminders to users and ends what is over |
 | "Refused" | Mifos said no; the reason is under "Last problem" | Correct the cause, then "Try again" |
 | "This change has already been sent." | Someone else was faster | Nothing |
 | "Mifos is not set up yet. Run setup_mifos first." | The one-time setup was not run | Ask a developer to run `setup_mifos` |

@@ -19,6 +19,133 @@ info:
 
     **Money** is a string with 2 decimals, never a number.
 paths:
+  /api/agreements/{id}/:
+    get:
+      operationId: agreements_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - agreements
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agreement'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/agreements/{id}/code/:
+    post:
+      operationId: agreements_code_create
+      description: Sends a code to the user's phone. It works for this agreement only.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - agreements
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CodeSent'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/agreements/{id}/file/:
+    get:
+      operationId: agreements_file_retrieve
+      description: The exact file that everyone signs. Checked against its fingerprint
+        every time.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - agreements
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: The PDF
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/agreements/{id}/sign/:
+    post:
+      operationId: agreements_sign_create
+      description: |-
+        Sign once. Repeating it changes nothing, so it needs no Idempotency-Key, which would
+        also forget wrong codes.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - agreements
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SignInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SignInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SignInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Agreement'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/auth/login/:
     post:
       operationId: auth_login_create
@@ -1404,6 +1531,64 @@ paths:
                 $ref: '#/components/schemas/Error'
 components:
   schemas:
+    Agreement:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        stage:
+          type: string
+          description: 'Status of the borrower''s request: LISTED while lenders can
+            pledge.'
+        first_name:
+          type: string
+          description: Of the borrower.
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        sign_until:
+          type: string
+          format: date
+        is_ready:
+          type: boolean
+          readOnly: true
+          description: False until the file is made.
+        fingerprint:
+          type: string
+          description: SHA-256 of the file. Send it when signing.
+        my_number:
+          type: integer
+        signed_on:
+          type: string
+          format: date
+          nullable: true
+        can_sign:
+          type: boolean
+        problem:
+          allOf:
+          - $ref: '#/components/schemas/Problem'
+          nullable: true
+          description: Why this person cannot sign now.
+        signers:
+          type: array
+          items:
+            $ref: '#/components/schemas/Signer'
+          readOnly: true
+      required:
+      - amount
+      - can_sign
+      - fingerprint
+      - first_name
+      - id
+      - is_ready
+      - my_number
+      - problem
+      - sign_until
+      - signed_on
+      - signers
+      - stage
     AnswerInput:
       type: object
       description: Send as a form (multipart).
@@ -1640,6 +1825,11 @@ components:
           format: date
           nullable: true
           description: The last day lenders can pledge.
+        agreement:
+          type: string
+          format: uuid
+          nullable: true
+          description: Id of the agreement. Null before the request is fully pledged.
         can_cancel:
           type: boolean
           readOnly: true
@@ -1691,6 +1881,13 @@ components:
         * `CANCELLED` - Cancelled
         * `EXPIRED` - Expired
         * `REFUNDED` - Refunded
+    CodeSent:
+      type: object
+      properties:
+        sent:
+          type: boolean
+      required:
+      - sent
     CurrentStepEnum:
       enum:
       - personal
@@ -2451,6 +2648,11 @@ components:
           nullable: true
         listing:
           $ref: '#/components/schemas/Listing'
+        agreement:
+          type: string
+          format: uuid
+          nullable: true
+          description: Id of the agreement. Null before the loan is full.
         can_cancel:
           type: boolean
           readOnly: true
@@ -2722,6 +2924,8 @@ components:
           pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
         listing_days:
           type: integer
+        signing_days:
+          type: integer
         lend_request_days:
           type: integer
       required:
@@ -2740,6 +2944,48 @@ components:
       - min_term_months
       - platform_fee_pct
       - scenario_label
+      - signing_days
+    SignInput:
+      type: object
+      properties:
+        code:
+          type: string
+          pattern: ^[0-9]{6}$
+        fingerprint:
+          type: string
+          description: Of the file the user has read.
+          pattern: ^[0-9a-f]{64}$
+        has_read:
+          type: boolean
+          description: The user has read the agreement.
+      required:
+      - code
+      - fingerprint
+      - has_read
+    Signer:
+      type: object
+      description: 'Nobody''s name: signers know each other only by number.'
+      properties:
+        number:
+          type: integer
+          description: 0 is the borrower. Lenders are 1, 2, 3...
+        is_me:
+          type: boolean
+          readOnly: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: Null for the borrower.
+        signed_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - is_me
+      - number
+      - signed_on
     SourceEnum:
       enum:
       - salary

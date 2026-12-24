@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
@@ -50,6 +51,10 @@ class ApiClient {
 
   Future<Map<String, dynamic>> getJson(String path) =>
       _send(http.Request('GET', _uri(path)));
+
+  /// A file, such as a PDF.
+  Future<Uint8List> getBytes(String path) =>
+      _bytes(http.Request('GET', _uri(path)), _uploadTimeout);
 
   /// With [once], the server does the work a single time even if the request
   /// has to be repeated. Only for endpoints that list an Idempotency-Key.
@@ -132,18 +137,23 @@ class ApiClient {
   Future<Map<String, dynamic>> _send(
     http.BaseRequest request, [
     Duration timeout = _timeout,
-  ]) async {
+  ]) async =>
+      jsonDecode(_text(await _bytes(request, timeout))) as Map<String, dynamic>;
+
+  static String _text(List<int> bytes) =>
+      utf8.decode(bytes, allowMalformed: true);
+
+  Future<Uint8List> _bytes(http.BaseRequest request, Duration timeout) async {
     if (authToken != null) {
       request.headers['Authorization'] = 'Token $authToken';
     }
     final response = await http.Response.fromStream(
       await _client.send(request).timeout(timeout),
     ).timeout(timeout);
-    final body = utf8.decode(response.bodyBytes, allowMalformed: true);
     if (response.statusCode >= 400) {
-      throw ApiException(response.statusCode, body);
+      throw ApiException(response.statusCode, _text(response.bodyBytes));
     }
-    return jsonDecode(body) as Map<String, dynamic>;
+    return response.bodyBytes;
   }
 }
 

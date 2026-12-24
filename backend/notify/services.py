@@ -16,12 +16,19 @@ TEXTS = {
     "lend_approved_less": "Your lend request is open for NPR {amount} of NPR {asked}.",
     "lend_question": "We have a question about your lend request.",
     "lend_declined": "Your lend request of NPR {amount} is declined.",
-    "borrow_filled": "Lenders have promised all NPR {amount} of your loan. No money has moved yet.",
+    "borrow_filled": "Lenders have promised all NPR {amount} of your loan. "
+    "Read and sign the agreement now.",
     "borrow_expired": "Your loan of NPR {amount} did not get enough lenders in time.",
     "pledge_filled": "The loan you promised NPR {amount} for has enough lenders. "
-    "No money has moved yet.",
+    "Read and sign the agreement now.",
     "pledge_returned": "The loan you promised NPR {amount} for will not happen. "
     "No money was moved.",
+    "borrow_unsigned": "Not everyone signed the agreement for your loan of NPR {amount} in time.",
+    "borrow_sign": "Please sign the agreement for your loan of NPR {amount}. The last day is {until}.",
+    "pledge_sign": "Please sign the agreement for the loan you promised NPR {amount} for. "
+    "The last day is {until}.",
+    "borrow_signed": "Everyone has signed the agreement for your loan of NPR {amount}.",
+    "pledge_signed": "Everyone has signed the agreement for the loan you promised NPR {amount} for.",
 }
 
 

@@ -9,6 +9,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/part_bar.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../agreements/presentation/agreement_screen.dart';
 import '../../market/presentation/browse_screen.dart';
 import '../../registration/presentation/error_text.dart';
 import '../data/requests_repository.dart';
@@ -112,6 +113,13 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
                     formatRoundMoney(request.amount),
                   ),
                 ),
+              ),
+            if (request case BorrowRequest(:final status, agreement: final id?))
+              AgreementButton(
+                id: id,
+                stage: status,
+                onReturn: () =>
+                    _run((all) => all.request('borrow', request.id)),
               ),
             if (request case LendRequest(status: LendStatus.open))
               Padding(

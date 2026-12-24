@@ -2,6 +2,7 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from agreements.services import daily_work
 from notify import services
 
 from . import serializers as s
@@ -21,6 +22,7 @@ class NotificationsView(APIView):
     @extend_schema(responses=s.NotificationListSerializer, operation_id="notifications_list")
     def get(self, request):
         """The latest messages, newest first."""
+        daily_work()  # a reminder can be due
         return _list(request.user)
 
 

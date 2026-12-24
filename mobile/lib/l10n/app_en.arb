@@ -360,9 +360,9 @@
   "statusListed": "Approved",
   "statusListedHelp": "Your request is approved. Next, lenders decide if they want to lend to you.",
   "statusSigning": "Ready to sign",
-  "statusSigningHelp": "Lenders have promised the whole amount. Signing the agreement comes next. No money has moved yet.",
+  "statusSigningHelp": "Lenders have promised the whole amount. Everyone signs the agreement now. No money has moved yet.",
   "statusFunding": "Collecting the money",
-  "statusFundingHelp": "The lenders are sending their money.",
+  "statusFundingHelp": "Everyone has signed the agreement. Next, the lenders send their money.",
   "statusPaidOut": "Paid out",
   "statusPaidOutHelp": "The money was sent to your bank account.",
   "statusDeclined": "Declined",
@@ -687,7 +687,7 @@
   "pledgeActive": "Promised",
   "pledgeActiveHelp": "This loan is still looking for lenders. No money has moved.",
   "pledgeFull": "Loan is full",
-  "pledgeFullHelp": "Lenders have promised the whole amount. Signing the agreement comes next. No money has moved.",
+  "pledgeFullHelp": "Lenders have promised the whole amount. Everyone signs the agreement now. No money has moved.",
   "pledgeCancelled": "Cancelled",
   "pledgeCancelledHelp": "You cancelled this pledge. No money moved.",
   "pledgeReturned": "Loan did not happen",
@@ -697,7 +697,7 @@
   "cancelPledge": "Cancel pledge",
   "cancelPledgeTitle": "Cancel this pledge?",
   "cancelPledgeBody": "The amount goes back to your lend request.",
-  "messageBorrowFilled": "Lenders have promised all {amount} of your loan. No money has moved yet.",
+  "messageBorrowFilled": "Lenders have promised all {amount} of your loan. Read and sign the agreement now.",
   "@messageBorrowFilled": {
     "placeholders": {
       "amount": {
@@ -713,7 +713,7 @@
       }
     }
   },
-  "messagePledgeFilled": "The loan you promised {amount} for has enough lenders. No money has moved yet.",
+  "messagePledgeFilled": "The loan you promised {amount} for has enough lenders. Read and sign the agreement now.",
   "@messagePledgeFilled": {
     "placeholders": {
       "amount": {
@@ -742,5 +742,96 @@
   "errorCannotCancelPledge": "This pledge can no longer be cancelled.",
   "errorPurposeNumber": "Leave out phone and ID numbers. Lenders see what you write here.",
   "errorNotFound": "This is no longer open.",
-  "borrowerLabel": "Borrower"
+  "borrowerLabel": "Borrower",
+  "pledgeSigned": "Everyone has signed",
+  "pledgeSignedHelp": "Next, each lender sends their share. No money has moved yet.",
+  "readAndSign": "Read and sign",
+  "seeAgreement": "See the agreement",
+  "agreementTitle": "The agreement",
+  "agreementHelp": "Read it, then sign with a code we send to your phone.",
+  "agreementSignedHelp": "You have signed. We wait for the others.",
+  "agreementDoneHelp": "Everyone has signed.",
+  "agreementOverHelp": "This agreement is no longer open.",
+  "youAre": "You are",
+  "theBorrower": "The borrower",
+  "lenderNumber": "Lender {number}",
+  "@lenderNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "signerIsYou": "{name} (you)",
+  "@signerIsYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourShare": "Your share",
+  "signUntil": "Last day to sign",
+  "whoSigned": "Who has signed",
+  "signed": "Signed",
+  "notSigned": "Not yet",
+  "readAgreement": "Read the agreement",
+  "openItFirst": "Open the agreement first. Then you can tick the box.",
+  "haveRead": "I have read the agreement and I agree.",
+  "sendSigningCode": "Send me a code",
+  "codeSentHelp": "We sent a 6-digit code to your phone. It works for this agreement only.",
+  "sendAnotherCode": "Send another code",
+  "signButton": "Sign",
+  "pdfFailed": "This file could not be shown.",
+  "messageBorrowSign": "Please sign the agreement for your loan of {amount}. The last day is {until}.",
+  "@messageBorrowSign": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "messagePledgeSign": "Please sign the agreement for the loan you promised {amount} for. The last day is {until}.",
+  "@messagePledgeSign": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "messageBorrowSigned": "Everyone has signed the agreement for your loan of {amount}.",
+  "@messageBorrowSigned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messagePledgeSigned": "Everyone has signed the agreement for the loan you promised {amount} for.",
+  "@messagePledgeSigned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messageBorrowUnsigned": "Not everyone signed the agreement for your loan of {amount} in time.",
+  "@messageBorrowUnsigned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorAgreementNotReady": "The agreement is not ready yet. Try again in a moment.",
+  "errorAgreementChanged": "Something is wrong with this file, so nobody can sign it. Contact support.",
+  "errorSigningClosed": "This agreement can no longer be signed.",
+  "errorRateNotAllowed": "The interest of this loan is above the highest rate allowed today, so it cannot be signed.",
+  "errorAlreadySigned": "You have already signed this agreement."
 }

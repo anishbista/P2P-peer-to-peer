@@ -8,6 +8,7 @@ dependencies = [
     "drf-spectacular>=0.30.0",
     "pillow>=13.0.0",
     "psycopg[binary]>=3.3.11",
+    "weasyprint>=70.0",
 ]
 
 [dependency-groups]

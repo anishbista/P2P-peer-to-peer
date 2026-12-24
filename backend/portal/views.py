@@ -1,6 +1,7 @@
 from datetime import date
 from decimal import Decimal
 from functools import wraps
+from io import BytesIO
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -14,6 +15,7 @@ from django.utils.formats import date_format
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET, require_POST
 
+from agreements import services as agreements
 from cde import services as cde
 from cde.rules import FACTS, numbers_of, uses_setting
 from core import services as core
@@ -329,6 +331,7 @@ def request_detail(request, kind, pk):
     }
     if context["listing"]:
         context["pledged"] = market.pledged(context["listing"])
+        context["signing"] = agreements.agreement_of(item)
     if item.status == "IN_REVIEW":
         may = los.approval_for(item)
         context |= {
@@ -343,6 +346,19 @@ def request_detail(request, kind, pk):
     elif item.decision:
         context["groups"] = _by_group(cde.explained(item.decision))
     return render(request, "portal/request_detail.html", context)
+
+
+@requests_page
+@require_GET
+@cache_control(private=True, no_store=True)
+def agreement_file(request, pk):
+    """The PDF of a loan. Every opening goes in the audit log."""
+    content = agreements.open_for_staff(pk, actor=request.user)
+    if content is None:
+        raise Http404
+    return FileResponse(
+        BytesIO(content), filename=f"agreement-{pk}.pdf", content_type="application/pdf"
+    )
 
 
 def _decide(request, kind, pk, action, success):

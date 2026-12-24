@@ -106,6 +106,12 @@ class BorrowRequestSerializer(serializers.ModelSerializer):
         allow_null=True,
         help_text="The last day lenders can pledge.",
     )
+    agreement = serializers.UUIDField(
+        source="agreement.pk",
+        default=None,
+        allow_null=True,
+        help_text="Id of the agreement. Null before the request is fully pledged.",
+    )
     can_cancel = serializers.SerializerMethodField()
 
     class Meta:
@@ -128,6 +134,7 @@ class BorrowRequestSerializer(serializers.ModelSerializer):
             "asked_on",
             "pledged",
             "open_until",
+            "agreement",
             "can_cancel",
         ]
 

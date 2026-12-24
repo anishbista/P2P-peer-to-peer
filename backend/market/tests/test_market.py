@@ -8,6 +8,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.db import DatabaseError, connection, transaction
 
+from agreements import services as agreements
 from core.clock import today
 from core.models import AuditLog, DemoClock
 from core.services import set_roles, switch_scenario, update_settings
@@ -409,19 +410,12 @@ def test_reset_clears_demo_people_and_frees_others(listed, lender):
     pledge(prakash, listing, "10000")
     assert BorrowRequest.objects.get().status == "SIGNING"
     demo_people = get_user_model().objects.filter(mock_person__isnull=False)
-    services.forget_market(demo_people.exclude(pk=hari.user.pk))
+    others = demo_people.exclude(pk=hari.user.pk)
+    agreements.forget_agreements(others)
+    services.forget_market(others)
     assert not Pledge.objects.exists()
     assert not Listing.objects.exists()
     assert LendRequest.objects.get(user=hari.user).status == "OPEN"
-
-
-def test_reset_ends_a_full_loan_of_someone_else(listed, lender):
-    listing = listed("DEMO-B06", amount="25000")
-    prakash = lender()
-    pledge(prakash, listing)
-    services.forget_market(get_user_model().objects.filter(pk=prakash.user.pk))
-    assert BorrowRequest.objects.get().status == "EXPIRED"
-    assert Listing.objects.exists()
 
 
 def test_reset_demo(listed, lender):

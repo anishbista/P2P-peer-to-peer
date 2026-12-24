@@ -24,7 +24,9 @@ BorrowRequest borrow(
   bool canCancel = true,
   String asked = '200000.00',
   String? pledged,
+  String? agreement,
 }) => BorrowRequest(
+  agreement: agreement,
   pledged: pledged,
   id: 'b1',
   amount: '200000.00',
@@ -476,6 +478,11 @@ void main() {
       'borrow_expired',
       'pledge_filled',
       'pledge_returned',
+      'borrow_unsigned',
+      'borrow_sign',
+      'pledge_sign',
+      'borrow_signed',
+      'pledge_signed',
     ]) {
       for (final texts in [AppLocalizationsEn(), AppLocalizationsNe()]) {
         expect(messageText(texts, message(1, code)), isNot('Plain English'));

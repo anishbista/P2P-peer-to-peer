@@ -48,6 +48,7 @@ BASE_FIELDS = {
     "max_term_months": SettingField("Longest loan in months", "whole", LOAN),
     "platform_fee_pct": SettingField("Platform fee", "percent", LOAN, low=0),
     "listing_days": SettingField("Days a loan stays listed", "whole", LOAN),
+    "signing_days": SettingField("Days to sign the agreement", "whole", LOAN),
     # The platform never holds money for longer than one day.
     "escrow_max_days": SettingField(
         "Most days money may stay in escrow (never more than 1)", "whole", LOAN, high=1

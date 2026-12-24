@@ -3,6 +3,7 @@ from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from cde.engine import plain
+from core import bs_dates
 
 register = template.Library()
 
@@ -79,6 +80,12 @@ STATUS = {
     "pledge_ACTIVE": ("completed", "Promised"),
     "pledge_CANCELLED": ("muted", "Cancelled"),
     "pledge_RETURNED": ("muted", "Loan did not happen"),
+    # Agreements
+    "signed": ("completed", "Signed"),
+    "unsigned": ("pending", "Not signed yet"),
+    "intact": ("completed", "Unchanged"),
+    "changed": ("failed", "Changed or missing"),
+    "not_made": ("muted", "Not made yet"),
     "result_APPROVE": ("completed", "Approve"),
     "result_REVIEW": ("pending", "Staff review"),
     "result_DECLINE": ("failed", "Decline"),
@@ -121,6 +128,17 @@ def fact(value):
     if isinstance(value, bool):
         return "Yes" if value else "No"
     return plain(value)
+
+
+@register.filter
+def both_dates(day, language="en"):
+    """A date in AD and BS, as in the app."""
+    return bs_dates.both_dates(day, language)
+
+
+@register.filter
+def nepali_digits(value):
+    return bs_dates.nepali_digits(value)
 
 
 @register.simple_tag

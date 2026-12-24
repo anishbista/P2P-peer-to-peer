@@ -15,6 +15,8 @@ class OtpRequest(models.Model):
     code_hash = models.CharField(max_length=128)
     attempts = models.PositiveSmallIntegerField(default=0)
     terms_version = models.CharField(max_length=20)
+    # What the code is for. Empty: signing in, or a forgotten password.
+    purpose = models.CharField(max_length=60, blank=True)
     created_at = models.DateTimeField()
     expires_at = models.DateTimeField()
     consumed_at = models.DateTimeField(null=True, blank=True)

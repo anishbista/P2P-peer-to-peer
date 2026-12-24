@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 from rest_framework.authtoken.models import Token
 
 from accounts.models import LoginGuard
+from agreements import services as agreements
 from cde import services as cde
 from core.clock import add_months, moved_to, today
 from core.exceptions import DomainError, NotAllowed
@@ -103,7 +104,7 @@ def move_clock(*, months: int = 0, actor):
         integrations.set_mifos_date(new)
         DemoClock.objects.update_or_create(pk=1, defaults={"date": new})
         record(actor, "demo.clock", "Demo clock", old=str(old), new=str(new))
-        los.close_expired()
+        agreements.daily_work()
     try:
         integrations.run_mifos_end_of_day()
     except DomainError as error:
@@ -367,6 +368,8 @@ def _forget_what_they_did():
     ):
         if row.user.registration.personal.full_name != names[row.code]:
             integrations.queue_customer_update(row.user_id)  # Mifos gets the old name back
+    market.end_loans_with(users)
+    agreements.forget_agreements(users)
     market.forget_market(users)
     los.forget_requests(users)
     notify.forget(users)

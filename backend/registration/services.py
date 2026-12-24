@@ -65,7 +65,9 @@ def request_otp(*, phone: str, terms_accepted: bool) -> OtpRequest:
     return create_otp(normalize_phone(phone), terms_version=settings.TERMS_VERSION)
 
 
-def create_otp(phone: str, *, terms_version: str = "", send: bool = True) -> OtpRequest:
+def create_otp(
+    phone: str, *, terms_version: str = "", purpose: str = "", send: bool = True
+) -> OtpRequest:
     now = timezone.now()
     if OtpRequest.objects.filter(phone=phone, created_at__gt=now - OTP_RESEND_AFTER).exists():
         raise TooManyRequests("otp_too_soon", "Wait a minute before requesting another code.")
@@ -75,14 +77,19 @@ def create_otp(phone: str, *, terms_version: str = "", send: bool = True) -> Otp
         phone=phone,
         code_hash=make_password(sent.code if sent else None),
         terms_version=terms_version,
+        purpose=purpose,
         created_at=now,
         expires_at=now + (sent.lifetime if sent else OTP_LIFETIME),
     )
 
 
-def check_otp(phone: str, code: str) -> OtpRequest:
-    """Return the matching unused code. Every call counts as an attempt."""
-    otp = OtpRequest.objects.filter(phone=phone).order_by("-created_at", "-pk").first()
+def check_otp(phone: str, code: str, *, purpose: str = "") -> OtpRequest:
+    """Return the matching unused code. Every call counts as an attempt.
+
+    Not inside a transaction that may be undone, or wrong attempts are forgotten.
+    """
+    sent = OtpRequest.objects.filter(phone=phone, purpose=purpose)
+    otp = sent.order_by("-created_at", "-pk").first()
     if otp is None or otp.consumed_at or otp.expires_at <= timezone.now():
         raise RegistrationError("otp_expired", "This code has expired. Request a new one.")
     # Count the attempt before checking, so parallel guesses cannot pass the limit.

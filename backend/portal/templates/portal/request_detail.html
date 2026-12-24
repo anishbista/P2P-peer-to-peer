@@ -80,6 +80,35 @@
     <p class="caption">A pledge is a promise. No money has moved.</p>
     {% endif %}
 
+    {% if signing %}
+    <h2 class="section-title">Agreement</h2>
+    {% if signing.agreement.fingerprint and not signing.is_intact %}<p class="notice notice-error">{% icon "error" %} The file is missing or has changed since it was made. Nobody can sign it, and the loan cannot be funded.</p>{% endif %}
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Person</th><th>In the agreement</th><th>Signed</th></tr></thead>
+        <tbody>
+          {% for signature in signing.signatures %}
+          <tr>
+            <td>{{ signature.signer.registration.personal.full_name }}</td>
+            <td class="keep">{% if signature.pledge %}Lender {{ signature.number }}{% else %}Borrower{% endif %}</td>
+            <td class="keep">{% if signature.signed_at %}{% status_badge "signed" %} {{ signature.signed_at|date:"j M Y, H:i" }}{% else %}{% status_badge "unsigned" %}{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <section class="card stack">
+      <dl>
+        <div><dt>Signed</dt><dd>{{ signing.signed }} of {{ signing.signatures|length }}</dd></div>
+        <div><dt>Last day to sign</dt><dd>{{ signing.agreement.sign_until|date:"j M Y" }}</dd></div>
+        <div><dt>File</dt><dd>{% if signing.is_intact %}{% status_badge "intact" %}{% elif signing.agreement.fingerprint %}{% status_badge "changed" %}{% else %}{% status_badge "not_made" %}{% endif %}</dd></div>
+        {% if signing.agreement.fingerprint %}<div><dt>Fingerprint</dt><dd>{{ signing.agreement.fingerprint }}</dd></div>{% endif %}
+      </dl>
+      {% if signing.is_intact %}<div class="row"><a class="btn btn-secondary btn-small" href="{% url 'portal:request-agreement' signing.agreement.pk %}" target="_blank">{% icon "receipt" %} Open the agreement</a></div>
+      <p class="caption">The audit log keeps who opens the file.</p>{% endif %}
+    </section>
+    {% endif %}
+
     {% if checks %}
     <h2 class="section-title">The five checks</h2>
     <div class="card table-wrap">

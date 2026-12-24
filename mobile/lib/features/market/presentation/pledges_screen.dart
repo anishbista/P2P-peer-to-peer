@@ -9,6 +9,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../agreements/presentation/agreement_screen.dart';
 import '../../registration/presentation/error_text.dart';
 import '../../requests/domain/requests.dart';
 import '../../requests/presentation/requests_page.dart';
@@ -117,15 +118,16 @@ class _PledgeScreenState extends ConsumerState<PledgeScreen> {
       no: l10n.keepRequest,
       yes: l10n.cancelPledge,
     );
-    if (!sure || !mounted) return;
+    if (sure && mounted) await _run((all) => all.cancel(_pledge.id));
+  }
+
+  Future<void> _run(Future<Pledge> Function(MarketRepository) call) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final pledge = await ref
-          .read(marketActionsProvider)
-          .send((repository) => repository.cancel(_pledge.id));
+      final pledge = await ref.read(marketActionsProvider).send(call);
       if (mounted) setState(() => _pledge = pledge);
     } catch (error) {
       if (mounted) setState(() => _error = error);
@@ -153,6 +155,12 @@ class _PledgeScreenState extends ConsumerState<PledgeScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: AppSpacing.s4),
                 child: NeededBar(listing),
+              ),
+            if (_pledge.agreement case final id?)
+              AgreementButton(
+                id: id,
+                stage: listing.stage,
+                onReturn: () => _run((all) => all.pledgeById(_pledge.id)),
               ),
             DetailCard([
               (l10n.pledgeAmount, formatMoney(_pledge.amount)),

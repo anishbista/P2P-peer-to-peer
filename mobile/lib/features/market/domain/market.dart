@@ -185,6 +185,7 @@ class Pledge {
     required this.pledgedOn,
     required this.listing,
     required this.canCancel,
+    this.agreement,
   });
 
   factory Pledge.fromJson(Map<String, dynamic> json) => Pledge(
@@ -194,6 +195,7 @@ class Pledge {
     pledgedOn: DateTime.parse(json['pledged_on'] as String),
     listing: Listing.fromJson(json['listing'] as Map<String, dynamic>),
     canCancel: json['can_cancel'] as bool,
+    agreement: json['agreement'] as String?,
   );
 
   final String id;
@@ -202,4 +204,7 @@ class Pledge {
   final DateTime pledgedOn;
   final Listing listing;
   final bool canCancel;
+
+  /// Id of the agreement. Null before the loan is full.
+  final String? agreement;
 }

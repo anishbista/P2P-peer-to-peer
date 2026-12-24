@@ -1,6 +1,6 @@
 # Listings and pledges
 
-**Status:** Partly done. Lenders find loans and pledge, and a full loan moves to signing. Signing itself comes in step 9
+**Status:** Done. What happens when a loan is full is in [Agreement and signing](17-agreement-and-signing.md)
 **Last updated:** 2026-12-24
 **Used by:** Lender, Borrower. Reviewer and Admin can look
 **Where:** Mobile app, "Find loans" and "My pledges" on the home screen. Staff: on the page of a request
@@ -77,7 +77,7 @@ The password of all demo people is `demo-himal-2083`.
 2. Sign in as Prakash (`9790000201`). Open "Find loans" and Sita's loan: the app asks for a lend request first.
 3. Make one: 100,000, "B or better", 24 months.
 4. Try to pledge 25,001: refused. Pledge 25,000: "Promised".
-5. Do the same with seven more lenders: `9790000204` and `9790000206` to `9790000211`. After the eighth, Sita sees "Ready to sign".
+5. Do the same with seven more lenders: `9790000204` and `9790000206` to `9790000211`. After the eighth, Sita sees "Ready to sign". Go on with [Agreement and signing](17-agreement-and-signing.md).
 
 To see a loan expire, stop before the eighth lender. Click "Next day" on the [Demo tools](11-demo-tools.md) page eight times.
 
@@ -88,11 +88,11 @@ To see a loan expire, stop before the eighth lender. Click "Next day" on the [De
 - A listing has no status of its own: the borrow request has it. `market/signals.py` follows every move of a borrow request
 - Locks are always taken in this order: lender, borrow request, lend request
 - `los.services.close_expired` ends listings too. It runs when requests, loans or pledges are read, and when the demo clock moves
-- Step 9 must end a loan that is not signed in time (`SIGNING` to `EXPIRED`). The pledges then come back by themselves
 - Step 10 must decide how a pledge counts once it is a loan (`_lent_already`, `_offered`, `offer_for`)
 - Tests: `backend/market/tests/test_market.py`, `mobile/test/features/market/market_test.dart`
 - Settings used: `listing_days`, `lender_cap_per_borrower`, `lender_cap_total`, `min_pledge`, `max_rate_pct`
 
 ## Changes
 
+- 2026-12-24: A full loan can be signed (step 9).
 - 2026-12-24: Built in step 8.

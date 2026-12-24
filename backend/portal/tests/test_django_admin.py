@@ -6,6 +6,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import reverse
 
+from agreements.models import Agreement, Signature
 from cde.models import Decision, Rule, RuleSet
 from core.models import AuditLog, DemoClock, IdempotencyRecord, PlatformSetting
 from integrations.models import (
@@ -96,6 +97,15 @@ MAKE = {
         "lender": user,
         "amount": 1000,
         "pledged_on": TODAY,
+    },
+    Agreement: lambda user: {
+        "request": BorrowRequest.objects.create(**MAKE[BorrowRequest](user)),
+        "sign_until": TODAY,
+    },
+    Signature: lambda user: {
+        "agreement": Agreement.objects.create(**MAKE[Agreement](user)),
+        "signer": user,
+        "number": 0,
     },
     Notification: lambda user: {"user": user, "code": "borrow_question", "sent_on": TODAY},
     IdempotencyRecord: lambda user: {"scope": "public", "key": "k" * 16},

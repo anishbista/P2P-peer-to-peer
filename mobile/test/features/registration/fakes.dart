@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
 import 'package:p2p_mobile/core/api/api_client.dart';
 import 'package:p2p_mobile/core/device/biometric_auth.dart';
 import 'package:p2p_mobile/core/device/pdf_picker.dart';
@@ -281,4 +284,28 @@ class FakeMessages implements MessagesRepository {
 
   @override
   Future<void> markRead(int upTo) async => readUpTo = upTo;
+}
+
+class FakePdfViewer extends StatefulWidget {
+  const FakePdfViewer(this.bytes, {super.key, required this.onShown});
+  final Uint8List bytes;
+  final VoidCallback onShown;
+
+  static Widget build(Uint8List bytes, VoidCallback onShown) =>
+      FakePdfViewer(bytes, onShown: onShown);
+
+  @override
+  State<FakePdfViewer> createState() => _FakePdfViewerState();
+}
+
+class _FakePdfViewerState extends State<FakePdfViewer> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.onShown());
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Text('PDF of ${widget.bytes.length} bytes');
 }

@@ -50,7 +50,7 @@ def left_of(item: Listing | LendRequest) -> Decimal:
 # --- What happens to a borrow request ---
 
 
-def follow(request: BorrowRequest):
+def follow(request: BorrowRequest, old: str):
     """Runs after every move of a borrow request, in the same transaction."""
     if request.status == Borrow.LISTED:
         now = today()
@@ -72,9 +72,8 @@ def follow(request: BorrowRequest):
         _return_all(request)
         if request.status == Borrow.EXPIRED:
             amount = plain(request.amount)
-            notify.tell(
-                request.user, "borrow_expired", about="borrow", about_id=request.pk, amount=amount
-            )
+            code = "borrow_unsigned" if old == Borrow.SIGNING else "borrow_expired"
+            notify.tell(request.user, code, about="borrow", about_id=request.pk, amount=amount)
 
 
 def _tell(pledge: Pledge, code: str):
@@ -346,7 +345,9 @@ def pledges_of(user):
     """Of a lender, newest first."""
     los.close_expired()
     return Pledge.objects.filter(lender=user).select_related(
-        "listing__request__decision", "listing__request__user__registration__personal"
+        "listing__request__decision",
+        "listing__request__user__registration__personal",
+        "signature",
     )
 
 
@@ -377,17 +378,22 @@ def cancel_pledge(pledge: Pledge) -> Pledge:
 # --- Reset demo ---
 
 
+def end_loans_with(users):
+    """For "Reset demo" only: a full loan of someone else would miss the part of a demo lender."""
+    full = BorrowRequest.objects.filter(
+        status__in=[Borrow.SIGNING, Borrow.FUNDING],
+        listing__pledges__lender__in=users,
+        listing__pledges__status=ACTIVE,
+    ).exclude(user__in=users)
+    for request in full.distinct():
+        end = Borrow.EXPIRED if request.status == Borrow.SIGNING else Borrow.REFUNDED
+        los.move(request, end, note="The demo was reset")
+
+
 def forget_market(users):
     """For "Reset demo" only, before the requests go. Others who met a demo person get back what
     they promised. The database refuses this delete without the switch."""
     with transaction.atomic(), connection.cursor() as cursor:
-        # A full loan of someone else would miss the part of a demo lender.
-        for request in BorrowRequest.objects.filter(
-            status=Borrow.SIGNING,
-            listing__pledges__lender__in=users,
-            listing__pledges__status=ACTIVE,
-        ).distinct():
-            los.move(request, Borrow.EXPIRED, note="The demo was reset")
         theirs = Q(lender__in=users) | Q(listing__request__user__in=users)
         for pledge in Pledge.objects.filter(theirs, status=ACTIVE).exclude(lender__in=users):
             _end(pledge, Pledge.Status.RETURNED, actor=None)

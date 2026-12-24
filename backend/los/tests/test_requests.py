@@ -326,7 +326,12 @@ def test_only_moves_from_the_table_are_allowed(app, Model):
     for old in Model.Status:
         for new in Model.Status:
             Model.objects.update(status=old)
-            if new in Model.MOVES.get(old, set()):
+            if (old, new) == ("SIGNING", "FUNDING"):
+                # Allowed, but here nobody has signed: see agreements/tests.
+                with pytest.raises(DomainError) as error:
+                    services.move(request, new)
+                assert error.value.code == "signatures_missing"
+            elif new in Model.MOVES.get(old, set()):
                 services.move(request, new)
                 assert Model.objects.get().status == new
             else:

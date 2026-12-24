@@ -49,6 +49,11 @@ String limitText(AppLocalizations l10n, Offer offer) =>
     badge: l10n.pledgeActive,
     help: l10n.pledgeActiveHelp,
   ),
+  PledgeStatus.active when pledge.listing.stage == BorrowStatus.funding => (
+    colour: AppStatus.pending,
+    badge: l10n.pledgeSigned,
+    help: l10n.pledgeSignedHelp,
+  ),
   PledgeStatus.active => (
     colour: AppStatus.pending,
     badge: l10n.pledgeFull,

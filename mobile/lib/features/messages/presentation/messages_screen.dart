@@ -15,7 +15,12 @@ import '../../requests/presentation/requests_page.dart';
 import '../data/messages_repository.dart';
 import '../domain/messages.dart';
 
-String messageText(AppLocalizations l10n, Message message) {
+/// [until] is the date in the message, as the user reads it.
+String messageText(
+  AppLocalizations l10n,
+  Message message, [
+  String until = '',
+]) {
   final amount = 'NPR ${message.data['amount']}';
   final asked = 'NPR ${message.data['asked']}';
   return switch (message.code) {
@@ -30,6 +35,11 @@ String messageText(AppLocalizations l10n, Message message) {
     'borrow_filled' => l10n.messageBorrowFilled(amount),
     'borrow_expired' => l10n.messageBorrowExpired(amount),
     'pledge_filled' => l10n.messagePledgeFilled(amount),
+    'borrow_unsigned' => l10n.messageBorrowUnsigned(amount),
+    'borrow_sign' => l10n.messageBorrowSign(amount, until),
+    'pledge_sign' => l10n.messagePledgeSign(amount, until),
+    'borrow_signed' => l10n.messageBorrowSigned(amount),
+    'pledge_signed' => l10n.messagePledgeSigned(amount),
     'pledge_returned' => l10n.messagePledgeReturned(amount),
     _ => message.text,
   };
@@ -80,6 +90,7 @@ class _MessageTile extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final target = message.target;
+    final until = DateTime.tryParse(message.data['until'] ?? '');
     return Card(
       child: InkWell(
         onTap: target == null
@@ -105,7 +116,14 @@ class _MessageTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(messageText(l10n, message), style: text.bodyLarge),
+                    Text(
+                      messageText(
+                        l10n,
+                        message,
+                        until == null ? '' : bothDates(context, until),
+                      ),
+                      style: text.bodyLarge,
+                    ),
                     Text(
                       bothDates(context, message.sentOn),
                       style: text.bodySmall,

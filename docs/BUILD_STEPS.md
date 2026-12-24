@@ -20,7 +20,7 @@ Type `/clear` between steps so each one starts fresh.
 | 6 | LOS: borrow and lend requests on mobile | Done |
 | 7 | LOS: staff approval, only when needed | Done |
 | 8 | Listings and pledges | Done |
-| 9 | Agreement and signing | Not started |
+| 9 | Agreement and signing | Done |
 | 10 | Funding and payout | Not started |
 | 11 | Repayment and sharing it out | Not started |
 | 12 | Late loans, default and loss | Not started |

@@ -19,7 +19,7 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Audit log of personal details | Old and new value | Only the names of the changed fields, because a line can never be deleted |
 | Command that checks the pages | `docs-check` | `manage.py docs_check` |
 | Working without Docker | `MIFOS_MODE=mock` is enough | Mifos is not needed, but PostgreSQL must be running, in Docker or installed |
-| Timed jobs and the outbox | Celery with Redis | `manage.py send_outbox --watch`, a small loop. The work is in `integrations.services.send_outbox`, so Celery could call it later |
+| Timed jobs and the outbox | Celery with Redis | `manage.py send_outbox --watch`, a small loop. The work is in `integrations.services.send_outbox` and `agreements.services.daily_work`, so Celery could call it later |
 | Loan product limits in Mifos | 3 to 36 instalments, rate from settings | All from settings, and kept in step through the outbox |
 | Mifos idempotency header | The docs spell it `Idemptency-Key` | 1.16.1 uses `Idempotency-Key`. The compose file sets it anyway |
 | Mifos details found while testing | Not mentioned | A schedule preview needs a client (we use the trustee). Escrow moves need a payment type ("Money Transfer") |
@@ -44,6 +44,10 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | A listing | Not said | Has no status: the borrow request has it. It has its own id, so lenders never see the id of the request. `market` follows the LOS through the signal `los.signals.request_moved` |
 | "Reasons" that lenders see | Not said | The points rules as Strong, Fair, Weak or Nothing known, never a number |
 | Listings and pledges in the web console | A page | On the page of each request. A page of its own can come with the dashboard (step 13) |
+| Names in the agreement | "Every party", and other lenders as "Lender 2" | One file for everyone, so lenders are only numbers in it and the borrower a first name. The app tells each lender their number |
+| Signing | `POST agreements/{id}/sign` | Also `.../file/` (the PDF, only for its signers) and `.../code/`. No Idempotency-Key: repeating it changes nothing, and the key would forget wrong codes |
+| BS dates on the server | Not said | Our own table, `seed/bs_calendar.json`, equal to the app's package. A Python package we tried differs from the app from 2084 BS on |
+| Showing a PDF in the app | Not said | Package `pdfx`, version 2.9.2 |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
 
 ## 1. The big picture

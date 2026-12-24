@@ -1,10 +1,10 @@
 # Current state
 
-> Written in build step 0, updated in step 6 (2026-12-23). Describes what the code does today.
+> Written in build step 0, updated in step 9 (2026-12-24). Describes what the code does today.
 
 ## How to run the project
 
-**Requirements:** Docker, Python 3.12+, uv, Flutter, an Android phone connected by USB (or the emulator as a fallback).
+**Requirements:** Docker, Python 3.12+, uv, Pango (for the agreement PDF; Linux usually has it), Flutter, an Android phone connected by USB (or the emulator as a fallback).
 
 **Start the backend:**
 ```
@@ -57,9 +57,9 @@ cd mobile && flutter test
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-24 (step 8), on PostgreSQL, with Mifos stopped:**
-- Backend: **538 passed, 0 failed**
-- Mobile: **73 passed, 0 failed**
+**Test results as of 2026-12-24 (step 9), on PostgreSQL, with Mifos stopped:**
+- Backend: **579 passed, 0 failed**
+- Mobile: **85 passed, 0 failed**
 - Lint: clean on both sides
 - Device test on the phone (the whole sign-up): **passed** in step 4, not run again since. Keep the phone unlocked while it runs, or it fails.
 
@@ -74,6 +74,7 @@ cd mobile && flutter analyze
 | `cde` | Credit decisions: 25 rules in versions, facts, saved decisions | `RuleSet`, `Rule`, `Decision` |
 | `los` | Borrow and lend requests, their checks and history, staff decisions, questions and files | `BorrowRequest`, `LendRequest`, `StatusChange`, `Question`, `RequestDocument` |
 | `market` | Listings of approved loans, and pledges | `Listing`, `Pledge` |
+| `agreements` | The agreement PDF of a full loan, signatures, reminders | `Agreement`, `Signature` |
 | `notify` | Messages in the app | `Notification` |
 | `demo` | Demo people, demo clock, failures on purpose, reset | (none of its own) |
 | `core` | Settings, roles, audit log, API basics, today's date (`clock.py`), welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord`, `DemoClock` |
@@ -123,6 +124,8 @@ All under `http://localhost:8000/`:
 | `api/listings/<id>/pledges/` | POST | Token | Pledge |
 | `api/lend-requests/<id>/matches/` | GET | Token | Loans that fit a lend request |
 | `api/pledges/`, `api/pledges/<id>/`, `.../cancel/` | GET, POST | Token | My pledges; cancel one |
+| `api/agreements/<id>/`, `.../file/` | GET | Token | The agreement as its signer sees it; the PDF |
+| `api/agreements/<id>/code/`, `.../sign/` | POST | Token | Send a signing code; sign |
 | `api/notifications/`, `api/notifications/read/` | GET, POST | Token | My messages; mark them as read |
 | `api/schema/` | GET | None | OpenAPI schema (YAML) |
 | `api/docs/` | GET | None | Swagger UI |
@@ -147,6 +150,7 @@ All under `/portal/`. Every page needs a staff account with the right role: see 
 | `portal/home/` | Sends each person to their first page |
 | `portal/requests/` | Borrow and lend requests that wait for staff, or for the user |
 | `portal/requests/<kind>/<id>/` (`approve/`, `ask/`, `decline/`, `again/`) | One request with all its checks, and the decision |
+| `portal/agreements/<id>/` | The agreement PDF (never cached, every opening is logged) |
 | `portal/requests/files/<id>/` | One file a user added (never cached, every opening is logged) |
 | `portal/staff/`, `staff/add/`, `staff/<id>/roles/` | Staff accounts and their roles |
 | `portal/rules/`, `rules/versions/<n>/` | The credit rules, and old versions (Admin) |
@@ -207,6 +211,12 @@ Feature: `market`
 | One loan, and the pledge | `market/presentation/listing_screen.dart` |
 | My pledges, and one pledge | `market/presentation/pledges_screen.dart` |
 
+Feature: `agreements`
+
+| Screen | File |
+| --- | --- |
+| Read and sign, who has signed, the PDF | `agreements/presentation/agreement_screen.dart` |
+
 Feature: `messages`
 
 | Screen | File |
@@ -260,7 +270,7 @@ The mocks for reading photos live in `registration/providers.py` and only work w
 
 | Service | Mock behaviour |
 | --- | --- |
-| SMS / OTP | Always sends code `123456`; nothing is actually sent |
+| SMS / OTP | Always sends code `123456`, for login and for signing; nothing is actually sent |
 | NID OCR | Echoes the user's personal details with sample data |
 | Liveness check | Always passes |
 | TDS OCR | Derives plausible figures from the income step |
