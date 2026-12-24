@@ -28,6 +28,7 @@ from core.services import record, restore_settings
 from integrations import services as integrations
 from integrations.models import Consent, MockFailure, MockPayment, MockPerson
 from integrations.outside.mocks import FAILURES, NO_REPLY
+from loans.models import Loan
 from los import services as los
 from market import services as market
 from money import services as money
@@ -106,6 +107,9 @@ def move_clock(*, months: int = 0, actor):
         DemoClock.objects.update_or_create(pk=1, defaults={"date": new})
         record(actor, "demo.clock", "Demo clock", old=str(old), new=str(new))
         money.daily_work()
+        _pay_as_in_their_story()
+    # So the books of Mifos have the payments of the new day before it closes that day.
+    integrations.send_outbox()
     try:
         integrations.run_mifos_end_of_day()
     except DomainError as error:
@@ -113,6 +117,32 @@ def move_clock(*, months: int = 0, actor):
             "end_of_day_failed",
             f"The date moved, but the end-of-day job did not finish: {error.message}",
         ) from error
+
+
+def _pay_as_in_their_story():
+    """Demo borrowers pay what is due by themselves, as "repayment_script" in the seed file says:
+    PAYS_ON_TIME, STOPS_AFTER_3 or NONE. Anyone can also pay by hand before that."""
+    scripts = {
+        row["id"]: row["repayment_script"] for row in json.loads(SEED_FILE.read_text())["borrowers"]
+    }
+    running = Loan.objects.filter(
+        status=Loan.Status.ACTIVE, borrower__mock_person__code__in=scripts, borrower__is_active=True
+    )
+    for loan in running.select_related("borrower__mock_person", "request"):
+        script = scripts[loan.borrower.mock_person.code]
+        last = {"PAYS_ON_TIME": loan.term_months, "STOPS_AFTER_3": 3}.get(script, 0)
+        for _ in range(last):
+            due = money.next_payment(loan)
+            if not due or not due.can_pay or due.instalment.due_date > today():
+                break
+            if due.instalment.number > last:
+                break
+            money.pay_instalment(loan, number=due.instalment.number, actor=loan.borrower)
+            money.work()
+            loan.refresh_from_db()
+            again = money.next_payment(loan)
+            if again and again.instalment == due.instalment:
+                break  # it failed, or the bank has not answered yet
 
 
 # --- Failures on purpose ---

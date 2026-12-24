@@ -41,6 +41,15 @@ TEXTS = {
     "No money left your bank account.",
     "pledge_refund": "The loan will not happen. Your NPR {amount} is on its way back to you.",
     "pledge_refunded": "NPR {amount} is back in your bank account.",
+    "loan_due_soon": "Your next payment of NPR {amount} is due on {until}.",
+    "loan_due_today": "Your payment of NPR {amount} is due today, {until}.",
+    "loan_payment_arrived": "Your payment of NPR {amount} has arrived. Thank you.",
+    "loan_payment_failed": "Your payment of NPR {amount} did not work. "
+    "No money left your bank account. Please try again.",
+    "loan_closed": "You have paid back your whole loan of NPR {amount}. Thank you.",
+    "lent_paid": "NPR {amount} is in your bank account: NPR {principal} of the money you lent "
+    "and NPR {interest} interest.",
+    "lent_closed": "The borrower has paid back the whole loan that you lent NPR {amount} for.",
 }
 
 
@@ -50,6 +59,12 @@ def tell(user, code: str, *, about: str = "", about_id=None, **data: str) -> Not
     return Notification.objects.create(
         user=user, code=code, data=data, about=about, about_id=about_id, sent_on=today()
     )
+
+
+def was_told(user, code: str, *, about_id, **data: str) -> bool:
+    """Whether this message was sent before, with these values in it."""
+    same = {f"data__{name}": value for name, value in data.items()}
+    return Notification.objects.filter(user=user, code=code, about_id=about_id, **same).exists()
 
 
 def text_of(message: Notification) -> str:

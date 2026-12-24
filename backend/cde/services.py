@@ -275,11 +275,11 @@ def borrower_cap(user, limits: dict) -> Decimal:
 
 
 def _platform_facts(user) -> dict:
-    """What the user did here before. Late days and repaid loans come with steps 11 and 12."""
+    """What the user did here before. Late days come with step 12."""
     return {
         "platform.outstanding": owed_here(user),
         "platform.days_late_now": None,
-        "platform.loans_repaid": 0,
+        "platform.loans_repaid": loans.repaid_count(user),
     }
 
 

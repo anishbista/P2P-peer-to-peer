@@ -70,7 +70,7 @@
 <p>No money moves until the borrower and every lender have signed. Then each lender sends their share. The borrower is paid when all shares have arrived. The platform never holds the money. It passes through an escrow account, for at most {{ escrow_max_days }} day{{ escrow_max_days|pluralize }}. If one share does not arrive, there is no loan and the others get their money back.</p>
 
 <h2>4. Paying back</h2>
-<p>The borrower pays once a month. Each payment is divided among the lenders by their share. This table counts from {{ made_on|both_dates }}. If the borrower is paid on a later day, the dates move with it.</p>
+<p>The borrower pays once a month. Each payment is divided among the lenders by their share. This table counts from {{ made_on|both_dates }}. If the borrower is paid on a later day, the dates move with it. The borrower may pay everything back early. Then they pay interest only up to that day, and the lenders earn less interest than this table shows.</p>
 <table>
   <thead><tr><th>No.</th><th>Date</th><th class="n">Loan</th><th class="n">Interest</th><th class="n">Payment</th></tr></thead>
   <tbody>
@@ -126,7 +126,7 @@
 <p>ऋणी र सबै ऋणदाताले हस्ताक्षर नगरेसम्म कुनै पैसा सर्दैन। त्यसपछि प्रत्येक ऋणदाताले आफ्नो हिस्सा पठाउँछन्। सबै हिस्सा आएपछि मात्र ऋणीले पैसा पाउँछन्। प्लेटफर्मले पैसा कहिल्यै आफूसँग राख्दैन। पैसा बढीमा {{ escrow_max_days|nepali_digits }} दिन एस्क्रो खातामा रहन्छ। एउटा हिस्सा नआए ऋण हुँदैन र अरूले पैसा फिर्ता पाउँछन्।</p>
 
 <h2>४. ऋण तिर्ने</h2>
-<p>ऋणीले महिनाको एक पटक तिर्छन्। प्रत्येक किस्ता ऋणदाताहरूलाई हिस्सा अनुसार बाँडिन्छ। यो तालिका {{ made_on|both_dates:"ne" }} देखि गनिएको हो। ऋणीले पछि पैसा पाए मितिहरू पनि त्यति नै सर्छन्।</p>
+<p>ऋणीले महिनाको एक पटक तिर्छन्। प्रत्येक किस्ता ऋणदाताहरूलाई हिस्सा अनुसार बाँडिन्छ। यो तालिका {{ made_on|both_dates:"ne" }} देखि गनिएको हो। ऋणीले पछि पैसा पाए मितिहरू पनि त्यति नै सर्छन्। ऋणीले सबै ऋण समयभन्दा पहिले तिर्न सक्छन्। त्यसो गरे उनले त्यो दिनसम्मको मात्र ब्याज तिर्छन्, र ऋणदाताले यो तालिकामा भन्दा कम ब्याज पाउँछन्।</p>
 <table>
   <thead><tr><th>क्र.</th><th>मिति</th><th class="n">ऋण</th><th class="n">ब्याज</th><th class="n">किस्ता</th></tr></thead>
   <tbody>

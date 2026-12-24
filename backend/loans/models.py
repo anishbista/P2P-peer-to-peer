@@ -13,6 +13,9 @@ class Loan(models.Model):
 
     class Status(models.TextChoices):
         ACTIVE = "ACTIVE"
+        CLOSED = "CLOSED"  # paid back completely
+
+    MOVES = {Status.ACTIVE: {Status.CLOSED}}
 
     # The id of the borrow request, so both are easy to follow. Also our reference in Mifos.
     id = models.UUIDField(primary_key=True, editable=False)
@@ -27,6 +30,7 @@ class Loan(models.Model):
     monthly_amount = models.DecimalField(max_digits=14, decimal_places=2)
     # The day the bank confirmed that the borrower was paid.
     paid_out_on = models.DateField()
+    closed_on = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

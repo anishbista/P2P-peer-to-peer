@@ -19,6 +19,7 @@
     "listing_days": 7,
     "signing_days": 3,
     "funding_days": 2,
+    "repay_reminder_days": 3,
     "escrow_max_days": 1,
     "default_after_days_late": 90,
     "approve_at_points": 70,

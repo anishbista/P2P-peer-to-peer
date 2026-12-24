@@ -13,7 +13,7 @@
     <div><dt>Today is</dt><dd>{{ today|date:"j M Y" }}</dd></div>
     <div><dt>The date comes from</dt><dd>{% if is_moved %}The demo clock. It stands still until you move it{% else %}The calendar{% endif %}</dd></div>
   </dl>
-  <p class="muted">Moving the date also moves Mifos, which then closes the day. This can take a few seconds.</p>
+  <p class="muted">Moving the date also moves Mifos, which then closes the day. This can take a few seconds. Demo borrowers then pay what is due, as in their story: Sita pays on time, Maya stops after three.</p>
   <div class="row">
     <form method="post" action="{% url 'portal:demo-clock' %}">{% csrf_token %}<input type="hidden" name="step" value="day"><button class="btn btn-primary">{% icon "calendar" %} Next day</button></form>
     <form method="post" action="{% url 'portal:demo-clock' %}">{% csrf_token %}<input type="hidden" name="step" value="month"><button class="btn btn-secondary">{% icon "calendar" %} Next month</button></form>

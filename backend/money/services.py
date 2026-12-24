@@ -1,7 +1,9 @@
-"""Funding and payout. The bank and the wallet are mocks; the books in Mifos follow.
+"""Funding, payout and paying back. The bank and the wallet are mocks; the books in Mifos follow.
 
 The order: the borrower pays the fee, every lender sends their share to Lenders' escrow, the
 borrower is paid, the loan starts. If anything fails, everything goes back.
+
+Then the borrower pays into Borrowers' escrow, and each lender gets their part of it at once.
 
 Nothing counts before the bank confirms it. Each move is asked for with its own id as the key, so
 asking again is harmless, and a message that comes twice changes nothing. Whoever changes a move
@@ -24,25 +26,37 @@ from core.models import AuditLog
 from core.services import platform_settings, record
 from integrations import services as integrations
 from integrations.mifos.interface import (
+    BORROWERS_ESCROW,
+    ESCROW_ACCOUNTS,
     ESCROW_DEPOSIT,
     ESCROW_WITHDRAWAL,
     LENDERS_ESCROW,
     MifosRefused,
     MifosUnavailable,
+    Payoff,
 )
 from integrations.outside.interface import PaymentMessage, Service, ServiceUnavailable
 from loans import services as loans
+from loans.models import Instalment, Loan
 from los import services as los
 from los.models import BorrowRequest
 from market.models import Pledge
 from notify import services as notify
 
-from .models import BankMessage, LenderShare, MoneyMove
+from .models import BankMessage, LenderPart, LenderShare, MoneyMove, Repayment
+from .split import Holding, split
 
 Kind, Status, Outcome = MoneyMove.Kind, MoneyMove.Status, BankMessage.Outcome
 Borrow = BorrowRequest.Status
 # How the wallet names our own account.
 PLATFORM = "platform"
+# Kinds that the person of the move pays. The others go to that person.
+PAID_BY_PERSON = (Kind.FEE, Kind.SHARE, Kind.REPAYMENT)
+# {account: {kind: what it does to the balance}}. Fees never touch escrow.
+ESCROW_KINDS = {
+    LENDERS_ESCROW: {Kind.SHARE: 1, Kind.PAYOUT: -1, Kind.REFUND: -1},
+    BORROWERS_ESCROW: {Kind.REPAYMENT: 1, Kind.PAYBACK: -1},
+}
 OPEN = (Status.DUE, Status.ASKED)
 
 
@@ -109,21 +123,20 @@ def _set(move: MoneyMove, status: str, *, actor=None):
 
 
 def _ask(
-    request: BorrowRequest, kind: str, person, amount: Decimal, *, pledge=None, gives_back=None
+    request: BorrowRequest, kind: str, person, amount: Decimal, *, actor=None, **about
 ) -> MoneyMove:
-    """A transfer that nobody has to press "Send" for. `work` hands it to the bank."""
+    """A transfer that starts now. `work` hands it to the bank. `about`: what it belongs to."""
     move = MoneyMove.objects.create(
         request=request,
         kind=kind,
         person=person,
-        pledge=pledge,
-        gives_back=gives_back,
         amount=amount,
         status=Status.ASKED,
         asked_on=today(),
+        **about,
     )
     note = f"{move.get_kind_display()}, NPR {plain(move.amount)}"
-    record(None, "money.status", str(move), new=str(move.status), note=note)
+    record(actor, "money.status", str(move), new=str(move.status), note=note)
     return move
 
 
@@ -142,8 +155,12 @@ def send(move: MoneyMove, *, actor) -> MoneyMove:
 def _accounts(move: MoneyMove) -> tuple[str, str]:
     """(payer, payee) as the bank or the wallet names them."""
     person = integrations.bank_account(move.person)
-    ours = PLATFORM if move.service == Service.WALLET else LENDERS_ESCROW
-    return (person, ours) if move.kind in (Kind.FEE, Kind.SHARE) else (ours, person)
+    ours = PLATFORM if move.service == Service.WALLET else _escrow_of(move)
+    return (person, ours) if move.kind in PAID_BY_PERSON else (ours, person)
+
+
+def _escrow_of(move: MoneyMove) -> str:
+    return next(name for name, kinds in ESCROW_KINDS.items() if move.kind in kinds)
 
 
 # --- The bank and the wallet ---
@@ -243,13 +260,21 @@ def _act_on(move: MoneyMove):
         case Kind.REFUND if done:
             _book(ESCROW_WITHDRAWAL, move)
             _tell_lender(move.pledge, "refunded")
+        case Kind.REPAYMENT if done:
+            _book(ESCROW_DEPOSIT, move)
+            _repayment_arrived(move)
+        case Kind.REPAYMENT:
+            _tell_loan(move.repayment.loan, "payment_failed", amount=plain(move.amount))
+        case Kind.PAYBACK if done:
+            _book(ESCROW_WITHDRAWAL, move)
+            _tell_lent(move.part)
 
 
 def _book(kind: str, move: MoneyMove):
     """The books follow the money: the same entry in Mifos, through the outbox."""
     integrations.queue_escrow_move(
         kind,
-        account=LENDERS_ESCROW,
+        account=_escrow_of(move),
         amount=move.amount,
         on=move.ended_on,
         reference=str(move.pk),
@@ -346,35 +371,225 @@ def _give_back(move: MoneyMove) -> MoneyMove:
 
 @transaction.atomic
 def try_again(pk, *, actor) -> MoneyMove:
-    """Finance press "Try again" for a refund that failed. The failed one stays as it is."""
+    """Finance press "Try again" for money that did not reach a person. The failed transfer stays
+    as it is."""
     failed = MoneyMove.objects.filter(pk=pk).select_related("request").first()
     if failed is None:
         raise Conflict("nothing_to_retry", "This transfer does not need a new try.")
     los.locked(failed.request)
-    failed = MoneyMove.objects.select_related("gives_back__person", "gives_back__pledge").get(pk=pk)
-    if failed not in failed_refunds():
+    failed = MoneyMove.objects.select_related(
+        "gives_back__person", "gives_back__pledge", "part__share__lender", "request"
+    ).get(pk=pk)
+    if failed not in undelivered():
         raise Conflict("nothing_to_retry", "This transfer does not need a new try.")
-    move = _give_back(failed.gives_back)
+    if failed.part:
+        move = _pay_lender(failed.request, failed.part)
+    else:
+        move = _give_back(failed.gives_back)
     record(actor, "money.retried", str(failed), new=str(move))
     transaction.on_commit(work, robust=True)
     return move
 
 
-def failed_refunds() -> list[MoneyMove]:
-    """Money that still has to go back, and nothing is under way for it."""
-    failed = MoneyMove.objects.filter(
-        status=Status.FAILED, kind__in=[Kind.REFUND, Kind.FEE_REFUND]
-    ).select_related("person__registration__personal", "request")
-    handled = set(
-        MoneyMove.objects.exclude(gives_back=None)
-        .exclude(status=Status.FAILED)
-        .values_list("gives_back", flat=True)
+def undelivered() -> list[MoneyMove]:
+    """Money in escrow or with us that failed to reach its person, and nothing is under way for
+    it: refunds, and lenders' parts of a repayment. The latest try of each."""
+    outgoing = MoneyMove.objects.filter(kind__in=[Kind.REFUND, Kind.FEE_REFUND, Kind.PAYBACK])
+    under_way = set(outgoing.exclude(status=Status.FAILED).values_list("gives_back_id", "part_id"))
+    failed = outgoing.filter(status=Status.FAILED).select_related(
+        "person__registration__personal", "request"
     )
     latest = {}
     for move in failed.order_by("created_at"):
-        if move.gives_back_id not in handled:
-            latest[move.gives_back_id] = move
+        if (move.gives_back_id, move.part_id) not in under_way:
+            latest[move.gives_back_id, move.part_id] = move
     return list(latest.values())
+
+
+# --- Paying back ---
+
+
+def _repaid(loan: Loan):
+    """The repayments that the bank confirmed."""
+    return loan.repayments.filter(move__status=Status.DONE)
+
+
+def principal_left(loan: Loan) -> Decimal:
+    repaid = _repaid(loan).aggregate(total=Sum("principal"))["total"]
+    return loan.amount - (repaid or Decimal(0))
+
+
+def unpaid_instalments(loan: Loan) -> list[Instalment]:
+    """The oldest first. None once the loan is closed."""
+    if loan.status == Loan.Status.CLOSED:
+        return []
+    paid = _repaid(loan).exclude(instalment=None).values("instalment")
+    return list(loan.instalments.exclude(pk__in=paid).order_by("number"))
+
+
+@dataclass(frozen=True)
+class Next:
+    """The instalment to pay now, or the one that comes."""
+
+    instalment: Instalment
+    # The first day it can be paid: the day after the one before it was due.
+    opens_on: date
+    is_under_way: bool
+
+    @property
+    def can_pay(self) -> bool:
+        return not self.is_under_way and self.opens_on <= today()
+
+    @property
+    def is_late(self) -> bool:
+        return self.instalment.due_date < today()
+
+
+def is_paying(loan: Loan) -> bool:
+    """A repayment was asked for, and the bank has not confirmed it yet."""
+    return loan.repayments.filter(move__status=Status.ASKED).exists()
+
+
+def next_payment(loan: Loan) -> Next | None:
+    unpaid = unpaid_instalments(loan)
+    if not unpaid:
+        return None
+    first = unpaid[0]
+    before = loan.instalments.filter(number=first.number - 1).first()
+    opens = before.due_date + timedelta(days=1) if before else loan.paid_out_on
+    return Next(first, opens, is_paying(loan))
+
+
+def pays_off_from(loan: Loan) -> date | None:
+    """The first day the whole loan can be paid back at once. None: not now.
+
+    After an instalment was paid before its day, Mifos counts a part of its interest as principal
+    until that day. So we wait for that day, or lenders would not get back exactly their share.
+    """
+    if not unpaid_instalments(loan) or is_paying(loan):
+        return None
+    last = _repaid(loan).order_by("-instalment__number").first()
+    return max(today(), last.instalment.due_date) if last else today()
+
+
+def payoff_of(loan: Loan) -> Payoff:
+    """What closes the loan today. Mifos works it out, with the interest up to today."""
+    opens = pays_off_from(loan)
+    if opens is None:
+        raise Conflict("payment_not_due", "This payment is not needed now.")
+    if opens > today():
+        text = f"You can pay everything back from {opens} on."
+        raise Conflict("payoff_not_yet", text)
+    not_ready = Conflict("books_not_ready", "Your last payment is still being booked. Try later.")
+    if not integrations.loan_is_up_to_date(loan.borrower_id):
+        raise not_ready
+    payoff = integrations.payoff_in_mifos(str(loan.pk), today())
+    if payoff.principal != principal_left(loan):
+        raise not_ready  # the lenders must get exactly their share back
+    return payoff
+
+
+def _to_pay(loan: Loan) -> tuple[BorrowRequest, Loan]:
+    """Whoever pays or closes this loan waits here for the others."""
+    request = los.locked(loan.request)
+    return request, Loan.objects.select_related("borrower").get(pk=loan.pk)
+
+
+def _start_repayment(request, loan: Loan, *, instalment=None, owed: Instalment | Payoff, actor):
+    repayment = Repayment.objects.create(
+        loan=loan,
+        instalment=instalment,
+        principal=owed.principal,
+        interest=owed.interest,
+        made_on=today(),
+    )
+    _ask(
+        request,
+        Kind.REPAYMENT,
+        loan.borrower,
+        repayment.amount,
+        actor=actor,
+        repayment=repayment,
+    )
+    transaction.on_commit(work, robust=True)
+    return repayment
+
+
+@transaction.atomic
+def pay_instalment(loan: Loan, *, number: int, actor) -> Repayment:
+    """The borrower pressed "Pay now". Always the oldest unpaid instalment, and all of it."""
+    request, loan = _to_pay(loan)
+    due = next_payment(loan)
+    if due is None or not due.can_pay or due.instalment.number != number:
+        raise Conflict("payment_not_due", "This payment is not needed now.")
+    return _start_repayment(
+        request, loan, instalment=due.instalment, owed=due.instalment, actor=actor
+    )
+
+
+@transaction.atomic
+def pay_off(loan: Loan, *, amount: Decimal, actor) -> Repayment:
+    """Everything that is left, at once. `amount` is what the borrower saw and agreed to."""
+    request, loan = _to_pay(loan)
+    payoff = payoff_of(loan)
+    if payoff.amount != amount:
+        raise Conflict("amount_changed", "The amount has changed. Look at it again.")
+    return _start_repayment(request, loan, owed=payoff, actor=actor)
+
+
+def _repayment_arrived(move: MoneyMove):
+    """The bank confirmed it. Mifos books it on the loan, and every lender gets their part."""
+    repayment = move.repayment
+    loan = repayment.loan
+    closes_early = repayment.instalment is None
+    integrations.queue_repayment(
+        str(loan.pk),
+        user_id=loan.borrower_id,
+        amount=move.amount,
+        # The interest was counted up to the day it was asked for, also when the bank was slow.
+        on=repayment.made_on if closes_early else move.ended_on,
+        move=str(move.pk),
+        closes_early=closes_early,
+    )
+    parts = _share_out(repayment)
+    _tell_loan(loan, "payment_arrived", amount=plain(move.amount))
+    for part in parts:
+        if part.amount:
+            _pay_lender(move.request, part)
+    if principal_left(loan) == 0:
+        note = "Paid back early" if closes_early else "Every instalment is paid"
+        loans.move(loan, Loan.Status.CLOSED, note=note)
+        _tell_loan(loan, "closed", amount=plain(loan.amount))
+        for part in parts:
+            _tell_lent_closed(part.share)
+
+
+def holdings_of(loan: Loan) -> tuple[list[LenderShare], list[Holding]]:
+    """Who owns what of a loan, and what they got back so far. Always in the same order."""
+    shares = list(
+        loan.shares.select_related("lender", "pledge")
+        .annotate(got_principal=Sum("parts__principal"), got_interest=Sum("parts__interest"))
+        .order_by("pk")
+    )
+    return shares, [
+        Holding(share.amount, share.got_principal or Decimal(0), share.got_interest or Decimal(0))
+        for share in shares
+    ]
+
+
+def _share_out(repayment: Repayment) -> list[LenderPart]:
+    shares, holdings = holdings_of(repayment.loan)
+    parts = split(repayment.principal, repayment.interest, holdings)
+    return LenderPart.objects.bulk_create(
+        LenderPart(
+            repayment=repayment, share=share, principal=part.principal, interest=part.interest
+        )
+        for share, part in zip(shares, parts, strict=True)
+    )
+
+
+def _pay_lender(request: BorrowRequest, part: LenderPart) -> MoneyMove:
+    return _ask(request, Kind.PAYBACK, part.share.lender, part.amount, part=part)
 
 
 # --- Messages to users ---
@@ -402,6 +617,27 @@ def _tell_lender(pledge: Pledge, what: str, **data):
     )
 
 
+def _tell_loan(loan: Loan, what: str, **data):
+    notify.tell(loan.borrower, f"loan_{what}", about="loan", about_id=loan.pk, **data)
+
+
+def _tell_lent(part: LenderPart):
+    notify.tell(
+        part.share.lender,
+        "lent_paid",
+        about="lent",
+        about_id=part.share.pledge_id,
+        amount=plain(part.amount),
+        principal=plain(part.principal),
+        interest=plain(part.interest),
+    )
+
+
+def _tell_lent_closed(share: LenderShare):
+    amount = plain(share.amount)
+    notify.tell(share.lender, "lent_closed", about="lent", about_id=share.pledge_id, amount=amount)
+
+
 def _tell_due(move: MoneyMove):
     """Now, and once a day from tomorrow on: see `_remind`."""
     until = str(move.pay_until)
@@ -424,6 +660,7 @@ def daily_work():
     work()
     loans.copy_schedules()
     _remind()
+    _remind_borrowers()
     _warn()
 
 
@@ -459,10 +696,31 @@ def _remind():
         _tell_due(move)
 
 
+@transaction.atomic
+def _remind_borrowers():
+    """Some days before an instalment is due, and on the day. Once each."""
+    now = today()
+    until = now + timedelta(days=platform_settings()["repay_reminder_days"])
+    coming = Instalment.objects.filter(
+        loan__status=Loan.Status.ACTIVE, due_date__gte=now, due_date__lte=until
+    ).exclude(repayments__move__status__in=[Status.ASKED, Status.DONE])
+    for loan_id in set(coming.values_list("loan", flat=True)):
+        # Locked, so two programs at the same moment do not both remind.
+        loan = Loan.objects.select_for_update(skip_locked=True).filter(pk=loan_id).first()
+        due = loan and next_payment(loan)
+        if not due or due.is_late or due.is_under_way or due.instalment.due_date > until:
+            continue
+        code = "due_today" if due.instalment.due_date == now else "due_soon"
+        day = str(due.instalment.due_date)
+        if not notify.was_told(loan.borrower, f"loan_{code}", about_id=loan.pk, until=day):
+            _tell_loan(loan, code, amount=plain(due.instalment.amount), until=day)
+
+
 @dataclass
 class Stay:
-    """The money of one loan that is in escrow now."""
+    """The money of one loan that is in one of the escrow accounts now."""
 
+    account: str
     request: BorrowRequest
     amount: Decimal = Decimal(0)
     since: date | None = None
@@ -470,7 +728,7 @@ class Stay:
 
 
 def in_escrow() -> list[Stay]:
-    """By our own records: shares that arrived and have not left yet. The oldest first."""
+    """By our own records: money that arrived and has not left yet. The oldest first."""
     left = MoneyMove.objects.filter(kind=Kind.REFUND, status=Status.DONE).values_list(
         "gives_back", flat=True
     )
@@ -481,11 +739,23 @@ def in_escrow() -> list[Stay]:
         .exclude(request__in=paid)
         .select_related("request__user__registration__personal")
     )
+    waiting = [(LENDERS_ESCROW, share.request, share.amount, share.ended_on) for share in shares]
+    # Parts of lenders that did not reach them yet.
+    delivered = MoneyMove.objects.filter(kind=Kind.PAYBACK, status=Status.DONE).values("part")
+    parts = LenderPart.objects.exclude(pk__in=delivered).select_related(
+        "repayment__move__request__user__registration__personal"
+    )
+    for part in parts:
+        move = part.repayment.move
+        waiting.append((BORROWERS_ESCROW, move.request, part.amount, move.ended_on))
+
     stays, longest = {}, platform_settings()["escrow_max_days"]
-    for share in shares:
-        stay = stays.setdefault(share.request_id, Stay(share.request))
-        stay.amount += share.amount
-        stay.since = min(stay.since or share.ended_on, share.ended_on)
+    for account, request, amount, arrived_on in waiting:
+        if not amount:
+            continue
+        stay = stays.setdefault((account, request.pk), Stay(account, request))
+        stay.amount += amount
+        stay.since = min(stay.since or arrived_on, arrived_on)
         stay.is_overdue = (today() - stay.since).days > longest
     return sorted(stays.values(), key=lambda stay: stay.since)
 
@@ -570,32 +840,50 @@ def _pay(moves, actor):
 # --- What Finance sees ---
 
 
-def balance() -> Decimal:
-    """Of Lenders' escrow, by our own records."""
-    signs = {Kind.SHARE: 1, Kind.PAYOUT: -1, Kind.REFUND: -1}  # fees never touch it
+ESCROW_NAMES = {LENDERS_ESCROW: "Lenders' escrow", BORROWERS_ESCROW: "Borrowers' escrow"}
+
+
+def balance(account: str = LENDERS_ESCROW) -> Decimal:
+    """Of an escrow account, by our own records."""
+    signs = ESCROW_KINDS[account]
     totals = (
-        MoneyMove.objects.filter(status=Status.DONE)
+        MoneyMove.objects.filter(status=Status.DONE, kind__in=signs)
         .values("kind")
         .annotate(total=Sum("amount"))
         .values_list("kind", "total")
     )
-    return sum((signs.get(kind, 0) * total for kind, total in totals), Decimal(0))
+    return sum((signs[kind] * total for kind, total in totals), Decimal(0))
+
+
+@dataclass(frozen=True)
+class Compared:
+    """One escrow account: our balance beside the one in Mifos."""
+
+    name: str
+    ours: Decimal
+    in_mifos: Decimal | None  # None: see `problem`
+    problem: str
+    waiting: int  # entries on the way to Mifos
+
+    @property
+    def same(self) -> bool:
+        return self.in_mifos == self.ours
+
+
+def _compare(account: str) -> Compared:
+    try:
+        in_mifos, problem = integrations.escrow_balance_in_mifos(account), ""
+    except (MifosUnavailable, MifosRefused) as error:
+        in_mifos, problem = None, error.message
+    waiting = integrations.unsent_in_group(account)
+    return Compared(ESCROW_NAMES[account], balance(account), in_mifos, problem, waiting)
 
 
 def escrow_overview() -> dict:
-    try:
-        in_mifos, problem = integrations.escrow_balance_in_mifos(LENDERS_ESCROW), ""
-    except (MifosUnavailable, MifosRefused) as error:
-        in_mifos, problem = None, error.message
-    ours = balance()
     return {
-        "ours": ours,
-        "in_mifos": in_mifos,
-        "problem": problem,
-        "same": in_mifos == ours,
-        "waiting": integrations.unsent_in_group(LENDERS_ESCROW),
+        "accounts": [_compare(account) for account in ESCROW_ACCOUNTS],
         "stays": in_escrow(),
-        "failed": failed_refunds(),
+        "failed": undelivered(),
         "strange": BankMessage.objects.filter(outcome__in=[Outcome.UNKNOWN, Outcome.WRONG_AMOUNT])[
             :20
         ],
@@ -622,17 +910,19 @@ def forget_money(users):
         if stay.request.pk in requests:
             integrations.queue_escrow_move(
                 ESCROW_WITHDRAWAL,
-                account=LENDERS_ESCROW,
+                account=stay.account,
                 amount=stay.amount,
                 on=today(),
                 reference=f"r-{stay.request.pk}",
             )
     with transaction.atomic(), connection.cursor() as cursor:
         cursor.execute("SET LOCAL p2p.demo_reset = 'on'")
-        LenderShare.objects.filter(loan__in=requests).delete()
         theirs = MoneyMove.objects.filter(request__in=requests)
         BankMessage.objects.filter(move__in=theirs).delete()
         theirs.exclude(gives_back=None).delete()
         theirs.delete()
+        LenderPart.objects.filter(share__loan__in=requests).delete()
+        Repayment.objects.filter(loan__in=requests).delete()
+        LenderShare.objects.filter(loan__in=requests).delete()
         cursor.execute("SET LOCAL p2p.demo_reset = 'off'")
     loans.forget_loans(requests)

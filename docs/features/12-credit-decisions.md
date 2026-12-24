@@ -74,7 +74,7 @@ On "Try a person", choose Ramesh and the 10% legal cap: he is declined, because 
 
 - Code: `backend/cde/` (`engine.py` is the pure decision, `rules.py` says what a rule may look like, `services.py` does the rest), pages in `backend/portal/`
 - `los` calls `cde.services.decide_for(user, amount=..., term_months=..., consents=..., open_here=...)`. `open_here` holds the person's other open borrow requests. Not inside a transaction that may be undone
-- The facts about loans here are in `_platform_facts`; steps 10 to 12 must fill them in
+- The facts about loans here are in `_platform_facts`; late days here come with step 12
 - `seed/cde_rules.json` is loaded once, as version 1. Later changes of that file reach an existing database only through "Reset demo"
 - Database triggers refuse changes to rules and decisions
 - Tests: `backend/cde/tests/`, `backend/portal/tests/test_rules.py`
@@ -82,5 +82,6 @@ On "Try a person", choose Ramesh and the 10% legal cap: he is declined, because 
 
 ## Changes
 
+- 2026-12-24: Loans repaid here count, and what is paid back no longer counts as owed (step 11).
 - 2026-12-23 (step 6): Borrow requests use the decisions. Other open requests count too.
 - 2026-12-23: Built in step 5.

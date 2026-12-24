@@ -10,7 +10,10 @@ class NotificationSerializer(serializers.ModelSerializer):
     data = serializers.DictField(
         child=serializers.CharField(), help_text="The amounts in the text."
     )
-    about = serializers.CharField(help_text='What it opens: "borrow", "lend", "pledge" or empty.')
+    about = serializers.CharField(
+        help_text='What it opens: "borrow", "lend", "pledge", "loan", "lent" (the pledge of a '
+        "lender whose loan runs) or empty."
+    )
     is_read = serializers.SerializerMethodField()
 
     class Meta:

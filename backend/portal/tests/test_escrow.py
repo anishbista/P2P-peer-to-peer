@@ -36,7 +36,7 @@ def test_balances_and_transfers(paid, finance, fail):  # noqa: F811
     assert "Maya Demo" in page
     assert "Prakash Demo" in page
     send_to_mifos()
-    assert ">Equal<" in text(finance.get(PAGE))
+    assert text(finance.get(PAGE)).count(">Equal<") == 2
     assert "Prakash Demo" not in text(finance.get(PAGE, {"status": "FAILED"}))
     fail("mifos", "no_reply")
     assert "set to not reply" in text(finance.get(PAGE))
@@ -49,7 +49,7 @@ def test_a_refund_that_failed(paid, finance, fail):  # noqa: F811
     fail("bank", "failed")
     services.work()
     page = text(finance.get(PAGE))
-    assert "Money that could not go back" in page
+    assert "Money that did not reach its person" in page
     failed = MoneyMove.objects.get(kind="REFUND")
     retry = reverse("portal:escrow-retry", args=[failed.pk])
     assert retry in page
@@ -57,7 +57,7 @@ def test_a_refund_that_failed(paid, finance, fail):  # noqa: F811
     assert "The bank was asked again" in text(finance.post(retry, follow=True))
     services.work()
     page = text(finance.get(PAGE))
-    assert "Money that could not go back" not in page
+    assert "Money that did not reach its person" not in page
     assert services.balance() == 0
     assert AuditLog.objects.filter(action="money.retried").count() == 1
     assert "does not need a new try" in text(finance.post(retry, follow=True))

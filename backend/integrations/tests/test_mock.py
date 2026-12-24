@@ -10,6 +10,7 @@ from core.clock import add_months
 from core.services import update_settings
 from integrations import services
 from integrations.mifos import get_client
+from integrations.mifos.interface import MifosRefused
 from integrations.models import MockMifosRecord
 
 pytestmark = pytest.mark.django_db
@@ -79,3 +80,28 @@ def test_unknown_mode_is_an_error(settings):
     settings.MIFOS_MODE = "liev"
     with pytest.raises(ImproperlyConfigured):
         get_client()
+
+
+# Live Mifos 1.16.1 gave exactly these numbers for NPR 200,000 paid out on 23 December 2026.
+@pytest.mark.parametrize(
+    ("on", "paid", "principal", "interest"),
+    [
+        (date(2026, 12, 23), 0, "200000.00", "0.00"),
+        (date(2026, 12, 24), 0, "200000.00", "53.76"),
+        (date(2027, 2, 1), 0, "200000.00", "2112.03"),
+        (date(2027, 2, 5), 0, "200000.00", "2309.97"),
+        (date(2027, 2, 5), 1, "184083.49", "643.30"),
+    ],
+)
+def test_payoff_matches_mifos(on, paid, principal, interest):
+    loan = {"amount": "200000", "rate_pct": "10", "months": 12, "date": "2026-12-23"}
+    MockMifosRecord.objects.create(
+        kind="loan", reference="one", data=loan | {"stage": "active", "paid": paid}
+    )
+    payoff = services.payoff_in_mifos("one", on)
+    assert (payoff.principal, payoff.interest) == (Decimal(principal), Decimal(interest))
+
+
+def test_no_payoff_for_a_loan_that_is_not_there():
+    with pytest.raises(MifosRefused):
+        services.payoff_in_mifos("nothing", date(2027, 2, 5))

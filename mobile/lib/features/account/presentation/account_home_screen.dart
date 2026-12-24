@@ -8,6 +8,8 @@ import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../loans/presentation/loans_screen.dart';
+import '../../loans/presentation/portfolio_screen.dart';
 import '../../market/presentation/browse_screen.dart';
 import '../../market/presentation/pledges_screen.dart';
 import '../../messages/data/messages_repository.dart';
@@ -155,6 +157,13 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
                         const BorrowScreen(),
                       ),
                       const Divider(),
+                      _link(
+                        Icons.payments_outlined,
+                        l10n.myLoans,
+                        l10n.myLoansHelp,
+                        const LoansScreen(),
+                      ),
+                      const Divider(),
                     ],
                     if (registration.canLend) ...[
                       _link(
@@ -176,6 +185,13 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
                         l10n.myPledges,
                         l10n.myPledgesHelp,
                         const PledgesScreen(),
+                      ),
+                      const Divider(),
+                      _link(
+                        Icons.savings_outlined,
+                        l10n.myEarnings,
+                        l10n.myEarningsHelp,
+                        const PortfolioScreen(),
                       ),
                       const Divider(),
                     ],

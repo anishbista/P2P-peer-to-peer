@@ -20,11 +20,11 @@ A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. S
 | [Credit decisions (CDE) and its rules](features/12-credit-decisions.md) | Done | Admin (staff) | Web portal |
 | [Borrow and lend requests](features/13-borrow-and-lend-requests.md) | Done | Borrower, Lender | Mobile app |
 | [Requests waiting for staff](features/14-requests-waiting.md) | Done | Reviewer, Admin (staff); Borrower and Lender answer questions | Web portal, mobile app |
-| [Messages in the app](features/15-messages.md) | Partly done: about staff decisions, pledges, signing and payments | Borrower, Lender | Mobile app |
+| [Messages in the app](features/15-messages.md) | Partly done: about staff decisions, pledges, signing, payments and repayments | Borrower, Lender | Mobile app |
 | [Listings and pledges](features/16-listings-and-pledges.md) | Done | Lender, Borrower | Mobile app |
 | [Agreement and signing](features/17-agreement-and-signing.md) | Done | Borrower, Lender | Mobile app |
 | [Funding and payout](features/18-funding-and-payout.md) | Done | Borrower, Lender, Finance (staff) | Mobile app, web portal |
-| Repayment and sharing | Planned (step 11) | Borrower, Auto | Mobile app |
+| [Repayment and sharing it out](features/19-repayment.md) | Done | Borrower, Lender, Finance (staff) | Mobile app, web portal |
 | Late loans and default | Planned (step 12) | Auto, Reviewer | — |
 | Staff dashboard | Planned (step 13) | Reviewer, Finance | Web portal |
 | Full demo and guides | Planned (step 14) | Everyone | — |

@@ -30,7 +30,7 @@ Every limit of the platform is on one page, such as the smallest loan or the mos
 
 ## What happens behind the scenes
 
-The values are saved in the database, and each change is written in the audit log with the old and new value. If one value is wrong, nothing is saved. The app can read the limits that users need. It cannot read how decisions are scored. The shortest and longest loan, the smallest loan and the highest rate are also sent to [Mifos](08-mifos.md). Most other limits have no effect yet, because the parts that use them (requests, pledges, decisions) are built in later steps.
+The values are saved in the database, and each change is written in the audit log with the old and new value. If one value is wrong, nothing is saved. The app can read the limits that users need. It cannot read how decisions are scored. The shortest and longest loan, the smallest loan and the highest rate are also sent to [Mifos](08-mifos.md). Almost every limit is in use. "Days late before default" is only printed in the agreement until step 12.
 
 ## Real or mock
 

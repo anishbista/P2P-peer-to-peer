@@ -29,11 +29,14 @@ from .mifos.interface import (
     LOAN_APPROVE,
     LOAN_CREATE,
     LOAN_DISBURSE,
+    LOAN_PAY_OFF,
+    LOAN_REPAY,
     PRODUCT_TERMS,
     MifosLoan,
     MifosRefused,
     MifosStatus,
     MifosUnavailable,
+    Payoff,
     ProductTerms,
     Schedule,
     SetupItem,
@@ -103,6 +106,11 @@ def loan_in_mifos(reference: str) -> MifosLoan | None:
     return get_client().loan(reference)
 
 
+def payoff_in_mifos(reference: str, on: date) -> Payoff:
+    """What closes the loan on this day. Only right when nothing about it is still unsent."""
+    return get_client().payoff(reference, on)
+
+
 def escrow_balance_in_mifos(account: str) -> Decimal:
     return get_client().escrow_balance(account)
 
@@ -167,6 +175,21 @@ def queue_loan(
     for action, letter in ((LOAN_APPROVE, "a"), (LOAN_DISBURSE, "d")):
         payload = {"loan": reference, "date": on}
         enqueue(action, payload, key=f"{reference}-{letter}", group=group)
+
+
+def queue_repayment(
+    reference: str, *, user_id: int, amount: Decimal, on: date, move: str, closes_early: bool
+):
+    """The borrower paid the next instalment, or everything that was left. `move` is the id of our
+    money record, `on` the day of the amount."""
+    payload = {"loan": reference, "amount": amount, "date": on, "reference": move}
+    action = LOAN_PAY_OFF if closes_early else LOAN_REPAY
+    enqueue(action, payload, key=f"{move}-l", group=_customer_group(user_id))
+
+
+def loan_is_up_to_date(user_id: int) -> bool:
+    """Mifos has everything we know about the loans of this borrower."""
+    return not unsent_in_group(_customer_group(user_id))
 
 
 def loan_was_sent(reference: str) -> bool:

@@ -316,13 +316,13 @@ def test_the_payout_fails(paid, fail):
     assert statuses("REFUND") == ["FAILED"] * 4
     assert services.balance() == 100000
     fail("bank", "")
-    failed = services.failed_refunds()
+    failed = services.undelivered()
     assert len(failed) == 4
     for move in failed:
         services.try_again(move.pk, actor=None)
     services.work()
     assert services.balance() == 0
-    assert services.failed_refunds() == []
+    assert services.undelivered() == []
     with pytest.raises(Exception, match="does not need a new try"):
         services.try_again(failed[0].pk, actor=None)
     send_to_mifos()

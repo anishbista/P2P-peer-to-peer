@@ -91,6 +91,7 @@ the first answer comes back.
 """
 
 SPECTACULAR_SETTINGS = {
+    "ENUM_NAME_OVERRIDES": {"LoanStatusEnum": "loans.models.Loan.Status"},
     "TITLE": "P2P API (demo)",
     "DESCRIPTION": API_DESCRIPTION,
     "POSTPROCESSING_HOOKS": [

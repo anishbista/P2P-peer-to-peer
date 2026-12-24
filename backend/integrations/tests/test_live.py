@@ -2,6 +2,7 @@
 
 import json
 from datetime import date
+from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Thread
 
@@ -11,6 +12,8 @@ from integrations.mifos.interface import (
     CUSTOMER_CREATE,
     ESCROW_DEPOSIT,
     LENDERS_ESCROW,
+    LOAN_PAY_OFF,
+    LOAN_REPAY,
     MifosRefused,
     MifosUnavailable,
 )
@@ -144,3 +147,30 @@ def test_a_customer_is_only_name_phone_and_our_id(mifos):
         "locale": "en",
         "dateFormat": "yyyy-MM-dd",
     }
+
+
+LOAN = {"loan": "loan-1", "amount": "17583.18", "date": "2027-01-23", "reference": "move-1"}
+
+
+def test_an_instalment_is_a_repayment_of_the_exact_amount(mifos):
+    mifos.answers = [PAYMENT_TYPES, (200, {}, {"loanId": 3})]
+    assert LiveMifos().apply(LOAN_REPAY, LOAN, key="move-1-l-1") == {"loanId": 3}
+    _, path, headers, body = mifos.calls[1]
+    assert path.endswith("/api/v1/loans/external-id/loan-1/transactions?command=repayment")
+    assert headers["Idempotency-Key"] == "move-1-l-1"
+    assert (body["transactionAmount"], body["transactionDate"]) == ("17583.18", "2027-01-23")
+    assert (body["paymentTypeId"], body["note"]) == (1, "move-1")
+
+
+def test_paying_off_early_closes_the_loan_with_the_interest_so_far(mifos):
+    answer = {"amount": 184726.79, "principalPortion": 184083.49, "interestPortion": 643.30}
+    mifos.answers = [(200, {}, answer), (200, {}, {"loanId": 3})]
+    payoff = LiveMifos().payoff("loan-1", date(2027, 2, 5))
+    assert payoff.amount == Decimal("184726.79")
+    path = mifos.calls[0][1]
+    assert "/loans/external-id/loan-1/transactions/template?command=foreclosure" in path
+    assert "transactionDate=2027-02-05" in path
+    LiveMifos().apply(LOAN_PAY_OFF, LOAN, key="move-1-l-1")
+    _, path, _, body = mifos.calls[1]
+    assert path.endswith("/loans/external-id/loan-1/transactions?command=foreclosure")
+    assert "transactionAmount" not in body

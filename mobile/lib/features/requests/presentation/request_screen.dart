@@ -10,6 +10,7 @@ import '../../../core/widgets/part_bar.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../agreements/presentation/agreement_screen.dart';
+import '../../loans/presentation/loans_screen.dart';
 import '../../market/presentation/browse_screen.dart';
 import '../../money/presentation/payment_card.dart';
 import '../../registration/presentation/error_text.dart';
@@ -122,6 +123,15 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
               ),
             if (request case BorrowRequest(:final status, agreement: final id?))
               AgreementButton(id: id, stage: status, onReturn: _refresh),
+            if (request case BorrowRequest(status: BorrowStatus.paidOut))
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s4),
+                child: FilledButton(
+                  onPressed: () =>
+                      openPage(context, LoanScreen(id: request.id)),
+                  child: Text(l10n.seeLoan),
+                ),
+              ),
             if (request case BorrowRequest(feePayment: final payment?))
               PaymentCard(
                 payment: payment,

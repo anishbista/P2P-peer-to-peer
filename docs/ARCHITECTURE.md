@@ -53,6 +53,10 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | `LenderShare`, `MoneyMove`, `BankMessage` | In `money` | The same. `Loan` and `Instalment` are in `loans` |
 | Loan in Mifos | One step after the payout | Three outbox items (create, approve, disburse) in the borrower's group, so the customer exists first |
 | Address to pay | `POST pledges/{id}/pay` | The same, and `POST borrow-requests/{id}/pay-fee/` for the fee |
+| Addresses to pay back | `POST loans/{id}/pay` | Also `GET` and `POST loans/{id}/payoff/`: what closing the loan costs today, and doing it. `lender/portfolio/{pledge id}/` is one loan of a lender |
+| Paying back early | "Using the amount Mifos gives" | The `foreclosure` of Mifos: interest up to today. Its `prepayLoan` asks for the interest of all months |
+| `money` | LenderShare, MoneyMove, BankMessage | Also `Repayment`, and `LenderPart` for how one was divided |
+| Leftover paisa | Largest remainders of each instalment | The remainders are counted from the first payment on, so everyone ends with exactly their share |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
 
 ## 1. The big picture

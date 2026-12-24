@@ -31,13 +31,15 @@ These tools make it possible to show the platform without waiting and without re
 - Clock times, such as those in the audit log, stay real.
 - A failure applies to everyone.
 
-**What "Reset demo" puts back:** the demo people and everything they did (also their [requests](13-borrow-and-lend-requests.md), [pledges](16-listings-and-pledges.md), [agreements](17-agreement-and-signing.md), [payments and loans](18-funding-and-payout.md), added files and [messages](15-messages.md)), the date, the failures, the scenario, all limits and the [credit rules](12-credit-decisions.md).
+**What "Reset demo" puts back:** the demo people and everything they did (also their [requests](13-borrow-and-lend-requests.md), [pledges](16-listings-and-pledges.md), [agreements](17-agreement-and-signing.md), [payments and loans](18-funding-and-payout.md), [repayments](19-repayment.md), added files and [messages](15-messages.md)), the date, the failures, the scenario, all limits and the [credit rules](12-credit-decisions.md).
 **Others who met a demo person:** if another user pledged to a demo borrower, their amount comes back. If a demo lender pledged to a full loan of another user, that loan ends.
 **What stays:** staff accounts, users who signed up themselves, and the audit log.
 
 ## What happens behind the scenes
 
 "Next day" first sends what waits for Mifos. Then it moves the date in Mifos and here, and starts the end-of-day job in Mifos. "Next month" does the same in one jump, to the same day of the next month.
+
+When the date moves, demo borrowers pay their [instalments](19-repayment.md) by themselves, as `repayment_script` in `seed/demo_people.json` says. Sita, Ramesh, Anita and Nirmala pay on time. Maya pays three and stops. The crowd and people who signed up themselves never pay by themselves.
 
 The demo people are added as if staff had approved them. Their approvals are not in the audit log, and only the 19 have pictures. Kiran goes through the real sign-up until the ID check stops him. Approved people become [Mifos customers](09-mifos-customers.md). After a reset they are still the same customers, unless they were deleted.
 

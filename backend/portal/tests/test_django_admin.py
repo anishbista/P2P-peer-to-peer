@@ -22,7 +22,7 @@ from integrations.models import (
 from loans.models import Instalment, Loan
 from los.models import BorrowRequest, LendRequest, Question, RequestDocument, StatusChange
 from market.models import Listing, Pledge
-from money.models import BankMessage, LenderShare, MoneyMove
+from money.models import BankMessage, LenderPart, LenderShare, MoneyMove, Repayment
 from notify.models import Notification
 from registration import services as registration
 from registration.models import Application, NidDocument, OtpRequest
@@ -146,6 +146,20 @@ MAKE = {
         "lender": user,
         "pledge": Pledge.objects.create(**MAKE[Pledge](user)),
         "amount": 1000,
+    },
+    Repayment: lambda user: {
+        "loan": Loan.objects.create(**MAKE[Loan](user)),
+        "principal": 1,
+        "interest": 1,
+        "made_on": TODAY,
+    },
+    LenderPart: lambda user: {
+        "share": (share := LenderShare.objects.create(**MAKE[LenderShare](user))),
+        "repayment": Repayment.objects.create(
+            loan=share.loan, principal=1, interest=1, made_on=TODAY
+        ),
+        "principal": 1,
+        "interest": 1,
     },
     Notification: lambda user: {"user": user, "code": "borrow_question", "sent_on": TODAY},
     IdempotencyRecord: lambda user: {"scope": "public", "key": "k" * 16},

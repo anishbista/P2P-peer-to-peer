@@ -3,24 +3,26 @@
 {% block title %}Escrow · P2P{% endblock %}
 {% block heading %}
 <h1>Escrow and transfers</h1>
-<p class="help">The money of lenders only passes through Lenders' escrow. It may stay for at most {{ longest }} day{{ longest|pluralize }}.</p>
+<p class="help">Money only passes through: from lenders to the borrower, and from the borrower back to the lenders. It may stay for at most {{ longest }} day{{ longest|pluralize }}.</p>
 {% endblock %}
 {% block content %}
 {% for stay in stays %}{% if stay.is_overdue %}
 <p class="notice notice-error">{% icon "error" %} NPR {{ stay.amount|fact }} for the loan of {{ stay.request.user.registration.personal.full_name }} is in escrow since {{ stay.since|date:"j M Y" }}. That is too long.</p>
 {% endif %}{% endfor %}
 
-<h2 class="section-title">Lenders' escrow now</h2>
+{% for account in accounts %}
+<h2 class="section-title">{{ account.name }} now</h2>
 <section class="card">
   <dl>
-    <div><dt>By our records</dt><dd>NPR {{ ours|floatformat:"2g" }}</dd></div>
-    <div><dt>In Mifos</dt><dd>{% if problem %}{{ problem }}{% else %}NPR {{ in_mifos|floatformat:"2g" }}{% endif %}</dd></div>
-    <div><dt>Compared</dt><dd>{% if problem %}<span class="badge badge-muted">Unknown</span>{% elif same %}<span class="badge badge-completed">Equal</span>{% elif waiting %}<span class="badge badge-pending">{{ waiting }} on the way to Mifos</span>{% else %}<span class="badge badge-failed">Different</span>{% endif %}</dd></div>
+    <div><dt>By our records</dt><dd>NPR {{ account.ours|floatformat:"2g" }}</dd></div>
+    <div><dt>In Mifos</dt><dd>{% if account.problem %}{{ account.problem }}{% else %}NPR {{ account.in_mifos|floatformat:"2g" }}{% endif %}</dd></div>
+    <div><dt>Compared</dt><dd>{% if account.problem %}<span class="badge badge-muted">Unknown</span>{% elif account.same %}<span class="badge badge-completed">Equal</span>{% elif account.waiting %}<span class="badge badge-pending">{{ account.waiting }} on the way to Mifos</span>{% else %}<span class="badge badge-failed">Different</span>{% endif %}</dd></div>
   </dl>
 </section>
+{% endfor %}
 
 {% if failed %}
-<h2 class="section-title">Money that could not go back</h2>
+<h2 class="section-title">Money that did not reach its person</h2>
 <div class="card table-wrap">
   <table>
     <thead><tr><th>Person</th><th>What</th><th>Amount</th><th>Failed on</th><th></th></tr></thead>

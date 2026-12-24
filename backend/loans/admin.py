@@ -7,7 +7,7 @@ from .models import Instalment, Loan
 
 @admin.register(Loan)
 class LoanAdmin(ReadOnlyAdmin):
-    list_display = ["id", "borrower", "amount", "rate_pct", "term_months", "status", "paid_out_on"]
+    list_display = ["id", "borrower", "amount", "rate_pct", "status", "paid_out_on", "closed_on"]
     list_filter = ["status"]
     list_select_related = ["borrower"]
     search_fields = ["borrower__username"]

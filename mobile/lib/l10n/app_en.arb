@@ -479,7 +479,7 @@
   "errorRole": "Your account is not set up for this. Contact support.",
   "errorRequestMoved": "This request has changed. Open it again to see where it is.",
   "messagesTitle": "Messages",
-  "messagesHelp": "News about your requests and pledges",
+  "messagesHelp": "News about your requests, pledges and loans",
   "noMessages": "You have no messages yet.",
   "messageNew": "New",
   "newMessages": "{count} new",
@@ -991,5 +991,220 @@
       }
     }
   },
-  "errorPaymentNotDue": "This payment is not needed now. Open the page again to see where it is."
+  "errorPaymentNotDue": "This payment is not needed now. Open the page again to see where it is.",
+  "myLoans": "My loans",
+  "myLoansHelp": "What you owe, and paying it back",
+  "noMyLoans": "You have no loans yet. A loan starts when the money is in your bank account.",
+  "loanTitle": "The loan",
+  "loanActive": "Running",
+  "loanActiveHelp": "Pay each instalment on its day or before.",
+  "loanLate": "Payment is late",
+  "loanLateHelp": "An instalment was not paid on its day. Please pay it as soon as you can.",
+  "loanClosed": "Paid back",
+  "loanClosedHelp": "You have paid back the whole loan. Nothing is owed any more.",
+  "lentActiveHelp": "The borrower pays once a month. You get your part each time.",
+  "lentLateHelp": "The borrower has not paid an instalment on its day.",
+  "lentClosedHelp": "The borrower has paid back the whole loan.",
+  "instalmentPaid": "Paid",
+  "instalmentUnderWay": "On its way",
+  "instalmentLate": "Late",
+  "instalmentOpen": "To pay",
+  "instalmentNotNeeded": "Not needed",
+  "instalmentNumber": "Instalment {number}",
+  "@instalmentNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "nextPayment": "Next payment",
+  "nextPaymentLine": "Next: {amount} on {date}",
+  "@nextPaymentLine": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dueDate": "Due date",
+  "payNow": "Pay {amount} now",
+  "@payNow": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payQuestion": "Pay {amount}?",
+  "@payQuestion": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payInstalmentBody": "The money goes from your bank account to an escrow account, and from there to your lenders.",
+  "paymentLate": "This was due on {date}. Please pay it as soon as you can.",
+  "@paymentLate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentOpensOn": "You can pay this from {date} on.",
+  "@paymentOpensOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentFailedBefore": "The last payment did not work. No money left your bank account. You can try again.",
+  "paidBackPart": "{paid} paid, {left} still to pay",
+  "@paidBackPart": {
+    "placeholders": {
+      "paid": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "loanTableNotReady": "Your payment table is being prepared. Look again in a moment.",
+  "payOffTitle": "Pay everything back early",
+  "payOffHelp": "You pay interest only up to today. Then the loan is closed.",
+  "payOffAsk": "See what it costs today",
+  "payOffBody": "{principal} of the loan and {interest} interest up to today. After this the loan is closed.",
+  "@payOffBody": {
+    "placeholders": {
+      "principal": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "payOffFrom": "You paid an instalment before its day. You can pay everything back from {date} on.",
+  "@payOffFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentHistory": "What you have paid",
+  "wholeRest": "Everything that was left",
+  "ofThisInterest": "Of this, {amount} is interest",
+  "@ofThisInterest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "allInstalments": "All instalments",
+  "paidOutOn": "Paid out on",
+  "closedOn": "Paid back on",
+  "seeLoan": "See my loan",
+  "seeEarnings": "See what came back",
+  "myEarnings": "My earnings",
+  "myEarningsHelp": "What you lent, and what came back",
+  "noLentLoans": "You have not lent anything yet. A loan shows here when its borrower is paid.",
+  "lentLoans": "Your loans",
+  "receivedSoFar": "{amount} received so far",
+  "@receivedSoFar": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "totalLent": "Lent",
+  "totalReceived": "Received",
+  "totalInterestEarned": "Of this, interest",
+  "totalToCome": "Still to come",
+  "totalLate": "Of this, late",
+  "totalLost": "Lost",
+  "toComeRisk": "\"Still to come\" is what you get if every borrower pays. It is not certain: you can lose this money.",
+  "yourPart": "Your part of it",
+  "receivedPayments": "What came back",
+  "nothingReceived": "Nothing yet. The first payment comes a month after the payout.",
+  "messageLoanDueSoon": "Your next payment of {amount} is due on {until}.",
+  "@messageLoanDueSoon": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLoanDueToday": "Your payment of {amount} is due today, {until}.",
+  "@messageLoanDueToday": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLoanPaymentArrived": "Your payment of {amount} has arrived. Thank you.",
+  "@messageLoanPaymentArrived": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLoanPaymentFailed": "Your payment of {amount} did not work. No money left your bank account. Please try again.",
+  "@messageLoanPaymentFailed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLoanClosed": "You have paid back your whole loan of {amount}. Thank you.",
+  "@messageLoanClosed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLentPaid": "{amount} is in your bank account: {principal} of the money you lent and {interest} interest.",
+  "@messageLentPaid": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "principal": {
+        "type": "String"
+      },
+      "interest": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLentClosed": "The borrower has paid back the whole loan that you lent {amount} for.",
+  "@messageLentClosed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorAmountChanged": "The amount has changed. Look at what it costs now.",
+  "errorPayoffNotYet": "You paid an instalment before its day. You can pay everything back from that day on.",
+  "errorBooksNotReady": "Your last payment is still being booked. Try again in a moment."
 }

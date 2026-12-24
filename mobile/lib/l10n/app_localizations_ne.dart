@@ -1041,7 +1041,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get messagesTitle => 'सन्देशहरू';
 
   @override
-  String get messagesHelp => 'तपाईंका अनुरोध र वचनका खबर';
+  String get messagesHelp => 'तपाईंका अनुरोध, वचन र ऋणका खबर';
 
   @override
   String get noMessages => 'तपाईंको कुनै सन्देश छैन।';
@@ -1695,4 +1695,258 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get errorPaymentNotDue =>
       'यो भुक्तानी अहिले चाहिँदैन। हालको अवस्था हेर्न पृष्ठ फेरि खोल्नुहोस्।';
+
+  @override
+  String get myLoans => 'मेरा ऋणहरू';
+
+  @override
+  String get myLoansHelp => 'तिर्न बाँकी ऋण र किस्ता';
+
+  @override
+  String get noMyLoans =>
+      'तपाईंको कुनै ऋण छैन। पैसा तपाईंको बैंक खातामा आएपछि ऋण सुरु हुन्छ।';
+
+  @override
+  String get loanTitle => 'ऋण';
+
+  @override
+  String get loanActive => 'चलिरहेको';
+
+  @override
+  String get loanActiveHelp =>
+      'प्रत्येक किस्ता तोकिएको दिनमा वा अघि तिर्नुहोस्।';
+
+  @override
+  String get loanLate => 'किस्ता ढिला भयो';
+
+  @override
+  String get loanLateHelp =>
+      'एउटा किस्ता तोकिएको दिनमा तिरिएन। सकेसम्म चाँडो तिर्नुहोस्।';
+
+  @override
+  String get loanClosed => 'चुक्ता भयो';
+
+  @override
+  String get loanClosedHelp => 'तपाईंले सबै ऋण तिर्नुभयो। अब केही बाँकी छैन।';
+
+  @override
+  String get lentActiveHelp =>
+      'ऋणीले महिनाको एक पटक तिर्छन्। हरेक पटक तपाईंले आफ्नो भाग पाउनुहुन्छ।';
+
+  @override
+  String get lentLateHelp => 'ऋणीले एउटा किस्ता तोकिएको दिनमा तिरेनन्।';
+
+  @override
+  String get lentClosedHelp => 'ऋणीले सबै ऋण तिरे।';
+
+  @override
+  String get instalmentPaid => 'तिरियो';
+
+  @override
+  String get instalmentUnderWay => 'बाटोमा';
+
+  @override
+  String get instalmentLate => 'ढिला';
+
+  @override
+  String get instalmentOpen => 'तिर्न बाँकी';
+
+  @override
+  String get instalmentNotNeeded => 'चाहिँदैन';
+
+  @override
+  String instalmentNumber(int number) {
+    return 'किस्ता $number';
+  }
+
+  @override
+  String get nextPayment => 'अर्को किस्ता';
+
+  @override
+  String nextPaymentLine(String amount, String date) {
+    return 'अर्को: $amount, $date';
+  }
+
+  @override
+  String get dueDate => 'तिर्ने दिन';
+
+  @override
+  String payNow(String amount) {
+    return '$amount अहिले तिर्नुहोस्';
+  }
+
+  @override
+  String payQuestion(String amount) {
+    return '$amount तिर्ने?';
+  }
+
+  @override
+  String get payInstalmentBody =>
+      'पैसा तपाईंको बैंक खाताबाट एस्क्रो खातामा जान्छ, र त्यहाँबाट ऋणदाताहरूलाई।';
+
+  @override
+  String paymentLate(String date) {
+    return 'यो $date मा तिर्नुपर्ने थियो। सकेसम्म चाँडो तिर्नुहोस्।';
+  }
+
+  @override
+  String paymentOpensOn(String date) {
+    return 'यो $date देखि तिर्न सक्नुहुन्छ।';
+  }
+
+  @override
+  String get paymentFailedBefore =>
+      'पछिल्लो भुक्तानी भएन। तपाईंको बैंक खाताबाट पैसा गएको छैन। फेरि प्रयास गर्न सक्नुहुन्छ।';
+
+  @override
+  String paidBackPart(String paid, String left) {
+    return '$paid तिरियो, $left तिर्न बाँकी';
+  }
+
+  @override
+  String get loanTableNotReady =>
+      'तपाईंको किस्ता तालिका तयार हुँदैछ। एकछिनपछि फेरि हेर्नुहोस्।';
+
+  @override
+  String get payOffTitle => 'सबै ऋण पहिले नै तिर्ने';
+
+  @override
+  String get payOffHelp =>
+      'आजसम्मको मात्र ब्याज तिर्नुहुन्छ। त्यसपछि ऋण चुक्ता हुन्छ।';
+
+  @override
+  String get payOffAsk => 'आज कति लाग्छ हेर्नुहोस्';
+
+  @override
+  String payOffBody(String principal, String interest) {
+    return 'ऋणको $principal र आजसम्मको ब्याज $interest। यसपछि ऋण चुक्ता हुन्छ।';
+  }
+
+  @override
+  String payOffFrom(String date) {
+    return 'तपाईंले एउटा किस्ता तोकिएको दिनअघि तिर्नुभयो। सबै ऋण $date देखि तिर्न सक्नुहुन्छ।';
+  }
+
+  @override
+  String get paymentHistory => 'तपाईंले तिरेको';
+
+  @override
+  String get wholeRest => 'बाँकी सबै';
+
+  @override
+  String ofThisInterest(String amount) {
+    return 'यसमध्ये ब्याज $amount';
+  }
+
+  @override
+  String get allInstalments => 'सबै किस्ता';
+
+  @override
+  String get paidOutOn => 'पैसा पाएको दिन';
+
+  @override
+  String get closedOn => 'चुक्ता भएको दिन';
+
+  @override
+  String get seeLoan => 'मेरो ऋण हेर्नुहोस्';
+
+  @override
+  String get seeEarnings => 'फिर्ता आएको पैसा हेर्नुहोस्';
+
+  @override
+  String get myEarnings => 'मेरो आम्दानी';
+
+  @override
+  String get myEarningsHelp => 'तपाईंले दिएको ऋण र फिर्ता आएको पैसा';
+
+  @override
+  String get noLentLoans =>
+      'तपाईंले अहिलेसम्म ऋण दिनुभएको छैन। ऋणीले पैसा पाएपछि ऋण यहाँ देखिन्छ।';
+
+  @override
+  String get lentLoans => 'तपाईंले दिएका ऋणहरू';
+
+  @override
+  String receivedSoFar(String amount) {
+    return 'अहिलेसम्म $amount आयो';
+  }
+
+  @override
+  String get totalLent => 'दिएको ऋण';
+
+  @override
+  String get totalReceived => 'फिर्ता आएको';
+
+  @override
+  String get totalInterestEarned => 'त्यसमध्ये ब्याज';
+
+  @override
+  String get totalToCome => 'आउन बाँकी';
+
+  @override
+  String get totalLate => 'त्यसमध्ये ढिला';
+
+  @override
+  String get totalLost => 'डुबेको';
+
+  @override
+  String get toComeRisk =>
+      '\"आउन बाँकी\" भनेको सबै ऋणीले तिरे भने पाइने रकम हो। यो पक्का होइन: यो पैसा डुब्न सक्छ।';
+
+  @override
+  String get yourPart => 'त्यसमा तपाईंको भाग';
+
+  @override
+  String get receivedPayments => 'फिर्ता आएको पैसा';
+
+  @override
+  String get nothingReceived =>
+      'अहिलेसम्म केही आएको छैन। पहिलो किस्ता ऋण दिएको एक महिनापछि आउँछ।';
+
+  @override
+  String messageLoanDueSoon(String amount, String until) {
+    return 'तपाईंको अर्को किस्ता $amount तिर्ने दिन $until हो।';
+  }
+
+  @override
+  String messageLoanDueToday(String amount, String until) {
+    return 'तपाईंको किस्ता $amount तिर्ने दिन आज, $until हो।';
+  }
+
+  @override
+  String messageLoanPaymentArrived(String amount) {
+    return 'तपाईंको $amount को भुक्तानी आइपुग्यो। धन्यवाद।';
+  }
+
+  @override
+  String messageLoanPaymentFailed(String amount) {
+    return 'तपाईंको $amount को भुक्तानी भएन। तपाईंको बैंक खाताबाट पैसा गएको छैन। कृपया फेरि प्रयास गर्नुहोस्।';
+  }
+
+  @override
+  String messageLoanClosed(String amount) {
+    return 'तपाईंले $amount को सबै ऋण तिर्नुभयो। धन्यवाद।';
+  }
+
+  @override
+  String messageLentPaid(String amount, String principal, String interest) {
+    return '$amount तपाईंको बैंक खातामा आयो: दिएको ऋणको $principal र ब्याज $interest।';
+  }
+
+  @override
+  String messageLentClosed(String amount) {
+    return 'तपाईंले $amount दिएको ऋण ऋणीले सबै तिरे।';
+  }
+
+  @override
+  String get errorAmountChanged =>
+      'रकम फेरिएको छ। अहिले कति लाग्छ फेरि हेर्नुहोस्।';
+
+  @override
+  String get errorPayoffNotYet =>
+      'तपाईंले एउटा किस्ता तोकिएको दिनअघि तिर्नुभयो। सबै ऋण त्यो दिनदेखि तिर्न सक्नुहुन्छ।';
+
+  @override
+  String get errorBooksNotReady =>
+      'तपाईंको पछिल्लो भुक्तानी खातामा चढ्दैछ। एकछिनपछि फेरि प्रयास गर्नुहोस्।';
 }

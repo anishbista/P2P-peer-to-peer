@@ -38,7 +38,7 @@ Mifos is ready-made banking software. It keeps the loan accounts, works out the 
 
 ## What happens behind the scenes
 
-`setup_mifos` creates one of each: the currency NPR, the loan product "P2P Personal Loan", the loan product "P2P Preview", the savings product "Escrow", the client "P2P Escrow Trustee", and its two accounts (lenders' escrow and borrowers' escrow). A small program, `send_outbox`, looks at the outbox every 5 seconds and sends what is due. Each "Try again" is written in the audit log. The outbox also creates and updates [customers](09-mifos-customers.md). [Credit decisions](12-credit-decisions.md) use the schedule. [Funding and payout](18-funding-and-payout.md) books the money in escrow and opens the loans.
+`setup_mifos` creates one of each: the currency NPR, the loan product "P2P Personal Loan", the loan product "P2P Preview", the savings product "Escrow", the client "P2P Escrow Trustee", and its two accounts (lenders' escrow and borrowers' escrow). A small program, `send_outbox`, looks at the outbox every 5 seconds and sends what is due. Each "Try again" is written in the audit log. The outbox also creates and updates [customers](09-mifos-customers.md). [Credit decisions](12-credit-decisions.md) use the schedule. [Funding and payout](18-funding-and-payout.md) books the money in escrow and opens the loans. [Repayment](19-repayment.md) books each instalment and closes the loans.
 
 "P2P Preview" is only for working out instalments and never holds a loan. It has no limits of its own, because Mifos refuses to calculate a loan outside the limits of its product. Our own rules check the limits and can then say what is wrong.
 
@@ -76,6 +76,7 @@ No demo person is needed. In `backend/`, run `uv run python manage.py setup_mifo
 
 ## Changes
 
+- 2026-12-24: Instalments, early closing and its amount (step 11).
 - 2026-12-24: The outbox also carries escrow entries and loans (step 10).
 - 2026-12-23: The date in Mifos can be moved, and its failures are chosen on the Demo tools page (step 4).
 - 2026-12-23: The outbox carries customers too (step 3).

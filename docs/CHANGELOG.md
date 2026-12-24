@@ -4,6 +4,14 @@ Newest change first.
 
 ## 2026-12-24
 
+- **Step 11:** "My loans" in the app: the next instalment, "Pay now", all instalments and what was paid. A reminder before the due date and on the day.
+- **Step 11:** Each payment is divided among the lenders to the paisa and paid out at once. After the last one the loan is closed, here and in Mifos.
+- **Step 11:** "My earnings" for lenders: lent, received, interest, still to come, late and lost.
+- **Step 11:** Paying everything back early, with interest only up to that day. New agreements say so.
+- **Step 11:** The "Escrow" page also shows Borrowers' escrow, and lenders who could not be paid.
+- **Step 11:** New setting "Days before the due date to remind the borrower" (3).
+- **Step 11:** Money that is paid back no longer counts towards the limits. Closed loans count in the credit rules.
+- **Step 11:** Demo borrowers pay by themselves when the demo clock moves, as their story says.
 - **Step 10:** After the last signature the borrower pays the platform fee from the wallet (mock), and each lender sends their share from the bank (mock).
 - **Step 10:** When all shares are in, the borrower is paid and the loan starts. Mifos gets every deposit and withdrawal, and the loan itself.
 - **Step 10:** If a transfer fails or comes too late, everyone gets their money back, also the fee.

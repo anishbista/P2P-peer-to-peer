@@ -25,8 +25,10 @@ from .interface import (
     LOAN_ACTIONS,
     LOAN_APPROVE,
     LOAN_CREATE,
+    LOAN_PAY_OFF,
     LOAN_PRODUCT,
     LOAN_PRODUCT_NAME,
+    LOAN_REPAY,
     PREVIEW_PRODUCT,
     PREVIEW_PRODUCT_NAME,
     PRODUCT_TERMS,
@@ -38,6 +40,7 @@ from .interface import (
     MifosRefused,
     MifosStatus,
     MifosUnavailable,
+    Payoff,
     ProductTerms,
     Schedule,
     SetupItem,
@@ -201,12 +204,31 @@ class MockMifos(MifosClient):
                 return f"Loan with externalId `{payload['loan']}` already exists"
             client = self.records.filter(kind="client", reference=payload["customer"])
             return "" if client.exists() else "Mifos has no customer for this loan yet."
+        if action in (LOAN_REPAY, LOAN_PAY_OFF):
+            return self._payment_problem(action, payload, loan)
         needed = "created" if action == LOAN_APPROVE else "approved"
         if loan is None or loan.data["stage"] != needed:
             return f"The loan is not {needed}."
         return ""
 
+    def _payment_problem(self, action: str, payload: dict, loan) -> str:
+        if loan is None or loan.data["stage"] != "active":
+            return "The loan is not active."
+        amount, left = Decimal(payload["amount"]), self._unpaid(loan)
+        if action == LOAN_PAY_OFF:
+            asked = self._payoff(loan, date.fromisoformat(payload["date"])).amount
+            return "" if amount == asked else f"The loan is closed with {asked}, not {amount}."
+        # The real one takes any amount. We only ever send whole instalments, oldest first.
+        return "" if left and amount == left[0].amount else "This is not the next instalment."
+
     def _loan(self, action: str, payload: dict) -> dict:
+        if action in (LOAN_REPAY, LOAN_PAY_OFF):
+            loan = self._loan_record(payload["loan"])
+            loan.data["paid"] = loan.data.get("paid", 0) + 1
+            if action == LOAN_PAY_OFF or not self._unpaid(loan):
+                loan.data["stage"] = "closed"
+            loan.save()
+            return {"loanId": loan.pk}
         if action == LOAN_CREATE:
             data = {**payload, "stage": "created"}
             loan = self.records.create(kind="loan", reference=payload["loan"], data=data)
@@ -222,14 +244,39 @@ class MockMifos(MifosClient):
         record = self._loan_record(reference)
         if record is None:
             return None
+        stage = record.data["stage"]
+        return MifosLoan(stage == "active", self._schedule_of(record), stage == "closed")
+
+    def _schedule_of(self, record) -> Schedule:
         data = record.data
-        schedule = self.preview_schedule(
+        return self.preview_schedule(
             amount=Decimal(data["amount"]),
             rate_pct=Decimal(data["rate_pct"]),
             months=data["months"],
             start=date.fromisoformat(data["date"]),
         )
-        return MifosLoan(data["stage"] == "active", schedule)
+
+    def _unpaid(self, record) -> list[Instalment]:
+        return self._schedule_of(record).instalments[record.data.get("paid", 0) :]
+
+    def payoff(self, reference: str, on: date) -> Payoff:
+        self._fail_on_purpose()
+        record = self._loan_record(reference)
+        if record is None or record.data["stage"] != "active":
+            raise MifosRefused("The loan is not active.")
+        return self._payoff(record, on)
+
+    def _payoff(self, record, on: date) -> Payoff:
+        """Interest by calendar days within a month, as the real one counts it."""
+        unpaid = self._unpaid(record)
+        starts = [date.fromisoformat(record.data["date"])]
+        starts += [item.due_date for item in self._schedule_of(record).instalments]
+        interest = Decimal(0)
+        for item in unpaid:
+            start = starts[item.number - 1]
+            days = min(max((on - start).days, 0), (item.due_date - start).days)
+            interest += _round(item.interest * days / (item.due_date - start).days)
+        return Payoff(sum((item.principal for item in unpaid), Decimal(0)), interest)
 
     def escrow_balance(self, account: str) -> Decimal:
         self._fail_on_purpose()

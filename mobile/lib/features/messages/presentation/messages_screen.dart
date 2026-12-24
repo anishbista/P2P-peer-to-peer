@@ -7,6 +7,8 @@ import '../../../core/widgets/icon_badge.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../loans/presentation/loans_screen.dart';
+import '../../loans/presentation/portfolio_screen.dart';
 import '../../market/data/market_repository.dart';
 import '../../market/presentation/pledges_screen.dart';
 import '../../requests/data/requests_repository.dart';
@@ -49,11 +51,22 @@ String messageText(
     'pledge_refund' => l10n.messagePledgeRefund(amount),
     'pledge_refunded' => l10n.messagePledgeRefunded(amount),
     'pledge_returned' => l10n.messagePledgeReturned(amount),
+    'loan_due_soon' => l10n.messageLoanDueSoon(amount, until),
+    'loan_due_today' => l10n.messageLoanDueToday(amount, until),
+    'loan_payment_arrived' => l10n.messageLoanPaymentArrived(amount),
+    'loan_payment_failed' => l10n.messageLoanPaymentFailed(amount),
+    'loan_closed' => l10n.messageLoanClosed(amount),
+    'lent_paid' => l10n.messageLentPaid(
+      amount,
+      'NPR ${message.data['principal']}',
+      'NPR ${message.data['interest']}',
+    ),
+    'lent_closed' => l10n.messageLentClosed(amount),
     _ => message.text,
   };
 }
 
-/// News about requests and pledges. A tap opens what it is about.
+/// News about requests, pledges and loans. A tap opens what it is about.
 class MessagesScreen extends ConsumerWidget {
   const MessagesScreen({super.key});
 
@@ -103,12 +116,12 @@ class _MessageTile extends StatelessWidget {
       child: InkWell(
         onTap: target == null
             ? null
-            : () => openPage(
-                context,
-                target.$1 == 'pledge'
-                    ? _PledgeOf(target.$2)
-                    : _RequestOf(target),
-              ),
+            : () => openPage(context, switch (target) {
+                ('pledge', final id) => _PledgeOf(id),
+                ('loan', final id) => LoanScreen(id: id),
+                ('lent', final id) => LentLoanScreen(pledgeId: id),
+                _ => _RequestOf(target),
+              }),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s4),
           child: Row(
@@ -117,6 +130,8 @@ class _MessageTile extends StatelessWidget {
                 'borrow' => Icons.south_west,
                 'lend' => Icons.north_east,
                 'pledge' => Icons.handshake_outlined,
+                'loan' => Icons.payments_outlined,
+                'lent' => Icons.savings_outlined,
                 _ => Icons.notifications_outlined,
               }),
               const SizedBox(width: AppSpacing.s4),

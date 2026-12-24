@@ -7,7 +7,7 @@ from django.conf import settings
 from django.db import models
 
 from integrations.outside.interface import Service
-from loans.models import Loan
+from loans.models import Instalment, Loan
 from los.models import BorrowRequest
 from market.models import Pledge
 
@@ -25,6 +25,8 @@ class MoneyMove(models.Model):
         PAYOUT = "PAYOUT", "Payout to the borrower"
         REFUND = "REFUND", "Share back to the lender"
         FEE_REFUND = "FEE_REFUND", "Fee back to the borrower"
+        REPAYMENT = "REPAYMENT", "Repayment of the borrower"
+        PAYBACK = "PAYBACK", "Repayment to the lender"
 
     class Status(models.TextChoices):
         DUE = "DUE"  # the person has to press "Send"
@@ -45,6 +47,14 @@ class MoneyMove(models.Model):
     # The move this one gives back.
     gives_back = models.ForeignKey(
         "self", on_delete=models.PROTECT, null=True, blank=True, related_name="refunds"
+    )
+    # Of a repayment: what it pays.
+    repayment = models.OneToOneField(
+        "Repayment", on_delete=models.PROTECT, null=True, blank=True, related_name="move"
+    )
+    # Of a payback: which lender's part it is. A failed one is followed by another.
+    part = models.ForeignKey(
+        "LenderPart", on_delete=models.PROTECT, null=True, blank=True, related_name="moves"
     )
     amount = models.DecimalField(max_digits=14, decimal_places=2)
     status = models.CharField(max_length=10, choices=Status)
@@ -71,6 +81,16 @@ class MoneyMove(models.Model):
                 fields=["gives_back"],
                 condition=~models.Q(status="FAILED"),
                 name="money_goes_back_once",
+            ),
+            models.UniqueConstraint(
+                fields=["request"],
+                condition=models.Q(kind="REPAYMENT", status="ASKED"),
+                name="one_repayment_at_a_time",
+            ),
+            models.UniqueConstraint(
+                fields=["part"],
+                condition=~models.Q(status="FAILED"),
+                name="lender_part_paid_once",
             ),
         ]
 
@@ -129,3 +149,57 @@ class LenderShare(models.Model):
 
     def __str__(self):
         return f"Share {self.pk} of {self.loan}"
+
+
+class Repayment(models.Model):
+    """One payment of a borrower, asked for or done: its move knows. Never changed, and a new try
+    after a failure is a new one."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    loan = models.ForeignKey(Loan, on_delete=models.PROTECT, related_name="repayments")
+    # Empty: everything that was left, before the last day.
+    instalment = models.ForeignKey(
+        Instalment, on_delete=models.PROTECT, null=True, blank=True, related_name="repayments"
+    )
+    # Both as Mifos worked them out.
+    principal = models.DecimalField(max_digits=14, decimal_places=2)
+    interest = models.DecimalField(max_digits=14, decimal_places=2)
+    # The day the borrower pressed "Pay", which the interest counts up to when it closes early.
+    made_on = models.DateField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Repayment {self.pk}"
+
+    @property
+    def amount(self):
+        return self.principal + self.interest
+
+
+class LenderPart(models.Model):
+    """What one lender gets of one repayment. All parts add up to it exactly. Never changed."""
+
+    repayment = models.ForeignKey(Repayment, on_delete=models.PROTECT, related_name="parts")
+    share = models.ForeignKey(LenderShare, on_delete=models.PROTECT, related_name="parts")
+    principal = models.DecimalField(max_digits=14, decimal_places=2)
+    interest = models.DecimalField(max_digits=14, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["repayment", "share"], name="one_part_per_share"),
+            models.CheckConstraint(
+                condition=models.Q(principal__gte=0, interest__gte=0), name="part_not_below_zero"
+            ),
+        ]
+
+    def __str__(self):
+        return f"Part {self.pk} of {self.repayment}"
+
+    @property
+    def amount(self):
+        return self.principal + self.interest

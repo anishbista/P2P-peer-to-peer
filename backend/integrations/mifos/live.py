@@ -31,8 +31,10 @@ from .interface import (
     LOAN_APPROVE,
     LOAN_CREATE,
     LOAN_DISBURSE,
+    LOAN_PAY_OFF,
     LOAN_PRODUCT,
     LOAN_PRODUCT_NAME,
+    LOAN_REPAY,
     PREVIEW_PRODUCT,
     PREVIEW_PRODUCT_NAME,
     PRODUCT_TERMS,
@@ -44,6 +46,7 @@ from .interface import (
     MifosRefused,
     MifosStatus,
     MifosUnavailable,
+    Payoff,
     ProductTerms,
     Schedule,
     SetupItem,
@@ -406,7 +409,16 @@ class LiveMifos(MifosClient):
         found = self._find(f"{path}?associations=repaymentSchedule")
         if found is None:
             return None
-        return MifosLoan(found["status"]["active"], self._schedule(found["repaymentSchedule"]))
+        status = found["status"]
+        schedule = self._schedule(found["repaymentSchedule"])
+        return MifosLoan(status["active"], schedule, status["closedObligationsMet"])
+
+    def payoff(self, reference: str, on: date) -> Payoff:
+        """Mifos calls it a foreclosure. Its "prepayLoan" asks for the interest of all months."""
+        loan = urllib.parse.quote(reference, safe="")
+        query = urllib.parse.urlencode({"command": "foreclosure", "transactionDate": on, **FORMAT})
+        found = self._get(f"loans/external-id/{loan}/transactions/template?{query}")
+        return Payoff(Decimal(found["principalPortion"]), Decimal(found["interestPortion"]))
 
     def escrow_balance(self, account: str) -> Decimal:
         found = self._find(f"savingsaccounts/external-id/{urllib.parse.quote(account, safe='')}")
@@ -462,12 +474,21 @@ class LiveMifos(MifosClient):
             )
             body["externalId"] = payload["loan"]
             return {"loanId": self._change("POST", "loans", body, key=key)["loanId"]}
+        path = f"loans/external-id/{urllib.parse.quote(payload['loan'], safe='')}"
+        if action in (LOAN_REPAY, LOAN_PAY_OFF):
+            body = {"transactionDate": payload["date"], "note": payload["reference"], **FORMAT}
+            command = "foreclosure"  # Mifos works out the amount itself, for that day
+            if action == LOAN_REPAY:
+                command = "repayment"
+                body["transactionAmount"] = payload["amount"]
+                body["paymentTypeId"] = self._payment_type()
+            answer = self._change("POST", f"{path}/transactions?command={command}", body, key=key)
+            return {"loanId": answer["loanId"]}
         command, day = {
             LOAN_APPROVE: ("approve", "approvedOnDate"),
             LOAN_DISBURSE: ("disburse", "actualDisbursementDate"),
         }[action]
         body = {day: payload["date"], **FORMAT}
-        path = f"loans/external-id/{urllib.parse.quote(payload['loan'], safe='')}"
         answer = self._change("POST", f"{path}?command={command}", body, key=key)
         return {"loanId": answer["loanId"]}
 

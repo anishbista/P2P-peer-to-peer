@@ -70,3 +70,30 @@ def send_to_mifos():
 
     OutboxItem.objects.update(next_try_at=timezone.now())
     send_outbox()
+
+
+@pytest.fixture
+def running(paid):
+    """The same, after everyone has sent: the loan runs, and its payment table is here."""
+
+    def make(*args, **kwargs):
+        borrower, senders = paid(*args, **kwargs)
+        for sender in senders:
+            send(sender)
+        send_to_mifos()
+        services.daily_work()
+        return borrower, senders
+
+    return make
+
+
+def the_loan(borrower):
+    return borrower.get("loans/").json()["results"][0]
+
+
+def pay_next(borrower):
+    """Press "Pay now" for the next instalment."""
+    loan = the_loan(borrower)
+    response = borrower.post(f"loans/{loan['id']}/pay/", {"number": loan["next"]["number"]})
+    services.work()
+    return response

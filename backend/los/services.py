@@ -364,11 +364,12 @@ class LendLimits:
 
 
 def lent_by(user, *, borrower=None) -> Decimal:
-    """Money of a lender in running loans, to everyone or to one borrower."""
+    """Money of a lender that is still in running loans, to everyone or to one borrower."""
     shares = LenderShare.objects.filter(lender=user, loan__status__in=RUNNING)
     if borrower:
         shares = shares.filter(loan__borrower=borrower)
-    return shares.aggregate(total=Sum("amount"))["total"] or Decimal(0)
+    lent = shares.aggregate(total=Sum("amount"))["total"] or Decimal(0)
+    return lent - (shares.aggregate(total=Sum("parts__principal"))["total"] or Decimal(0))
 
 
 def _offered(user, *, besides=None) -> Decimal:

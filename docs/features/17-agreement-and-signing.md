@@ -89,4 +89,5 @@ To see reminders and the end of a loan, leave one signature out. Click "Next day
 
 ## Changes
 
+- 2026-12-24: New agreements say that the borrower may pay everything back early, with interest up to that day (step 11).
 - 2026-12-24: Built in step 9.

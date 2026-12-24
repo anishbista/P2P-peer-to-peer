@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../../core/api/api_client.dart';
 import '../../../l10n/app_localizations.dart';
 
-/// Translates backend error codes (registration, accounts, los, market, agreements, money and notify).
+/// Translates backend error codes (registration, accounts, los, market, agreements, money, loans and notify).
 String errorText(AppLocalizations l10n, Object error) {
   if (error is SocketException ||
       error is http.ClientException ||
@@ -72,6 +72,9 @@ String? codeText(AppLocalizations l10n, String? code) => switch (code) {
   'signing_closed' => l10n.errorSigningClosed,
   'rate_not_allowed' => l10n.errorRateNotAllowed,
   'payment_not_due' => l10n.errorPaymentNotDue,
+  'amount_changed' => l10n.errorAmountChanged,
+  'payoff_not_yet' => l10n.errorPayoffNotYet,
+  'books_not_ready' => l10n.errorBooksNotReady,
   'already_signed' => l10n.errorAlreadySigned,
   'cannot_cancel_pledge' => l10n.errorCannotCancelPledge,
   _ => null,

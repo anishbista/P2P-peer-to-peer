@@ -11,6 +11,7 @@ import 'package:p2p_mobile/core/device/pdf_picker.dart';
 import 'package:p2p_mobile/core/device/photo_picker.dart';
 import 'package:p2p_mobile/core/device/pdf_viewer.dart';
 import 'package:p2p_mobile/features/agreements/data/agreements_repository.dart';
+import 'package:p2p_mobile/features/loans/data/loans_repository.dart';
 import 'package:p2p_mobile/features/market/data/market_repository.dart';
 import 'package:p2p_mobile/features/messages/data/messages_repository.dart';
 import 'package:p2p_mobile/features/money/data/money_repository.dart';
@@ -40,6 +41,7 @@ Future<void> pumpApp(
   MarketRepository? market,
   AgreementsRepository? agreements,
   MoneyRepository? money,
+  LoansRepository? loans,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -57,6 +59,7 @@ Future<void> pumpApp(
           requestsRepositoryProvider.overrideWithValue(requests),
         if (market != null) marketRepositoryProvider.overrideWithValue(market),
         if (money != null) moneyRepositoryProvider.overrideWithValue(money),
+        if (loans != null) loansRepositoryProvider.overrideWithValue(loans),
         if (agreements != null)
           agreementsRepositoryProvider.overrideWithValue(agreements),
         // The real one needs a phone.

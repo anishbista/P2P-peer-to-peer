@@ -1985,7 +1985,7 @@ abstract class AppLocalizations {
   /// No description provided for @messagesHelp.
   ///
   /// In en, this message translates to:
-  /// **'News about your requests and pledges'**
+  /// **'News about your requests, pledges and loans'**
   String get messagesHelp;
 
   /// No description provided for @noMessages.
@@ -3043,6 +3043,414 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This payment is not needed now. Open the page again to see where it is.'**
   String get errorPaymentNotDue;
+
+  /// No description provided for @myLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'My loans'**
+  String get myLoans;
+
+  /// No description provided for @myLoansHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What you owe, and paying it back'**
+  String get myLoansHelp;
+
+  /// No description provided for @noMyLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no loans yet. A loan starts when the money is in your bank account.'**
+  String get noMyLoans;
+
+  /// No description provided for @loanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan'**
+  String get loanTitle;
+
+  /// No description provided for @loanActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get loanActive;
+
+  /// No description provided for @loanActiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay each instalment on its day or before.'**
+  String get loanActiveHelp;
+
+  /// No description provided for @loanLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment is late'**
+  String get loanLate;
+
+  /// No description provided for @loanLateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'An instalment was not paid on its day. Please pay it as soon as you can.'**
+  String get loanLateHelp;
+
+  /// No description provided for @loanClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back'**
+  String get loanClosed;
+
+  /// No description provided for @loanClosedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You have paid back the whole loan. Nothing is owed any more.'**
+  String get loanClosedHelp;
+
+  /// No description provided for @lentActiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower pays once a month. You get your part each time.'**
+  String get lentActiveHelp;
+
+  /// No description provided for @lentLateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower has not paid an instalment on its day.'**
+  String get lentLateHelp;
+
+  /// No description provided for @lentClosedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower has paid back the whole loan.'**
+  String get lentClosedHelp;
+
+  /// No description provided for @instalmentPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get instalmentPaid;
+
+  /// No description provided for @instalmentUnderWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On its way'**
+  String get instalmentUnderWay;
+
+  /// No description provided for @instalmentLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get instalmentLate;
+
+  /// No description provided for @instalmentOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay'**
+  String get instalmentOpen;
+
+  /// No description provided for @instalmentNotNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Not needed'**
+  String get instalmentNotNeeded;
+
+  /// No description provided for @instalmentNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Instalment {number}'**
+  String instalmentNumber(int number);
+
+  /// No description provided for @nextPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payment'**
+  String get nextPayment;
+
+  /// No description provided for @nextPaymentLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: {amount} on {date}'**
+  String nextPaymentLine(String amount, String date);
+
+  /// No description provided for @dueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get dueDate;
+
+  /// No description provided for @payNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} now'**
+  String payNow(String amount);
+
+  /// No description provided for @payQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}?'**
+  String payQuestion(String amount);
+
+  /// No description provided for @payInstalmentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The money goes from your bank account to an escrow account, and from there to your lenders.'**
+  String get payInstalmentBody;
+
+  /// No description provided for @paymentLate.
+  ///
+  /// In en, this message translates to:
+  /// **'This was due on {date}. Please pay it as soon as you can.'**
+  String paymentLate(String date);
+
+  /// No description provided for @paymentOpensOn.
+  ///
+  /// In en, this message translates to:
+  /// **'You can pay this from {date} on.'**
+  String paymentOpensOn(String date);
+
+  /// No description provided for @paymentFailedBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'The last payment did not work. No money left your bank account. You can try again.'**
+  String get paymentFailedBefore;
+
+  /// No description provided for @paidBackPart.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} paid, {left} still to pay'**
+  String paidBackPart(String paid, String left);
+
+  /// No description provided for @loanTableNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment table is being prepared. Look again in a moment.'**
+  String get loanTableNotReady;
+
+  /// No description provided for @payOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay everything back early'**
+  String get payOffTitle;
+
+  /// No description provided for @payOffHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay interest only up to today. Then the loan is closed.'**
+  String get payOffHelp;
+
+  /// No description provided for @payOffAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'See what it costs today'**
+  String get payOffAsk;
+
+  /// No description provided for @payOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{principal} of the loan and {interest} interest up to today. After this the loan is closed.'**
+  String payOffBody(String principal, String interest);
+
+  /// No description provided for @payOffFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid an instalment before its day. You can pay everything back from {date} on.'**
+  String payOffFrom(String date);
+
+  /// No description provided for @paymentHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'What you have paid'**
+  String get paymentHistory;
+
+  /// No description provided for @wholeRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything that was left'**
+  String get wholeRest;
+
+  /// No description provided for @ofThisInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Of this, {amount} is interest'**
+  String ofThisInterest(String amount);
+
+  /// No description provided for @allInstalments.
+  ///
+  /// In en, this message translates to:
+  /// **'All instalments'**
+  String get allInstalments;
+
+  /// No description provided for @paidOutOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid out on'**
+  String get paidOutOn;
+
+  /// No description provided for @closedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid back on'**
+  String get closedOn;
+
+  /// No description provided for @seeLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'See my loan'**
+  String get seeLoan;
+
+  /// No description provided for @seeEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'See what came back'**
+  String get seeEarnings;
+
+  /// No description provided for @myEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'My earnings'**
+  String get myEarnings;
+
+  /// No description provided for @myEarningsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What you lent, and what came back'**
+  String get myEarningsHelp;
+
+  /// No description provided for @noLentLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not lent anything yet. A loan shows here when its borrower is paid.'**
+  String get noLentLoans;
+
+  /// No description provided for @lentLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Your loans'**
+  String get lentLoans;
+
+  /// No description provided for @receivedSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} received so far'**
+  String receivedSoFar(String amount);
+
+  /// No description provided for @totalLent.
+  ///
+  /// In en, this message translates to:
+  /// **'Lent'**
+  String get totalLent;
+
+  /// No description provided for @totalReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get totalReceived;
+
+  /// No description provided for @totalInterestEarned.
+  ///
+  /// In en, this message translates to:
+  /// **'Of this, interest'**
+  String get totalInterestEarned;
+
+  /// No description provided for @totalToCome.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to come'**
+  String get totalToCome;
+
+  /// No description provided for @totalLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Of this, late'**
+  String get totalLate;
+
+  /// No description provided for @totalLost.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get totalLost;
+
+  /// No description provided for @toComeRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'\"Still to come\" is what you get if every borrower pays. It is not certain: you can lose this money.'**
+  String get toComeRisk;
+
+  /// No description provided for @yourPart.
+  ///
+  /// In en, this message translates to:
+  /// **'Your part of it'**
+  String get yourPart;
+
+  /// No description provided for @receivedPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'What came back'**
+  String get receivedPayments;
+
+  /// No description provided for @nothingReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing yet. The first payment comes a month after the payout.'**
+  String get nothingReceived;
+
+  /// No description provided for @messageLoanDueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next payment of {amount} is due on {until}.'**
+  String messageLoanDueSoon(String amount, String until);
+
+  /// No description provided for @messageLoanDueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment of {amount} is due today, {until}.'**
+  String messageLoanDueToday(String amount, String until);
+
+  /// No description provided for @messageLoanPaymentArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment of {amount} has arrived. Thank you.'**
+  String messageLoanPaymentArrived(String amount);
+
+  /// No description provided for @messageLoanPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment of {amount} did not work. No money left your bank account. Please try again.'**
+  String messageLoanPaymentFailed(String amount);
+
+  /// No description provided for @messageLoanClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'You have paid back your whole loan of {amount}. Thank you.'**
+  String messageLoanClosed(String amount);
+
+  /// No description provided for @messageLentPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is in your bank account: {principal} of the money you lent and {interest} interest.'**
+  String messageLentPaid(String amount, String principal, String interest);
+
+  /// No description provided for @messageLentClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower has paid back the whole loan that you lent {amount} for.'**
+  String messageLentClosed(String amount);
+
+  /// No description provided for @errorAmountChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount has changed. Look at what it costs now.'**
+  String get errorAmountChanged;
+
+  /// No description provided for @errorPayoffNotYet.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid an instalment before its day. You can pay everything back from that day on.'**
+  String get errorPayoffNotYet;
+
+  /// No description provided for @errorBooksNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last payment is still being booked. Try again in a moment.'**
+  String get errorBooksNotReady;
 }
 
 class _AppLocalizationsDelegate

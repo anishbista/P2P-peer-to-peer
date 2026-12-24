@@ -1043,7 +1043,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messagesTitle => 'Messages';
 
   @override
-  String get messagesHelp => 'News about your requests and pledges';
+  String get messagesHelp => 'News about your requests, pledges and loans';
 
   @override
   String get noMessages => 'You have no messages yet.';
@@ -1703,4 +1703,259 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorPaymentNotDue =>
       'This payment is not needed now. Open the page again to see where it is.';
+
+  @override
+  String get myLoans => 'My loans';
+
+  @override
+  String get myLoansHelp => 'What you owe, and paying it back';
+
+  @override
+  String get noMyLoans =>
+      'You have no loans yet. A loan starts when the money is in your bank account.';
+
+  @override
+  String get loanTitle => 'The loan';
+
+  @override
+  String get loanActive => 'Running';
+
+  @override
+  String get loanActiveHelp => 'Pay each instalment on its day or before.';
+
+  @override
+  String get loanLate => 'Payment is late';
+
+  @override
+  String get loanLateHelp =>
+      'An instalment was not paid on its day. Please pay it as soon as you can.';
+
+  @override
+  String get loanClosed => 'Paid back';
+
+  @override
+  String get loanClosedHelp =>
+      'You have paid back the whole loan. Nothing is owed any more.';
+
+  @override
+  String get lentActiveHelp =>
+      'The borrower pays once a month. You get your part each time.';
+
+  @override
+  String get lentLateHelp =>
+      'The borrower has not paid an instalment on its day.';
+
+  @override
+  String get lentClosedHelp => 'The borrower has paid back the whole loan.';
+
+  @override
+  String get instalmentPaid => 'Paid';
+
+  @override
+  String get instalmentUnderWay => 'On its way';
+
+  @override
+  String get instalmentLate => 'Late';
+
+  @override
+  String get instalmentOpen => 'To pay';
+
+  @override
+  String get instalmentNotNeeded => 'Not needed';
+
+  @override
+  String instalmentNumber(int number) {
+    return 'Instalment $number';
+  }
+
+  @override
+  String get nextPayment => 'Next payment';
+
+  @override
+  String nextPaymentLine(String amount, String date) {
+    return 'Next: $amount on $date';
+  }
+
+  @override
+  String get dueDate => 'Due date';
+
+  @override
+  String payNow(String amount) {
+    return 'Pay $amount now';
+  }
+
+  @override
+  String payQuestion(String amount) {
+    return 'Pay $amount?';
+  }
+
+  @override
+  String get payInstalmentBody =>
+      'The money goes from your bank account to an escrow account, and from there to your lenders.';
+
+  @override
+  String paymentLate(String date) {
+    return 'This was due on $date. Please pay it as soon as you can.';
+  }
+
+  @override
+  String paymentOpensOn(String date) {
+    return 'You can pay this from $date on.';
+  }
+
+  @override
+  String get paymentFailedBefore =>
+      'The last payment did not work. No money left your bank account. You can try again.';
+
+  @override
+  String paidBackPart(String paid, String left) {
+    return '$paid paid, $left still to pay';
+  }
+
+  @override
+  String get loanTableNotReady =>
+      'Your payment table is being prepared. Look again in a moment.';
+
+  @override
+  String get payOffTitle => 'Pay everything back early';
+
+  @override
+  String get payOffHelp =>
+      'You pay interest only up to today. Then the loan is closed.';
+
+  @override
+  String get payOffAsk => 'See what it costs today';
+
+  @override
+  String payOffBody(String principal, String interest) {
+    return '$principal of the loan and $interest interest up to today. After this the loan is closed.';
+  }
+
+  @override
+  String payOffFrom(String date) {
+    return 'You paid an instalment before its day. You can pay everything back from $date on.';
+  }
+
+  @override
+  String get paymentHistory => 'What you have paid';
+
+  @override
+  String get wholeRest => 'Everything that was left';
+
+  @override
+  String ofThisInterest(String amount) {
+    return 'Of this, $amount is interest';
+  }
+
+  @override
+  String get allInstalments => 'All instalments';
+
+  @override
+  String get paidOutOn => 'Paid out on';
+
+  @override
+  String get closedOn => 'Paid back on';
+
+  @override
+  String get seeLoan => 'See my loan';
+
+  @override
+  String get seeEarnings => 'See what came back';
+
+  @override
+  String get myEarnings => 'My earnings';
+
+  @override
+  String get myEarningsHelp => 'What you lent, and what came back';
+
+  @override
+  String get noLentLoans =>
+      'You have not lent anything yet. A loan shows here when its borrower is paid.';
+
+  @override
+  String get lentLoans => 'Your loans';
+
+  @override
+  String receivedSoFar(String amount) {
+    return '$amount received so far';
+  }
+
+  @override
+  String get totalLent => 'Lent';
+
+  @override
+  String get totalReceived => 'Received';
+
+  @override
+  String get totalInterestEarned => 'Of this, interest';
+
+  @override
+  String get totalToCome => 'Still to come';
+
+  @override
+  String get totalLate => 'Of this, late';
+
+  @override
+  String get totalLost => 'Lost';
+
+  @override
+  String get toComeRisk =>
+      '\"Still to come\" is what you get if every borrower pays. It is not certain: you can lose this money.';
+
+  @override
+  String get yourPart => 'Your part of it';
+
+  @override
+  String get receivedPayments => 'What came back';
+
+  @override
+  String get nothingReceived =>
+      'Nothing yet. The first payment comes a month after the payout.';
+
+  @override
+  String messageLoanDueSoon(String amount, String until) {
+    return 'Your next payment of $amount is due on $until.';
+  }
+
+  @override
+  String messageLoanDueToday(String amount, String until) {
+    return 'Your payment of $amount is due today, $until.';
+  }
+
+  @override
+  String messageLoanPaymentArrived(String amount) {
+    return 'Your payment of $amount has arrived. Thank you.';
+  }
+
+  @override
+  String messageLoanPaymentFailed(String amount) {
+    return 'Your payment of $amount did not work. No money left your bank account. Please try again.';
+  }
+
+  @override
+  String messageLoanClosed(String amount) {
+    return 'You have paid back your whole loan of $amount. Thank you.';
+  }
+
+  @override
+  String messageLentPaid(String amount, String principal, String interest) {
+    return '$amount is in your bank account: $principal of the money you lent and $interest interest.';
+  }
+
+  @override
+  String messageLentClosed(String amount) {
+    return 'The borrower has paid back the whole loan that you lent $amount for.';
+  }
+
+  @override
+  String get errorAmountChanged =>
+      'The amount has changed. Look at what it costs now.';
+
+  @override
+  String get errorPayoffNotYet =>
+      'You paid an instalment before its day. You can pay everything back from that day on.';
+
+  @override
+  String get errorBooksNotReady =>
+      'Your last payment is still being booked. Try again in a moment.';
 }

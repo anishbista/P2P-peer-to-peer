@@ -10,6 +10,7 @@ import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../agreements/presentation/agreement_screen.dart';
+import '../../loans/presentation/portfolio_screen.dart';
 import '../../money/presentation/payment_card.dart';
 import '../../registration/presentation/error_text.dart';
 import '../../requests/domain/requests.dart';
@@ -164,6 +165,15 @@ class _PledgeScreenState extends ConsumerState<PledgeScreen> {
               ),
             if (_pledge.agreement case final id?)
               AgreementButton(id: id, stage: listing.stage, onReturn: _refresh),
+            if (_pledge.status == PledgeStatus.lent)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s4),
+                child: FilledButton(
+                  onPressed: () =>
+                      openPage(context, LentLoanScreen(pledgeId: _pledge.id)),
+                  child: Text(l10n.seeEarnings),
+                ),
+              ),
             // Once it is lent, the loan itself says it.
             if (_pledge.payment case final payment?
                 when _pledge.status != PledgeStatus.lent)

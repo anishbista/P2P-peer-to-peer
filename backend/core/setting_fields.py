@@ -50,6 +50,9 @@ BASE_FIELDS = {
     "listing_days": SettingField("Days a loan stays listed", "whole", LOAN),
     "signing_days": SettingField("Days to sign the agreement", "whole", LOAN),
     "funding_days": SettingField("Days to pay the fee, and then to send the money", "whole", LOAN),
+    "repay_reminder_days": SettingField(
+        "Days before the due date to remind the borrower", "whole", LOAN, high=20
+    ),
     # The platform never holds money for longer than one day.
     "escrow_max_days": SettingField(
         "Most days money may stay in escrow (never more than 1)", "whole", LOAN, high=1

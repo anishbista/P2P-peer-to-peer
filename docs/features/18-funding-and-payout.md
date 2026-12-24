@@ -1,6 +1,6 @@
 # Funding and payout
 
-**Status:** Done. Paying back starts in step 11
+**Status:** Done. Paying back: [Repayment](19-repayment.md)
 **Last updated:** 2026-12-24
 **Used by:** Borrower, Lender, Finance, Admin
 **Where:** Mobile app: "My requests" and "My pledges". Staff web portal: "Escrow" in the menu
@@ -24,7 +24,7 @@ The lenders' money goes through an **escrow account**: an account that only pass
 
 **Finance**
 1. Open "Escrow". The top shows how much is in Lenders' escrow by our records and in Mifos. "Equal" is good.
-2. "Money that could not go back" lists refunds that failed. Click "Try again".
+2. "Money that did not reach its person" lists refunds that failed. Click "Try again".
 3. "All transfers" shows every transfer. The buttons above it show only one status.
 
 ## The rules
@@ -92,10 +92,11 @@ Start `uv run python manage.py send_outbox --watch` first, or the books in Mifos
 - To stop a loan, move its request to `REFUNDED`. The money goes back by itself
 - Whoever changes a transfer locks the borrow request first
 - Mifos: `queue_loan`, `loan_in_mifos` and `escrow_balance_in_mifos` in `backend/integrations/services.py`
-- Step 11 must lower `loans.services.owed_by` and `los.services.lent_by` when money is paid back
+- `loans.services.owed_by` and `los.services.lent_by` count only what is not paid back yet
 - Tests: `backend/money/tests/test_money.py`, `backend/portal/tests/test_escrow.py`, `mobile/test/features/money/money_test.dart`
 - Settings used: `funding_days`, `escrow_max_days`, `max_rate_pct`, `platform_fee_pct`, `lender_cap_per_borrower`, `lender_cap_total`
 
 ## Changes
 
+- 2026-12-24: The Escrow page shows both accounts, and the table of failed refunds has a new name (step 11).
 - 2026-12-24: Built in step 10.

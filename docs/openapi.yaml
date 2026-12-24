@@ -828,6 +828,56 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/lender/portfolio/:
+    get:
+      operationId: lender_portfolio_retrieve
+      description: What this person has lent, what came back, and what is still to
+        come.
+      tags:
+      - lender
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Portfolio'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/lender/portfolio/{id}/:
+    get:
+      operationId: lender_portfolio_loan
+      description: One loan of the portfolio, by the id of the lender's pledge.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lender
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Lent'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/listings/:
     get:
       operationId: listings_list
@@ -949,6 +999,175 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Pledge'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/loans/:
+    get:
+      operationId: loans_list
+      description: The loans this person has borrowed, newest first.
+      tags:
+      - loans
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanList'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/loans/{id}/:
+    get:
+      operationId: loans_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - loans
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/loans/{id}/pay/:
+    post:
+      operationId: loans_pay_create
+      description: Pay the next instalment from the borrower's bank account (a mock).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - loans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/loans/{id}/payoff/:
+    get:
+      operationId: loans_payoff_retrieve
+      description: What it costs to pay everything back today.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - loans
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payoff'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: loans_payoff_create
+      description: Pay everything back today.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - loans
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoffInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PayoffInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PayoffInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Loan'
           description: ''
         default:
           description: Any error
@@ -2094,6 +2313,49 @@ components:
       - interest
       - number
       - principal
+    InstalmentLine:
+      type: object
+      properties:
+        number:
+          type: integer
+        due_date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        principal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        interest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        state:
+          allOf:
+          - $ref: '#/components/schemas/StateEnum'
+          description: |-
+            NOT_NEEDED: the whole loan was paid back early.
+
+            * `PAID` - PAID
+            * `UNDER_WAY` - UNDER_WAY
+            * `LATE` - LATE
+            * `OPEN` - OPEN
+            * `NOT_NEEDED` - NOT_NEEDED
+        paid_on:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - amount
+      - due_date
+      - interest
+      - number
+      - paid_on
+      - principal
+      - state
     LendInput:
       type: object
       properties:
@@ -2226,6 +2488,58 @@ components:
         * `DECLINED` - Declined
         * `CANCELLED` - Cancelled
         * `EXPIRED` - Expired
+    Lent:
+      type: object
+      description: Never more about the borrower than the listing showed.
+      properties:
+        pledge:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/LoanStatusEnum'
+        first_name:
+          type: string
+        purpose:
+          type: string
+        rate_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        paid_out_on:
+          type: string
+          format: date
+        closed_on:
+          type: string
+          format: date
+          nullable: true
+        totals:
+          $ref: '#/components/schemas/Totals'
+        next_date:
+          type: string
+          format: date
+          nullable: true
+        next_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+        received:
+          type: array
+          items:
+            $ref: '#/components/schemas/Received'
+          description: The newest first.
+      required:
+      - closed_on
+      - first_name
+      - next_amount
+      - next_date
+      - paid_out_on
+      - pledge
+      - purpose
+      - rate_pct
+      - received
+      - status
+      - totals
     LevelEnum:
       enum:
       - STRONG
@@ -2424,6 +2738,110 @@ components:
       required:
       - has_lend_request
       - results
+    Loan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: The same as of the borrow request.
+        status:
+          $ref: '#/components/schemas/LoanStatusEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        rate_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        term_months:
+          type: integer
+        purpose:
+          type: string
+        paid_out_on:
+          type: string
+          format: date
+        closed_on:
+          type: string
+          format: date
+          nullable: true
+        paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Everything the borrower has paid back so far, with interest.
+        left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Everything still to pay if each instalment is paid in turn.
+        next:
+          allOf:
+          - $ref: '#/components/schemas/NextPayment'
+          nullable: true
+          description: Null when closed, or while the table is not ready yet.
+        under_way:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: A payment that the bank has not confirmed yet.
+        failed_before:
+          type: boolean
+          description: The last payment did not work.
+        can_pay_off:
+          type: boolean
+          description: The whole loan can be paid back today.
+        pays_off_from:
+          type: string
+          format: date
+          nullable: true
+          description: 'The first day the whole loan can be paid back at once. Null:
+            not now.'
+        instalments:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstalmentLine'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Repayment'
+          description: The newest first.
+      required:
+      - amount
+      - can_pay_off
+      - closed_on
+      - failed_before
+      - id
+      - instalments
+      - left
+      - next
+      - paid
+      - paid_out_on
+      - payments
+      - pays_off_from
+      - purpose
+      - rate_pct
+      - status
+      - term_months
+    LoanList:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Loan'
+      required:
+      - results
+    LoanStatusEnum:
+      enum:
+      - ACTIVE
+      - CLOSED
+      type: string
+      description: |-
+        * `ACTIVE` - Active
+        * `CLOSED` - Closed
     Login:
       type: object
       properties:
@@ -2457,6 +2875,33 @@ components:
             $ref: '#/components/schemas/Listed'
       required:
       - results
+    NextPayment:
+      type: object
+      properties:
+        number:
+          type: integer
+        due_date:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        opens_on:
+          type: string
+          format: date
+          description: The first day it can be paid.
+        can_pay:
+          type: boolean
+        is_late:
+          type: boolean
+      required:
+      - amount
+      - can_pay
+      - due_date
+      - is_late
+      - number
+      - opens_on
     Nid:
       type: object
       properties:
@@ -2566,7 +3011,8 @@ components:
           description: The amounts in the text.
         about:
           type: string
-          description: 'What it opens: "borrow", "lend", "pledge" or empty.'
+          description: 'What it opens: "borrow", "lend", "pledge", "loan", "lent"
+            (the pledge of a lender whose loan runs) or empty.'
         about_id:
           type: string
           format: uuid
@@ -2658,6 +3104,15 @@ components:
       required:
       - code
       - phone
+    PayInput:
+      type: object
+      properties:
+        number:
+          type: integer
+          minimum: 1
+          description: Of the instalment the borrower saw. Always the next one.
+      required:
+      - number
     Payment:
       type: object
       description: How far the fee of a borrower, or the share of a lender, is.
@@ -2712,6 +3167,37 @@ components:
         * `DROPPED` - DROPPED
         * `REFUNDING` - REFUNDING
         * `REFUNDED` - REFUNDED
+    Payoff:
+      type: object
+      description: What closes the loan today. Mifos works it out.
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        principal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        interest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Up to today only.
+      required:
+      - amount
+      - interest
+      - principal
+    PayoffInput:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: What the borrower saw. Refused if it has changed.
+      required:
+      - amount
     Personal:
       type: object
       properties:
@@ -2834,6 +3320,18 @@ components:
         * `CANCELLED` - Cancelled
         * `RETURNED` - Returned
         * `LENT` - Lent
+    Portfolio:
+      type: object
+      properties:
+        totals:
+          $ref: '#/components/schemas/Totals'
+        loans:
+          type: array
+          items:
+            $ref: '#/components/schemas/Lent'
+      required:
+      - loans
+      - totals
     Preview:
       type: object
       properties:
@@ -2978,6 +3476,62 @@ components:
       - limits
       - text
       - unknown
+    Received:
+      type: object
+      properties:
+        paid_on:
+          type: string
+          format: date
+          description: The day the borrower paid.
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        principal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        interest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        has_arrived:
+          type: boolean
+          description: 'False: on its way to the lender''s bank.'
+      required:
+      - amount
+      - has_arrived
+      - interest
+      - paid_on
+      - principal
+    Repayment:
+      type: object
+      description: One payment that has arrived.
+      properties:
+        number:
+          type: integer
+          nullable: true
+          description: 'Of the instalment. Null: everything that was left.'
+        paid_on:
+          type: string
+          format: date
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        principal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        interest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - interest
+      - paid_on
+      - principal
     ResetPassword:
       type: object
       properties:
@@ -3145,6 +3699,20 @@ components:
         * `agriculture` - Agriculture
         * `remittance` - Remittance
         * `other` - Other
+    StateEnum:
+      enum:
+      - PAID
+      - UNDER_WAY
+      - LATE
+      - OPEN
+      - NOT_NEEDED
+      type: string
+      description: |-
+        * `PAID` - PAID
+        * `UNDER_WAY` - UNDER_WAY
+        * `LATE` - LATE
+        * `OPEN` - OPEN
+        * `NOT_NEEDED` - NOT_NEEDED
     Strength:
       type: object
       properties:
@@ -3201,6 +3769,45 @@ components:
           format: uri
       required:
       - image
+    Totals:
+      type: object
+      properties:
+        lent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        received:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: In the lender's bank account, with interest.
+        interest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: The part of `received` that is interest.
+        to_come:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: If the borrowers pay every instalment. Not a promise.
+        late:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: The part of `to_come` that should have been here already.
+        lost:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: Written off.
+      required:
+      - interest
+      - late
+      - lent
+      - lost
+      - received
+      - to_come
     Error:
       type: object
       required:

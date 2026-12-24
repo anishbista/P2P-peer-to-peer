@@ -93,6 +93,8 @@ Borrow and lend requests. The Nepali words are in `mobile/lib/l10n/app_ne.arb`, 
 
 Pledges (`mobile/lib/features/market/presentation/labels.dart`): Promised and Lent = success, Loan is full, Everyone has signed, Send your share and Share sent = warning (app only), Cancelled and Loan did not happen = muted. Parts of the score: Strong = success, Fair = warning, Weak = danger, Nothing known = muted. A grade badge is success; "Does not fit your lend request" is muted.
 
+Loans in the app (`mobile/lib/features/loans/presentation/labels.dart`): Running and Paid back = success, Payment is late = warning. Instalments: Paid = success, On its way and Late = warning, To pay and Not needed = muted. Late is never red: reminders stay polite.
+
 Transfers (staff only, so web only): Done = success, Waiting for the person and Waiting for the bank = warning, Failed = danger, Not needed = muted. In the app a payment is a notice: to pay or on its way = warning, arrived or paid back = success, failed = danger. Compared balances: Equal = success, on the way to Mifos = warning, Different = danger, Unknown = muted.
 
 Agreements: Signed and Unchanged = success, "Not yet" (web: "Not signed yet") = warning, Changed or missing = danger, Not made yet = muted. The PDF uses the same fonts and colours.
@@ -113,6 +115,7 @@ Rules pages (staff only, so web only): Approve, Passed, In use and On = success.
 - **Section title:** small copper-deep diamond, then h2.
 - **Notice:** soft background, icon and text in the status colour. Used for errors, reassurance and reasons.
 - **Part bar** (`PartBar`, app only): how much of an amount is there already. Primary on muted-soft, 8 high, with the amount in words below it.
+- **Money lines** (`MoneyLines`, app only): payments one below the other in one card. What and when on the left, the amount and a status badge on the right.
 - **Status badge:** pill with soft background, dot and label in the status colour.
 - **Account card:** copper, night text, weave and band. Approved users only.
 - **Icons:** Material Icons on both. The web copies live in `backend/static/fonts/` (made by `backend/static/fonts/build.sh`).

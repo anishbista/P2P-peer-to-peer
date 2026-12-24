@@ -35,7 +35,9 @@ CUSTOMER_CLOSE = "customer.close"
 LOAN_CREATE = "loan.create"
 LOAN_APPROVE = "loan.approve"
 LOAN_DISBURSE = "loan.disburse"
-LOAN_ACTIONS = [LOAN_CREATE, LOAN_APPROVE, LOAN_DISBURSE]
+LOAN_REPAY = "loan.repay"
+LOAN_PAY_OFF = "loan.pay_off"
+LOAN_ACTIONS = [LOAN_CREATE, LOAN_APPROVE, LOAN_DISBURSE, LOAN_REPAY, LOAN_PAY_OFF]
 ACTIONS = {
     PRODUCT_TERMS: "Loan limits and highest rate",
     ESCROW_DEPOSIT: "Money into escrow",
@@ -46,6 +48,8 @@ ACTIONS = {
     LOAN_CREATE: "New loan",
     LOAN_APPROVE: "Approve the loan",
     LOAN_DISBURSE: "Loan paid out",
+    LOAN_REPAY: "Instalment paid",
+    LOAN_PAY_OFF: "Whole loan paid back early",
 }
 
 
@@ -117,6 +121,20 @@ class Schedule:
 class MifosLoan:
     is_active: bool
     schedule: Schedule
+    # Paid back completely.
+    is_closed: bool = False
+
+
+@dataclass(frozen=True)
+class Payoff:
+    """What closes a loan on one day: all that is still owed, and the interest up to that day."""
+
+    principal: Decimal
+    interest: Decimal
+
+    @property
+    def amount(self) -> Decimal:
+        return self.principal + self.interest
 
 
 class MifosClient(ABC):
@@ -137,6 +155,10 @@ class MifosClient(ABC):
     @abstractmethod
     def loan(self, reference: str) -> MifosLoan | None:
         """The loan with our reference as it is in Mifos now. None: it is not there."""
+
+    @abstractmethod
+    def payoff(self, reference: str, on: date) -> Payoff:
+        """What would close the loan with our reference on this day. Not for a future day."""
 
     @abstractmethod
     def escrow_balance(self, account: str) -> Decimal:
