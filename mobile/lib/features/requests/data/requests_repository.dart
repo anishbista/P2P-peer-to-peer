@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../money/data/money_repository.dart';
 import '../../registration/data/registration_controller.dart';
 import '../domain/requests.dart';
 
@@ -110,6 +111,13 @@ class RequestsActions {
         ..invalidate(lendLimitsProvider);
     }
   }
+
+  /// Pays the platform fee. Reads the request again afterwards, because the
+  /// wallet often answers at once.
+  Future<MyRequest> payFee(String requestId) => send((repository) async {
+    await _ref.read(moneyRepositoryProvider).payFee(requestId);
+    return repository.request('borrow', requestId);
+  });
 
   Future<LoanPreview> preview(BorrowDraft draft) =>
       _ask(_ref, (repository) => repository.preview(draft));

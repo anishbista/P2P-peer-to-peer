@@ -32,6 +32,10 @@ ESCROW_WITHDRAWAL = "escrow.withdrawal"
 CUSTOMER_CREATE = "customer.create"
 CUSTOMER_UPDATE = "customer.update"
 CUSTOMER_CLOSE = "customer.close"
+LOAN_CREATE = "loan.create"
+LOAN_APPROVE = "loan.approve"
+LOAN_DISBURSE = "loan.disburse"
+LOAN_ACTIONS = [LOAN_CREATE, LOAN_APPROVE, LOAN_DISBURSE]
 ACTIONS = {
     PRODUCT_TERMS: "Loan limits and highest rate",
     ESCROW_DEPOSIT: "Money into escrow",
@@ -39,6 +43,9 @@ ACTIONS = {
     CUSTOMER_CREATE: "New customer",
     CUSTOMER_UPDATE: "Customer's name and phone",
     CUSTOMER_CLOSE: "Close a deleted user's customer",
+    LOAN_CREATE: "New loan",
+    LOAN_APPROVE: "Approve the loan",
+    LOAN_DISBURSE: "Loan paid out",
 }
 
 
@@ -106,6 +113,12 @@ class Schedule:
         return sum((item.interest for item in self.instalments), Decimal(0))
 
 
+@dataclass(frozen=True)
+class MifosLoan:
+    is_active: bool
+    schedule: Schedule
+
+
 class MifosClient(ABC):
     @abstractmethod
     def status(self) -> MifosStatus:
@@ -120,6 +133,14 @@ class MifosClient(ABC):
         self, *, amount: Decimal, rate_pct: Decimal, months: int, start: date
     ) -> Schedule:
         """The schedule of a loan paid out on `start`. Saves nothing."""
+
+    @abstractmethod
+    def loan(self, reference: str) -> MifosLoan | None:
+        """The loan with our reference as it is in Mifos now. None: it is not there."""
+
+    @abstractmethod
+    def escrow_balance(self, account: str) -> Decimal:
+        """What Mifos has on one of the two escrow accounts."""
 
     @abstractmethod
     def set_business_date(self, date: date | None) -> None:

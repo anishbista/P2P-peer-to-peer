@@ -1,6 +1,7 @@
 /// Mirrors listings and pledges in docs/openapi.yaml. Money stays text.
 library;
 
+import '../../money/domain/payment.dart';
 import '../../requests/domain/requests.dart';
 
 /// What lenders may know about a loan that looks for lenders.
@@ -167,7 +168,8 @@ class ListingDetail {
 enum PledgeStatus {
   active('ACTIVE'),
   cancelled('CANCELLED'),
-  returned('RETURNED');
+  returned('RETURNED'),
+  lent('LENT');
 
   const PledgeStatus(this.key);
   final String key;
@@ -186,6 +188,7 @@ class Pledge {
     required this.listing,
     required this.canCancel,
     this.agreement,
+    this.payment,
   });
 
   factory Pledge.fromJson(Map<String, dynamic> json) => Pledge(
@@ -196,6 +199,7 @@ class Pledge {
     listing: Listing.fromJson(json['listing'] as Map<String, dynamic>),
     canCancel: json['can_cancel'] as bool,
     agreement: json['agreement'] as String?,
+    payment: paymentFromJson(json['payment']),
   );
 
   final String id;
@@ -207,4 +211,7 @@ class Pledge {
 
   /// Id of the agreement. Null before the loan is full.
   final String? agreement;
+
+  /// Null until this lender is asked to send their share.
+  final Payment? payment;
 }

@@ -871,7 +871,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusFundingHelp =>
-      'Everyone has signed the agreement. Next, the lenders send their money.';
+      'The lenders are sending their money. You are paid when all of it has arrived.';
 
   @override
   String get statusPaidOut => 'Paid out';
@@ -904,7 +904,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusRefundedHelp =>
-      'A transfer failed, so the lenders got their money back.';
+      'The money did not come together, so there is no loan. Everyone gets their money back.';
 
   @override
   String get statusOpen => 'Open';
@@ -1438,7 +1438,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pledgeSignedHelp =>
-      'Next, each lender sends their share. No money has moved yet.';
+      'The borrower pays the platform fee first. Then we ask you to send your share.';
 
   @override
   String get readAndSign => 'Read and sign';
@@ -1531,7 +1531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String messageBorrowSigned(String amount) {
-    return 'Everyone has signed the agreement for your loan of $amount.';
+    return 'Everyone has signed the agreement for your loan of $amount. Next, you pay the platform fee.';
   }
 
   @override
@@ -1561,4 +1561,146 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorAlreadySigned => 'You have already signed this agreement.';
+
+  @override
+  String get statusFeeHelp =>
+      'Everyone has signed. Pay the platform fee, then the lenders send their money.';
+
+  @override
+  String get payTitle => 'Your payment';
+
+  @override
+  String sendShare(String amount) {
+    return 'Send $amount now';
+  }
+
+  @override
+  String payFee(String amount) {
+    return 'Pay the fee of $amount';
+  }
+
+  @override
+  String payLastDay(String date) {
+    return 'Last day: $date';
+  }
+
+  @override
+  String get sendShareBody =>
+      'The money goes from your bank account to an escrow account, and from there to the borrower. If the loan does not happen, you get it back.';
+
+  @override
+  String get payFeeBody =>
+      'The money goes from your wallet to the platform. If the loan does not happen, you get it back.';
+
+  @override
+  String get sendYes => 'Send';
+
+  @override
+  String get payYes => 'Pay';
+
+  @override
+  String get feeCancelled =>
+      'The last payment did not work. You can try again.';
+
+  @override
+  String payAsked(String amount) {
+    return 'Your $amount is on its way. We wait for the confirmation.';
+  }
+
+  @override
+  String get lookAgain => 'Look again';
+
+  @override
+  String shareArrived(String amount) {
+    return 'Your $amount has arrived. We wait for the other lenders.';
+  }
+
+  @override
+  String feePaid(String amount) {
+    return 'You paid the fee of $amount.';
+  }
+
+  @override
+  String shareFailed(String amount) {
+    return 'Your transfer of $amount failed. No money left your bank account.';
+  }
+
+  @override
+  String payRefunding(String amount) {
+    return 'Your $amount is on its way back to you.';
+  }
+
+  @override
+  String payRefunded(String amount) {
+    return 'Your $amount was paid back to you.';
+  }
+
+  @override
+  String get pledgeSend => 'Send your share';
+
+  @override
+  String get pledgeSendHelp =>
+      'The borrower has paid the fee. Now every lender sends their share.';
+
+  @override
+  String get pledgeSent => 'Share sent';
+
+  @override
+  String get pledgeSentHelp =>
+      'The borrower is paid when every share has arrived.';
+
+  @override
+  String get pledgeLent => 'Lent';
+
+  @override
+  String get pledgeLentHelp =>
+      'The borrower was paid. This part of the loan is yours.';
+
+  @override
+  String get pledgeBackHelp =>
+      'There is no loan. Below you see where your money is.';
+
+  @override
+  String messageBorrowFee(String amount, String until) {
+    return 'Please pay the platform fee of $amount. The last day is $until.';
+  }
+
+  @override
+  String messageBorrowPaid(String amount) {
+    return '$amount was sent to your bank account. Your loan has started.';
+  }
+
+  @override
+  String messageBorrowRefunded(String amount) {
+    return 'Your loan of $amount will not happen. If you paid the platform fee, you get it back.';
+  }
+
+  @override
+  String messagePledgeSend(String amount, String until) {
+    return 'Please send $amount for the loan you promised it for. The last day is $until.';
+  }
+
+  @override
+  String messagePledgeLent(String amount) {
+    return 'The borrower was paid. $amount of the loan is yours now.';
+  }
+
+  @override
+  String messagePledgeFailed(String amount) {
+    return 'Your transfer of $amount failed, so the loan will not happen. No money left your bank account.';
+  }
+
+  @override
+  String messagePledgeRefund(String amount) {
+    return 'The loan will not happen. Your $amount is on its way back to you.';
+  }
+
+  @override
+  String messagePledgeRefunded(String amount) {
+    return '$amount is back in your bank account.';
+  }
+
+  @override
+  String get errorPaymentNotDue =>
+      'This payment is not needed now. Open the page again to see where it is.';
 }

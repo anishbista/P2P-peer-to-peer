@@ -25,7 +25,7 @@ Registration, login and user approval are **already built**. Extend them, do not
 Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `uv run`.
 - Start the database (needed by the server and the tests): `docker compose -f infra/docker-compose.yml up -d --wait`
 - Mifos (optional: `MIFOS_MODE` is `mock` unless you set `live`): `docker compose -f infra/docker-compose.mifos.yml up -d --wait`, then `cd backend && MIFOS_MODE=live uv run python manage.py setup_mifos`. Stop it afterwards, it uses over 1 GB: same file, `stop`
-- Send waiting changes to Mifos, remind people to sign, and end what is over: `cd backend && uv run python manage.py send_outbox --watch` (same `MIFOS_MODE` as the server). For users approved earlier: `create_mifos_customers`
+- Send waiting changes to Mifos, talk to the mock bank, remind people, and end what is over: `cd backend && uv run python manage.py send_outbox --watch` (same `MIFOS_MODE` as the server). For users approved earlier: `create_mifos_customers`
 - Demo people: `cd backend && uv run python manage.py load_demo` (adds who is missing; `--reset` is the same as "Reset demo" in the portal)
 - Check that every app has a feature page: `cd backend && uv run python manage.py docs_check`
 - Backend tests: `cd backend && uv run pytest path/to/test.py` (single files while iterating, full suite before commit)
@@ -69,6 +69,7 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 - Reference feature: `registration` (mobile only: `backend/registration/` + `mobile/lib/features/registration/`). Copy its structure. For web pages copy `backend/portal/` (views, forms, templates).
 - Domain errors carry a stable `code` (`registration/exceptions.py`); mobile translates codes in `error_text.dart`. A new code needs a string in both `mobile/lib/l10n/app_en.arb` and `app_ne.arb`, then `flutter gen-l10n`.
 - Borrow and lend requests: change a status only with `los.services.move`. Messages to users go through `notify.services.tell`, in the same transaction. Files that users add open only through `portal/views.py: request_file`. In the app, show money with `core/format/money.dart` and dates with `bothDates` (AD and BS).
+- Money: every transfer is a `MoneyMove` in `money/services.py`; only a message from the bank or wallet finishes it. To stop a loan before the payout, move its request to `REFUNDED`: the money goes back by itself. Lock the borrow request before changing a move.
 - Credit decisions: `cde/engine.py` stays pure (no database, clock or service). Rules change only through `cde.services.ask_change` and `approve_change`; decisions come only from `decide_for`.
 - Reading photos (OCR) and liveness are mocked in `registration/providers.py`, only while `REGISTRATION_USE_MOCKS` is on (follows `DEBUG`). All other outside services are in `integrations/outside/`. A check of a person needs a consent (`integrations.services.give_consent`). Dev OTP: `123456`.
 - New outside services go in the `integrations` app: one interface, one mock, and later one live version, chosen by a setting. A mock gives the same answer for the same person every time, and can fail on purpose.

@@ -871,7 +871,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get statusFundingHelp =>
-      'सबैले सम्झौतामा हस्ताक्षर गरे। अब ऋणदाताले पैसा पठाउने चरण आउँछ।';
+      'ऋणदाताहरू पैसा पठाउँदैछन्। सबै पैसा आएपछि तपाईंले पाउनुहुन्छ।';
 
   @override
   String get statusPaidOut => 'भुक्तानी भयो';
@@ -904,7 +904,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get statusRefundedHelp =>
-      'एउटा भुक्तानी असफल भयो, त्यसैले ऋणदाताले पैसा फिर्ता पाए।';
+      'पूरा पैसा जम्मा भएन, त्यसैले ऋण भएन। सबैले आफ्नो पैसा फिर्ता पाउँछन्।';
 
   @override
   String get statusOpen => 'खुला';
@@ -1431,7 +1431,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get pledgeSignedHelp =>
-      'अब प्रत्येक ऋणदाताले आफ्नो हिस्सा पठाउने चरण आउँछ। अहिलेसम्म कुनै पैसा सरेको छैन।';
+      'पहिले ऋणीले प्लेटफर्म शुल्क तिर्छन्। त्यसपछि हामी तपाईंलाई आफ्नो हिस्सा पठाउन भन्छौं।';
 
   @override
   String get readAndSign => 'पढेर हस्ताक्षर गर्नुहोस्';
@@ -1525,7 +1525,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String messageBorrowSigned(String amount) {
-    return 'तपाईंको $amount को ऋणको सम्झौतामा सबैले हस्ताक्षर गरे।';
+    return 'तपाईंको $amount को ऋणको सम्झौतामा सबैले हस्ताक्षर गरे। अब तपाईंले प्लेटफर्म शुल्क तिर्नुहुन्छ।';
   }
 
   @override
@@ -1556,4 +1556,143 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get errorAlreadySigned =>
       'तपाईंले यो सम्झौतामा पहिले नै हस्ताक्षर गर्नुभयो।';
+
+  @override
+  String get statusFeeHelp =>
+      'सबैले हस्ताक्षर गरे। प्लेटफर्म शुल्क तिर्नुहोस्, अनि ऋणदाताले पैसा पठाउँछन्।';
+
+  @override
+  String get payTitle => 'तपाईंको भुक्तानी';
+
+  @override
+  String sendShare(String amount) {
+    return 'अहिले $amount पठाउनुहोस्';
+  }
+
+  @override
+  String payFee(String amount) {
+    return '$amount शुल्क तिर्नुहोस्';
+  }
+
+  @override
+  String payLastDay(String date) {
+    return 'अन्तिम दिन: $date';
+  }
+
+  @override
+  String get sendShareBody =>
+      'पैसा तपाईंको बैंक खाताबाट एस्क्रो खातामा, अनि त्यहाँबाट ऋणीलाई जान्छ। ऋण नभए तपाईंले फिर्ता पाउनुहुन्छ।';
+
+  @override
+  String get payFeeBody =>
+      'पैसा तपाईंको वालेटबाट प्लेटफर्ममा जान्छ। ऋण नभए तपाईंले फिर्ता पाउनुहुन्छ।';
+
+  @override
+  String get sendYes => 'पठाउनुहोस्';
+
+  @override
+  String get payYes => 'तिर्नुहोस्';
+
+  @override
+  String get feeCancelled =>
+      'पछिल्लो भुक्तानी भएन। फेरि प्रयास गर्न सक्नुहुन्छ।';
+
+  @override
+  String payAsked(String amount) {
+    return 'तपाईंको $amount बाटोमा छ। हामी पुष्टि पर्खिरहेका छौं।';
+  }
+
+  @override
+  String get lookAgain => 'फेरि हेर्नुहोस्';
+
+  @override
+  String shareArrived(String amount) {
+    return 'तपाईंको $amount आइपुग्यो। हामी अरू ऋणदातालाई पर्खिरहेका छौं।';
+  }
+
+  @override
+  String feePaid(String amount) {
+    return 'तपाईंले $amount शुल्क तिर्नुभयो।';
+  }
+
+  @override
+  String shareFailed(String amount) {
+    return 'तपाईंको $amount को भुक्तानी असफल भयो। तपाईंको बैंक खाताबाट पैसा गएको छैन।';
+  }
+
+  @override
+  String payRefunding(String amount) {
+    return 'तपाईंको $amount फिर्ता आउँदैछ।';
+  }
+
+  @override
+  String payRefunded(String amount) {
+    return 'तपाईंको $amount फिर्ता गरियो।';
+  }
+
+  @override
+  String get pledgeSend => 'आफ्नो हिस्सा पठाउनुहोस्';
+
+  @override
+  String get pledgeSendHelp =>
+      'ऋणीले शुल्क तिरिसके। अब प्रत्येक ऋणदाताले आफ्नो हिस्सा पठाउँछन्।';
+
+  @override
+  String get pledgeSent => 'हिस्सा पठाइयो';
+
+  @override
+  String get pledgeSentHelp => 'सबै हिस्सा आएपछि ऋणीले पैसा पाउँछन्।';
+
+  @override
+  String get pledgeLent => 'ऋण दिइयो';
+
+  @override
+  String get pledgeLentHelp => 'ऋणीले पैसा पाए। ऋणको यो हिस्सा तपाईंको हो।';
+
+  @override
+  String get pledgeBackHelp => 'ऋण भएन। तपाईंको पैसा कहाँ छ, तल हेर्नुहोस्।';
+
+  @override
+  String messageBorrowFee(String amount, String until) {
+    return 'कृपया $amount प्लेटफर्म शुल्क तिर्नुहोस्। अन्तिम दिन $until हो।';
+  }
+
+  @override
+  String messageBorrowPaid(String amount) {
+    return 'तपाईंको बैंक खातामा $amount पठाइयो। तपाईंको ऋण सुरु भयो।';
+  }
+
+  @override
+  String messageBorrowRefunded(String amount) {
+    return 'तपाईंको $amount को ऋण हुने भएन। प्लेटफर्म शुल्क तिर्नुभएको भए फिर्ता पाउनुहुन्छ।';
+  }
+
+  @override
+  String messagePledgeSend(String amount, String until) {
+    return 'कृपया वचन दिएको ऋणका लागि $amount पठाउनुहोस्। अन्तिम दिन $until हो।';
+  }
+
+  @override
+  String messagePledgeLent(String amount) {
+    return 'ऋणीले पैसा पाए। अब ऋणको $amount तपाईंको हो।';
+  }
+
+  @override
+  String messagePledgeFailed(String amount) {
+    return 'तपाईंको $amount को भुक्तानी असफल भयो, त्यसैले ऋण हुने भएन। तपाईंको बैंक खाताबाट पैसा गएको छैन।';
+  }
+
+  @override
+  String messagePledgeRefund(String amount) {
+    return 'ऋण हुने भएन। तपाईंको $amount फिर्ता आउँदैछ।';
+  }
+
+  @override
+  String messagePledgeRefunded(String amount) {
+    return '$amount तपाईंको बैंक खातामा फिर्ता आयो।';
+  }
+
+  @override
+  String get errorPaymentNotDue =>
+      'यो भुक्तानी अहिले चाहिँदैन। हालको अवस्था हेर्न पृष्ठ फेरि खोल्नुहोस्।';
 }

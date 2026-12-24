@@ -292,6 +292,7 @@ PAGE_ROLES = {
     "users": [Role.REVIEWER],
     "requests": [Role.REVIEWER],
     "mifos": [Role.FINANCE],
+    "escrow": [Role.FINANCE],
     "rules": [Role.ADMIN],
     "settings": [Role.ADMIN],
     "audit": [Role.AUDITOR],

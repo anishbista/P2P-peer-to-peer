@@ -1,6 +1,7 @@
 import '../../../core/format/money.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../money/domain/payment.dart';
 import '../../requests/domain/requests.dart';
 import '../domain/market.dart';
 
@@ -49,11 +50,24 @@ String limitText(AppLocalizations l10n, Offer offer) =>
     badge: l10n.pledgeActive,
     help: l10n.pledgeActiveHelp,
   ),
-  PledgeStatus.active when pledge.listing.stage == BorrowStatus.funding => (
-    colour: AppStatus.pending,
-    badge: l10n.pledgeSigned,
-    help: l10n.pledgeSignedHelp,
-  ),
+  PledgeStatus.active when pledge.listing.stage == BorrowStatus.funding =>
+    switch (pledge.payment?.status) {
+      PaymentStatus.due => (
+        colour: AppStatus.pending,
+        badge: l10n.pledgeSend,
+        help: l10n.pledgeSendHelp,
+      ),
+      PaymentStatus.asked || PaymentStatus.done => (
+        colour: AppStatus.pending,
+        badge: l10n.pledgeSent,
+        help: l10n.pledgeSentHelp,
+      ),
+      _ => (
+        colour: AppStatus.pending,
+        badge: l10n.pledgeSigned,
+        help: l10n.pledgeSignedHelp,
+      ),
+    },
   PledgeStatus.active => (
     colour: AppStatus.pending,
     badge: l10n.pledgeFull,
@@ -67,6 +81,14 @@ String limitText(AppLocalizations l10n, Offer offer) =>
   PledgeStatus.returned => (
     colour: AppStatus.muted,
     badge: l10n.pledgeReturned,
-    help: l10n.pledgeReturnedHelp,
+    help: switch (pledge.payment?.status) {
+      null || PaymentStatus.dropped => l10n.pledgeReturnedHelp,
+      _ => l10n.pledgeBackHelp,
+    },
+  ),
+  PledgeStatus.lent => (
+    colour: AppStatus.completed,
+    badge: l10n.pledgeLent,
+    help: l10n.pledgeLentHelp,
   ),
 };

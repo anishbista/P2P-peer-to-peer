@@ -27,8 +27,20 @@ TEXTS = {
     "borrow_sign": "Please sign the agreement for your loan of NPR {amount}. The last day is {until}.",
     "pledge_sign": "Please sign the agreement for the loan you promised NPR {amount} for. "
     "The last day is {until}.",
-    "borrow_signed": "Everyone has signed the agreement for your loan of NPR {amount}.",
+    "borrow_signed": "Everyone has signed the agreement for your loan of NPR {amount}. "
+    "Next, you pay the platform fee.",
     "pledge_signed": "Everyone has signed the agreement for the loan you promised NPR {amount} for.",
+    "borrow_fee": "Please pay the platform fee of NPR {amount}. The last day is {until}.",
+    "borrow_paid": "NPR {amount} was sent to your bank account. Your loan has started.",
+    "borrow_refunded": "Your loan of NPR {amount} will not happen. "
+    "If you paid the platform fee, you get it back.",
+    "pledge_send": "Please send NPR {amount} for the loan you promised it for. "
+    "The last day is {until}.",
+    "pledge_lent": "The borrower was paid. NPR {amount} of the loan is yours now.",
+    "pledge_failed": "Your transfer of NPR {amount} failed, so the loan will not happen. "
+    "No money left your bank account.",
+    "pledge_refund": "The loan will not happen. Your NPR {amount} is on its way back to you.",
+    "pledge_refunded": "NPR {amount} is back in your bank account.",
 }
 
 

@@ -1,7 +1,7 @@
 # Outside services and consent
 
-**Status:** Partly done: all checks of people and the SMS codes are in use. Bank transfers and the wallet are ready, but nothing uses them yet
-**Last updated:** 2026-12-23
+**Status:** Done
+**Last updated:** 2026-12-24
 **Used by:** New users (National ID check), borrowers (credit history, income, bank account), lenders (bank account)
 **Where:** Mobile app, step 5 of sign-up and [borrow and lend requests](13-borrow-and-lend-requests.md). Records: staff web portal, "All records"
 
@@ -26,7 +26,7 @@ The platform needs answers from others: is this person who they say they are, do
 - A user whose ID does not match stays at step 5. They can correct the details and try again, but cannot submit.
 - The same person always gets the same answers.
 - A bank transfer or wallet payment has its own key, so asking twice pays once.
-- A transfer fails when there is too little money in the account.
+- A transfer fails when there is too little money in the account. Who pays what is in [Funding and payout](18-funding-and-payout.md).
 
 ## What happens behind the scenes
 
@@ -63,4 +63,5 @@ Kiran Demo has another name in the register. In the app, enter his number `97900
 
 ## Changes
 
+- 2026-12-24: Bank transfers and the wallet are in use (step 10).
 - 2026-12-23: Built in step 4.

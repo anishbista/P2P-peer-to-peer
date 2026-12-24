@@ -443,6 +443,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/borrow-requests/{id}/pay-fee/:
+    post:
+      operationId: borrow_requests_pay_fee_create
+      description: Pay the platform fee from the borrower's wallet (a mock).
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - borrow-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowRequest'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/borrow-requests/{id}/retry/:
     post:
       operationId: borrow_requests_retry_create
@@ -1027,6 +1062,41 @@ paths:
       operationId: pledges_cancel_create
       description: Only while the loan still looks for lenders.
       parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pledges
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pledge'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/pledges/{id}/pay/:
+    post:
+      operationId: pledges_pay_create
+      description: Send the lender's share from their bank (a mock) to escrow.
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
       - in: path
         name: id
         schema:
@@ -1830,6 +1900,12 @@ components:
           format: uuid
           nullable: true
           description: Id of the agreement. Null before the request is fully pledged.
+        fee_payment:
+          allOf:
+          - $ref: '#/components/schemas/Payment'
+          nullable: true
+          readOnly: true
+          description: Null until everyone has signed, or when there is no fee.
         can_cancel:
           type: boolean
           readOnly: true
@@ -1840,6 +1916,7 @@ components:
       - asked_on
       - can_cancel
       - fee
+      - fee_payment
       - id
       - pledged
       - purpose
@@ -2581,6 +2658,60 @@ components:
       required:
       - code
       - phone
+    Payment:
+      type: object
+      description: How far the fee of a borrower, or the share of a lender, is.
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentStatusEnum'
+          description: |-
+            DUE: press Send. ASKED: on its way. DONE: it arrived. DROPPED: not needed.
+
+            * `DUE` - DUE
+            * `ASKED` - ASKED
+            * `DONE` - DONE
+            * `FAILED` - FAILED
+            * `DROPPED` - DROPPED
+            * `REFUNDING` - REFUNDING
+            * `REFUNDED` - REFUNDED
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        pay_until:
+          type: string
+          format: date
+          nullable: true
+        can_pay:
+          type: boolean
+        failed_before:
+          type: boolean
+          description: The last try failed. Try again.
+      required:
+      - amount
+      - can_pay
+      - failed_before
+      - pay_until
+      - status
+    PaymentStatusEnum:
+      enum:
+      - DUE
+      - ASKED
+      - DONE
+      - FAILED
+      - DROPPED
+      - REFUNDING
+      - REFUNDED
+      type: string
+      description: |-
+        * `DUE` - DUE
+        * `ASKED` - ASKED
+        * `DONE` - DONE
+        * `FAILED` - FAILED
+        * `DROPPED` - DROPPED
+        * `REFUNDING` - REFUNDING
+        * `REFUNDED` - REFUNDED
     Personal:
       type: object
       properties:
@@ -2653,6 +2784,12 @@ components:
           format: uuid
           nullable: true
           description: Id of the agreement. Null before the loan is full.
+        payment:
+          allOf:
+          - $ref: '#/components/schemas/Payment'
+          nullable: true
+          readOnly: true
+          description: Null until this lender is asked to send their share.
         can_cancel:
           type: boolean
           readOnly: true
@@ -2661,6 +2798,7 @@ components:
       - can_cancel
       - id
       - listing
+      - payment
       - pledged_on
     PledgeInput:
       type: object
@@ -2689,11 +2827,13 @@ components:
       - ACTIVE
       - CANCELLED
       - RETURNED
+      - LENT
       type: string
       description: |-
         * `ACTIVE` - Active
         * `CANCELLED` - Cancelled
         * `RETURNED` - Returned
+        * `LENT` - Lent
     Preview:
       type: object
       properties:
@@ -2926,6 +3066,8 @@ components:
           type: integer
         signing_days:
           type: integer
+        funding_days:
+          type: integer
         lend_request_days:
           type: integer
       required:
@@ -2933,6 +3075,7 @@ components:
       - borrower_cap_other
       - borrower_cap_with_salary_or_business_account
       - currency
+      - funding_days
       - lend_request_days
       - lender_cap_per_borrower
       - lender_cap_total

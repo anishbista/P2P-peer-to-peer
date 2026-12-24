@@ -1,5 +1,6 @@
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../money/domain/payment.dart';
 import '../domain/requests.dart';
 
 /// How a status is shown: short on the badge, longer on the request's page.
@@ -12,6 +13,11 @@ typedef StatusText = ({
 
 StatusText statusText(AppLocalizations l10n, MyRequest request) =>
     switch (request) {
+      BorrowRequest(
+        status: BorrowStatus.funding,
+        feePayment: Payment(status: PaymentStatus.due),
+      ) =>
+        _status(AppStatus.pending, l10n.statusFunding, l10n.statusFeeHelp),
       BorrowRequest(:final status) => _borrowStatus(l10n, status),
       LendRequest(:final status) => _lendStatus(l10n, status),
     };

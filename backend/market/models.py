@@ -37,6 +37,7 @@ class Pledge(models.Model):
         ACTIVE = "ACTIVE"
         CANCELLED = "CANCELLED"  # by the lender
         RETURNED = "RETURNED"  # the loan did not happen
+        LENT = "LENT"  # the borrower was paid: it is a share of a loan now
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     listing = models.ForeignKey(Listing, on_delete=models.PROTECT, related_name="pledges")

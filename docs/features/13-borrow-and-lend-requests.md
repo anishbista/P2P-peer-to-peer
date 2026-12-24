@@ -63,7 +63,7 @@ A user with any request can be deactivated, but not deleted. "Reset demo" remove
 | Credit history, income, bank account name | Mock |
 | Monthly payment and interest | Mifos: real with `MIFOS_MODE=live`, otherwise mock |
 | Shared phone (L5) | Known only for demo people. For others the check passes |
-| Money already lent (L2) | There are no loans yet, so only open requests and pledges count until step 10 |
+| Money already lent (L2) | Real: open requests, pledges and [running loans](18-funding-and-payout.md) count together |
 
 ## When something goes wrong
 
@@ -92,12 +92,12 @@ The password of all demo people is `demo-himal-2083`.
 - Code: `backend/los/` (`services.py`; `move` is the only way to change a status), `mobile/lib/features/requests/`
 - Dates in both calendars: `mobile/lib/core/format/dates.dart` (package `nepali_utils`). Money: `mobile/lib/core/format/money.dart`
 - API: `/api/borrow-requests/` and `/api/lend-requests/`, see `/api/docs/`
-- Step 10 must fill in `_lent_already`
 - Tests: `backend/los/tests/`, `mobile/test/features/requests/`, `mobile/test/core/format_test.dart`
 - Settings used: `max_open_borrow_requests`, `min_loan_amount`, both borrower caps, `min_term_months`, `max_term_months`, `max_rate_pct`, `platform_fee_pct`, `auto_approve_borrow_up_to`, `borrow_approval_mode`, `min_pledge`, `lender_cap_total`, `auto_approve_lend_up_to`, `lend_approval_mode`, `lend_request_days`
 
 ## Changes
 
+- 2026-12-24: Running loans count towards the limits (step 10).
 - 2026-12-24: Approved requests are listed for lenders. The purpose cannot hold a phone or ID number (step 8).
 - 2026-12-23: Staff can decide and ask questions, see [Requests waiting](14-requests-waiting.md) (step 7).
 - 2026-12-23: Built in step 6.

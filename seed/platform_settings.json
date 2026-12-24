@@ -18,6 +18,7 @@
     "platform_fee_pct": 2.0,
     "listing_days": 7,
     "signing_days": 3,
+    "funding_days": 2,
     "escrow_max_days": 1,
     "default_after_days_late": 90,
     "approve_at_points": 70,

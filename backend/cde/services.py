@@ -15,6 +15,7 @@ from core.services import all_settings, platform_settings, record
 from core.setting_fields import LEGAL_SCENARIO
 from integrations import services as integrations
 from integrations.outside.interface import BankReport, BureauReport, IncomeReport, Service
+from loans import services as loans
 from registration import services as registration
 from registration.models import IncomeDetail
 
@@ -254,8 +255,8 @@ class Reports:
 
 
 def owed_here(user) -> Decimal:
-    """What is left to repay on loans here. There are none yet: step 10 fills this in."""
-    return Decimal(0)
+    """What is left to repay on loans here."""
+    return loans.owed_by(user)
 
 
 def _has_salary_or_business(application) -> bool:
@@ -274,7 +275,7 @@ def borrower_cap(user, limits: dict) -> Decimal:
 
 
 def _platform_facts(user) -> dict:
-    """What the user did here before. There are no loans yet: steps 10 to 12 fill this in."""
+    """What the user did here before. Late days and repaid loans come with steps 11 and 12."""
     return {
         "platform.outstanding": owed_here(user),
         "platform.days_late_now": None,
@@ -319,7 +320,9 @@ def collect_facts(
     schedule = integrations.preview_schedule(amount=amount, rate_pct=rate, months=term_months)
     instalment = schedule.monthly_amount
     platform = _platform_facts(user)
-    all_instalments = bureau.existing_instalments + open_here.monthly + instalment
+    # Of requests that may become loans, and of loans that run. The credit bureau knows neither.
+    monthly_here = open_here.monthly + loans.monthly_of(user)
+    all_instalments = bureau.existing_instalments + monthly_here + instalment
     return {
         **_identity_facts(user, limits),
         **{f"bureau.{name}": value for name, value in asdict(bureau).items()},
@@ -328,7 +331,7 @@ def collect_facts(
         **platform,
         # Not loans yet, but together they must not break a limit.
         "platform.open_requests": open_here.amount,
-        "platform.open_instalments": open_here.monthly,
+        "platform.open_instalments": monthly_here,
         "device.other_accounts": integrations.other_accounts_on_phone(user),
         "application.amount": amount,
         "application.term_months": term_months,

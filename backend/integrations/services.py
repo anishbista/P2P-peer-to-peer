@@ -26,7 +26,11 @@ from .mifos.interface import (
     ESCROW_ACCOUNTS,
     ESCROW_DEPOSIT,
     ESCROW_WITHDRAWAL,
+    LOAN_APPROVE,
+    LOAN_CREATE,
+    LOAN_DISBURSE,
     PRODUCT_TERMS,
+    MifosLoan,
     MifosRefused,
     MifosStatus,
     MifosUnavailable,
@@ -95,6 +99,14 @@ def preview_schedule(
     )
 
 
+def loan_in_mifos(reference: str) -> MifosLoan | None:
+    return get_client().loan(reference)
+
+
+def escrow_balance_in_mifos(account: str) -> Decimal:
+    return get_client().escrow_balance(account)
+
+
 # --- Outbox: adding ---
 
 
@@ -135,6 +147,35 @@ def queue_escrow_move(
     payload = {"account": account, "amount": amount, "date": on, "reference": reference}
     # One account's moves keep their order, or a withdrawal could arrive before its deposit.
     return enqueue(kind, payload, key=reference, group=account)
+
+
+def queue_loan(
+    reference: str, *, user_id: int, amount: Decimal, rate_pct: Decimal, months: int, on: date
+):
+    """The borrower was paid: open the loan in Mifos. `reference` is the id of our loan."""
+    create = {
+        "loan": reference,
+        "customer": f"user-{user_id}",
+        "amount": amount,
+        "rate_pct": rate_pct,
+        "months": months,
+        "date": on,
+    }
+    # In the borrower's group, so Mifos knows the customer first.
+    group = _customer_group(user_id)
+    enqueue(LOAN_CREATE, create, key=f"{reference}-c", group=group)
+    for action, letter in ((LOAN_APPROVE, "a"), (LOAN_DISBURSE, "d")):
+        payload = {"loan": reference, "date": on}
+        enqueue(action, payload, key=f"{reference}-{letter}", group=group)
+
+
+def loan_was_sent(reference: str) -> bool:
+    """All three steps of `queue_loan` have arrived in Mifos."""
+    return OutboxItem.objects.filter(key=f"{reference}-d", status=OutboxItem.Status.SENT).exists()
+
+
+def unsent_in_group(group: str) -> int:
+    return OutboxItem.objects.filter(group=group).exclude(status=OutboxItem.Status.SENT).count()
 
 
 # --- Customers: an approved user is a client in Mifos ---

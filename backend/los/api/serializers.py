@@ -4,6 +4,8 @@ from rest_framework import serializers
 from core.setting_fields import GRADES
 from los.models import BorrowRequest, LendRequest, Question
 from market.services import left_of, pledged
+from money.api.serializers import PaymentSerializer
+from money.services import fee_payment
 
 
 def money(**kwargs):
@@ -112,6 +114,9 @@ class BorrowRequestSerializer(serializers.ModelSerializer):
         allow_null=True,
         help_text="Id of the agreement. Null before the request is fully pledged.",
     )
+    fee_payment = serializers.SerializerMethodField(
+        help_text="Null until everyone has signed, or when there is no fee."
+    )
     can_cancel = serializers.SerializerMethodField()
 
     class Meta:
@@ -135,8 +140,14 @@ class BorrowRequestSerializer(serializers.ModelSerializer):
             "pledged",
             "open_until",
             "agreement",
+            "fee_payment",
             "can_cancel",
         ]
+
+    @extend_schema_field(PaymentSerializer(allow_null=True))
+    def get_fee_payment(self, request) -> dict | None:
+        payment = fee_payment(request)
+        return PaymentSerializer(payment).data if payment else None
 
     @extend_schema_field(money(allow_null=True))
     def get_pledged(self, request) -> str | None:

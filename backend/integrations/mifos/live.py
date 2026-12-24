@@ -27,6 +27,10 @@ from .interface import (
     ESCROW_DEPOSIT,
     ESCROW_PRODUCT_NAME,
     ESCROW_WITHDRAWAL,
+    LOAN_ACTIONS,
+    LOAN_APPROVE,
+    LOAN_CREATE,
+    LOAN_DISBURSE,
     LOAN_PRODUCT,
     LOAN_PRODUCT_NAME,
     PREVIEW_PRODUCT,
@@ -36,6 +40,7 @@ from .interface import (
     TRUSTEE_NAME,
     Instalment,
     MifosClient,
+    MifosLoan,
     MifosRefused,
     MifosStatus,
     MifosUnavailable,
@@ -347,10 +352,20 @@ class LiveMifos(MifosClient):
         trustee = self._find(f"clients/external-id/{TRUSTEE}")
         if product is None or trustee is None:
             raise MifosRefused("Mifos is not set up yet. Run setup_mifos first.")
-        body = {
+        # Mifos wants a client even for a preview. It has no effect on the numbers.
+        body = self._loan_body(product, trustee["id"], amount, rate_pct, months, start)
+        body["submittedOnDate"] = min(start, today())
+        return self._schedule(
+            self._call("POST", "api/v1/loans?command=calculateLoanSchedule", body)
+        )
+
+    @staticmethod
+    def _loan_body(
+        product: dict, client_id: int, amount, rate_pct, months: int, start: date | str
+    ) -> dict:
+        return {
             "productId": product["id"],
-            # Mifos wants a client even for a preview. It has no effect on the numbers.
-            "clientId": trustee["id"],
+            "clientId": client_id,
             "loanType": "individual",
             "principal": amount,
             "loanTermFrequency": months,
@@ -364,10 +379,12 @@ class LiveMifos(MifosClient):
             "interestCalculationPeriodType": product["interestCalculationPeriodType"]["id"],
             "transactionProcessingStrategyCode": product["transactionProcessingStrategyCode"],
             "expectedDisbursementDate": start,
-            "submittedOnDate": min(start, today()),
+            "submittedOnDate": start,
             **FORMAT,
         }
-        answer = self._call("POST", "api/v1/loans?command=calculateLoanSchedule", body)
+
+    @staticmethod
+    def _schedule(answer: dict) -> Schedule:
         return Schedule(
             [
                 Instalment(
@@ -381,6 +398,21 @@ class LiveMifos(MifosClient):
                 if "period" in period  # The first line is the payout, not an instalment.
             ]
         )
+
+    # --- Looking at the books ---
+
+    def loan(self, reference: str) -> MifosLoan | None:
+        path = f"loans/external-id/{urllib.parse.quote(reference, safe='')}"
+        found = self._find(f"{path}?associations=repaymentSchedule")
+        if found is None:
+            return None
+        return MifosLoan(found["status"]["active"], self._schedule(found["repaymentSchedule"]))
+
+    def escrow_balance(self, account: str) -> Decimal:
+        found = self._find(f"savingsaccounts/external-id/{urllib.parse.quote(account, safe='')}")
+        if found is None:
+            raise MifosRefused("Mifos is not set up yet. Run setup_mifos first.")
+        return Decimal(found["summary"].get("accountBalance") or 0)
 
     # --- Changes from the outbox ---
 
@@ -399,6 +431,8 @@ class LiveMifos(MifosClient):
             return self._change("PUT", path, self._terms_body(ProductTerms(**payload)), key=key)
         if action in (CUSTOMER_CREATE, CUSTOMER_UPDATE, CUSTOMER_CLOSE):
             return self._customer(action, payload, key)
+        if action in LOAN_ACTIONS:
+            return self._loan(action, payload, key)
         command = {ESCROW_DEPOSIT: "deposit", ESCROW_WITHDRAWAL: "withdrawal"}[action]
         account = urllib.parse.quote(payload["account"], safe="")
         body = {
@@ -410,6 +444,32 @@ class LiveMifos(MifosClient):
         }
         path = f"savingsaccounts/external-id/{account}/transactions?command={command}"
         return self._change("POST", path, body, key=key)
+
+    def _loan(self, action: str, payload: dict, key: str) -> dict:
+        if action == LOAN_CREATE:
+            product = self._find(f"loanproducts/external-id/{LOAN_PRODUCT}")
+            client = self._find(f"clients/external-id/{payload['customer']}")
+            if product is None or client is None:
+                missing = "loan product" if product is None else "customer"
+                raise MifosRefused(f"Mifos has no {missing} for this loan yet.")
+            body = self._loan_body(
+                product,
+                client["id"],
+                payload["amount"],
+                payload["rate_pct"],
+                payload["months"],
+                payload["date"],
+            )
+            body["externalId"] = payload["loan"]
+            return {"loanId": self._change("POST", "loans", body, key=key)["loanId"]}
+        command, day = {
+            LOAN_APPROVE: ("approve", "approvedOnDate"),
+            LOAN_DISBURSE: ("disburse", "actualDisbursementDate"),
+        }[action]
+        body = {day: payload["date"], **FORMAT}
+        path = f"loans/external-id/{urllib.parse.quote(payload['loan'], safe='')}"
+        answer = self._change("POST", f"{path}?command={command}", body, key=key)
+        return {"loanId": answer["loanId"]}
 
     def _customer(self, action: str, payload: dict, key: str) -> dict:
         """Returns only the number: the full answer would repeat the name and phone."""

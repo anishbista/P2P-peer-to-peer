@@ -11,6 +11,7 @@ import '../../../core/widgets/sheet_page.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../agreements/presentation/agreement_screen.dart';
 import '../../market/presentation/browse_screen.dart';
+import '../../money/presentation/payment_card.dart';
 import '../../registration/presentation/error_text.dart';
 import '../data/requests_repository.dart';
 import '../domain/requests.dart';
@@ -32,15 +33,20 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
   bool _busy = false;
   Object? _error;
 
+  Future<void> _refresh() =>
+      _run((repository) => repository.request('borrow', _request.id));
+
   Future<void> _run(
     Future<MyRequest> Function(RequestsRepository repository) call,
-  ) async {
+  ) => _show(() => ref.read(requestsActionsProvider).send(call));
+
+  Future<void> _show(Future<MyRequest> Function() call) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final request = await ref.read(requestsActionsProvider).send(call);
+      final request = await call();
       if (mounted) setState(() => _request = request);
     } catch (error) {
       if (mounted) setState(() => _error = error);
@@ -115,11 +121,16 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
                 ),
               ),
             if (request case BorrowRequest(:final status, agreement: final id?))
-              AgreementButton(
-                id: id,
-                stage: status,
-                onReturn: () =>
-                    _run((all) => all.request('borrow', request.id)),
+              AgreementButton(id: id, stage: status, onReturn: _refresh),
+            if (request case BorrowRequest(feePayment: final payment?))
+              PaymentCard(
+                payment: payment,
+                isFee: true,
+                busy: _busy,
+                onPay: () => _show(
+                  () => ref.read(requestsActionsProvider).payFee(request.id),
+                ),
+                onLookAgain: _refresh,
               ),
             if (request case LendRequest(status: LendStatus.open))
               Padding(

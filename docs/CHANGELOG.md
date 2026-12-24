@@ -4,6 +4,13 @@ Newest change first.
 
 ## 2026-12-24
 
+- **Step 10:** After the last signature the borrower pays the platform fee from the wallet (mock), and each lender sends their share from the bank (mock).
+- **Step 10:** When all shares are in, the borrower is paid and the loan starts. Mifos gets every deposit and withdrawal, and the loan itself.
+- **Step 10:** If a transfer fails or comes too late, everyone gets their money back, also the fee.
+- **Step 10:** New page "Escrow" for Finance: our balance beside the one in Mifos, all transfers, refunds that failed, and a warning when money stays too long.
+- **Step 10:** New setting "Days to pay the fee, and then to send the money" (2).
+- **Step 10:** Lent and owed money counts towards the limits.
+- **Step 10:** `load_demo` also sets up the mock Mifos. Run it once if you already had demo people.
 - **Step 9:** One agreement for each full loan: a PDF in English and Nepali, with every lender's share and every payment. "Sample, not reviewed by a lawyer".
 - **Step 9:** The borrower and all lenders read and sign it in the app with a code (mock). Lenders know each other only as "Lender 2", "Lender 3".
 - **Step 9:** A fingerprint shows if the file was changed. Then nobody can sign it.

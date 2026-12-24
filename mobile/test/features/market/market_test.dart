@@ -5,6 +5,7 @@ import 'package:p2p_mobile/features/market/data/market_repository.dart';
 import 'package:p2p_mobile/features/market/domain/market.dart';
 import 'package:p2p_mobile/features/market/presentation/labels.dart';
 import 'package:p2p_mobile/features/messages/domain/messages.dart';
+import 'package:p2p_mobile/features/money/domain/payment.dart';
 import 'package:p2p_mobile/features/registration/presentation/error_text.dart';
 import 'package:p2p_mobile/features/requests/domain/requests.dart';
 import 'package:p2p_mobile/l10n/app_localizations_en.dart';
@@ -56,7 +57,9 @@ Pledge pledge({
   BorrowStatus stage = BorrowStatus.listed,
   bool canCancel = true,
   String? agreement,
+  Payment? payment,
 }) => Pledge(
+  payment: payment,
   agreement: agreement,
   id: 'p1',
   status: status,

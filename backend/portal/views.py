@@ -26,6 +26,8 @@ from demo import services as demo_tools
 from integrations import services as integrations
 from los import services as los
 from market import services as market
+from money import services as money
+from money.models import MoneyMove
 from registration import services as registration
 from registration.models import Application
 
@@ -65,7 +67,7 @@ def page_for(page: str):
 user_page, settings_page = page_for("users"), page_for("settings")
 requests_page = page_for("requests")
 audit_page, staff_page = page_for("audit"), page_for("staff")
-mifos_page = page_for("mifos")
+mifos_page, escrow_page = page_for("mifos"), page_for("escrow")
 demo_page = page_for("demo")
 rules_page = page_for("rules")
 
@@ -688,6 +690,29 @@ def rules_try(request):
                 "groups": _by_group(rows),
             }
     return render(request, "portal/rules_try.html", context)
+
+
+@escrow_page
+@require_GET
+def escrow(request):
+    status = request.GET.get("status", "")
+    context = money.escrow_overview() | {
+        "page": Paginator(money.moves(status), 50).get_page(request.GET.get("page")),
+        "status": status,
+        "statuses": [(name, f"money_{name}") for name in MoneyMove.Status.values],
+    }
+    return render(request, "portal/escrow.html", context)
+
+
+@escrow_page
+@require_POST
+def escrow_retry(request, pk):
+    _attempt(
+        request,
+        lambda: money.try_again(pk, actor=request.user),
+        "The bank was asked again. The answer is in the list below.",
+    )
+    return redirect("portal:escrow")
 
 
 @mifos_page

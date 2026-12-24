@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
+import '../../money/data/money_repository.dart';
 import '../../registration/data/registration_controller.dart';
 import '../../requests/data/requests_repository.dart';
 import '../domain/market.dart';
@@ -64,6 +65,13 @@ final marketActionsProvider = Provider<MarketActions>(MarketActions.new);
 class MarketActions {
   MarketActions(this._ref);
   final Ref _ref;
+
+  /// Sends the lender's share. Reads the pledge again afterwards, because the
+  /// bank often answers at once.
+  Future<Pledge> sendShare(String pledgeId) => send((repository) async {
+    await _ref.read(moneyRepositoryProvider).sendShare(pledgeId);
+    return repository.pledgeById(pledgeId);
+  });
 
   /// Everything that shows amounts is read again after anything was sent, also
   /// after an error: someone else can have changed the loan.

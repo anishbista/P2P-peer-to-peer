@@ -1,6 +1,8 @@
 /// Mirrors the borrow and lend requests in docs/openapi.yaml. Money stays text.
 library;
 
+import '../../money/domain/payment.dart';
+
 enum BorrowStatus {
   submitted('SUBMITTED'),
   inReview('IN_REVIEW'),
@@ -270,6 +272,7 @@ class BorrowRequest extends MyRequest {
     this.pledged,
     this.openUntil,
     this.agreement,
+    this.feePayment,
   });
 
   factory BorrowRequest.fromJson(Map<String, dynamic> json) => BorrowRequest(
@@ -291,6 +294,7 @@ class BorrowRequest extends MyRequest {
     approvedLimit: json['approved_limit'] as String?,
     pledged: json['pledged'] as String?,
     agreement: json['agreement'] as String?,
+    feePayment: paymentFromJson(json['fee_payment']),
     openUntil: json['open_until'] == null
         ? null
         : DateTime.parse(json['open_until'] as String),
@@ -317,6 +321,9 @@ class BorrowRequest extends MyRequest {
 
   /// Id of the agreement. Null before the request is fully pledged.
   final String? agreement;
+
+  /// Null until everyone has signed, or when there is no fee.
+  final Payment? feePayment;
 
   @override
   bool get isUnfinished => status == BorrowStatus.submitted;

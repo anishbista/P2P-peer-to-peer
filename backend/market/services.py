@@ -33,8 +33,11 @@ Borrow, Lend = BorrowRequest.Status, LendRequest.Status
 
 
 def pledged(record_with_pledges) -> Decimal:
-    """What is promised now for a listing, or out of a lend request."""
-    return sum((p.amount for p in active_pledges(record_with_pledges)), Decimal(0))
+    """What is promised or already lent, of a listing or out of a lend request."""
+    used = (ACTIVE, Pledge.Status.LENT)
+    return sum(
+        (p.amount for p in record_with_pledges.pledges.all() if p.status in used), Decimal(0)
+    )
 
 
 def active_pledges(record_with_pledges) -> list[Pledge]:
@@ -68,6 +71,9 @@ def follow(request: BorrowRequest, old: str):
         )
         for pledge in active_pledges(request.listing):
             _tell(pledge, "pledge_filled")
+    elif request.status == Borrow.PAID_OUT:
+        for pledge in Pledge.objects.filter(listing__request=request, status=ACTIVE):
+            _close(pledge, Pledge.Status.LENT, actor=None)
     elif request.status in (Borrow.EXPIRED, Borrow.CANCELLED, Borrow.REFUNDED):
         _return_all(request)
         if request.status == Borrow.EXPIRED:
@@ -86,15 +92,21 @@ def _return_all(request: BorrowRequest):
     pledges = Pledge.objects.filter(listing__request=request, status=ACTIVE)
     for pledge in pledges.select_related("lender").order_by("lend_request_id"):
         _end(pledge, Pledge.Status.RETURNED, actor=None)
-        _tell(pledge, "pledge_returned")
+        if request.status != Borrow.REFUNDED:  # `money` knows who has sent something
+            _tell(pledge, "pledge_returned")
 
 
-def _end(pledge: Pledge, status: str, *, actor):
+def _close(pledge: Pledge, status: str, *, actor):
     """The caller holds the lock of the borrow request."""
     pledge.status = status
     pledge.ended_on = today()
     pledge.save(update_fields=["status", "ended_on"])
     record(actor, "pledge.status", str(pledge), old=str(ACTIVE), new=str(status))
+
+
+def _end(pledge: Pledge, status: str, *, actor):
+    """It ends without a loan, so the amount goes back to the lend request."""
+    _close(pledge, status, actor=actor)
     lend_request = los.locked(pledge.lend_request)
     if lend_request.status == Lend.USED_UP:
         is_over = lend_request.open_until < today()
@@ -232,11 +244,11 @@ class Offer:
 
 
 def _promised_to(borrower, lender) -> Decimal:
-    """To all loans of this borrower together."""
-    mine = Pledge.objects.filter(
+    """To all loans of this borrower together, also those that run already."""
+    promised = Pledge.objects.filter(
         lender=lender, listing__request__user=borrower, status=ACTIVE
     ).aggregate(total=Sum("amount"))
-    return mine["total"] or Decimal(0)
+    return (promised["total"] or Decimal(0)) + los.lent_by(lender, borrower=borrower)
 
 
 def _too_much(code: str, text: str) -> DomainError:
@@ -344,10 +356,14 @@ def pledge(user, listing: Listing, *, amount: Decimal, accepts_risk: bool) -> Pl
 def pledges_of(user):
     """Of a lender, newest first."""
     los.close_expired()
-    return Pledge.objects.filter(lender=user).select_related(
-        "listing__request__decision",
-        "listing__request__user__registration__personal",
-        "signature",
+    return (
+        Pledge.objects.filter(lender=user)
+        .select_related(
+            "listing__request__decision",
+            "listing__request__user__registration__personal",
+            "signature",
+        )
+        .prefetch_related("moves")
     )
 
 

@@ -88,11 +88,12 @@ To see a loan expire, stop before the eighth lender. Click "Next day" on the [De
 - A listing has no status of its own: the borrow request has it. `market/signals.py` follows every move of a borrow request
 - Locks are always taken in this order: lender, borrow request, lend request
 - `los.services.close_expired` ends listings too. It runs when requests, loans or pledges are read, and when the demo clock moves
-- Step 10 must decide how a pledge counts once it is a loan (`_lent_already`, `_offered`, `offer_for`)
+- When the borrower is paid, a pledge becomes `LENT`. It still uses up its lend request, and `los.services.lent_by` counts it
 - Tests: `backend/market/tests/test_market.py`, `mobile/test/features/market/market_test.dart`
 - Settings used: `listing_days`, `lender_cap_per_borrower`, `lender_cap_total`, `min_pledge`, `max_rate_pct`
 
 ## Changes
 
+- 2026-12-24: Lent money counts towards the limits (step 10).
 - 2026-12-24: A full loan can be signed (step 9).
 - 2026-12-24: Built in step 8.

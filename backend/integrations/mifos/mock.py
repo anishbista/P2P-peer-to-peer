@@ -22,6 +22,9 @@ from .interface import (
     ESCROW_DEPOSIT,
     ESCROW_PRODUCT_NAME,
     ESCROW_WITHDRAWAL,
+    LOAN_ACTIONS,
+    LOAN_APPROVE,
+    LOAN_CREATE,
     LOAN_PRODUCT,
     LOAN_PRODUCT_NAME,
     PREVIEW_PRODUCT,
@@ -31,6 +34,7 @@ from .interface import (
     TRUSTEE_NAME,
     Instalment,
     MifosClient,
+    MifosLoan,
     MifosRefused,
     MifosStatus,
     MifosUnavailable,
@@ -127,11 +131,14 @@ class MockMifos(MifosClient):
         result = {"mock": True}
         if action == PRODUCT_TERMS and not problem:
             self._save_terms(payload)
-        if "customer" in payload and not problem:
+        if action in LOAN_ACTIONS:
+            if not problem:
+                result |= self._loan(action, payload)
+        elif "customer" in payload and not problem:
             result |= self._customer(action, payload)
         answer = {"refused": problem} if problem else {"result": result}
         kept = {"action": action, "payload": payload, **answer}
-        if "customer" in payload:  # name and phone are not kept a second time
+        if "phone" in payload or action == CUSTOMER_CLOSE:  # not kept a second time
             kept["payload"] = {"customer": payload["customer"]}
             if problem and "phone" in payload:
                 kept["refused"] = problem.replace(payload["phone"], "(phone)")
@@ -143,6 +150,8 @@ class MockMifos(MifosClient):
             return "The mock Mifos is set to refuse."
         if action == PRODUCT_TERMS:
             return ""
+        if action in LOAN_ACTIONS:
+            return self._loan_problem(action, payload)
         if "customer" in payload:
             return self._customer_problem(action, payload)
         account = payload["account"]
@@ -179,6 +188,52 @@ class MockMifos(MifosClient):
             client.data = data
             client.save()
         return {"clientId": client.pk}
+
+    # --- Loans ---
+
+    def _loan_record(self, reference: str):
+        return self.records.filter(kind="loan", reference=reference).first()
+
+    def _loan_problem(self, action: str, payload: dict) -> str:
+        loan = self._loan_record(payload["loan"])
+        if action == LOAN_CREATE:
+            if loan:
+                return f"Loan with externalId `{payload['loan']}` already exists"
+            client = self.records.filter(kind="client", reference=payload["customer"])
+            return "" if client.exists() else "Mifos has no customer for this loan yet."
+        needed = "created" if action == LOAN_APPROVE else "approved"
+        if loan is None or loan.data["stage"] != needed:
+            return f"The loan is not {needed}."
+        return ""
+
+    def _loan(self, action: str, payload: dict) -> dict:
+        if action == LOAN_CREATE:
+            data = {**payload, "stage": "created"}
+            loan = self.records.create(kind="loan", reference=payload["loan"], data=data)
+        else:
+            loan = self._loan_record(payload["loan"])
+            stage = "approved" if action == LOAN_APPROVE else "active"
+            loan.data |= {"stage": stage, "date": payload["date"]}
+            loan.save()
+        return {"loanId": loan.pk}
+
+    def loan(self, reference: str) -> MifosLoan | None:
+        self._fail_on_purpose()
+        record = self._loan_record(reference)
+        if record is None:
+            return None
+        data = record.data
+        schedule = self.preview_schedule(
+            amount=Decimal(data["amount"]),
+            rate_pct=Decimal(data["rate_pct"]),
+            months=data["months"],
+            start=date.fromisoformat(data["date"]),
+        )
+        return MifosLoan(data["stage"] == "active", schedule)
+
+    def escrow_balance(self, account: str) -> Decimal:
+        self._fail_on_purpose()
+        return self.balance(account)
 
     def balance(self, account: str) -> Decimal:
         moves = self.records.filter(

@@ -1,6 +1,6 @@
 # Agreement and signing
 
-**Status:** Done. After the last signature the loan waits for the money, which comes in step 10
+**Status:** Done. What happens after the last signature is in [Funding and payout](18-funding-and-payout.md)
 **Last updated:** 2026-12-24
 **Used by:** Borrower, Lender. Reviewer and Admin can look
 **Where:** Mobile app: open a message, "My requests" or "My pledges", then "Read and sign". Staff: on the page of a borrow request
@@ -70,7 +70,7 @@ Signatures and agreements cannot be changed or deleted, not even in the database
 
 1. Fill Sita's loan as in [Listings and pledges](16-listings-and-pledges.md).
 2. As Prakash (`9790000201`), open "Messages", read and sign with `123456`. You are "Lender 1" if he pledged first.
-3. Do the same with Sita and the other seven lenders. After the last one, Sita's request says "Collecting the money".
+3. Do the same with Sita and the other seven lenders. After the last one, Sita's request says "Collecting the money". Go on with [Funding and payout](18-funding-and-payout.md).
 
 To see reminders and the end of a loan, leave one signature out. Click "Next day" on the [Demo tools](11-demo-tools.md) page four times.
 
@@ -79,7 +79,7 @@ To see reminders and the end of a loan, leave one signature out. Click "Next day
 - Code: `backend/agreements/` (`services.py`, `pdf.py`, and the text in `templates/agreements/agreement.html`), `mobile/lib/features/agreements/`
 - API: `/api/agreements/<id>/`, `.../file/`, `.../code/`, `.../sign/`, see `/api/docs/`. The id is in the borrow request and in the pledge
 - The lock before funding is `_check_complete`. It runs inside `los.services.move`, so nothing can go around it
-- `daily_work` ends what is over and sends reminders. It runs when messages are read, when the demo clock moves, and every few seconds in `send_outbox --watch`
+- `daily_work` ends what is over and sends reminders. `money.services.daily_work` calls it: when messages are read, when the demo clock moves, and every few seconds in `send_outbox --watch`
 - Signing has no Idempotency-Key: repeating it changes nothing, and the key would undo the counting of wrong codes
 - The PDF is made with WeasyPrint. It needs Pango on the computer (Linux: usually there already; macOS: `brew install pango`)
 - BS dates on the server: `backend/core/bs_dates.py`, with the month lengths in `seed/bs_calendar.json` (years 2081 to 2099). `mobile/test/core/bs_calendar_test.dart` checks that they equal those of the app

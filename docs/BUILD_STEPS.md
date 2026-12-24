@@ -21,7 +21,7 @@ Type `/clear` between steps so each one starts fresh.
 | 7 | LOS: staff approval, only when needed | Done |
 | 8 | Listings and pledges | Done |
 | 9 | Agreement and signing | Done |
-| 10 | Funding and payout | Not started |
+| 10 | Funding and payout | Done |
 | 11 | Repayment and sharing it out | Not started |
 | 12 | Late loans, default and loss | Not started |
 | 13 | Staff dashboard and daily check | Not started |

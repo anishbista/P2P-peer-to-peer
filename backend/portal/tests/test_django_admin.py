@@ -19,8 +19,10 @@ from integrations.models import (
     OutboxItem,
     ServiceCall,
 )
+from loans.models import Instalment, Loan
 from los.models import BorrowRequest, LendRequest, Question, RequestDocument, StatusChange
 from market.models import Listing, Pledge
+from money.models import BankMessage, LenderShare, MoneyMove
 from notify.models import Notification
 from registration import services as registration
 from registration.models import Application, NidDocument, OtpRequest
@@ -106,6 +108,44 @@ MAKE = {
         "agreement": Agreement.objects.create(**MAKE[Agreement](user)),
         "signer": user,
         "number": 0,
+    },
+    Loan: lambda user: {
+        "id": (request := BorrowRequest.objects.create(**MAKE[BorrowRequest](user))).pk,
+        "request": request,
+        "borrower": user,
+        "amount": 50000,
+        "rate_pct": 10,
+        "term_months": 12,
+        "monthly_amount": 4395,
+        "paid_out_on": TODAY,
+    },
+    Instalment: lambda user: {
+        "loan": Loan.objects.create(**MAKE[Loan](user)),
+        "number": 1,
+        "due_date": TODAY,
+        "principal": 1,
+        "interest": 1,
+    },
+    MoneyMove: lambda user: {
+        "request": BorrowRequest.objects.create(**MAKE[BorrowRequest](user)),
+        "kind": "FEE",
+        "person": user,
+        "amount": 1000,
+        "status": "DUE",
+    },
+    BankMessage: lambda user: {
+        "service": "bank",
+        "key": "k",
+        "succeeded": True,
+        "amount": 1,
+        "outcome": "UNKNOWN",
+        "received_on": TODAY,
+    },
+    LenderShare: lambda user: {
+        "loan": Loan.objects.create(**MAKE[Loan](user)),
+        "lender": user,
+        "pledge": Pledge.objects.create(**MAKE[Pledge](user)),
+        "amount": 1000,
     },
     Notification: lambda user: {"user": user, "code": "borrow_question", "sent_on": TODAY},
     IdempotencyRecord: lambda user: {"scope": "public", "key": "k" * 16},

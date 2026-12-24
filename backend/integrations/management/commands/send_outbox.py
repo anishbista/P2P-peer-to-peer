@@ -3,8 +3,8 @@ import time
 from django.core.management.base import BaseCommand
 from django.db import DatabaseError, close_old_connections
 
-from agreements.services import daily_work
 from integrations.services import send_outbox
+from money.services import daily_work
 
 
 class Command(BaseCommand):

@@ -1,6 +1,6 @@
 # Current state
 
-> Written in build step 0, updated in step 9 (2026-12-24). Describes what the code does today.
+> Written in build step 0, updated in step 10 (2026-12-24). Describes what the code does today.
 
 ## How to run the project
 
@@ -57,9 +57,9 @@ cd mobile && flutter test
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-24 (step 9), on PostgreSQL, with Mifos stopped:**
-- Backend: **579 passed, 0 failed**
-- Mobile: **85 passed, 0 failed**
+**Test results as of 2026-12-24 (step 10), on PostgreSQL, with Mifos stopped:**
+- Backend: **617 passed, 0 failed**
+- Mobile: **97 passed, 0 failed**
 - Lint: clean on both sides
 - Device test on the phone (the whole sign-up): **passed** in step 4, not run again since. Keep the phone unlocked while it runs, or it fails.
 
@@ -75,6 +75,8 @@ cd mobile && flutter analyze
 | `los` | Borrow and lend requests, their checks and history, staff decisions, questions and files | `BorrowRequest`, `LendRequest`, `StatusChange`, `Question`, `RequestDocument` |
 | `market` | Listings of approved loans, and pledges | `Listing`, `Pledge` |
 | `agreements` | The agreement PDF of a full loan, signatures, reminders | `Agreement`, `Signature` |
+| `money` | Fee, shares, payout, refunds, bank messages, who owns what of a loan | `MoneyMove`, `BankMessage`, `LenderShare` |
+| `loans` | Loans that run, and the copy of their payment table | `Loan`, `Instalment` |
 | `notify` | Messages in the app | `Notification` |
 | `demo` | Demo people, demo clock, failures on purpose, reset | (none of its own) |
 | `core` | Settings, roles, audit log, API basics, today's date (`clock.py`), welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord`, `DemoClock` |
@@ -126,6 +128,7 @@ All under `http://localhost:8000/`:
 | `api/pledges/`, `api/pledges/<id>/`, `.../cancel/` | GET, POST | Token | My pledges; cancel one |
 | `api/agreements/<id>/`, `.../file/` | GET | Token | The agreement as its signer sees it; the PDF |
 | `api/agreements/<id>/code/`, `.../sign/` | POST | Token | Send a signing code; sign |
+| `api/borrow-requests/<id>/pay-fee/`, `api/pledges/<id>/pay/` | POST | Token | Pay the platform fee; send my share |
 | `api/notifications/`, `api/notifications/read/` | GET, POST | Token | My messages; mark them as read |
 | `api/schema/` | GET | None | OpenAPI schema (YAML) |
 | `api/docs/` | GET | None | Swagger UI |
@@ -159,6 +162,7 @@ All under `/portal/`. Every page needs a staff account with the right role: see 
 | `portal/settings/`, `settings/scenario/` | All limits, and the scenario switch |
 | `portal/audit/` | Audit log |
 | `portal/demo/`, `demo/clock/`, `demo/failures/`, `demo/reset/` | Demo tools (Admin) |
+| `portal/escrow/`, `escrow/<id>/retry/` | Escrow balance, all transfers, failed refunds (Finance) |
 | `portal/mifos/`, `mifos/outbox/<id>/retry/` | Mifos status, changes not sent yet, "Try again" |
 
 Outside the portal, `/` is a public welcome page with a link to the staff login.
@@ -216,6 +220,8 @@ Feature: `agreements`
 | Screen | File |
 | --- | --- |
 | Read and sign, who has signed, the PDF | `agreements/presentation/agreement_screen.dart` |
+
+Feature: `money` has no page of its own: `money/presentation/payment_card.dart` is on the pages of a request and a pledge.
 
 Feature: `messages`
 

@@ -51,7 +51,7 @@ stateDiagram-v2
   SIGNING --> FUNDING: everyone signed
   SIGNING --> EXPIRED: someone does not sign
   FUNDING --> PAID_OUT: borrower paid, loan opened
-  FUNDING --> REFUNDED: a transfer fails
+  FUNDING --> REFUNDED: a transfer fails or comes too late
 ```
 
 A borrower can have as many open requests as the setting `max_open_borrow_requests` allows. It starts at 1. If there are more, they count together towards the borrowing limit and the share of income.
@@ -60,7 +60,7 @@ If a service or Mifos does not answer, the request stays `SUBMITTED` and nothing
 
 Everyone has `signing_days` (3) to sign, with a reminder each day. A request reaches `FUNDING` only when everyone has signed and the file is unchanged.
 
-The borrower can cancel (`CANCELLED`) at any point before `FUNDING`. When a request reaches `PAID_OUT`, the LOS is finished and a loan starts.
+The borrower can cancel (`CANCELLED`) at any point before `FUNDING`. In `FUNDING` the borrower pays the fee first, then the lenders send their shares, each within `funding_days` (2). When a request reaches `PAID_OUT`, the LOS is finished and a loan starts.
 
 ## Lend request
 

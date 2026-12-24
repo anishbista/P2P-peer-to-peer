@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:p2p_mobile/core/api/api_client.dart';
 import 'package:p2p_mobile/features/messages/domain/messages.dart';
 import 'package:p2p_mobile/features/messages/presentation/messages_screen.dart';
+import 'package:p2p_mobile/features/money/domain/payment.dart';
 import 'package:p2p_mobile/features/requests/data/requests_repository.dart';
 import 'package:p2p_mobile/features/requests/domain/requests.dart';
 import 'package:p2p_mobile/features/requests/presentation/labels.dart';
@@ -25,7 +26,9 @@ BorrowRequest borrow(
   String asked = '200000.00',
   String? pledged,
   String? agreement,
+  Payment? feePayment,
 }) => BorrowRequest(
+  feePayment: feePayment,
   agreement: agreement,
   pledged: pledged,
   id: 'b1',
@@ -483,6 +486,14 @@ void main() {
       'pledge_sign',
       'borrow_signed',
       'pledge_signed',
+      'borrow_fee',
+      'borrow_paid',
+      'borrow_refunded',
+      'pledge_send',
+      'pledge_lent',
+      'pledge_failed',
+      'pledge_refund',
+      'pledge_refunded',
     ]) {
       for (final texts in [AppLocalizationsEn(), AppLocalizationsNe()]) {
         expect(messageText(texts, message(1, code)), isNot('Plain English'));

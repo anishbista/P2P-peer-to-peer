@@ -24,7 +24,9 @@ from core.setting_fields import GRADES
 from integrations import services as integrations
 from integrations.mifos.interface import MifosRefused, MifosUnavailable, Schedule
 from integrations.outside.interface import Service, ServiceUnavailable
+from loans.services import RUNNING
 from market.models import Pledge
+from money.models import LenderShare
 from notify import services as notify
 from registration import services as registration
 from registration.models import Application
@@ -361,28 +363,37 @@ class LendLimits:
     open_days: int
 
 
-def _lent_already(user) -> Decimal:
-    """Money in running loans. There are none yet: step 10 fills this in."""
-    return Decimal(0)
+def lent_by(user, *, borrower=None) -> Decimal:
+    """Money of a lender in running loans, to everyone or to one borrower."""
+    shares = LenderShare.objects.filter(lender=user, loan__status__in=RUNNING)
+    if borrower:
+        shares = shares.filter(loan__borrower=borrower)
+    return shares.aggregate(total=Sum("amount"))["total"] or Decimal(0)
 
 
 def _offered(user, *, besides=None) -> Decimal:
-    """Open lend requests, and what is still pledged from those that are over."""
+    """What a lender may still have to lend: open lend requests without the part that is lent
+    already, and what is still pledged from requests that are over."""
+
+    def total(items) -> Decimal:
+        return items.aggregate(total=Sum("amount"))["total"] or Decimal(0)
+
     requests = LendRequest.objects.filter(user=user, status__in=OPEN_LEND)
     if besides:
         requests = requests.exclude(pk=besides.pk)
-    pledges = Pledge.objects.filter(lender=user, status=Pledge.Status.ACTIVE).exclude(
+    pledges = Pledge.objects.filter(lender=user)
+    lent = pledges.filter(status=Pledge.Status.LENT, lend_request__in=requests)
+    promised = pledges.filter(status=Pledge.Status.ACTIVE).exclude(
         lend_request__status__in=OPEN_LEND
     )
-    totals = [items.aggregate(total=Sum("amount"))["total"] for items in (requests, pledges)]
-    return sum(filter(None, totals), Decimal(0))
+    return total(requests) - total(lent) + total(promised)
 
 
 def lend_limits(user) -> LendLimits:
     check_person(user, Role.LENDER)
     close_expired()
     limits = platform_settings()
-    left = limits["lender_cap_total"] - _lent_already(user) - _offered(user)
+    left = limits["lender_cap_total"] - lent_by(user) - _offered(user)
     return LendLimits(
         min_amount=limits["min_pledge"],
         max_amount=max(left, Decimal(0)),
@@ -435,7 +446,7 @@ def _lend_checks(request: LendRequest, limits: dict) -> list[tuple[bool, str, st
     bank = integrations.check_bank_account(user, consent=request.consents.get())
     others = integrations.other_accounts_on_phone(user)
     approved = registration.get_application(user).status == Application.Status.APPROVED
-    total = _lent_already(user) + _offered(user, besides=request) + request.amount
+    total = lent_by(user) + _offered(user, besides=request) + request.amount
     cap, alone = limits["lender_cap_total"], limits["auto_approve_lend_up_to"]
     return [
         (
@@ -667,7 +678,7 @@ def _lend_approval(request: LendRequest, limits: dict) -> Approval:
     highest, limited_by, problem = request.amount, "", None
     if any(check["effect"] == "STOP" for check in request.checks):
         problem = _stopped()
-    room = cap - _lent_already(user) - _offered(user, besides=request)
+    room = cap - lent_by(user) - _offered(user, besides=request)
     if room < highest:
         highest = max(room, Decimal(0))
         limited_by = f"One person can lend at most NPR {plain(cap)} in total."
@@ -825,7 +836,7 @@ def borrow_requests(user):
     return (
         BorrowRequest.objects.filter(user=user)
         .select_related("decision", "listing", "agreement")
-        .prefetch_related("questions__documents", "listing__pledges")
+        .prefetch_related("questions__documents", "listing__pledges", "moves")
     )
 
 

@@ -15,15 +15,15 @@ A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. S
 | [API basics](features/07-api-basics.md) | Done | Developers | `/api/docs/` |
 | [Mifos connection and outbox](features/08-mifos.md) | Done | Finance, Admin (staff) | Web portal |
 | [Mifos customers](features/09-mifos-customers.md) | Done | By itself, when Reviewer approves | Web portal |
-| [Outside services and consent](features/10-outside-services.md) | Partly done: the wallet and bank transfers are not used yet | New users, Borrower, Lender | Mobile app |
+| [Outside services and consent](features/10-outside-services.md) | Done | New users, Borrower, Lender | Mobile app |
 | [Demo tools: people, clock, failures, reset](features/11-demo-tools.md) | Done | Admin (staff) | Web portal |
 | [Credit decisions (CDE) and its rules](features/12-credit-decisions.md) | Done | Admin (staff) | Web portal |
 | [Borrow and lend requests](features/13-borrow-and-lend-requests.md) | Done | Borrower, Lender | Mobile app |
 | [Requests waiting for staff](features/14-requests-waiting.md) | Done | Reviewer, Admin (staff); Borrower and Lender answer questions | Web portal, mobile app |
-| [Messages in the app](features/15-messages.md) | Partly done: about staff decisions, full loans, signing, and loans that did not happen | Borrower, Lender | Mobile app |
+| [Messages in the app](features/15-messages.md) | Partly done: about staff decisions, pledges, signing and payments | Borrower, Lender | Mobile app |
 | [Listings and pledges](features/16-listings-and-pledges.md) | Done | Lender, Borrower | Mobile app |
 | [Agreement and signing](features/17-agreement-and-signing.md) | Done | Borrower, Lender | Mobile app |
-| Funding and payout | Planned (step 10) | Lender, Auto | Mobile app |
+| [Funding and payout](features/18-funding-and-payout.md) | Done | Borrower, Lender, Finance (staff) | Mobile app, web portal |
 | Repayment and sharing | Planned (step 11) | Borrower, Auto | Mobile app |
 | Late loans and default | Planned (step 12) | Auto, Reviewer | — |
 | Staff dashboard | Planned (step 13) | Reviewer, Finance | Web portal |

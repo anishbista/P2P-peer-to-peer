@@ -10,6 +10,7 @@ import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../agreements/presentation/agreement_screen.dart';
+import '../../money/presentation/payment_card.dart';
 import '../../registration/presentation/error_text.dart';
 import '../../requests/domain/requests.dart';
 import '../../requests/presentation/requests_page.dart';
@@ -121,13 +122,18 @@ class _PledgeScreenState extends ConsumerState<PledgeScreen> {
     if (sure && mounted) await _run((all) => all.cancel(_pledge.id));
   }
 
-  Future<void> _run(Future<Pledge> Function(MarketRepository) call) async {
+  Future<void> _refresh() => _run((all) => all.pledgeById(_pledge.id));
+
+  Future<void> _run(Future<Pledge> Function(MarketRepository) call) =>
+      _show(() => ref.read(marketActionsProvider).send(call));
+
+  Future<void> _show(Future<Pledge> Function() call) async {
     setState(() {
       _busy = true;
       _error = null;
     });
     try {
-      final pledge = await ref.read(marketActionsProvider).send(call);
+      final pledge = await call();
       if (mounted) setState(() => _pledge = pledge);
     } catch (error) {
       if (mounted) setState(() => _error = error);
@@ -157,10 +163,18 @@ class _PledgeScreenState extends ConsumerState<PledgeScreen> {
                 child: NeededBar(listing),
               ),
             if (_pledge.agreement case final id?)
-              AgreementButton(
-                id: id,
-                stage: listing.stage,
-                onReturn: () => _run((all) => all.pledgeById(_pledge.id)),
+              AgreementButton(id: id, stage: listing.stage, onReturn: _refresh),
+            // Once it is lent, the loan itself says it.
+            if (_pledge.payment case final payment?
+                when _pledge.status != PledgeStatus.lent)
+              PaymentCard(
+                payment: payment,
+                isFee: false,
+                busy: _busy,
+                onPay: () => _show(
+                  () => ref.read(marketActionsProvider).sendShare(_pledge.id),
+                ),
+                onLookAgain: _refresh,
               ),
             DetailCard([
               (l10n.pledgeAmount, formatMoney(_pledge.amount)),

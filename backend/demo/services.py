@@ -30,6 +30,7 @@ from integrations.models import Consent, MockFailure, MockPayment, MockPerson
 from integrations.outside.mocks import FAILURES, NO_REPLY
 from los import services as los
 from market import services as market
+from money import services as money
 from notify import services as notify
 from registration import services as registration
 from registration.exceptions import RegistrationError
@@ -104,7 +105,7 @@ def move_clock(*, months: int = 0, actor):
         integrations.set_mifos_date(new)
         DemoClock.objects.update_or_create(pk=1, defaults={"date": new})
         record(actor, "demo.clock", "Demo clock", old=str(old), new=str(new))
-        agreements.daily_work()
+        money.daily_work()
     try:
         integrations.run_mifos_end_of_day()
     except DomainError as error:
@@ -321,6 +322,8 @@ def load_demo() -> int:
     """Add the demo people who are missing. Leaves the others alone. Returns how many."""
     _only_in_demo()
     _one_at_a_time()
+    if settings.MIFOS_MODE == "mock":
+        integrations.setup_mifos()  # the real one is set up by hand, once
     present = set(
         MockPerson.objects.filter(user__registration__isnull=False).values_list("code", flat=True)
     )
@@ -368,6 +371,7 @@ def _forget_what_they_did():
     ):
         if row.user.registration.personal.full_name != names[row.code]:
             integrations.queue_customer_update(row.user_id)  # Mifos gets the old name back
+    money.forget_money(users)
     market.end_loans_with(users)
     agreements.forget_agreements(users)
     market.forget_market(users)

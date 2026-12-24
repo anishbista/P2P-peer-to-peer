@@ -5,6 +5,8 @@ from core.setting_fields import GRADES
 from los.api.serializers import money, percent
 from market import services
 from market.models import Listing, Pledge
+from money.api.serializers import PaymentSerializer
+from money.services import share_payment
 
 STAGE_HELP = "Status of the borrower's request: LISTED while lenders can pledge."
 
@@ -141,6 +143,9 @@ class PledgeSerializer(serializers.ModelSerializer):
         allow_null=True,
         help_text="Id of the agreement. Null before the loan is full.",
     )
+    payment = serializers.SerializerMethodField(
+        help_text="Null until this lender is asked to send their share."
+    )
     can_cancel = serializers.SerializerMethodField()
 
     class Meta:
@@ -153,8 +158,14 @@ class PledgeSerializer(serializers.ModelSerializer):
             "ended_on",
             "listing",
             "agreement",
+            "payment",
             "can_cancel",
         ]
+
+    @extend_schema_field(PaymentSerializer(allow_null=True))
+    def get_payment(self, pledge) -> dict | None:
+        payment = share_payment(pledge)
+        return PaymentSerializer(payment).data if payment else None
 
     def get_can_cancel(self, pledge) -> bool:
         return services.can_cancel(pledge)

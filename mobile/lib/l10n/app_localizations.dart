@@ -1697,7 +1697,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusFundingHelp.
   ///
   /// In en, this message translates to:
-  /// **'Everyone has signed the agreement. Next, the lenders send their money.'**
+  /// **'The lenders are sending their money. You are paid when all of it has arrived.'**
   String get statusFundingHelp;
 
   /// No description provided for @statusPaidOut.
@@ -1757,7 +1757,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusRefundedHelp.
   ///
   /// In en, this message translates to:
-  /// **'A transfer failed, so the lenders got their money back.'**
+  /// **'The money did not come together, so there is no loan. Everyone gets their money back.'**
   String get statusRefundedHelp;
 
   /// No description provided for @statusOpen.
@@ -2639,7 +2639,7 @@ abstract class AppLocalizations {
   /// No description provided for @pledgeSignedHelp.
   ///
   /// In en, this message translates to:
-  /// **'Next, each lender sends their share. No money has moved yet.'**
+  /// **'The borrower pays the platform fee first. Then we ask you to send your share.'**
   String get pledgeSignedHelp;
 
   /// No description provided for @readAndSign.
@@ -2801,7 +2801,7 @@ abstract class AppLocalizations {
   /// No description provided for @messageBorrowSigned.
   ///
   /// In en, this message translates to:
-  /// **'Everyone has signed the agreement for your loan of {amount}.'**
+  /// **'Everyone has signed the agreement for your loan of {amount}. Next, you pay the platform fee.'**
   String messageBorrowSigned(String amount);
 
   /// No description provided for @messagePledgeSigned.
@@ -2845,6 +2845,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have already signed this agreement.'**
   String get errorAlreadySigned;
+
+  /// No description provided for @statusFeeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone has signed. Pay the platform fee, then the lenders send their money.'**
+  String get statusFeeHelp;
+
+  /// No description provided for @payTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment'**
+  String get payTitle;
+
+  /// No description provided for @sendShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Send {amount} now'**
+  String sendShare(String amount);
+
+  /// No description provided for @payFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay the fee of {amount}'**
+  String payFee(String amount);
+
+  /// No description provided for @payLastDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Last day: {date}'**
+  String payLastDay(String date);
+
+  /// No description provided for @sendShareBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The money goes from your bank account to an escrow account, and from there to the borrower. If the loan does not happen, you get it back.'**
+  String get sendShareBody;
+
+  /// No description provided for @payFeeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The money goes from your wallet to the platform. If the loan does not happen, you get it back.'**
+  String get payFeeBody;
+
+  /// No description provided for @sendYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendYes;
+
+  /// No description provided for @payYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get payYes;
+
+  /// No description provided for @feeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The last payment did not work. You can try again.'**
+  String get feeCancelled;
+
+  /// No description provided for @payAsked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {amount} is on its way. We wait for the confirmation.'**
+  String payAsked(String amount);
+
+  /// No description provided for @lookAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Look again'**
+  String get lookAgain;
+
+  /// No description provided for @shareArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {amount} has arrived. We wait for the other lenders.'**
+  String shareArrived(String amount);
+
+  /// No description provided for @feePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'You paid the fee of {amount}.'**
+  String feePaid(String amount);
+
+  /// No description provided for @shareFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transfer of {amount} failed. No money left your bank account.'**
+  String shareFailed(String amount);
+
+  /// No description provided for @payRefunding.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {amount} is on its way back to you.'**
+  String payRefunding(String amount);
+
+  /// No description provided for @payRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {amount} was paid back to you.'**
+  String payRefunded(String amount);
+
+  /// No description provided for @pledgeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send your share'**
+  String get pledgeSend;
+
+  /// No description provided for @pledgeSendHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower has paid the fee. Now every lender sends their share.'**
+  String get pledgeSendHelp;
+
+  /// No description provided for @pledgeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Share sent'**
+  String get pledgeSent;
+
+  /// No description provided for @pledgeSentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower is paid when every share has arrived.'**
+  String get pledgeSentHelp;
+
+  /// No description provided for @pledgeLent.
+  ///
+  /// In en, this message translates to:
+  /// **'Lent'**
+  String get pledgeLent;
+
+  /// No description provided for @pledgeLentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower was paid. This part of the loan is yours.'**
+  String get pledgeLentHelp;
+
+  /// No description provided for @pledgeBackHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no loan. Below you see where your money is.'**
+  String get pledgeBackHelp;
+
+  /// No description provided for @messageBorrowFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Please pay the platform fee of {amount}. The last day is {until}.'**
+  String messageBorrowFee(String amount, String until);
+
+  /// No description provided for @messageBorrowPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} was sent to your bank account. Your loan has started.'**
+  String messageBorrowPaid(String amount);
+
+  /// No description provided for @messageBorrowRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your loan of {amount} will not happen. If you paid the platform fee, you get it back.'**
+  String messageBorrowRefunded(String amount);
+
+  /// No description provided for @messagePledgeSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Please send {amount} for the loan you promised it for. The last day is {until}.'**
+  String messagePledgeSend(String amount, String until);
+
+  /// No description provided for @messagePledgeLent.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower was paid. {amount} of the loan is yours now.'**
+  String messagePledgeLent(String amount);
+
+  /// No description provided for @messagePledgeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your transfer of {amount} failed, so the loan will not happen. No money left your bank account.'**
+  String messagePledgeFailed(String amount);
+
+  /// No description provided for @messagePledgeRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan will not happen. Your {amount} is on its way back to you.'**
+  String messagePledgeRefund(String amount);
+
+  /// No description provided for @messagePledgeRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} is back in your bank account.'**
+  String messagePledgeRefunded(String amount);
+
+  /// No description provided for @errorPaymentNotDue.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment is not needed now. Open the page again to see where it is.'**
+  String get errorPaymentNotDue;
 }
 
 class _AppLocalizationsDelegate

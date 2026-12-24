@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Escrow · P2P{% endblock %}
+{% block heading %}
+<h1>Escrow and transfers</h1>
+<p class="help">The money of lenders only passes through Lenders' escrow. It may stay for at most {{ longest }} day{{ longest|pluralize }}.</p>
+{% endblock %}
+{% block content %}
+{% for stay in stays %}{% if stay.is_overdue %}
+<p class="notice notice-error">{% icon "error" %} NPR {{ stay.amount|fact }} for the loan of {{ stay.request.user.registration.personal.full_name }} is in escrow since {{ stay.since|date:"j M Y" }}. That is too long.</p>
+{% endif %}{% endfor %}
+
+<h2 class="section-title">Lenders' escrow now</h2>
+<section class="card">
+  <dl>
+    <div><dt>By our records</dt><dd>NPR {{ ours|floatformat:"2g" }}</dd></div>
+    <div><dt>In Mifos</dt><dd>{% if problem %}{{ problem }}{% else %}NPR {{ in_mifos|floatformat:"2g" }}{% endif %}</dd></div>
+    <div><dt>Compared</dt><dd>{% if problem %}<span class="badge badge-muted">Unknown</span>{% elif same %}<span class="badge badge-completed">Equal</span>{% elif waiting %}<span class="badge badge-pending">{{ waiting }} on the way to Mifos</span>{% else %}<span class="badge badge-failed">Different</span>{% endif %}</dd></div>
+  </dl>
+</section>
+
+{% if failed %}
+<h2 class="section-title">Money that could not go back</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Person</th><th>What</th><th>Amount</th><th>Failed on</th><th></th></tr></thead>
+    <tbody>
+      {% for move in failed %}
+      <tr>
+        <td>{{ move.person.registration.personal.full_name }}</td>
+        <td>{{ move.get_kind_display }}</td>
+        <td class="keep">NPR {{ move.amount|floatformat:"2g" }}</td>
+        <td class="keep">{{ move.ended_on|date:"j M Y" }}</td>
+        <td><form method="post" action="{% url 'portal:escrow-retry' move.pk %}">{% csrf_token %}<button class="btn btn-primary btn-small">{% icon "refresh" %} Try again</button></form></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if stays %}
+<h2 class="section-title">Loans with money in escrow</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Borrower</th><th>In escrow</th><th>Since</th><th>Loan</th></tr></thead>
+    <tbody>
+      {% for stay in stays %}
+      <tr>
+        <td>{{ stay.request.user.registration.personal.full_name }}</td>
+        <td class="keep">NPR {{ stay.amount|floatformat:"2g" }}</td>
+        <td class="keep">{{ stay.since|date:"j M Y" }}</td>
+        <td>{{ stay.request.status|request_badge }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+{% if strange %}
+<h2 class="section-title">Messages from the bank that do not fit</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>When</th><th>Key</th><th>Amount</th><th>Problem</th></tr></thead>
+    <tbody>
+      {% for message in strange %}
+      <tr><td class="keep">{{ message.at|date:"j M Y, H:i" }}</td><td>{{ message.key }}</td><td class="keep">NPR {{ message.amount|floatformat:"2g" }}</td><td>{{ message.get_outcome_display }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<h2 class="section-title">All transfers</h2>
+<p class="row"><a class="btn btn-small {% if not status %}btn-primary{% else %}btn-secondary{% endif %}" href="?">All</a>
+{% for name, badge in statuses %}<a class="btn btn-small {% if status == name %}btn-primary{% else %}btn-secondary{% endif %}" href="?status={{ name }}">{% status_label badge %}</a>{% endfor %}</p>
+{% if page.object_list %}
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Person</th><th>What</th><th>Amount</th><th>Asked on</th><th>Ended on</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for move in page %}
+      <tr>
+        <td>{{ move.person.registration.personal.full_name }}</td>
+        <td>{{ move.get_kind_display }}</td>
+        <td class="keep">NPR {{ move.amount|floatformat:"2g" }}</td>
+        <td class="keep">{{ move.asked_on|date:"j M Y" }}</td>
+        <td class="keep">{{ move.ended_on|date:"j M Y" }}</td>
+        <td>{{ move.status|money_badge }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty"><span class="icon-badge">{% icon "check" %}</span><p>No transfers.</p></div>
+{% endif %}
+{% if page.has_other_pages %}
+<nav class="row spread" aria-label="Pages">
+  <span>{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;status={{ status }}">Previous</a>{% endif %}</span>
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  <span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;status={{ status }}">Next</a>{% endif %}</span>
+</nav>
+{% endif %}
+{% endblock %}

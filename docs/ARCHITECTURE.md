@@ -48,6 +48,11 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Signing | `POST agreements/{id}/sign` | Also `.../file/` (the PDF, only for its signers) and `.../code/`. No Idempotency-Key: repeating it changes nothing, and the key would forget wrong codes |
 | BS dates on the server | Not said | Our own table, `seed/bs_calendar.json`, equal to the app's package. A Python package we tried differs from the app from 2084 BS on |
 | Showing a PDF in the app | Not said | Package `pdfx`, version 2.9.2 |
+| When the fee is paid | Not said | Before the lenders send, so no money waits in escrow for it. It goes back if the loan does not happen |
+| Time to pay | One day in escrow | Also `funding_days` for the fee, and again for the shares |
+| `LenderShare`, `MoneyMove`, `BankMessage` | In `money` | The same. `Loan` and `Instalment` are in `loans` |
+| Loan in Mifos | One step after the payout | Three outbox items (create, approve, disburse) in the borrower's group, so the customer exists first |
+| Address to pay | `POST pledges/{id}/pay` | The same, and `POST borrow-requests/{id}/pay-fee/` for the fee |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
 
 ## 1. The big picture

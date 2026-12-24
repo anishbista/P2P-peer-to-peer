@@ -80,6 +80,13 @@ STATUS = {
     "pledge_ACTIVE": ("completed", "Promised"),
     "pledge_CANCELLED": ("muted", "Cancelled"),
     "pledge_RETURNED": ("muted", "Loan did not happen"),
+    "pledge_LENT": ("completed", "Lent"),
+    # Transfers
+    "money_DUE": ("pending", "Waiting for the person"),
+    "money_ASKED": ("pending", "Waiting for the bank"),
+    "money_DONE": ("completed", "Done"),
+    "money_FAILED": ("failed", "Failed"),
+    "money_DROPPED": ("muted", "Not needed"),
     # Agreements
     "signed": ("completed", "Signed"),
     "unsigned": ("pending", "Not signed yet"),
@@ -102,6 +109,16 @@ def icon(name):
 def status_badge(status):
     css, label = STATUS[status]
     return format_html('<span class="badge badge-{}">{}</span>', css, label)
+
+
+@register.simple_tag
+def status_label(status):
+    return STATUS[status][1]
+
+
+@register.filter
+def money_badge(status):
+    return status_badge(f"money_{status}")
 
 
 @register.filter

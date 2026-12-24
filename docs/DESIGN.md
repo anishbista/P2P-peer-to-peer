@@ -91,7 +91,9 @@ Borrow and lend requests. The Nepali words are in `mobile/lib/l10n/app_ne.arb`, 
 | OPEN (lend) | Open | success |
 | USED_UP (lend) | Fully pledged | success |
 
-Pledges (`mobile/lib/features/market/presentation/labels.dart`): Promised = success, Loan is full and Everyone has signed = warning (app only), Cancelled and Loan did not happen = muted. Parts of the score: Strong = success, Fair = warning, Weak = danger, Nothing known = muted. A grade badge is success; "Does not fit your lend request" is muted.
+Pledges (`mobile/lib/features/market/presentation/labels.dart`): Promised and Lent = success, Loan is full, Everyone has signed, Send your share and Share sent = warning (app only), Cancelled and Loan did not happen = muted. Parts of the score: Strong = success, Fair = warning, Weak = danger, Nothing known = muted. A grade badge is success; "Does not fit your lend request" is muted.
+
+Transfers (staff only, so web only): Done = success, Waiting for the person and Waiting for the bank = warning, Failed = danger, Not needed = muted. In the app a payment is a notice: to pay or on its way = warning, arrived or paid back = success, failed = danger. Compared balances: Equal = success, on the way to Mifos = warning, Different = danger, Unknown = muted.
 
 Agreements: Signed and Unchanged = success, "Not yet" (web: "Not signed yet") = warning, Changed or missing = danger, Not made yet = muted. The PDF uses the same fonts and colours.
 
