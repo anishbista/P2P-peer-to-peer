@@ -267,6 +267,8 @@ class BorrowRequest extends MyRequest {
     this.totalInterest,
     this.grade,
     this.approvedLimit,
+    this.pledged,
+    this.openUntil,
   });
 
   factory BorrowRequest.fromJson(Map<String, dynamic> json) => BorrowRequest(
@@ -286,6 +288,10 @@ class BorrowRequest extends MyRequest {
     totalInterest: json['total_interest'] as String?,
     grade: json['grade'] as String?,
     approvedLimit: json['approved_limit'] as String?,
+    pledged: json['pledged'] as String?,
+    openUntil: json['open_until'] == null
+        ? null
+        : DateTime.parse(json['open_until'] as String),
   );
 
   final BorrowStatus status;
@@ -301,6 +307,11 @@ class BorrowRequest extends MyRequest {
 
   /// "You can borrow up to ...". Only when the decision is yes.
   final String? approvedLimit;
+
+  /// What lenders have promised, and the last day they can. Null before the
+  /// request is listed.
+  final String? pledged;
+  final DateTime? openUntil;
 
   @override
   bool get isUnfinished => status == BorrowStatus.submitted;
@@ -322,6 +333,7 @@ class LendRequest extends MyRequest {
     required this.status,
     required this.lowestGrade,
     required this.longestTermMonths,
+    required this.left,
     this.openUntil,
   });
 
@@ -336,6 +348,7 @@ class LendRequest extends MyRequest {
     status: LendStatus.fromKey(json['status'] as String),
     lowestGrade: json['lowest_grade'] as String,
     longestTermMonths: json['longest_term_months'] as int,
+    left: json['left'] as String,
     openUntil: json['open_until'] == null
         ? null
         : DateTime.parse(json['open_until'] as String),
@@ -344,6 +357,9 @@ class LendRequest extends MyRequest {
   final LendStatus status;
   final String lowestGrade;
   final int longestTermMonths;
+
+  /// What is not pledged yet.
+  final String left;
   final DateTime? openUntil;
 
   @override

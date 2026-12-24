@@ -864,7 +864,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get statusSigningHelp =>
-      'Enough lenders want to lend. Everyone signs the agreement now.';
+      'Lenders have promised the whole amount. Signing the agreement comes next. No money has moved yet.';
 
   @override
   String get statusFunding => 'Collecting the money';
@@ -1042,7 +1042,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get messagesTitle => 'Messages';
 
   @override
-  String get messagesHelp => 'What our team decided or asked';
+  String get messagesHelp => 'News about your requests and pledges';
 
   @override
   String get noMessages => 'You have no messages yet.';
@@ -1137,4 +1137,298 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorFileAccess =>
       'Could not open this file. Check the app\'s permissions, or try another file.';
+
+  @override
+  String get cancelLendBody =>
+      'This cannot be undone. Pledges you already made stay.';
+
+  @override
+  String get findLoans => 'Find loans';
+
+  @override
+  String get findLoansHelp => 'See who needs a loan, and choose yourself';
+
+  @override
+  String get myPledges => 'My pledges';
+
+  @override
+  String get myPledgesHelp => 'What you promised to lend';
+
+  @override
+  String get noPledges => 'You have no pledges yet.';
+
+  @override
+  String get filterTitle => 'Filter';
+
+  @override
+  String get filterGrade => 'Grade';
+
+  @override
+  String get filterAmount => 'Loan amount';
+
+  @override
+  String get filterMonths => 'Length';
+
+  @override
+  String get filterAny => 'All';
+
+  @override
+  String upToAmount(String amount) {
+    return 'Up to $amount';
+  }
+
+  @override
+  String upToMonths(int count) {
+    return 'Up to $count months';
+  }
+
+  @override
+  String get noLoans =>
+      'No loan is open for lenders right now. Look again later, or change the filter.';
+
+  @override
+  String get needLendRequest =>
+      'Make a lend request first. It says how much you want to lend and which loans you accept.';
+
+  @override
+  String get makeLendRequest => 'Make a lend request';
+
+  @override
+  String get suggestedLoans => 'Loans that fit';
+
+  @override
+  String get suggestedLoansHelp =>
+      'Only suggestions. You decide about each one yourself.';
+
+  @override
+  String get noMatches => 'No open loan fits this request right now.';
+
+  @override
+  String stillNeeded(String amount) {
+    return '$amount still needed';
+  }
+
+  @override
+  String pledgedPart(String pledged, String amount) {
+    return '$pledged of $amount promised';
+  }
+
+  @override
+  String gradeName(String grade) {
+    return 'Grade $grade';
+  }
+
+  @override
+  String get gradeNoHistory => 'No credit history';
+
+  @override
+  String get doesNotFit => 'Does not fit your lend request';
+
+  @override
+  String loanFor(String name) {
+    return 'Loan for $name';
+  }
+
+  @override
+  String get whyGrade => 'Why this grade';
+
+  @override
+  String get whyGradeHelp =>
+      'How strong each part is. We do not show the borrower\'s own numbers.';
+
+  @override
+  String get strengthR19 => 'Credit score';
+
+  @override
+  String get strengthR20 => 'Room in the monthly budget';
+
+  @override
+  String get strengthR21 => 'Steady work or business';
+
+  @override
+  String get strengthR22 => 'Pays on time';
+
+  @override
+  String get strengthR23 => 'Money kept in the bank';
+
+  @override
+  String get strengthR24 => 'Saves regularly';
+
+  @override
+  String get strengthR25 => 'Loans repaid here';
+
+  @override
+  String get levelStrong => 'Strong';
+
+  @override
+  String get levelFair => 'Fair';
+
+  @override
+  String get levelWeak => 'Weak';
+
+  @override
+  String get levelUnknown => 'Nothing known';
+
+  @override
+  String get pledgeTitle => 'Your pledge';
+
+  @override
+  String get pledgeRisk =>
+      'You can lose all of this money. If the borrower stops paying, nobody pays you back for them.';
+
+  @override
+  String get pledgeAccept => 'I understand that I can lose all of this money.';
+
+  @override
+  String get pledgeNoMoney => 'A pledge is a promise. No money moves now.';
+
+  @override
+  String get pledgeButton => 'Pledge';
+
+  @override
+  String pledgeConfirmTitle(String amount) {
+    return 'Pledge $amount?';
+  }
+
+  @override
+  String get keepLooking => 'Go back';
+
+  @override
+  String get limitBorrower => 'This is the most you can lend to one borrower.';
+
+  @override
+  String get limitLendRequest => 'This is what your lend request has left.';
+
+  @override
+  String get limitLeft => 'This is all the loan still needs.';
+
+  @override
+  String limitRest(String amount) {
+    return 'Take all that is still needed, or leave at least $amount for others.';
+  }
+
+  @override
+  String get lendLeft => 'Not pledged yet';
+
+  @override
+  String get promisedSoFar => 'Promised by lenders';
+
+  @override
+  String get lendersSee =>
+      'If we approve this, lenders see your first name, the purpose, the loan, your grade and how strong each part of your score is. They never see your phone number, address, ID or income.';
+
+  @override
+  String get pledgeActive => 'Promised';
+
+  @override
+  String get pledgeActiveHelp =>
+      'This loan is still looking for lenders. No money has moved.';
+
+  @override
+  String get pledgeFull => 'Loan is full';
+
+  @override
+  String get pledgeFullHelp =>
+      'Lenders have promised the whole amount. Signing the agreement comes next. No money has moved.';
+
+  @override
+  String get pledgeCancelled => 'Cancelled';
+
+  @override
+  String get pledgeCancelledHelp =>
+      'You cancelled this pledge. No money moved.';
+
+  @override
+  String get pledgeReturned => 'Loan did not happen';
+
+  @override
+  String get pledgeReturnedHelp =>
+      'No money moved, and the amount is free again.';
+
+  @override
+  String get pledgeAmount => 'You promised';
+
+  @override
+  String get pledgedOn => 'Promised on';
+
+  @override
+  String get cancelPledge => 'Cancel pledge';
+
+  @override
+  String get cancelPledgeTitle => 'Cancel this pledge?';
+
+  @override
+  String get cancelPledgeBody => 'The amount goes back to your lend request.';
+
+  @override
+  String messageBorrowFilled(String amount) {
+    return 'Lenders have promised all $amount of your loan. No money has moved yet.';
+  }
+
+  @override
+  String messageBorrowExpired(String amount) {
+    return 'Your loan of $amount did not get enough lenders in time.';
+  }
+
+  @override
+  String messagePledgeFilled(String amount) {
+    return 'The loan you promised $amount for has enough lenders. No money has moved yet.';
+  }
+
+  @override
+  String messagePledgeReturned(String amount) {
+    return 'The loan you promised $amount for will not happen. No money was moved.';
+  }
+
+  @override
+  String get errorLendRequestNeeded =>
+      'Make a lend request first. It must be open before you can pledge.';
+
+  @override
+  String get errorDoesNotFit =>
+      'This loan has a lower grade or a longer time than your lend request accepts.';
+
+  @override
+  String get errorAlreadyPledged =>
+      'You already have a pledge for this loan. Cancel it first to change the amount.';
+
+  @override
+  String get errorListingFull =>
+      'Other lenders were quicker and have promised all of this loan.';
+
+  @override
+  String get errorListingClosed => 'This loan is no longer open for lenders.';
+
+  @override
+  String get errorOwnListing => 'You cannot lend to yourself.';
+
+  @override
+  String get errorBorrowerCap =>
+      'This is more than you can lend to one borrower.';
+
+  @override
+  String get errorLendRequestLeft =>
+      'This is more than your lend request has left.';
+
+  @override
+  String get errorAmountLeft =>
+      'The loan needs less than this now. Look at the new amount.';
+
+  @override
+  String get errorSmallRest =>
+      'Too little would be left for another lender. Take all that is still needed, or leave more.';
+
+  @override
+  String get errorCannotCancelPledge =>
+      'This pledge can no longer be cancelled.';
+
+  @override
+  String get errorPurposeNumber =>
+      'Leave out phone and ID numbers. Lenders see what you write here.';
+
+  @override
+  String get errorNotFound => 'This is no longer open.';
+
+  @override
+  String get borrowerLabel => 'Borrower';
 }

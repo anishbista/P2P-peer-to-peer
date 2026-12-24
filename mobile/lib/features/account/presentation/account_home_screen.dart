@@ -8,6 +8,8 @@ import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../market/presentation/browse_screen.dart';
+import '../../market/presentation/pledges_screen.dart';
 import '../../messages/data/messages_repository.dart';
 import '../../messages/presentation/messages_screen.dart';
 import '../../registration/data/registration_controller.dart';
@@ -160,6 +162,20 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
                         l10n.lendTitle,
                         l10n.lendTileHelp,
                         const LendScreen(),
+                      ),
+                      const Divider(),
+                      _link(
+                        Icons.search,
+                        l10n.findLoans,
+                        l10n.findLoansHelp,
+                        const BrowseScreen(),
+                      ),
+                      const Divider(),
+                      _link(
+                        Icons.handshake_outlined,
+                        l10n.myPledges,
+                        l10n.myPledgesHelp,
+                        const PledgesScreen(),
                       ),
                       const Divider(),
                     ],

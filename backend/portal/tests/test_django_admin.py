@@ -19,6 +19,7 @@ from integrations.models import (
     ServiceCall,
 )
 from los.models import BorrowRequest, LendRequest, Question, RequestDocument, StatusChange
+from market.models import Listing, Pledge
 from notify.models import Notification
 from registration import services as registration
 from registration.models import Application, NidDocument, OtpRequest
@@ -83,6 +84,18 @@ MAKE = {
         "question": Question.objects.create(**MAKE[Question](user)),
         "kind": "PDF",
         "file": "requests/x.pdf",
+    },
+    Listing: lambda user: {
+        "request": BorrowRequest.objects.create(**MAKE[BorrowRequest](user)),
+        "opened_on": TODAY,
+        "open_until": TODAY,
+    },
+    Pledge: lambda user: {
+        "listing": Listing.objects.create(**MAKE[Listing](user)),
+        "lend_request": LendRequest.objects.create(**MAKE[LendRequest](user)),
+        "lender": user,
+        "amount": 1000,
+        "pledged_on": TODAY,
     },
     Notification: lambda user: {"user": user, "code": "borrow_question", "sent_on": TODAY},
     IdempotencyRecord: lambda user: {"scope": "public", "key": "k" * 16},

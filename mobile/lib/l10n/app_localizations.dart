@@ -1685,7 +1685,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusSigningHelp.
   ///
   /// In en, this message translates to:
-  /// **'Enough lenders want to lend. Everyone signs the agreement now.'**
+  /// **'Lenders have promised the whole amount. Signing the agreement comes next. No money has moved yet.'**
   String get statusSigningHelp;
 
   /// No description provided for @statusFunding.
@@ -1985,7 +1985,7 @@ abstract class AppLocalizations {
   /// No description provided for @messagesHelp.
   ///
   /// In en, this message translates to:
-  /// **'What our team decided or asked'**
+  /// **'News about your requests and pledges'**
   String get messagesHelp;
 
   /// No description provided for @noMessages.
@@ -2131,6 +2131,504 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not open this file. Check the app\'s permissions, or try another file.'**
   String get errorFileAccess;
+
+  /// No description provided for @cancelLendBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This cannot be undone. Pledges you already made stay.'**
+  String get cancelLendBody;
+
+  /// No description provided for @findLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Find loans'**
+  String get findLoans;
+
+  /// No description provided for @findLoansHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'See who needs a loan, and choose yourself'**
+  String get findLoansHelp;
+
+  /// No description provided for @myPledges.
+  ///
+  /// In en, this message translates to:
+  /// **'My pledges'**
+  String get myPledges;
+
+  /// No description provided for @myPledgesHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What you promised to lend'**
+  String get myPledgesHelp;
+
+  /// No description provided for @noPledges.
+  ///
+  /// In en, this message translates to:
+  /// **'You have no pledges yet.'**
+  String get noPledges;
+
+  /// No description provided for @filterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter'**
+  String get filterTitle;
+
+  /// No description provided for @filterGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade'**
+  String get filterGrade;
+
+  /// No description provided for @filterAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan amount'**
+  String get filterAmount;
+
+  /// No description provided for @filterMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Length'**
+  String get filterMonths;
+
+  /// No description provided for @filterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAny;
+
+  /// No description provided for @upToAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {amount}'**
+  String upToAmount(String amount);
+
+  /// No description provided for @upToMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} months'**
+  String upToMonths(int count);
+
+  /// No description provided for @noLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'No loan is open for lenders right now. Look again later, or change the filter.'**
+  String get noLoans;
+
+  /// No description provided for @needLendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a lend request first. It says how much you want to lend and which loans you accept.'**
+  String get needLendRequest;
+
+  /// No description provided for @makeLendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a lend request'**
+  String get makeLendRequest;
+
+  /// No description provided for @suggestedLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans that fit'**
+  String get suggestedLoans;
+
+  /// No description provided for @suggestedLoansHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Only suggestions. You decide about each one yourself.'**
+  String get suggestedLoansHelp;
+
+  /// No description provided for @noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No open loan fits this request right now.'**
+  String get noMatches;
+
+  /// No description provided for @stillNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} still needed'**
+  String stillNeeded(String amount);
+
+  /// No description provided for @pledgedPart.
+  ///
+  /// In en, this message translates to:
+  /// **'{pledged} of {amount} promised'**
+  String pledgedPart(String pledged, String amount);
+
+  /// No description provided for @gradeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Grade {grade}'**
+  String gradeName(String grade);
+
+  /// No description provided for @gradeNoHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'No credit history'**
+  String get gradeNoHistory;
+
+  /// No description provided for @doesNotFit.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not fit your lend request'**
+  String get doesNotFit;
+
+  /// No description provided for @loanFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan for {name}'**
+  String loanFor(String name);
+
+  /// No description provided for @whyGrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this grade'**
+  String get whyGrade;
+
+  /// No description provided for @whyGradeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'How strong each part is. We do not show the borrower\'s own numbers.'**
+  String get whyGradeHelp;
+
+  /// No description provided for @strengthR19.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit score'**
+  String get strengthR19;
+
+  /// No description provided for @strengthR20.
+  ///
+  /// In en, this message translates to:
+  /// **'Room in the monthly budget'**
+  String get strengthR20;
+
+  /// No description provided for @strengthR21.
+  ///
+  /// In en, this message translates to:
+  /// **'Steady work or business'**
+  String get strengthR21;
+
+  /// No description provided for @strengthR22.
+  ///
+  /// In en, this message translates to:
+  /// **'Pays on time'**
+  String get strengthR22;
+
+  /// No description provided for @strengthR23.
+  ///
+  /// In en, this message translates to:
+  /// **'Money kept in the bank'**
+  String get strengthR23;
+
+  /// No description provided for @strengthR24.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves regularly'**
+  String get strengthR24;
+
+  /// No description provided for @strengthR25.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans repaid here'**
+  String get strengthR25;
+
+  /// No description provided for @levelStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Strong'**
+  String get levelStrong;
+
+  /// No description provided for @levelFair.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get levelFair;
+
+  /// No description provided for @levelWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Weak'**
+  String get levelWeak;
+
+  /// No description provided for @levelUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing known'**
+  String get levelUnknown;
+
+  /// No description provided for @pledgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your pledge'**
+  String get pledgeTitle;
+
+  /// No description provided for @pledgeRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'You can lose all of this money. If the borrower stops paying, nobody pays you back for them.'**
+  String get pledgeRisk;
+
+  /// No description provided for @pledgeAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that I can lose all of this money.'**
+  String get pledgeAccept;
+
+  /// No description provided for @pledgeNoMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'A pledge is a promise. No money moves now.'**
+  String get pledgeNoMoney;
+
+  /// No description provided for @pledgeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pledge'**
+  String get pledgeButton;
+
+  /// No description provided for @pledgeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pledge {amount}?'**
+  String pledgeConfirmTitle(String amount);
+
+  /// No description provided for @keepLooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Go back'**
+  String get keepLooking;
+
+  /// No description provided for @limitBorrower.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the most you can lend to one borrower.'**
+  String get limitBorrower;
+
+  /// No description provided for @limitLendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'This is what your lend request has left.'**
+  String get limitLendRequest;
+
+  /// No description provided for @limitLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'This is all the loan still needs.'**
+  String get limitLeft;
+
+  /// No description provided for @limitRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Take all that is still needed, or leave at least {amount} for others.'**
+  String limitRest(String amount);
+
+  /// No description provided for @lendLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Not pledged yet'**
+  String get lendLeft;
+
+  /// No description provided for @promisedSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised by lenders'**
+  String get promisedSoFar;
+
+  /// No description provided for @lendersSee.
+  ///
+  /// In en, this message translates to:
+  /// **'If we approve this, lenders see your first name, the purpose, the loan, your grade and how strong each part of your score is. They never see your phone number, address, ID or income.'**
+  String get lendersSee;
+
+  /// No description provided for @pledgeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised'**
+  String get pledgeActive;
+
+  /// No description provided for @pledgeActiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan is still looking for lenders. No money has moved.'**
+  String get pledgeActiveHelp;
+
+  /// No description provided for @pledgeFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan is full'**
+  String get pledgeFull;
+
+  /// No description provided for @pledgeFullHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Lenders have promised the whole amount. Signing the agreement comes next. No money has moved.'**
+  String get pledgeFullHelp;
+
+  /// No description provided for @pledgeCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get pledgeCancelled;
+
+  /// No description provided for @pledgeCancelledHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You cancelled this pledge. No money moved.'**
+  String get pledgeCancelledHelp;
+
+  /// No description provided for @pledgeReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan did not happen'**
+  String get pledgeReturned;
+
+  /// No description provided for @pledgeReturnedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'No money moved, and the amount is free again.'**
+  String get pledgeReturnedHelp;
+
+  /// No description provided for @pledgeAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'You promised'**
+  String get pledgeAmount;
+
+  /// No description provided for @pledgedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Promised on'**
+  String get pledgedOn;
+
+  /// No description provided for @cancelPledge.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel pledge'**
+  String get cancelPledge;
+
+  /// No description provided for @cancelPledgeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this pledge?'**
+  String get cancelPledgeTitle;
+
+  /// No description provided for @cancelPledgeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount goes back to your lend request.'**
+  String get cancelPledgeBody;
+
+  /// No description provided for @messageBorrowFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'Lenders have promised all {amount} of your loan. No money has moved yet.'**
+  String messageBorrowFilled(String amount);
+
+  /// No description provided for @messageBorrowExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your loan of {amount} did not get enough lenders in time.'**
+  String messageBorrowExpired(String amount);
+
+  /// No description provided for @messagePledgeFilled.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan you promised {amount} for has enough lenders. No money has moved yet.'**
+  String messagePledgeFilled(String amount);
+
+  /// No description provided for @messagePledgeReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan you promised {amount} for will not happen. No money was moved.'**
+  String messagePledgeReturned(String amount);
+
+  /// No description provided for @errorLendRequestNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a lend request first. It must be open before you can pledge.'**
+  String get errorLendRequestNeeded;
+
+  /// No description provided for @errorDoesNotFit.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan has a lower grade or a longer time than your lend request accepts.'**
+  String get errorDoesNotFit;
+
+  /// No description provided for @errorAlreadyPledged.
+  ///
+  /// In en, this message translates to:
+  /// **'You already have a pledge for this loan. Cancel it first to change the amount.'**
+  String get errorAlreadyPledged;
+
+  /// No description provided for @errorListingFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Other lenders were quicker and have promised all of this loan.'**
+  String get errorListingFull;
+
+  /// No description provided for @errorListingClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan is no longer open for lenders.'**
+  String get errorListingClosed;
+
+  /// No description provided for @errorOwnListing.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot lend to yourself.'**
+  String get errorOwnListing;
+
+  /// No description provided for @errorBorrowerCap.
+  ///
+  /// In en, this message translates to:
+  /// **'This is more than you can lend to one borrower.'**
+  String get errorBorrowerCap;
+
+  /// No description provided for @errorLendRequestLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'This is more than your lend request has left.'**
+  String get errorLendRequestLeft;
+
+  /// No description provided for @errorAmountLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan needs less than this now. Look at the new amount.'**
+  String get errorAmountLeft;
+
+  /// No description provided for @errorSmallRest.
+  ///
+  /// In en, this message translates to:
+  /// **'Too little would be left for another lender. Take all that is still needed, or leave more.'**
+  String get errorSmallRest;
+
+  /// No description provided for @errorCannotCancelPledge.
+  ///
+  /// In en, this message translates to:
+  /// **'This pledge can no longer be cancelled.'**
+  String get errorCannotCancelPledge;
+
+  /// No description provided for @errorPurposeNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave out phone and ID numbers. Lenders see what you write here.'**
+  String get errorPurposeNumber;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This is no longer open.'**
+  String get errorNotFound;
+
+  /// No description provided for @borrowerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrower'**
+  String get borrowerLabel;
 }
 
 class _AppLocalizationsDelegate

@@ -194,6 +194,7 @@ class _BorrowScreenState extends ConsumerState<BorrowScreen> {
         (l10n.platformFee, formatMoney(preview.fee)),
       ]),
       Notice('${l10n.rateNote} ${l10n.feeNote}', icon: Icons.info_outline),
+      Notice(l10n.lendersSee, icon: Icons.visibility_outlined),
     ],
   );
 }

@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from core.setting_fields import GRADES
 from los.models import BorrowRequest, LendRequest, Question
+from market.services import left_of, pledged
 
 
 def money(**kwargs):
@@ -96,6 +97,15 @@ class BorrowRequestSerializer(serializers.ModelSerializer):
         help_text='"You can borrow up to ...". Only when the decision is yes.'
     )
     questions = QuestionSerializer(many=True)
+    pledged = serializers.SerializerMethodField(
+        help_text="What lenders have promised. Null before the request is listed."
+    )
+    open_until = serializers.DateField(
+        source="listing.open_until",
+        default=None,
+        allow_null=True,
+        help_text="The last day lenders can pledge.",
+    )
     can_cancel = serializers.SerializerMethodField()
 
     class Meta:
@@ -116,8 +126,15 @@ class BorrowRequestSerializer(serializers.ModelSerializer):
             "reasons",
             "questions",
             "asked_on",
+            "pledged",
+            "open_until",
             "can_cancel",
         ]
+
+    @extend_schema_field(money(allow_null=True))
+    def get_pledged(self, request) -> str | None:
+        listing = getattr(request, "listing", None)
+        return f"{pledged(listing):.2f}" if listing else None
 
     @extend_schema_field(money(allow_null=True))
     def get_approved_limit(self, request) -> str | None:
@@ -153,6 +170,7 @@ class LendInputSerializer(serializers.Serializer):
 class LendRequestSerializer(serializers.ModelSerializer):
     reasons = ReasonSerializer(many=True)
     questions = QuestionSerializer(many=True)
+    left = serializers.SerializerMethodField(help_text="What is not pledged yet.")
     can_cancel = serializers.SerializerMethodField()
 
     class Meta:
@@ -168,8 +186,13 @@ class LendRequestSerializer(serializers.ModelSerializer):
             "questions",
             "asked_on",
             "open_until",
+            "left",
             "can_cancel",
         ]
+
+    @extend_schema_field(money())
+    def get_left(self, request) -> str:
+        return f"{left_of(request):.2f}"
 
     def get_can_cancel(self, request) -> bool:
         return "CANCELLED" in request.MOVES.get(request.status, set())

@@ -23,7 +23,9 @@ BorrowRequest borrow(
   String? approvedLimit,
   bool canCancel = true,
   String asked = '200000.00',
+  String? pledged,
 }) => BorrowRequest(
+  pledged: pledged,
   id: 'b1',
   amount: '200000.00',
   askedAmount: asked,
@@ -56,6 +58,7 @@ LendRequest lend(
   status: status,
   lowestGrade: 'B',
   longestTermMonths: 24,
+  left: '100000.00',
   openUntil: status == LendStatus.open ? DateTime(2027, 1, 21) : null,
 );
 
@@ -289,6 +292,14 @@ void main() {
     });
   });
 
+  testWidgets('a listed request shows what lenders promised', (tester) async {
+    final requests = FakeRequests()
+      ..mine = [borrow(BorrowStatus.listed, pledged: '175000.00')];
+    await open(tester, page: 'My requests', requests: requests);
+    await tapText(tester, 'Borrow request');
+    expect(find.text('NPR 175,000 of NPR 200,000 promised'), findsOneWidget);
+  });
+
   testWidgets('my requests: newest first, and cancel asks again', (
     tester,
   ) async {
@@ -460,6 +471,16 @@ void main() {
   });
 
   test('every message has a text in both languages', () {
+    for (final code in [
+      'borrow_filled',
+      'borrow_expired',
+      'pledge_filled',
+      'pledge_returned',
+    ]) {
+      for (final texts in [AppLocalizationsEn(), AppLocalizationsNe()]) {
+        expect(messageText(texts, message(1, code)), isNot('Plain English'));
+      }
+    }
     for (final kind in ['borrow', 'lend']) {
       for (final what in [
         'approved',

@@ -1,7 +1,7 @@
 # Borrow and lend requests
 
-**Status:** Partly done. Asking, checking, following and cancelling work, and staff decide the special cases. Lenders cannot see approved requests yet (step 8)
-**Last updated:** 2026-12-23
+**Status:** Done. What happens after the approval is in [Listings and pledges](16-listings-and-pledges.md)
+**Last updated:** 2026-12-24
 **Used by:** Borrower, Lender
 **Where:** Mobile app, "Borrow and lend" on the home screen
 
@@ -13,7 +13,7 @@ A borrower asks for a loan, sees what it costs, and gets an answer within second
 
 **To borrow**
 1. Tap "Borrow". Type the amount, the number of months and what it is for. Agree to the check and tap "See what it costs".
-2. You see the monthly payment, the total interest, the yearly interest and the platform fee. Nothing has been sent yet.
+2. You see the monthly payment, the total interest, the yearly interest and the platform fee. You also read what lenders will see. Nothing has been sent yet.
 3. Tap "Send request". You see "Approved", "Declined" with the reasons, or "Our team is checking your request".
 
 **To lend**
@@ -37,7 +37,7 @@ A borrower asks for a loan, sees what it costs, and gets an answer within second
 | Check | If it fails |
 | --- | --- |
 | L1: the account is approved and not blocked | Declined |
-| L2: all open lend requests together are at most NPR 1,000,000 ("Most one lender can lend in total") | Declined |
+| L2: all open lend requests and pledges together are at most NPR 1,000,000 ("Most one lender can lend in total") | Declined |
 | L3: at most NPR 300,000 at once ("Largest lend request approved without staff") | Staff |
 | L4: the bank account name matches the ID by 90% or more | Staff |
 | L5: the phone is not linked to another account | Staff |
@@ -63,7 +63,7 @@ A user with any request can be deactivated, but not deleted. "Reset demo" remove
 | Credit history, income, bank account name | Mock |
 | Monthly payment and interest | Mifos: real with `MIFOS_MODE=live`, otherwise mock |
 | Shared phone (L5) | Known only for demo people. For others the check passes |
-| Money already lent (L2) | There are no loans yet, so only open requests count until step 10 |
+| Money already lent (L2) | There are no loans yet, so only open requests and pledges count until step 10 |
 
 ## When something goes wrong
 
@@ -92,11 +92,12 @@ The password of all demo people is `demo-himal-2083`.
 - Code: `backend/los/` (`services.py`; `move` is the only way to change a status), `mobile/lib/features/requests/`
 - Dates in both calendars: `mobile/lib/core/format/dates.dart` (package `nepali_utils`). Money: `mobile/lib/core/format/money.dart`
 - API: `/api/borrow-requests/` and `/api/lend-requests/`, see `/api/docs/`
-- Steps 8 and 10 must fill in `_lent_already`, and count pledges
+- Step 10 must fill in `_lent_already`
 - Tests: `backend/los/tests/`, `mobile/test/features/requests/`, `mobile/test/core/format_test.dart`
 - Settings used: `max_open_borrow_requests`, `min_loan_amount`, both borrower caps, `min_term_months`, `max_term_months`, `max_rate_pct`, `platform_fee_pct`, `auto_approve_borrow_up_to`, `borrow_approval_mode`, `min_pledge`, `lender_cap_total`, `auto_approve_lend_up_to`, `lend_approval_mode`, `lend_request_days`
 
 ## Changes
 
+- 2026-12-24: Approved requests are listed for lenders. The purpose cannot hold a phone or ID number (step 8).
 - 2026-12-23: Staff can decide and ask questions, see [Requests waiting](14-requests-waiting.md) (step 7).
 - 2026-12-23: Built in step 6.

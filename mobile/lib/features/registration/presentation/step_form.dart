@@ -17,6 +17,7 @@ class StepForm extends StatefulWidget {
     required this.children,
     required this.submitLabel,
     required this.onSubmit,
+    this.askFirst,
     this.secondaryLabel,
     this.onSecondary,
   });
@@ -29,6 +30,9 @@ class StepForm extends StatefulWidget {
 
   /// Runs after validation. Null disables the button.
   final Future<void> Function()? onSubmit;
+
+  /// Asks the user once more after validation. No means: nothing happens.
+  final Future<bool> Function()? askFirst;
   final String? secondaryLabel;
   final Future<void> Function()? onSecondary;
 
@@ -55,9 +59,11 @@ class _StepFormState extends State<StepForm> {
     }
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     FocusScope.of(context).unfocus();
-    if (_formKey.currentState!.validate()) _run(widget.onSubmit!);
+    if (!_formKey.currentState!.validate()) return;
+    final sure = await widget.askFirst?.call() ?? true;
+    if (sure && mounted) await _run(widget.onSubmit!);
   }
 
   @override

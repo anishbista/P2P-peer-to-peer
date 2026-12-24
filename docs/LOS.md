@@ -89,15 +89,17 @@ stateDiagram-v2
   OPEN --> USED_UP: all of it is pledged
   OPEN --> EXPIRED: 30 days pass
   OPEN --> CANCELLED: lender cancels
+  USED_UP --> OPEN: a pledge comes back
+  USED_UP --> EXPIRED: a pledge comes back after the 30 days
 ```
 
 The lender can also cancel before the request is `OPEN`. Check L4 needs the lender's consent, like every check of a person.
 
-If a pledge ends without a loan, its amount goes back to the lend request.
+If a pledge ends without a loan, its amount goes back to the lend request. Pledges stay when their lend request is cancelled or expires, and still count towards `lender_cap_total`.
 
 ### Matching
 
-The app suggests listings that fit the lend request. **The lender must confirm each one.** Never pledge automatically. India's rules require each lender to approve each borrower, and Nepal may follow.
+The app suggests listings that fit the lend request. A loan must fit the grade and length of an open lend request before the lender can pledge. **The lender must confirm each one.** Never pledge automatically. India's rules require each lender to approve each borrower, and Nepal may follow.
 
 ## The staff queue
 

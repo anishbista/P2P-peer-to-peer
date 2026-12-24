@@ -581,6 +581,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/lend-requests/{id}/matches/:
+    get:
+      operationId: lend_requests_matches_retrieve
+      description: 'Loans that fit this lend request. Only a suggestion: nothing is
+        ever pledged by itself.'
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - lend-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Matches'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/lend-requests/{id}/retry/:
     post:
       operationId: lend_requests_retry_create
@@ -637,6 +666,134 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/listings/:
+    get:
+      operationId: listings_list
+      description: The first 100 loans that lenders can pledge to. Those that end
+        first come first.
+      parameters:
+      - in: query
+        name: longest
+        schema:
+          type: integer
+          maximum: 1000
+          minimum: 1
+        description: Loans of at most this many months.
+      - in: query
+        name: lowest_grade
+        schema:
+          enum:
+          - A
+          - B
+          - C
+          - NEW
+          type: string
+          minLength: 1
+        description: |-
+          This grade and better ones.
+
+          * `A` - A
+          * `B` - B
+          * `C` - C
+          * `NEW` - NEW
+      - in: query
+        name: most
+        schema:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        description: Loans of at most this amount.
+      tags:
+      - listings
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingList'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/listings/{id}/:
+    get:
+      operationId: listings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - listings
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingDetail'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/listings/{id}/pledges/:
+    post:
+      operationId: listings_pledges_create
+      description: 'A promise, not a payment: no money moves.'
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: A random key. Repeat the request with the same key to be sure
+          it happens only once.
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - listings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PledgeInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PledgeInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PledgeInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pledge'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/notifications/:
     get:
       operationId: notifications_list
@@ -683,6 +840,82 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationList'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/pledges/:
+    get:
+      operationId: pledges_list
+      description: Only the user's own pledges, newest first.
+      tags:
+      - pledges
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PledgeList'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/pledges/{id}/:
+    get:
+      operationId: pledges_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pledges
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pledge'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /api/pledges/{id}/cancel/:
+    post:
+      operationId: pledges_cancel_create
+      description: Only while the loan still looks for lenders.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - pledges
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pledge'
           description: ''
         default:
           description: Any error
@@ -1395,6 +1628,18 @@ components:
         asked_on:
           type: string
           format: date
+        pledged:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+          description: What lenders have promised. Null before the request is listed.
+        open_until:
+          type: string
+          format: date
+          nullable: true
+          description: The last day lenders can pledge.
         can_cancel:
           type: boolean
           readOnly: true
@@ -1406,6 +1651,7 @@ components:
       - can_cancel
       - fee
       - id
+      - pledged
       - purpose
       - questions
       - reasons
@@ -1657,6 +1903,12 @@ components:
           type: string
           format: date
           nullable: true
+        left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What is not pledged yet.
         can_cancel:
           type: boolean
           readOnly: true
@@ -1666,6 +1918,7 @@ components:
       - asked_on
       - can_cancel
       - id
+      - left
       - longest_term_months
       - lowest_grade
       - questions
@@ -1699,6 +1952,204 @@ components:
         * `DECLINED` - Declined
         * `CANCELLED` - Cancelled
         * `EXPIRED` - Expired
+    LevelEnum:
+      enum:
+      - STRONG
+      - FAIR
+      - WEAK
+      - UNKNOWN
+      type: string
+      description: |-
+        * `STRONG` - STRONG
+        * `FAIR` - FAIR
+        * `WEAK` - WEAK
+        * `UNKNOWN` - UNKNOWN
+    Listed:
+      type: object
+      description: 'Context: `mine`, the open lend requests of the lender.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        first_name:
+          type: string
+        purpose:
+          type: string
+        grade:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What is not pledged yet.
+        term_months:
+          type: integer
+        rate_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        open_until:
+          type: string
+          format: date
+        stage:
+          type: string
+          description: 'Status of the borrower''s request: LISTED while lenders can
+            pledge.'
+        fits:
+          type: boolean
+          readOnly: true
+          description: 'False: does not fit any open lend request of this lender.'
+      required:
+      - amount
+      - first_name
+      - fits
+      - grade
+      - id
+      - left
+      - open_until
+      - purpose
+      - rate_pct
+      - stage
+      - term_months
+    Listing:
+      type: object
+      description: What lenders may know. Never the last name, phone, address, ID,
+        income or score.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        first_name:
+          type: string
+        purpose:
+          type: string
+        grade:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What is not pledged yet.
+        term_months:
+          type: integer
+        rate_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        open_until:
+          type: string
+          format: date
+        stage:
+          type: string
+          description: 'Status of the borrower''s request: LISTED while lenders can
+            pledge.'
+      required:
+      - amount
+      - first_name
+      - grade
+      - id
+      - left
+      - open_until
+      - purpose
+      - rate_pct
+      - stage
+      - term_months
+    ListingDetail:
+      type: object
+      description: 'Context: `offer`, what this lender may pledge.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        first_name:
+          type: string
+        purpose:
+          type: string
+        grade:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        left:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          readOnly: true
+          description: What is not pledged yet.
+        term_months:
+          type: integer
+        rate_pct:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        open_until:
+          type: string
+          format: date
+        stage:
+          type: string
+          description: 'Status of the borrower''s request: LISTED while lenders can
+            pledge.'
+        monthly_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        total_interest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        strengths:
+          type: array
+          items:
+            $ref: '#/components/schemas/Strength'
+          readOnly: true
+          description: 'Why this grade: each part of the score, in words.'
+        offer:
+          allOf:
+          - $ref: '#/components/schemas/Offer'
+          readOnly: true
+      required:
+      - amount
+      - first_name
+      - grade
+      - id
+      - left
+      - monthly_amount
+      - offer
+      - open_until
+      - purpose
+      - rate_pct
+      - stage
+      - strengths
+      - term_months
+      - total_interest
+    ListingList:
+      type: object
+      properties:
+        has_lend_request:
+          type: boolean
+          description: 'False: the lender must make a lend request before they can
+            pledge.'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Listed'
+      required:
+      - has_lend_request
+      - results
     Login:
       type: object
       properties:
@@ -1723,6 +2174,15 @@ components:
         * `B` - B
         * `C` - C
         * `NEW` - NEW
+    Matches:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Listed'
+      required:
+      - results
     Nid:
       type: object
       properties:
@@ -1832,7 +2292,7 @@ components:
           description: The amounts in the text.
         about:
           type: string
-          description: 'What it opens: "borrow", "lend" or empty.'
+          description: 'What it opens: "borrow", "lend", "pledge" or empty.'
         about_id:
           type: string
           format: uuid
@@ -1863,6 +2323,33 @@ components:
       required:
       - results
       - unread
+    Offer:
+      type: object
+      properties:
+        lowest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        highest:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          description: 0 when nothing can be pledged.
+        limited_by:
+          allOf:
+          - $ref: '#/components/schemas/Problem'
+          nullable: true
+          description: Why not more than `highest`.
+        problem:
+          allOf:
+          - $ref: '#/components/schemas/Problem'
+          nullable: true
+          description: Why nothing at all.
+      required:
+      - highest
+      - limited_by
+      - lowest
+      - problem
     OtpRequest:
       type: object
       properties:
@@ -1942,6 +2429,69 @@ components:
       - municipality
       - province
       - ward
+    Pledge:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        status:
+          $ref: '#/components/schemas/PledgeStatusEnum'
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        pledged_on:
+          type: string
+          format: date
+        ended_on:
+          type: string
+          format: date
+          nullable: true
+        listing:
+          $ref: '#/components/schemas/Listing'
+        can_cancel:
+          type: boolean
+          readOnly: true
+      required:
+      - amount
+      - can_cancel
+      - id
+      - listing
+      - pledged_on
+    PledgeInput:
+      type: object
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        accepts_risk:
+          type: boolean
+          description: The lender confirmed that they can lose all of this money.
+      required:
+      - accepts_risk
+      - amount
+    PledgeList:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pledge'
+      required:
+      - results
+    PledgeStatusEnum:
+      enum:
+      - ACTIVE
+      - CANCELLED
+      - RETURNED
+      type: string
+      description: |-
+        * `ACTIVE` - Active
+        * `CANCELLED` - Cancelled
+        * `RETURNED` - Returned
     Preview:
       type: object
       properties:
@@ -2000,6 +2550,18 @@ components:
       required:
       - amount
       - term_months
+    Problem:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Stable. The app translates it.
+        text:
+          type: string
+          description: The same thing in plain English.
+      required:
+      - code
+      - text
     ProvinceEnum:
       enum:
       - koshi
@@ -2194,6 +2756,21 @@ components:
         * `agriculture` - Agriculture
         * `remittance` - Remittance
         * `other` - Other
+    Strength:
+      type: object
+      properties:
+        code:
+          type: string
+          description: Stable. The app translates it.
+        name:
+          type: string
+          description: The same thing in plain English.
+        level:
+          $ref: '#/components/schemas/LevelEnum'
+      required:
+      - code
+      - level
+      - name
     Submit:
       type: object
       properties:

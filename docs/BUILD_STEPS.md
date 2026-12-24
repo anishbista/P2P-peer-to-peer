@@ -19,7 +19,7 @@ Type `/clear` between steps so each one starts fresh.
 | 5 | CDE with 25 rules | Done |
 | 6 | LOS: borrow and lend requests on mobile | Done |
 | 7 | LOS: staff approval, only when needed | Done |
-| 8 | Listings and pledges | Not started |
+| 8 | Listings and pledges | Done |
 | 9 | Agreement and signing | Not started |
 | 10 | Funding and payout | Not started |
 | 11 | Repayment and sharing it out | Not started |

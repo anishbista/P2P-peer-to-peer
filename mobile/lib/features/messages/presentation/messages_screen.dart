@@ -7,6 +7,8 @@ import '../../../core/widgets/icon_badge.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../market/data/market_repository.dart';
+import '../../market/presentation/pledges_screen.dart';
 import '../../requests/data/requests_repository.dart';
 import '../../requests/presentation/request_screen.dart';
 import '../../requests/presentation/requests_page.dart';
@@ -25,11 +27,15 @@ String messageText(AppLocalizations l10n, Message message) {
     'lend_approved_less' => l10n.messageLendApprovedLess(amount, asked),
     'lend_question' => l10n.messageLendQuestion,
     'lend_declined' => l10n.messageLendDeclined(amount),
+    'borrow_filled' => l10n.messageBorrowFilled(amount),
+    'borrow_expired' => l10n.messageBorrowExpired(amount),
+    'pledge_filled' => l10n.messagePledgeFilled(amount),
+    'pledge_returned' => l10n.messagePledgeReturned(amount),
     _ => message.text,
   };
 }
 
-/// What our team decided or asked. A tap opens the request.
+/// News about requests and pledges. A tap opens what it is about.
 class MessagesScreen extends ConsumerWidget {
   const MessagesScreen({super.key});
 
@@ -73,12 +79,17 @@ class _MessageTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    final request = message.request;
+    final target = message.target;
     return Card(
       child: InkWell(
-        onTap: request == null
+        onTap: target == null
             ? null
-            : () => openPage(context, _RequestOf(request)),
+            : () => openPage(
+                context,
+                target.$1 == 'pledge'
+                    ? _PledgeOf(target.$2)
+                    : _RequestOf(target),
+              ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.s4),
           child: Row(
@@ -86,6 +97,7 @@ class _MessageTile extends StatelessWidget {
               IconBadge(switch (message.about) {
                 'borrow' => Icons.south_west,
                 'lend' => Icons.north_east,
+                'pledge' => Icons.handshake_outlined,
                 _ => Icons.notifications_outlined,
               }),
               const SizedBox(width: AppSpacing.s4),
@@ -105,7 +117,7 @@ class _MessageTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (request != null)
+              if (target != null)
                 const Icon(Icons.chevron_right, color: AppColors.muted),
             ],
           ),
@@ -132,6 +144,29 @@ class _RequestOf extends ConsumerWidget {
         icon: Icons.list_alt,
         title: AppLocalizations.of(context).messagesTitle,
         onRetry: () => ref.invalidate(requestProvider(about)),
+        data: (_) => const SizedBox(),
+      ),
+    );
+  }
+}
+
+/// The same for a pledge.
+class _PledgeOf extends ConsumerWidget {
+  const _PledgeOf(this.id);
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final value = ref.watch(pledgeProvider(id));
+    if (value case AsyncData(value: final pledge)) {
+      return PledgeScreen(pledge: pledge);
+    }
+    return RequestsPage(
+      body: Loaded(
+        value: value,
+        icon: Icons.handshake_outlined,
+        title: AppLocalizations.of(context).messagesTitle,
+        onRetry: () => ref.invalidate(pledgeProvider(id)),
         data: (_) => const SizedBox(),
       ),
     );

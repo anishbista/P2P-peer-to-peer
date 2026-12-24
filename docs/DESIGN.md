@@ -91,6 +91,8 @@ Borrow and lend requests. The Nepali words are in `mobile/lib/l10n/app_ne.arb`, 
 | OPEN (lend) | Open | success |
 | USED_UP (lend) | Fully pledged | success |
 
+Pledges (`mobile/lib/features/market/presentation/labels.dart`): Promised = success, Loan is full = warning (app only), Cancelled and Loan did not happen = muted. Parts of the score: Strong = success, Fair = warning, Weak = danger, Nothing known = muted. A grade badge is success; "Does not fit your lend request" is muted.
+
 A question from staff is a warning notice. New messages (`Messages` in the app) have a warning badge: "New", and "1 new" on the home screen. When staff approve less, the reason is a success notice.
 
 Rules pages (staff only, so web only): Approve, Passed, In use and On = success. Staff review, "Failed: ask staff" and Waiting = warning. Decline, "Failed: decline" and Rejected = danger. Skipped, Off and Old = muted.
@@ -106,6 +108,7 @@ Rules pages (staff only, so web only): Approve, Passed, In use and On = success.
 - **Field:** surface fill, 1px border-strong, 14 radius, muted leading icon. 2px primary when focused.
 - **Section title:** small copper-deep diamond, then h2.
 - **Notice:** soft background, icon and text in the status colour. Used for errors, reassurance and reasons.
+- **Part bar** (`PartBar`, app only): how much of an amount is there already. Primary on muted-soft, 8 high, with the amount in words below it.
 - **Status badge:** pill with soft background, dot and label in the status colour.
 - **Account card:** copper, night text, weave and band. Approved users only.
 - **Icons:** Material Icons on both. The web copies live in `backend/static/fonts/` (made by `backend/static/fonts/build.sh`).

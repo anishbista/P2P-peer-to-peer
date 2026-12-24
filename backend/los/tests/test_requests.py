@@ -366,3 +366,16 @@ def test_a_user_without_the_role_any_more_keeps_their_list(app):
     set_roles(sita.user, ["Lender"], actor=None)
     assert sita.get("borrow-requests/").json()["results"] == [mine]
     assert sita.post(f"borrow-requests/{mine['id']}/cancel/").json()["status"] == "CANCELLED"
+
+
+@pytest.mark.parametrize(
+    "purpose", ["Call 9841234567", "Call 984-123 45 67", "फोन ९८४१२३४५६७", "ID 123.456.7"]
+)
+def test_the_purpose_cannot_hold_a_phone_number(app, purpose):
+    response = app("DEMO-B01").borrow(purpose=purpose)
+    assert (response.status_code, response.json()["code"]) == (400, "purpose_number")
+    assert not BorrowRequest.objects.exists()
+
+
+def test_a_purpose_can_hold_small_numbers(app):
+    assert app("DEMO-B01").borrow(purpose="2 goats and 15 hens").json()["status"] == "LISTED"

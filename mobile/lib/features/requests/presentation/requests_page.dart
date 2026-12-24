@@ -115,3 +115,30 @@ Future<void> openPage(BuildContext context, Widget page) =>
 Future<void> replacePage(BuildContext context, Widget page) => Navigator.of(
   context,
 ).pushReplacement(MaterialPageRoute(builder: (_) => page));
+
+/// Asks once more before something that matters. Closing it means no.
+Future<bool> confirm(
+  BuildContext context, {
+  required String title,
+  required String body,
+  required String no,
+  required String yes,
+}) async =>
+    await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        content: Text(body),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(no),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(yes),
+          ),
+        ],
+      ),
+    ) ??
+    false;

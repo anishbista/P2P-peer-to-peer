@@ -53,8 +53,32 @@
         {% if item.open_until %}<div><dt>Open until</dt><dd>{{ item.open_until|date:"j M Y" }}</dd></div>{% endif %}
         {% endif %}
         <div><dt>Asked on</dt><dd>{{ item.asked_on|date:"j M Y" }}</dd></div>
+        {% if listing %}
+        <div><dt>Lenders can pledge until</dt><dd>{{ listing.open_until|date:"j M Y" }}</dd></div>
+        <div><dt>Pledged now</dt><dd>NPR {{ pledged|fact }} of NPR {{ item.amount|fact }}</dd></div>
+        {% endif %}
       </dl>
     </section>
+
+    {% if pledges %}
+    <h2 class="section-title">Pledges</h2>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>{% if item.kind == "borrow" %}Lender{% else %}Borrower{% endif %}</th><th>Amount</th><th>Promised on</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for pledge in pledges %}
+          <tr>
+            <td>{% if item.kind == "borrow" %}<a href="{% url 'portal:request' 'lend' pledge.lend_request_id %}">{{ pledge.lender.registration.personal.full_name }}</a>{% else %}<a href="{% url 'portal:request' 'borrow' pledge.listing.request_id %}">{{ pledge.listing.request.user.registration.personal.full_name }}</a>{% endif %}</td>
+            <td class="keep">NPR {{ pledge.amount|fact }}</td>
+            <td class="keep">{{ pledge.pledged_on|date:"j M Y" }}</td>
+            <td>{{ pledge.status|pledge_badge }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">A pledge is a promise. No money has moved.</p>
+    {% endif %}
 
     {% if checks %}
     <h2 class="section-title">The five checks</h2>

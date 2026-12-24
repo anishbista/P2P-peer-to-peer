@@ -153,3 +153,16 @@ def test_unknown_addresses(staff, ask):  # noqa: F811
     assert staff.get(reverse("portal:request", args=["other", request.pk])).status_code == 404
     lend = ask("DEMO-L02")[1]
     assert staff.post(url(lend, "request-again")).status_code == 404
+
+
+def test_pledges_on_the_request_pages(ask, staff):  # noqa: F811
+    _, request = ask("DEMO-B01")
+    lender, lend_request = ask("DEMO-L01")
+    assert "Pledges" not in text(staff.get(url(request)))
+    data = {"amount": "25000", "accepts_risk": True}
+    assert lender.post(f"listings/{request.listing.pk}/pledges/", data).status_code == 201
+    page = text(staff.get(url(request)))
+    assert "NPR 25,000 of NPR 200,000" in page
+    assert "Prakash Demo" in page
+    assert url(lend_request) in page
+    assert "Sita Demo" in text(staff.get(url(lend_request)))

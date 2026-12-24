@@ -3,6 +3,7 @@
 It never scores anyone (the CDE does) and Mifos works out every instalment.
 """
 
+import re
 from dataclasses import dataclass, replace
 from datetime import timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -23,11 +24,13 @@ from core.setting_fields import GRADES
 from integrations import services as integrations
 from integrations.mifos.interface import MifosRefused, MifosUnavailable, Schedule
 from integrations.outside.interface import Service, ServiceUnavailable
+from market.models import Pledge
 from notify import services as notify
 from registration import services as registration
 from registration.models import Application
 
 from .models import BorrowRequest, LendRequest, Question, RequestDocument, StatusChange
+from .signals import request_moved
 
 ALWAYS = "ALWAYS"
 NAME_MATCH_NEEDED = 90  # percent; docs/LOS.md, check L4
@@ -78,17 +81,19 @@ def move(request, new: str, *, actor=None, note: str = "", **changes):
         setattr(request, name, value)
     request.save(update_fields=["status", *changes])
     _write_history(request, now, actor=actor, note=note)
+    request_moved.send(Model, request=request, old=now)
 
 
 # --- Who may ask ---
 
 
-def _one_at_a_time(user):
+def one_at_a_time(user):
     """Two requests of one person wait for each other, so together they cannot break a limit."""
-    get_user_model().objects.select_for_update().get(pk=user.pk)
+    # Not the strictest lock: saving something that points to this user need not wait.
+    get_user_model().objects.select_for_update(no_key=True).get(pk=user.pk)
 
 
-def _check_person(user, role: Role):
+def check_person(user, role: Role):
     application = registration.get_application(user)
     if application.status != Application.Status.APPROVED:
         raise NotAllowed("not_approved", "Your application has not been approved yet.")
@@ -102,6 +107,21 @@ def _check_months(months: int, limits: dict, field: str):
         raise DomainError(
             "term_not_allowed", f"Choose between {low} and {high} months.", field=field
         )
+
+
+# Seven digits or more, also with spaces or dashes between them, and also in Devanagari.
+LONG_NUMBER = re.compile(r"\d(?:[\s.-]*\d){6,}")
+
+
+def _check_purpose(purpose: str) -> str:
+    """Lenders read this, so it must not lead them to the borrower."""
+    purpose = " ".join(purpose.split())
+    if not purpose:
+        raise DomainError("invalid_input", "Say what the loan is for.", field="purpose")
+    if LONG_NUMBER.search(purpose):
+        text = "Lenders see this. Leave out phone and ID numbers."
+        raise DomainError("purpose_number", text, field="purpose")
+    return purpose
 
 
 def _check_consent(consent: bool, text: str):
@@ -142,7 +162,8 @@ class BorrowLimits:
 
 
 def borrow_limits(user) -> BorrowLimits:
-    _check_person(user, Role.BORROWER)
+    check_person(user, Role.BORROWER)
+    close_expired()
     limits = platform_settings()
     cap = cde.borrower_cap(user, limits) - cde.owed_here(user) - _open_totals(user).amount
     return BorrowLimits(
@@ -216,11 +237,9 @@ def ask_to_borrow(
     When a check gets no answer the request stays SUBMITTED: see `finish_checks`.
     """
     _check_consent(consent, "Agree to the credit, income and bank check first.")
-    purpose = " ".join(purpose.split())
-    if not purpose:
-        raise DomainError("invalid_input", "Say what the loan is for.", field="purpose")
+    purpose = _check_purpose(purpose)
     with transaction.atomic():
-        _one_at_a_time(user)
+        one_at_a_time(user)
         limits = _check_borrow(user, amount, term_months)
         request = BorrowRequest.objects.create(
             user=user,
@@ -348,14 +367,19 @@ def _lent_already(user) -> Decimal:
 
 
 def _offered(user, *, besides=None) -> Decimal:
+    """Open lend requests, and what is still pledged from those that are over."""
     requests = LendRequest.objects.filter(user=user, status__in=OPEN_LEND)
     if besides:
         requests = requests.exclude(pk=besides.pk)
-    return requests.aggregate(total=Sum("amount"))["total"] or Decimal(0)
+    pledges = Pledge.objects.filter(lender=user, status=Pledge.Status.ACTIVE).exclude(
+        lend_request__status__in=OPEN_LEND
+    )
+    totals = [items.aggregate(total=Sum("amount"))["total"] for items in (requests, pledges)]
+    return sum(filter(None, totals), Decimal(0))
 
 
 def lend_limits(user) -> LendLimits:
-    _check_person(user, Role.LENDER)
+    check_person(user, Role.LENDER)
     close_expired()
     limits = platform_settings()
     left = limits["lender_cap_total"] - _lent_already(user) - _offered(user)
@@ -376,7 +400,7 @@ def ask_to_lend(
     if lowest_grade not in GRADES:
         raise DomainError("invalid_input", "Choose one of the grades.", field="lowest_grade")
     with transaction.atomic():
-        _one_at_a_time(user)
+        one_at_a_time(user)
         mine, limits = lend_limits(user), platform_settings()
         if amount < mine.min_amount:
             text = f"The smallest amount is NPR {plain(mine.min_amount)}."
@@ -489,11 +513,16 @@ def _decide_lend(request: LendRequest):
     )
 
 
+@transaction.atomic
 def close_expired():
-    """Lend requests whose last day is over. Runs when requests are read or the clock moves."""
-    late = LendRequest.objects.filter(status=Lend.OPEN, open_until__lt=today())
-    for request in late:
-        move(request, Lend.EXPIRED, note="Its time is over")
+    """Requests whose last day is over. Runs when requests are read or the clock moves."""
+    for late in (
+        LendRequest.objects.filter(status=Lend.OPEN, open_until__lt=today()),
+        BorrowRequest.objects.filter(status=Borrow.LISTED, listing__open_until__lt=today()),
+    ):
+        # Someone else is busy with a locked one, and closes it or uses it up.
+        for request in late.select_for_update(skip_locked=True, of=("self",)).order_by("pk"):
+            move(request, "EXPIRED", note="Its time is over")
 
 
 # --- Questions from staff, answered by the user ---
@@ -502,7 +531,7 @@ MAX_FILES = 3
 MAX_FILE_BYTES = 5 * 1024 * 1024
 
 
-def _locked(request):
+def locked(request):
     """The request as it is now. Others who want to change it wait until we are done."""
     return type(request).objects.select_for_update().get(pk=request.pk)
 
@@ -530,7 +559,7 @@ def _file_kind(upload) -> str:
 @transaction.atomic
 def answer(request, *, text: str, files=()):
     """The user's answer, with up to three files. The request goes back to staff."""
-    request = _locked(request)
+    request = locked(request)
     if request.status != "NEEDS_INFO":
         raise Conflict("move_not_allowed", "There is no open question about this request.")
     text = text.strip()
@@ -649,7 +678,7 @@ def approval_for(request) -> Approval:
     if may.problem is None:
         try:
             # Staff can have blocked the person since they asked.
-            _check_person(request.user, Role.BORROWER if is_borrow else Role.LENDER)
+            check_person(request.user, Role.BORROWER if is_borrow else Role.LENDER)
             if may.highest < may.lowest:
                 raise NotAllowed("no_room", f"Nothing can be approved. {may.limited_by}".strip())
         except NotAllowed as error:
@@ -659,7 +688,7 @@ def approval_for(request) -> Approval:
 
 def _for_staff(request, actor):
     """The request, locked, if this person may decide on it now."""
-    request = _locked(request)
+    request = locked(request)
     if request.user_id == actor.pk:
         raise NotAllowed("own_request", "You cannot decide on your own request.")
     if request.status != "IN_REVIEW":
@@ -789,16 +818,17 @@ def open_document(pk: int, *, actor) -> RequestDocument | None:
 
 
 def borrow_requests(user):
+    close_expired()
     return (
         BorrowRequest.objects.filter(user=user)
-        .select_related("decision")
-        .prefetch_related("questions__documents")
+        .select_related("decision", "listing")
+        .prefetch_related("questions__documents", "listing__pledges")
     )
 
 
 def lend_requests(user):
     close_expired()
-    return LendRequest.objects.filter(user=user).prefetch_related("questions__documents")
+    return LendRequest.objects.filter(user=user).prefetch_related("questions__documents", "pledges")
 
 
 def cancel(request):

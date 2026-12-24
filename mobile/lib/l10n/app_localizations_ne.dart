@@ -864,7 +864,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get statusSigningHelp =>
-      'पर्याप्त ऋणदाता तयार छन्। अब सबैले सम्झौतामा हस्ताक्षर गर्छन्।';
+      'ऋणदाताहरूले पूरा रकमको वचन दिए। अब सम्झौतामा हस्ताक्षर गर्ने चरण आउँछ। अहिलेसम्म कुनै पैसा सरेको छैन।';
 
   @override
   String get statusFunding => 'पैसा जम्मा हुँदै';
@@ -1040,7 +1040,7 @@ class AppLocalizationsNe extends AppLocalizations {
   String get messagesTitle => 'सन्देशहरू';
 
   @override
-  String get messagesHelp => 'हाम्रो टोलीको निर्णय वा प्रश्न';
+  String get messagesHelp => 'तपाईंका अनुरोध र वचनका खबर';
 
   @override
   String get noMessages => 'तपाईंको कुनै सन्देश छैन।';
@@ -1135,4 +1135,293 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get errorFileAccess =>
       'यो फाइल खोल्न सकिएन। एपको अनुमति जाँच्नुहोस् वा अर्को फाइल प्रयोग गर्नुहोस्।';
+
+  @override
+  String get cancelLendBody => 'यो फिर्ता हुँदैन। पहिले दिएका वचन रहन्छन्।';
+
+  @override
+  String get findLoans => 'ऋण खोज्नुहोस्';
+
+  @override
+  String get findLoansHelp =>
+      'कसलाई ऋण चाहिएको छ हेर्नुहोस्, र आफैं छान्नुहोस्';
+
+  @override
+  String get myPledges => 'मेरा वचनहरू';
+
+  @override
+  String get myPledgesHelp => 'तपाईंले दिने वचन गरेका ऋण';
+
+  @override
+  String get noPledges => 'तपाईंले अहिलेसम्म कुनै वचन दिनुभएको छैन।';
+
+  @override
+  String get filterTitle => 'छनोट';
+
+  @override
+  String get filterGrade => 'ग्रेड';
+
+  @override
+  String get filterAmount => 'ऋण रकम';
+
+  @override
+  String get filterMonths => 'अवधि';
+
+  @override
+  String get filterAny => 'सबै';
+
+  @override
+  String upToAmount(String amount) {
+    return '$amount सम्म';
+  }
+
+  @override
+  String upToMonths(int count) {
+    return '$count महिना सम्म';
+  }
+
+  @override
+  String get noLoans =>
+      'अहिले कुनै ऋण खुला छैन। पछि फेरि हेर्नुहोस्, वा छनोट बदल्नुहोस्।';
+
+  @override
+  String get needLendRequest =>
+      'पहिले ऋण दिने अनुरोध गर्नुहोस्। त्यसमा कति दिने र कस्तो ऋण मान्य छ भन्ने हुन्छ।';
+
+  @override
+  String get makeLendRequest => 'ऋण दिने अनुरोध गर्नुहोस्';
+
+  @override
+  String get suggestedLoans => 'मिल्ने ऋणहरू';
+
+  @override
+  String get suggestedLoansHelp =>
+      'यी सुझाव मात्र हुन्। प्रत्येकको निर्णय तपाईं आफैं गर्नुहुन्छ।';
+
+  @override
+  String get noMatches => 'अहिले यो अनुरोधसँग मिल्ने ऋण छैन।';
+
+  @override
+  String stillNeeded(String amount) {
+    return 'अझै $amount चाहिन्छ';
+  }
+
+  @override
+  String pledgedPart(String pledged, String amount) {
+    return '$amount मध्ये $pledged को वचन';
+  }
+
+  @override
+  String gradeName(String grade) {
+    return 'ग्रेड $grade';
+  }
+
+  @override
+  String get gradeNoHistory => 'कर्जा इतिहास छैन';
+
+  @override
+  String get doesNotFit => 'तपाईंको ऋण दिने अनुरोधसँग मिल्दैन';
+
+  @override
+  String loanFor(String name) {
+    return '$name लाई ऋण';
+  }
+
+  @override
+  String get whyGrade => 'यो ग्रेड किन';
+
+  @override
+  String get whyGradeHelp =>
+      'प्रत्येक भाग कति बलियो छ। ऋणीका आफ्नै अङ्क देखाइँदैन।';
+
+  @override
+  String get strengthR19 => 'क्रेडिट स्कोर';
+
+  @override
+  String get strengthR20 => 'मासिक खर्चमा गुन्जाइस';
+
+  @override
+  String get strengthR21 => 'स्थिर काम वा व्यवसाय';
+
+  @override
+  String get strengthR22 => 'समयमै तिर्ने बानी';
+
+  @override
+  String get strengthR23 => 'बैंकमा राखेको पैसा';
+
+  @override
+  String get strengthR24 => 'नियमित बचत';
+
+  @override
+  String get strengthR25 => 'यहाँ तिरिसकेका ऋण';
+
+  @override
+  String get levelStrong => 'बलियो';
+
+  @override
+  String get levelFair => 'ठीकै';
+
+  @override
+  String get levelWeak => 'कमजोर';
+
+  @override
+  String get levelUnknown => 'थाहा छैन';
+
+  @override
+  String get pledgeTitle => 'तपाईंको वचन';
+
+  @override
+  String get pledgeRisk =>
+      'तपाईंको यो सबै पैसा डुब्न सक्छ। ऋणीले तिर्न छोडे उनको सट्टा कसैले तिर्दैन।';
+
+  @override
+  String get pledgeAccept => 'मेरो यो सबै पैसा डुब्न सक्छ भन्ने मैले बुझेँ।';
+
+  @override
+  String get pledgeNoMoney => 'यो वचन मात्र हो। अहिले कुनै पैसा सर्दैन।';
+
+  @override
+  String get pledgeButton => 'वचन दिनुहोस्';
+
+  @override
+  String pledgeConfirmTitle(String amount) {
+    return '$amount को वचन दिने?';
+  }
+
+  @override
+  String get keepLooking => 'फर्कनुहोस्';
+
+  @override
+  String get limitBorrower => 'एक ऋणीलाई दिन सकिने सबैभन्दा बढी यति हो।';
+
+  @override
+  String get limitLendRequest => 'तपाईंको ऋण दिने अनुरोधमा यति बाँकी छ।';
+
+  @override
+  String get limitLeft => 'यो ऋणलाई अब यति मात्र चाहिन्छ।';
+
+  @override
+  String limitRest(String amount) {
+    return 'बाँकी सबै दिनुहोस्, वा अरूका लागि कम्तीमा $amount छोड्नुहोस्।';
+  }
+
+  @override
+  String get lendLeft => 'वचन दिन बाँकी';
+
+  @override
+  String get promisedSoFar => 'ऋणदाताको वचन';
+
+  @override
+  String get lendersSee =>
+      'स्वीकृत भएपछि ऋणदाताले तपाईंको पहिलो नाम, ऋणको काम, ऋणको विवरण, ग्रेड र स्कोरका भाग कति बलिया छन् भन्ने देख्छन्। फोन नम्बर, ठेगाना, परिचयपत्र वा आम्दानी कहिल्यै देख्दैनन्।';
+
+  @override
+  String get pledgeActive => 'वचन दिइयो';
+
+  @override
+  String get pledgeActiveHelp =>
+      'यो ऋणले अझै ऋणदाता खोज्दैछ। कुनै पैसा सरेको छैन।';
+
+  @override
+  String get pledgeFull => 'ऋण पूरा भयो';
+
+  @override
+  String get pledgeFullHelp =>
+      'ऋणदाताहरूले पूरा रकमको वचन दिए। अब सम्झौतामा हस्ताक्षर गर्ने चरण आउँछ। कुनै पैसा सरेको छैन।';
+
+  @override
+  String get pledgeCancelled => 'रद्द';
+
+  @override
+  String get pledgeCancelledHelp =>
+      'तपाईंले यो वचन रद्द गर्नुभयो। कुनै पैसा सरेन।';
+
+  @override
+  String get pledgeReturned => 'ऋण भएन';
+
+  @override
+  String get pledgeReturnedHelp => 'कुनै पैसा सरेन, र यो रकम फेरि खाली भयो।';
+
+  @override
+  String get pledgeAmount => 'तपाईंको वचन';
+
+  @override
+  String get pledgedOn => 'वचन दिएको मिति';
+
+  @override
+  String get cancelPledge => 'वचन रद्द गर्नुहोस्';
+
+  @override
+  String get cancelPledgeTitle => 'यो वचन रद्द गर्ने?';
+
+  @override
+  String get cancelPledgeBody => 'रकम तपाईंको ऋण दिने अनुरोधमा फर्कन्छ।';
+
+  @override
+  String messageBorrowFilled(String amount) {
+    return 'ऋणदाताहरूले तपाईंको ऋणको पूरा $amount को वचन दिए। अहिलेसम्म कुनै पैसा सरेको छैन।';
+  }
+
+  @override
+  String messageBorrowExpired(String amount) {
+    return 'तपाईंको $amount को ऋणले समयमै पर्याप्त ऋणदाता पाएन।';
+  }
+
+  @override
+  String messagePledgeFilled(String amount) {
+    return 'तपाईंले $amount को वचन दिएको ऋणले पर्याप्त ऋणदाता पायो। अहिलेसम्म कुनै पैसा सरेको छैन।';
+  }
+
+  @override
+  String messagePledgeReturned(String amount) {
+    return 'तपाईंले $amount को वचन दिएको ऋण हुने भएन। कुनै पैसा सरेन।';
+  }
+
+  @override
+  String get errorLendRequestNeeded =>
+      'पहिले ऋण दिने अनुरोध गर्नुहोस्। वचन दिन त्यो खुला हुनुपर्छ।';
+
+  @override
+  String get errorDoesNotFit =>
+      'यो ऋणको ग्रेड तपाईंको अनुरोधले मान्नेभन्दा कम वा अवधि बढी छ।';
+
+  @override
+  String get errorAlreadyPledged =>
+      'यो ऋणका लागि तपाईंको वचन पहिले नै छ। रकम बदल्न पहिले त्यसलाई रद्द गर्नुहोस्।';
+
+  @override
+  String get errorListingFull => 'अरू ऋणदाताले पहिले नै यो ऋणको पूरा वचन दिए।';
+
+  @override
+  String get errorListingClosed => 'यो ऋण अब ऋणदाताका लागि खुला छैन।';
+
+  @override
+  String get errorOwnListing => 'तपाईं आफैंलाई ऋण दिन सक्नुहुन्न।';
+
+  @override
+  String get errorBorrowerCap => 'एक ऋणीलाई यतिभन्दा कम मात्र दिन सकिन्छ।';
+
+  @override
+  String get errorLendRequestLeft => 'तपाईंको ऋण दिने अनुरोधमा यति बाँकी छैन।';
+
+  @override
+  String get errorAmountLeft =>
+      'अब ऋणलाई यतिभन्दा कम चाहिन्छ। नयाँ रकम हेर्नुहोस्।';
+
+  @override
+  String get errorSmallRest =>
+      'अर्को ऋणदाताका लागि धेरै कम बाँकी रहन्छ। बाँकी सबै दिनुहोस्, वा बढी छोड्नुहोस्।';
+
+  @override
+  String get errorCannotCancelPledge => 'यो वचन अब रद्द गर्न मिल्दैन।';
+
+  @override
+  String get errorPurposeNumber =>
+      'फोन र परिचयपत्र नम्बर नलेख्नुहोस्। ऋणदाताले यो देख्छन्।';
+
+  @override
+  String get errorNotFound => 'यो अब खुला छैन।';
+
+  @override
+  String get borrowerLabel => 'ऋणी';
 }

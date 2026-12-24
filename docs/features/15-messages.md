@@ -1,7 +1,7 @@
 # Messages in the app
 
-**Status:** Partly done. Messages about staff decisions work. Later steps add more
-**Last updated:** 2026-12-23
+**Status:** Partly done. Messages about staff decisions and about pledges work. Later steps add more
+**Last updated:** 2026-12-24
 **Used by:** Borrower, Lender
 **Where:** Mobile app, "Messages" on the home screen
 
@@ -13,11 +13,12 @@ When our team decides on a request or asks a question, the user finds a message 
 
 1. The home screen shows how many messages are new.
 2. Tap "Messages". The newest is on top.
-3. Tap a message to open its request.
+3. Tap a message to open its request or pledge.
 
 ## The rules
 
 - A message is sent when staff approve, approve less, ask a question or decline. Also when a repeated credit check declines a request.
+- The borrower and the lenders get one when a loan has enough lenders, and when its time is over. If the borrower cancels, only the lenders get one.
 - There is no message when the answer comes at once, because the user already sees it on the screen.
 - Opening the list marks everything in it as read.
 - The app shows the latest 100 messages.
@@ -55,4 +56,5 @@ Sign in as Laxmi (9790000202) and ask to lend 400,000. In the portal, ask her a 
 
 ## Changes
 
+- 2026-12-24: Messages about full loans and loans that did not happen (step 8).
 - 2026-12-23: Built in step 7.

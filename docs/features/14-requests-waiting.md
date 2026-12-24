@@ -1,7 +1,7 @@
 # Requests waiting for staff
 
 **Status:** Done
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 **Used by:** Reviewer, Admin. Borrowers and lenders answer questions in the app
 **Where:** Staff web portal, "Requests" in the menu. In the app: "Messages", or "My requests"
 
@@ -14,6 +14,7 @@ Most [borrow and lend requests](13-borrow-and-lend-requests.md) are decided with
 **Staff**
 1. Open "Requests". The oldest request is on top, with the reason it needs a person.
 2. Click a person. You see the amount, all 25 rule results for a borrower or the five checks for a lender, and the history.
+   After the approval, the same page lists the [pledges](16-listings-and-pledges.md).
 3. Under "Your decision", choose one:
    - **Approve:** type a reason and click "Approve".
    - **Approve less:** type a lower amount first. The user sees both amounts and your reason.
@@ -89,4 +90,5 @@ Sita and Prakash never appear. Bikash and Kamal are declined at once.
 
 ## Changes
 
+- 2026-12-24: The page of a request shows its pledges (step 8).
 - 2026-12-23: Built in step 7.

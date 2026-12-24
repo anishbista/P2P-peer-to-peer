@@ -360,7 +360,7 @@
   "statusListed": "Approved",
   "statusListedHelp": "Your request is approved. Next, lenders decide if they want to lend to you.",
   "statusSigning": "Ready to sign",
-  "statusSigningHelp": "Enough lenders want to lend. Everyone signs the agreement now.",
+  "statusSigningHelp": "Lenders have promised the whole amount. Signing the agreement comes next. No money has moved yet.",
   "statusFunding": "Collecting the money",
   "statusFundingHelp": "The lenders are sending their money.",
   "statusPaidOut": "Paid out",
@@ -479,7 +479,7 @@
   "errorRole": "Your account is not set up for this. Contact support.",
   "errorRequestMoved": "This request has changed. Open it again to see where it is.",
   "messagesTitle": "Messages",
-  "messagesHelp": "What our team decided or asked",
+  "messagesHelp": "News about your requests and pledges",
   "noMessages": "You have no messages yet.",
   "messageNew": "New",
   "newMessages": "{count} new",
@@ -572,5 +572,175 @@
   "errorFileSize": "Each file must be 5 MB or smaller.",
   "errorFileType": "Use a PDF, or a JPEG or PNG photo.",
   "errorTooManyFiles": "Add at most 3 files.",
-  "errorFileAccess": "Could not open this file. Check the app's permissions, or try another file."
+  "errorFileAccess": "Could not open this file. Check the app's permissions, or try another file.",
+  "cancelLendBody": "This cannot be undone. Pledges you already made stay.",
+  "findLoans": "Find loans",
+  "findLoansHelp": "See who needs a loan, and choose yourself",
+  "myPledges": "My pledges",
+  "myPledgesHelp": "What you promised to lend",
+  "noPledges": "You have no pledges yet.",
+  "filterTitle": "Filter",
+  "filterGrade": "Grade",
+  "filterAmount": "Loan amount",
+  "filterMonths": "Length",
+  "filterAny": "All",
+  "upToAmount": "Up to {amount}",
+  "@upToAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "upToMonths": "Up to {count} months",
+  "@upToMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noLoans": "No loan is open for lenders right now. Look again later, or change the filter.",
+  "needLendRequest": "Make a lend request first. It says how much you want to lend and which loans you accept.",
+  "makeLendRequest": "Make a lend request",
+  "suggestedLoans": "Loans that fit",
+  "suggestedLoansHelp": "Only suggestions. You decide about each one yourself.",
+  "noMatches": "No open loan fits this request right now.",
+  "stillNeeded": "{amount} still needed",
+  "@stillNeeded": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pledgedPart": "{pledged} of {amount} promised",
+  "@pledgedPart": {
+    "placeholders": {
+      "pledged": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "gradeName": "Grade {grade}",
+  "@gradeName": {
+    "placeholders": {
+      "grade": {
+        "type": "String"
+      }
+    }
+  },
+  "gradeNoHistory": "No credit history",
+  "doesNotFit": "Does not fit your lend request",
+  "loanFor": "Loan for {name}",
+  "@loanFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whyGrade": "Why this grade",
+  "whyGradeHelp": "How strong each part is. We do not show the borrower's own numbers.",
+  "strengthR19": "Credit score",
+  "strengthR20": "Room in the monthly budget",
+  "strengthR21": "Steady work or business",
+  "strengthR22": "Pays on time",
+  "strengthR23": "Money kept in the bank",
+  "strengthR24": "Saves regularly",
+  "strengthR25": "Loans repaid here",
+  "levelStrong": "Strong",
+  "levelFair": "Fair",
+  "levelWeak": "Weak",
+  "levelUnknown": "Nothing known",
+  "pledgeTitle": "Your pledge",
+  "pledgeRisk": "You can lose all of this money. If the borrower stops paying, nobody pays you back for them.",
+  "pledgeAccept": "I understand that I can lose all of this money.",
+  "pledgeNoMoney": "A pledge is a promise. No money moves now.",
+  "pledgeButton": "Pledge",
+  "pledgeConfirmTitle": "Pledge {amount}?",
+  "@pledgeConfirmTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "keepLooking": "Go back",
+  "limitBorrower": "This is the most you can lend to one borrower.",
+  "limitLendRequest": "This is what your lend request has left.",
+  "limitLeft": "This is all the loan still needs.",
+  "limitRest": "Take all that is still needed, or leave at least {amount} for others.",
+  "@limitRest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lendLeft": "Not pledged yet",
+  "promisedSoFar": "Promised by lenders",
+  "lendersSee": "If we approve this, lenders see your first name, the purpose, the loan, your grade and how strong each part of your score is. They never see your phone number, address, ID or income.",
+  "pledgeActive": "Promised",
+  "pledgeActiveHelp": "This loan is still looking for lenders. No money has moved.",
+  "pledgeFull": "Loan is full",
+  "pledgeFullHelp": "Lenders have promised the whole amount. Signing the agreement comes next. No money has moved.",
+  "pledgeCancelled": "Cancelled",
+  "pledgeCancelledHelp": "You cancelled this pledge. No money moved.",
+  "pledgeReturned": "Loan did not happen",
+  "pledgeReturnedHelp": "No money moved, and the amount is free again.",
+  "pledgeAmount": "You promised",
+  "pledgedOn": "Promised on",
+  "cancelPledge": "Cancel pledge",
+  "cancelPledgeTitle": "Cancel this pledge?",
+  "cancelPledgeBody": "The amount goes back to your lend request.",
+  "messageBorrowFilled": "Lenders have promised all {amount} of your loan. No money has moved yet.",
+  "@messageBorrowFilled": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messageBorrowExpired": "Your loan of {amount} did not get enough lenders in time.",
+  "@messageBorrowExpired": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messagePledgeFilled": "The loan you promised {amount} for has enough lenders. No money has moved yet.",
+  "@messagePledgeFilled": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messagePledgeReturned": "The loan you promised {amount} for will not happen. No money was moved.",
+  "@messagePledgeReturned": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLendRequestNeeded": "Make a lend request first. It must be open before you can pledge.",
+  "errorDoesNotFit": "This loan has a lower grade or a longer time than your lend request accepts.",
+  "errorAlreadyPledged": "You already have a pledge for this loan. Cancel it first to change the amount.",
+  "errorListingFull": "Other lenders were quicker and have promised all of this loan.",
+  "errorListingClosed": "This loan is no longer open for lenders.",
+  "errorOwnListing": "You cannot lend to yourself.",
+  "errorBorrowerCap": "This is more than you can lend to one borrower.",
+  "errorLendRequestLeft": "This is more than your lend request has left.",
+  "errorAmountLeft": "The loan needs less than this now. Look at the new amount.",
+  "errorSmallRest": "Too little would be left for another lender. Take all that is still needed, or leave more.",
+  "errorCannotCancelPledge": "This pledge can no longer be cancelled.",
+  "errorPurposeNumber": "Leave out phone and ID numbers. Lenders see what you write here.",
+  "errorNotFound": "This is no longer open.",
+  "borrowerLabel": "Borrower"
 }

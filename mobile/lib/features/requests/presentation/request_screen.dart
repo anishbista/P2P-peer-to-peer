@@ -6,8 +6,10 @@ import '../../../core/format/money.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/notice.dart';
+import '../../../core/widgets/part_bar.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../market/presentation/browse_screen.dart';
 import '../../registration/presentation/error_text.dart';
 import '../data/requests_repository.dart';
 import '../domain/requests.dart';
@@ -48,26 +50,22 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
 
   Future<void> _cancel() async {
     final l10n = AppLocalizations.of(context);
-    final sure = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.cancelTitle),
-        content: Text(l10n.cancelBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.keepRequest),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.cancelRequest),
-          ),
-        ],
-      ),
+    final sure = await confirm(
+      context,
+      title: l10n.cancelTitle,
+      body: _request is LendRequest ? l10n.cancelLendBody : l10n.cancelBody,
+      no: l10n.keepRequest,
+      yes: l10n.cancelRequest,
     );
-    if (sure == true && mounted) {
+    if (sure && mounted) {
       await _run((repository) => repository.cancel(_request));
     }
+  }
+
+  Future<void> _seeLoans(MyRequest request) async {
+    await openPage(context, SuggestionsScreen(lendRequestId: request.id));
+    // A pledge changes what is left.
+    if (mounted) await _run((all) => all.request('lend', request.id));
   }
 
   @override
@@ -99,6 +97,29 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
                 icon: Icons.check_circle_outline,
                 color: AppColors.success,
                 soft: AppColors.successSoft,
+              ),
+            if (request case BorrowRequest(
+              status: BorrowStatus.listed || BorrowStatus.signing,
+              :final pledged?,
+            ))
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s4),
+                child: PartBar(
+                  part: toPaisa(pledged)!,
+                  whole: toPaisa(request.amount)!,
+                  label: l10n.pledgedPart(
+                    formatRoundMoney(pledged),
+                    formatRoundMoney(request.amount),
+                  ),
+                ),
+              ),
+            if (request case LendRequest(status: LendStatus.open))
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.s4),
+                child: FilledButton(
+                  onPressed: _busy ? null : () => _seeLoans(request),
+                  child: Text(l10n.suggestedLoans),
+                ),
               ),
             if (request.openQuestion case final question?)
               AnswerForm(
@@ -181,6 +202,11 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
     if (request.grade case final grade? when grade != 'NEW')
       (l10n.gradeLabel, grade),
     (l10n.askedOn, bothDates(context, request.askedOn)),
+    if (request case BorrowRequest(
+      status: BorrowStatus.listed,
+      openUntil: final date?,
+    ))
+      (l10n.openUntil, bothDates(context, date)),
   ];
 
   List<(String, String)> _lendRows(
@@ -189,6 +215,8 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
   ) => [
     ..._asked(l10n, request),
     (l10n.amountLabel, formatMoney(request.amount)),
+    if (request.status == LendStatus.open)
+      (l10n.lendLeft, formatMoney(request.left)),
     (l10n.lowestGrade, gradeOptions(l10n)[request.lowestGrade]!),
     (l10n.longestLoan, l10n.monthsCount(request.longestTermMonths)),
     (l10n.askedOn, bothDates(context, request.askedOn)),

@@ -9,6 +9,7 @@ import 'package:p2p_mobile/l10n/app_localizations_en.dart';
 import 'package:p2p_mobile/core/device/biometric_auth.dart';
 import 'package:p2p_mobile/core/device/pdf_picker.dart';
 import 'package:p2p_mobile/core/device/photo_picker.dart';
+import 'package:p2p_mobile/features/market/data/market_repository.dart';
 import 'package:p2p_mobile/features/messages/data/messages_repository.dart';
 import 'package:p2p_mobile/core/localization/locale_controller.dart';
 import 'package:p2p_mobile/core/platform/platform_settings.dart';
@@ -33,6 +34,7 @@ Future<void> pumpApp(
   String scenario = 'LEGAL_CAP',
   RequestsRepository? requests,
   FakeMessages? messages,
+  MarketRepository? market,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -48,6 +50,7 @@ Future<void> pumpApp(
         registrationRepositoryProvider.overrideWithValue(repository),
         if (requests != null)
           requestsRepositoryProvider.overrideWithValue(requests),
+        if (market != null) marketRepositoryProvider.overrideWithValue(market),
         messagesRepositoryProvider.overrideWithValue(
           messages ?? FakeMessages(),
         ),

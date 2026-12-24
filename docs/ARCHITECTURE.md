@@ -40,6 +40,10 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Extra addresses for requests | Not mentioned | `.../limits/` (what this person may ask for) and `.../{id}/retry/` (finish the checks after an outage) |
 | History of a request | StatusChange | One table for both kinds. The audit log gets a line too |
 | Dates in BS | In the app | `core/format/dates.dart`, with the package `nepali_utils` 3.0.8. Version 4 needs a newer Flutter. The web still shows AD only |
+| Cancelling a pledge | `DELETE pledges/{id}` | `POST .../pledges/{id}/cancel/`, like the other cancel addresses |
+| A listing | Not said | Has no status: the borrow request has it. It has its own id, so lenders never see the id of the request. `market` follows the LOS through the signal `los.signals.request_moved` |
+| "Reasons" that lenders see | Not said | The points rules as Strong, Fair, Weak or Nothing known, never a number |
+| Listings and pledges in the web console | A page | On the page of each request. A page of its own can come with the dashboard (step 13) |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
 
 ## 1. The big picture

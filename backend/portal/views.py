@@ -23,6 +23,7 @@ from core.services import may_open
 from demo import services as demo_tools
 from integrations import services as integrations
 from los import services as los
+from market import services as market
 from registration import services as registration
 from registration.models import Application
 
@@ -323,7 +324,11 @@ def request_detail(request, kind, pk):
         "history": item.history.all(),
         "questions": item.questions.prefetch_related("documents"),
         "reason_length": los.REASON_LENGTH,
+        "pledges": market.pledges_about(item),
+        "listing": getattr(item, "listing", None) if kind == "borrow" else None,
     }
+    if context["listing"]:
+        context["pledged"] = market.pledged(context["listing"])
     if item.status == "IN_REVIEW":
         may = los.approval_for(item)
         context |= {

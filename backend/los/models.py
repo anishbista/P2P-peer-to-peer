@@ -107,6 +107,8 @@ class LendRequest(Request):
         Status.IN_REVIEW: {Status.NEEDS_INFO, Status.OPEN, Status.DECLINED, Status.CANCELLED},
         Status.NEEDS_INFO: {Status.IN_REVIEW, Status.CANCELLED},
         Status.OPEN: {Status.USED_UP, Status.EXPIRED, Status.CANCELLED},
+        # A pledge ended without a loan, so its amount came back.
+        Status.USED_UP: {Status.OPEN, Status.EXPIRED},
     }
 
     status = models.CharField(max_length=12, choices=Status, default=Status.SUBMITTED)

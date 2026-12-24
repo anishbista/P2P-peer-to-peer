@@ -28,3 +28,7 @@ BigInt? toPaisa(String amount) {
   if (match == null) return null;
   return BigInt.parse('${match[1]}${(match[2] ?? '').padRight(2, '0')}');
 }
+
+/// Whole percent, rounded down, so 100 means that really nothing is missing.
+int percentOf(BigInt part, BigInt whole) =>
+    whole == BigInt.zero ? 0 : (part * BigInt.from(100) ~/ whole).toInt();

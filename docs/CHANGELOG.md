@@ -2,6 +2,16 @@
 
 Newest change first.
 
+## 2026-12-24
+
+- **Step 8:** "Find loans" in the app: approved loans with grade, the reasons for it, and a filter. Lenders see only the first name of a borrower.
+- **Step 8:** Lenders pledge part of a loan after a clear warning. No money moves. "My pledges" shows them, and cancels them until the loan is full.
+- **Step 8:** An open lend request suggests loans that fit, and shows what is left of it.
+- **Step 8:** A full loan is ready for signing. A loan that is not full after 7 days ends, and all amounts go back.
+- **Step 8:** Borrowers see how much is promised, and read what lenders will see before they send a request. A purpose with a phone or ID number is refused.
+- **Step 8:** Pledges are on the staff page of a request. New messages when a loan is full or does not happen.
+- **Step 8:** Used-up lend requests still count towards the total lending limit.
+
 ## 2026-12-23
 
 - **Step 7:** "Requests" in the portal: staff approve, approve less, ask a question or decline, only for requests that need a person.

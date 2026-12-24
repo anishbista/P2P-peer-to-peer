@@ -57,9 +57,9 @@ cd mobile && flutter test
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-23 (step 7), on PostgreSQL, with Mifos stopped:**
-- Backend: **493 passed, 0 failed**
-- Mobile: **58 passed, 0 failed**
+**Test results as of 2026-12-24 (step 8), on PostgreSQL, with Mifos stopped:**
+- Backend: **538 passed, 0 failed**
+- Mobile: **73 passed, 0 failed**
 - Lint: clean on both sides
 - Device test on the phone (the whole sign-up): **passed** in step 4, not run again since. Keep the phone unlocked while it runs, or it fails.
 
@@ -73,6 +73,7 @@ cd mobile && flutter analyze
 | `integrations` | Mifos (real and mock), the outbox, the outside services (mocks), consents | `OutboxItem`, `MifosCustomer`, `Consent`, `ServiceCall`, `MockMifosRecord`, `MockPerson`, `MockFailure`, `MockPayment` |
 | `cde` | Credit decisions: 25 rules in versions, facts, saved decisions | `RuleSet`, `Rule`, `Decision` |
 | `los` | Borrow and lend requests, their checks and history, staff decisions, questions and files | `BorrowRequest`, `LendRequest`, `StatusChange`, `Question`, `RequestDocument` |
+| `market` | Listings of approved loans, and pledges | `Listing`, `Pledge` |
 | `notify` | Messages in the app | `Notification` |
 | `demo` | Demo people, demo clock, failures on purpose, reset | (none of its own) |
 | `core` | Settings, roles, audit log, API basics, today's date (`clock.py`), welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord`, `DemoClock` |
@@ -118,6 +119,10 @@ All under `http://localhost:8000/`:
 | `api/borrow-requests/<id>/cancel/`, `.../retry/` | POST | Token | Cancel; finish checks that got no answer |
 | `api/lend-requests/`, `limits/`, `<id>/`, `<id>/cancel/`, `<id>/retry/` | as above | Token | The same for lending |
 | `api/borrow-requests/<id>/answer/`, `api/lend-requests/<id>/answer/` | POST | Token | Answer a question from staff, with up to 3 files |
+| `api/listings/`, `api/listings/<id>/` | GET | Token | Loans open for lenders, with a filter; one loan and what I may pledge |
+| `api/listings/<id>/pledges/` | POST | Token | Pledge |
+| `api/lend-requests/<id>/matches/` | GET | Token | Loans that fit a lend request |
+| `api/pledges/`, `api/pledges/<id>/`, `.../cancel/` | GET, POST | Token | My pledges; cancel one |
 | `api/notifications/`, `api/notifications/read/` | GET, POST | Token | My messages; mark them as read |
 | `api/schema/` | GET | None | OpenAPI schema (YAML) |
 | `api/docs/` | GET | None | Swagger UI |
@@ -193,6 +198,14 @@ Feature: `requests`
 | One request | `requests/presentation/request_screen.dart` |
 
 Its answer form is in `requests/presentation/answer_form.dart`.
+
+Feature: `market`
+
+| Screen | File |
+| --- | --- |
+| Find loans, and loans that fit a lend request | `market/presentation/browse_screen.dart` |
+| One loan, and the pledge | `market/presentation/listing_screen.dart` |
+| My pledges, and one pledge | `market/presentation/pledges_screen.dart` |
 
 Feature: `messages`
 

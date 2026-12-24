@@ -5,6 +5,12 @@ import 'package:p2p_mobile/core/format/dates.dart';
 import 'package:p2p_mobile/core/format/money.dart';
 
 void main() {
+  test('part of an amount, rounded down', () {
+    expect(percentOf(toPaisa('199999.99')!, toPaisa('200000')!), 99);
+    expect(percentOf(toPaisa('200000')!, toPaisa('200000')!), 100);
+    expect(percentOf(BigInt.zero, BigInt.zero), 0);
+  });
+
   test('money is grouped without losing a paisa', () {
     expect(formatMoney('17583.18'), 'NPR 17,583.18');
     expect(formatMoney('4000'), 'NPR 4,000.00');
