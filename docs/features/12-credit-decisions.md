@@ -52,7 +52,7 @@ Each request for a change, approval and rejection is written in the audit log. "
 | Rules, points, decisions, versions | Real |
 | Credit history, income, bank details | Mock |
 | Instalment | Mifos: real with `MIFOS_MODE=live`, otherwise mock |
-| Late or repaid loans on this platform | Not there yet. "Late here" is skipped and "loans repaid here" gives 0 points until steps 10 to 12 |
+| Late or repaid loans on this platform | Real. "Late here" is skipped for people who never had a loan here |
 | Phone shared with another account | Known only for demo people. For others the rule is skipped |
 
 ## When something goes wrong
@@ -74,7 +74,7 @@ On "Try a person", choose Ramesh and the 10% legal cap: he is declined, because 
 
 - Code: `backend/cde/` (`engine.py` is the pure decision, `rules.py` says what a rule may look like, `services.py` does the rest), pages in `backend/portal/`
 - `los` calls `cde.services.decide_for(user, amount=..., term_months=..., consents=..., open_here=...)`. `open_here` holds the person's other open borrow requests. Not inside a transaction that may be undone
-- The facts about loans here are in `_platform_facts`; late days here come with step 12
+- The facts about loans here are in `_platform_facts`
 - `seed/cde_rules.json` is loaded once, as version 1. Later changes of that file reach an existing database only through "Reset demo"
 - Database triggers refuse changes to rules and decisions
 - Tests: `backend/cde/tests/`, `backend/portal/tests/test_rules.py`

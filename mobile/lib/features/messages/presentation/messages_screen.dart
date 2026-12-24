@@ -25,6 +25,9 @@ String messageText(
 ]) {
   final amount = 'NPR ${message.data['amount']}';
   final asked = 'NPR ${message.data['asked']}';
+  final days = '${message.data['days']}';
+  final principal = 'NPR ${message.data['principal']}';
+  final interest = 'NPR ${message.data['interest']}';
   return switch (message.code) {
     'borrow_approved' => l10n.messageBorrowApproved(amount),
     'borrow_approved_less' => l10n.messageBorrowApprovedLess(amount, asked),
@@ -55,12 +58,24 @@ String messageText(
     'loan_due_today' => l10n.messageLoanDueToday(amount, until),
     'loan_payment_arrived' => l10n.messageLoanPaymentArrived(amount),
     'loan_payment_failed' => l10n.messageLoanPaymentFailed(amount),
+    'loan_late' => l10n.messageLoanLate(amount, until),
+    'loan_caught_up' => l10n.messageLoanCaughtUp,
+    'loan_defaulted' => l10n.messageLoanDefaulted(days),
+    'loan_written_off' => l10n.messageLoanWrittenOff(amount),
     'loan_closed' => l10n.messageLoanClosed(amount),
-    'lent_paid' => l10n.messageLentPaid(
+    'lent_paid' => l10n.messageLentPaid(amount, principal, interest),
+    'lent_late' => l10n.messageLentLate(amount, until),
+    'lent_caught_up' => l10n.messageLentCaughtUp(amount),
+    'lent_defaulted' => l10n.messageLentDefaulted(
       amount,
-      'NPR ${message.data['principal']}',
-      'NPR ${message.data['interest']}',
+      days,
+      'NPR ${message.data['left']}',
     ),
+    'lent_written_off' => l10n.messageLentWrittenOff(
+      amount,
+      'NPR ${message.data['lost']}',
+    ),
+    'lent_recovered' => l10n.messageLentRecovered(amount, principal, interest),
     'lent_closed' => l10n.messageLentClosed(amount),
     _ => message.text,
   };

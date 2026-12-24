@@ -21,6 +21,8 @@
     "funding_days": 2,
     "repay_reminder_days": 3,
     "escrow_max_days": 1,
+    "late_reminder_days": 7,
+    "late_group_days": 30,
     "default_after_days_late": 90,
     "approve_at_points": 70,
     "review_at_points": 50,

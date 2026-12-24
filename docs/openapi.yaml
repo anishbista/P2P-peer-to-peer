@@ -2837,10 +2837,16 @@ components:
     LoanStatusEnum:
       enum:
       - ACTIVE
+      - LATE
+      - DEFAULTED
+      - WRITTEN_OFF
       - CLOSED
       type: string
       description: |-
         * `ACTIVE` - Active
+        * `LATE` - Late
+        * `DEFAULTED` - Defaulted
+        * `WRITTEN_OFF` - Written Off
         * `CLOSED` - Closed
     Login:
       type: object

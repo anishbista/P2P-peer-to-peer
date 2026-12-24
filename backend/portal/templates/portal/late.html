@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Late loans · P2P{% endblock %}
+{% block heading %}
+<h1>Late loans</h1>
+<p class="help">The days count from the oldest instalment that is not paid. The app reminds the borrower. Never threaten anyone, and never contact family or friends.</p>
+<nav class="tabs" aria-label="Filter by days late">
+  {% for item in groups %}<a href="?group={{ item.key }}"{% if item.key == group.key %} aria-current="true"{% endif %}><strong>{{ item.loans|length }}</strong>{{ item.label }}</a>
+  {% endfor %}
+</nav>
+{% endblock %}
+{% block content %}
+{% if page.object_list %}
+<p class="muted">{% if group.key == "written_off" %}Still lost{% else %}Money lent that is still out{% endif %} in this group: <strong>NPR {{ group.left|floatformat:"2g" }}</strong></p>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Borrower</th><th>Days late</th><th>Late now</th><th>{% if group.key == "written_off" %}Still lost{% else %}Money still out{% endif %}</th><th>Status</th><th class="wide-only"></th></tr></thead>
+    <tbody>
+      {% for item in page %}
+      {% with personal=item.loan.borrower.registration.personal %}
+      <tr>
+        <td><div class="person">
+          <span class="icon-badge" aria-hidden="true">{{ personal.first_name|slice:":1" }}{{ personal.last_name|slice:":1" }}</span>
+          <div><a href="{% url 'portal:late-loan' item.loan.pk %}">{{ personal.full_name }}</a></div>
+        </div></td>
+        <td class="keep">{{ item.days }}</td>
+        <td class="keep">NPR {{ item.late|floatformat:"2g" }}</td>
+        <td class="keep">NPR {{ item.left|floatformat:"2g" }}</td>
+        <td>{{ item.loan.status|loan_badge }}{% if item.is_waiting %}<br>{{ "WAITING"|write_off_badge }}{% endif %}</td>
+        <td class="wide-only go">{% icon "chevron" %}</td>
+      </tr>
+      {% endwith %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card empty"><span class="icon-badge">{% icon "check" %}</span><p>{% if group.key == "written_off" %}No loan was written off.{% else %}No loan is late by {{ group.label|lower }}.{% endif %}</p></div>
+{% endif %}
+{% if page.has_other_pages %}
+<nav class="row spread" aria-label="Pages">
+  <span>{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;group={{ group.key }}">Previous</a>{% endif %}</span>
+  <span class="muted">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  <span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;group={{ group.key }}">Next</a>{% endif %}</span>
+</nav>
+{% endif %}
+{% endblock %}

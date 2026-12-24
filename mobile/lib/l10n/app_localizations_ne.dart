@@ -1724,6 +1724,24 @@ class AppLocalizationsNe extends AppLocalizations {
       'एउटा किस्ता तोकिएको दिनमा तिरिएन। सकेसम्म चाँडो तिर्नुहोस्।';
 
   @override
+  String get loanDefaulted => 'धेरै ढिला भयो';
+
+  @override
+  String get loanDefaultedHelp =>
+      'तपाईंका किस्ता धेरै समयदेखि ढिला छन्। सकेसम्म चाँडो तिर्नुहोस्। एक पटकमा एउटा किस्ता तिरे पनि हुन्छ।';
+
+  @override
+  String get loanWrittenOff => 'डुबेको मानिएको';
+
+  @override
+  String get loanWrittenOffHelp =>
+      'तपाईंका ऋणदाताले यो पैसा डुबेको मानेका छन्। तपाईंले यो अझै तिर्नुपर्छ, र यहीँबाट तिर्न सक्नुहुन्छ।';
+
+  @override
+  String get loanWrittenOffPaidHelp =>
+      'यो ऋण डुबेको मानिएको थियो, तर त्यसपछि तपाईंले सबै तिर्नुभयो। अब केही बाँकी छैन।';
+
+  @override
   String get loanClosed => 'चुक्ता भयो';
 
   @override
@@ -1735,6 +1753,17 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get lentLateHelp => 'ऋणीले एउटा किस्ता तोकिएको दिनमा तिरेनन्।';
+
+  @override
+  String get lentDefaulted => 'ऋण तिरेको छैन';
+
+  @override
+  String get lentDefaultedHelp =>
+      'ऋणीले धेरै समयदेखि तिरेका छैनन्। आउन बाँकी पैसा डुब्न सक्छ।';
+
+  @override
+  String get lentWrittenOffHelp =>
+      'यो ऋण उठ्ने आशा छोडिएको छ, त्यसैले \"डुबेको\" मा देखाइएको पैसा गयो। ऋणीले पछि तिरे भने तपाईंले आफ्नो भाग पाउनुहुन्छ।';
 
   @override
   String get lentClosedHelp => 'ऋणीले सबै ऋण तिरे।';
@@ -1929,6 +1958,25 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String messageLoanLate(String amount, String until) {
+    return 'तपाईंको ऋणको $amount ढिला भयो। सबैभन्दा पुरानो किस्ता तिर्ने दिन $until थियो। सकेसम्म चाँडो तिर्नुहोस्।';
+  }
+
+  @override
+  String get messageLoanCaughtUp =>
+      'धन्यवाद। तपाईंका ढिला भएका किस्ता आइपुगे। अब कुनै किस्ता ढिला छैन।';
+
+  @override
+  String messageLoanDefaulted(String days) {
+    return 'तपाईंको ऋण $days दिनभन्दा बढी ढिला भयो। सकेसम्म चाँडो तिर्नुहोस्। एक पटकमा एउटा किस्ता तिर्न सक्नुहुन्छ।';
+  }
+
+  @override
+  String messageLoanWrittenOff(String amount) {
+    return 'तपाईंका ऋणदाताले तपाईंको ऋणको $amount डुबेको मानेका छन्। तपाईंले यो अझै तिर्नुपर्छ, र एपबाटै तिर्न सक्नुहुन्छ।';
+  }
+
+  @override
   String messageLentPaid(String amount, String principal, String interest) {
     return '$amount तपाईंको बैंक खातामा आयो: दिएको ऋणको $principal र ब्याज $interest।';
   }
@@ -1936,6 +1984,35 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String messageLentClosed(String amount) {
     return 'तपाईंले $amount दिएको ऋण ऋणीले सबै तिरे।';
+  }
+
+  @override
+  String messageLentLate(String amount, String until) {
+    return 'तपाईंले $amount दिएको ऋणको $until को किस्ता ऋणीले तिरेनन्। हामी उनलाई सम्झाउँछौं। उनले नतिरे तपाईंको पैसा डुब्न सक्छ।';
+  }
+
+  @override
+  String messageLentCaughtUp(String amount) {
+    return 'तपाईंले $amount दिएको ऋणको ढिला भएको किस्ता ऋणीले तिरे।';
+  }
+
+  @override
+  String messageLentDefaulted(String amount, String days, String left) {
+    return 'तपाईंले $amount दिएको ऋण $days दिनभन्दा बढी ढिला भयो। तपाईंको $left आउन बाँकी छ, र त्यो डुब्न सक्छ।';
+  }
+
+  @override
+  String messageLentWrittenOff(String amount, String lost) {
+    return 'तपाईंले $amount दिएको ऋण डुबेको मानियो। तपाईंको $lost डुब्यो। ऋणीले पछि तिरे भने तपाईंले आफ्नो भाग पाउनुहुन्छ।';
+  }
+
+  @override
+  String messageLentRecovered(
+    String amount,
+    String principal,
+    String interest,
+  ) {
+    return 'डुबेको मानिएको ऋणबाट $amount तपाईंको बैंक खातामा आयो: दिएको ऋणको $principal र ब्याज $interest।';
   }
 
   @override

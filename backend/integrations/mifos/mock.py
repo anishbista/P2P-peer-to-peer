@@ -26,9 +26,11 @@ from .interface import (
     LOAN_APPROVE,
     LOAN_CREATE,
     LOAN_PAY_OFF,
+    LOAN_PAYMENTS,
     LOAN_PRODUCT,
     LOAN_PRODUCT_NAME,
-    LOAN_REPAY,
+    LOAN_RECOVER,
+    LOAN_WRITE_OFF,
     PREVIEW_PRODUCT,
     PREVIEW_PRODUCT_NAME,
     PRODUCT_TERMS,
@@ -204,16 +206,20 @@ class MockMifos(MifosClient):
                 return f"Loan with externalId `{payload['loan']}` already exists"
             client = self.records.filter(kind="client", reference=payload["customer"])
             return "" if client.exists() else "Mifos has no customer for this loan yet."
-        if action in (LOAN_REPAY, LOAN_PAY_OFF):
+        if action in LOAN_PAYMENTS:
             return self._payment_problem(action, payload, loan)
+        if action == LOAN_WRITE_OFF:
+            is_active = loan and loan.data["stage"] == "active"
+            return "" if is_active else "The loan is not active."
         needed = "created" if action == LOAN_APPROVE else "approved"
         if loan is None or loan.data["stage"] != needed:
             return f"The loan is not {needed}."
         return ""
 
     def _payment_problem(self, action: str, payload: dict, loan) -> str:
-        if loan is None or loan.data["stage"] != "active":
-            return "The loan is not active."
+        needed = "written off" if action == LOAN_RECOVER else "active"
+        if loan is None or loan.data["stage"] != needed:
+            return f"The loan is not {needed}."
         amount, left = Decimal(payload["amount"]), self._unpaid(loan)
         if action == LOAN_PAY_OFF:
             asked = self._payoff(loan, date.fromisoformat(payload["date"])).amount
@@ -222,16 +228,21 @@ class MockMifos(MifosClient):
         return "" if left and amount == left[0].amount else "This is not the next instalment."
 
     def _loan(self, action: str, payload: dict) -> dict:
-        if action in (LOAN_REPAY, LOAN_PAY_OFF):
+        if action in LOAN_PAYMENTS:
             loan = self._loan_record(payload["loan"])
             loan.data["paid"] = loan.data.get("paid", 0) + 1
-            if action == LOAN_PAY_OFF or not self._unpaid(loan):
+            # A loan that was written off stays that way, also when all of it comes back.
+            if action == LOAN_PAY_OFF or (action != LOAN_RECOVER and not self._unpaid(loan)):
                 loan.data["stage"] = "closed"
             loan.save()
             return {"loanId": loan.pk}
         if action == LOAN_CREATE:
             data = {**payload, "stage": "created"}
             loan = self.records.create(kind="loan", reference=payload["loan"], data=data)
+        elif action == LOAN_WRITE_OFF:
+            loan = self._loan_record(payload["loan"])
+            loan.data["stage"] = "written off"
+            loan.save()
         else:
             loan = self._loan_record(payload["loan"])
             stage = "approved" if action == LOAN_APPROVE else "active"
@@ -245,7 +256,12 @@ class MockMifos(MifosClient):
         if record is None:
             return None
         stage = record.data["stage"]
-        return MifosLoan(stage == "active", self._schedule_of(record), stage == "closed")
+        return MifosLoan(
+            stage == "active",
+            self._schedule_of(record),
+            is_closed=stage == "closed",
+            is_written_off=stage == "written off",
+        )
 
     def _schedule_of(self, record) -> Schedule:
         data = record.data

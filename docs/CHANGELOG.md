@@ -4,6 +4,13 @@ Newest change first.
 
 ## 2026-12-24
 
+- **Step 12:** Late days are counted every day. A loan becomes Late, and Defaulted after more than 90 days.
+- **Step 12:** Polite reminders to a late borrower, once a week, only in the app. Honest messages to the lenders.
+- **Step 12:** New page "Late loans" for staff: 1 to 30, 31 to 90 and more than 90 days, and what was written off.
+- **Step 12:** Writing a loan off needs two staff members. The loss is recorded in Mifos and for each lender. "Lost" in "My earnings" shows it.
+- **Step 12:** Money that comes after default or after a write-off is still shared out among the lenders.
+- **Step 12:** A borrower with a late loan here is declined for a new one (rule R11).
+- **Step 12:** New settings "Days between two reminders to a late borrower" (7) and "Days late in the first group for staff" (30).
 - **Step 11:** "My loans" in the app: the next instalment, "Pay now", all instalments and what was paid. A reminder before the due date and on the day.
 - **Step 11:** Each payment is divided among the lenders to the paisa and paid out at once. After the last one the loan is closed, here and in Mifos.
 - **Step 11:** "My earnings" for lenders: lent, received, interest, still to come, late and lost.

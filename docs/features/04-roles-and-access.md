@@ -24,10 +24,10 @@ A role says what a person may do. Borrowers and lenders use only the mobile app.
 | Role | What they can open today |
 | --- | --- |
 | Borrower, Lender | The mobile app. An approved user gets both |
-| Reviewer | Users: check, approve, reject, edit, delete. [Requests](14-requests-waiting.md): approve, ask, decline |
+| Reviewer | Users: check, approve, reject, edit, delete. [Requests](14-requests-waiting.md): approve, ask, decline. [Late loans](20-late-loans.md): ask for a write-off, or approve one that someone else asked for |
 | Auditor | The audit log, to read only |
 | Admin | Everything: users, requests, Mifos, credit rules, settings, audit log, staff, demo tools |
-| Finance | Mifos: the connection and the changes waiting for it. [Escrow](18-funding-and-payout.md): transfers and refunds |
+| Finance | Mifos: the connection and the changes waiting for it. [Escrow](18-funding-and-payout.md): transfers and refunds. [Late loans](20-late-loans.md), as the Reviewer |
 
 - Staff without a role can sign in, but see no pages.
 - Staff cannot get Borrower or Lender. App users cannot get a staff role.
@@ -67,6 +67,7 @@ The [demo people](11-demo-tools.md) are borrowers or lenders, never staff. To se
 
 - 2026-12-23: Reviewer can open the Requests page (step 7).
 - 2026-12-23: Admin can open the Demo tools page (step 4).
+- 2026-12-24: Reviewer and Finance can open the Late loans page (step 12).
 - 2026-12-24: Finance can open the Escrow page (step 10).
 - 2026-12-23: Finance can open the Mifos page (step 2).
 - 2026-12-23: Built in step 1.

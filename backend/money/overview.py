@@ -121,7 +121,7 @@ class Totals:
     to_come: Decimal = NOTHING
     # The part of `to_come` that should have been here already.
     late: Decimal = NOTHING
-    # Written off. Nothing is written off before step 12.
+    # Written off, and not paid back since. Only money that was lent, never interest.
     lost: Decimal = NOTHING
 
     def add(self, other: "Totals"):
@@ -170,7 +170,9 @@ def _lent(share: LenderShare) -> Lent:
         arrived = any(move.status == Status.DONE for move in part.moves.all())
         paid_on = part.repayment.move.ended_on
         received.append(Received(paid_on, part.principal, part.interest, arrived))
-    expected, now = _expected(share.loan, share), today()
+    # After a write-off nothing is expected any more. What still comes makes the loss smaller.
+    was_written_off = share.loan.status == Loan.Status.WRITTEN_OFF
+    expected, now = [] if was_written_off else _expected(share.loan, share), today()
     there = [item for item in received if item.has_arrived]
     on_its_way = sum((item.amount for item in received if not item.has_arrived), NOTHING)
     totals = Totals(
@@ -179,6 +181,9 @@ def _lent(share: LenderShare) -> Lent:
         interest=sum((item.interest for item in there), NOTHING),
         to_come=on_its_way + sum((amount for _, amount in expected), NOTHING),
         late=sum((amount for day, amount in expected if day < now), NOTHING),
+        lost=share.amount - sum((item.principal for item in received), NOTHING)
+        if was_written_off
+        else NOTHING,
     )
     next_date, next_amount = expected[0] if expected else (None, None)
     return Lent(share.pledge, share.loan, totals, received, next_date, next_amount)

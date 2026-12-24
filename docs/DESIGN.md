@@ -93,7 +93,7 @@ Borrow and lend requests. The Nepali words are in `mobile/lib/l10n/app_ne.arb`, 
 
 Pledges (`mobile/lib/features/market/presentation/labels.dart`): Promised and Lent = success, Loan is full, Everyone has signed, Send your share and Share sent = warning (app only), Cancelled and Loan did not happen = muted. Parts of the score: Strong = success, Fair = warning, Weak = danger, Nothing known = muted. A grade badge is success; "Does not fit your lend request" is muted.
 
-Loans in the app (`mobile/lib/features/loans/presentation/labels.dart`): Running and Paid back = success, Payment is late = warning. Instalments: Paid = success, On its way and Late = warning, To pay and Not needed = muted. Late is never red: reminders stay polite.
+Loans in the app (`mobile/lib/features/loans/presentation/labels.dart`): Running and Paid back = success, Payment is late = warning. For the borrower, "Very late" (defaulted) and Written off are warning too. For lenders and staff, Defaulted and Written off = danger. A write-off (staff only): Waiting for a second person = warning, Approved = success, Not written off = muted. Instalments: Paid = success, On its way and Late = warning, To pay and Not needed = muted. A borrower never sees red for being late: reminders stay polite.
 
 Transfers (staff only, so web only): Done = success, Waiting for the person and Waiting for the bank = warning, Failed = danger, Not needed = muted. In the app a payment is a notice: to pay or on its way = warning, arrived or paid back = success, failed = danger. Compared balances: Equal = success, on the way to Mifos = warning, Different = danger, Unknown = muted.
 

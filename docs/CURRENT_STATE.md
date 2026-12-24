@@ -1,6 +1,6 @@
 # Current state
 
-> Written in build step 0, updated in step 11 (2026-12-24). Describes what the code does today.
+> Written in build step 0, updated in step 12 (2026-12-24). Describes what the code does today.
 
 ## How to run the project
 
@@ -57,9 +57,9 @@ cd mobile && flutter test
 cd mobile && flutter analyze
 ```
 
-**Test results as of 2026-12-24 (step 11), on PostgreSQL, with Mifos stopped:**
-- Backend: **682 passed, 0 failed**
-- Mobile: **111 passed, 0 failed**
+**Test results as of 2026-12-24 (step 12), on PostgreSQL, with Mifos stopped:**
+- Backend: **722 passed, 0 failed**
+- Mobile: **113 passed, 0 failed**
 - Lint: clean on both sides
 - Device test on the phone (the whole sign-up): **passed** in step 4, not run again since. Keep the phone unlocked while it runs, or it fails.
 
@@ -77,6 +77,7 @@ cd mobile && flutter analyze
 | `agreements` | The agreement PDF of a full loan, signatures, reminders | `Agreement`, `Signature` |
 | `money` | Fee, shares, payout, refunds, repayments and dividing them, bank messages, who owns what of a loan | `MoneyMove`, `BankMessage`, `LenderShare`, `Repayment`, `LenderPart` |
 | `loans` | Loans that run, and the copy of their payment table | `Loan`, `Instalment` |
+| `recovery` | Late loans: reminders, write-off by two people, losses of lenders | `WriteOff`, `LossRecord` |
 | `notify` | Messages in the app | `Notification` |
 | `demo` | Demo people, demo clock, failures on purpose, reset | (none of its own) |
 | `core` | Settings, roles, audit log, API basics, today's date (`clock.py`), welcome page, health check, shared template tags | `PlatformSetting`, `AuditLog`, `IdempotencyRecord`, `DemoClock` |
@@ -167,6 +168,7 @@ All under `/portal/`. Every page needs a staff account with the right role: see 
 | `portal/audit/` | Audit log |
 | `portal/demo/`, `demo/clock/`, `demo/failures/`, `demo/reset/` | Demo tools (Admin) |
 | `portal/escrow/`, `escrow/<id>/retry/` | Both escrow balances, all transfers, money that did not reach its person (Finance) |
+| `portal/late/`, `late/<loan id>/` (`ask/`, `<write-off>/approve/`, `<write-off>/reject/`) | Late loans in groups; one loan, and its write-off (Reviewer, Finance) |
 | `portal/mifos/`, `mifos/outbox/<id>/retry/` | Mifos status, changes not sent yet, "Try again" |
 
 Outside the portal, `/` is a public welcome page with a link to the staff login.

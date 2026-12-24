@@ -1,5 +1,8 @@
 """Messages to app users. They appear inside the app only: no phone pop-ups and no SMS."""
 
+from datetime import date
+
+from django.db.models import Max
 from django.utils import timezone
 
 from core.clock import today
@@ -46,9 +49,25 @@ TEXTS = {
     "loan_payment_arrived": "Your payment of NPR {amount} has arrived. Thank you.",
     "loan_payment_failed": "Your payment of NPR {amount} did not work. "
     "No money left your bank account. Please try again.",
+    "loan_late": "NPR {amount} of your loan is late. The oldest payment was due on {until}. "
+    "Please pay as soon as you can.",
+    "loan_caught_up": "Thank you. Your late payments have arrived, and your loan is up to date.",
+    "loan_defaulted": "Your loan is more than {days} days late. Please pay as soon as you can. "
+    "You can still pay one instalment at a time.",
+    "loan_written_off": "Your lenders now count NPR {amount} of your loan as lost. "
+    "You still owe it, and you can still pay it in the app.",
     "loan_closed": "You have paid back your whole loan of NPR {amount}. Thank you.",
     "lent_paid": "NPR {amount} is in your bank account: NPR {principal} of the money you lent "
     "and NPR {interest} interest.",
+    "lent_late": "The borrower has not paid the instalment of {until} for the loan you lent "
+    "NPR {amount} for. We remind them. You can lose money if they do not pay.",
+    "lent_caught_up": "The borrower has paid what was late for the loan you lent NPR {amount} for.",
+    "lent_defaulted": "The loan you lent NPR {amount} for is more than {days} days late. "
+    "NPR {left} of your money is still out, and you may lose it.",
+    "lent_written_off": "The loan you lent NPR {amount} for was written off. "
+    "You have lost NPR {lost}. If the borrower still pays, you get your part.",
+    "lent_recovered": "NPR {amount} from the loan that was written off is in your bank account: "
+    "NPR {principal} of the money you lent and NPR {interest} interest.",
     "lent_closed": "The borrower has paid back the whole loan that you lent NPR {amount} for.",
 }
 
@@ -65,6 +84,12 @@ def was_told(user, code: str, *, about_id, **data: str) -> bool:
     """Whether this message was sent before, with these values in it."""
     same = {f"data__{name}": value for name, value in data.items()}
     return Notification.objects.filter(user=user, code=code, about_id=about_id, **same).exists()
+
+
+def last_told(user, *codes: str, about_id) -> date | None:
+    """The day one of these messages was last sent about this thing."""
+    sent = Notification.objects.filter(user=user, code__in=codes, about_id=about_id)
+    return sent.aggregate(last=Max("sent_on"))["last"]
 
 
 def text_of(message: Notification) -> str:

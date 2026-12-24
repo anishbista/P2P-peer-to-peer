@@ -468,6 +468,8 @@ def pays_off_from(loan: Loan) -> date | None:
     """
     if not unpaid_instalments(loan) or is_paying(loan):
         return None
+    if loan.status == Loan.Status.WRITTEN_OFF:
+        return None  # Mifos closed it, so it has no such amount. Instalments can still be paid.
     last = _repaid(loan).order_by("-instalment__number").first()
     return max(today(), last.instalment.due_date) if last else today()
 
@@ -542,6 +544,7 @@ def _repayment_arrived(move: MoneyMove):
     repayment = move.repayment
     loan = repayment.loan
     closes_early = repayment.instalment is None
+    was_written_off = loan.status == Loan.Status.WRITTEN_OFF
     integrations.queue_repayment(
         str(loan.pk),
         user_id=loan.borrower_id,
@@ -550,6 +553,7 @@ def _repayment_arrived(move: MoneyMove):
         on=repayment.made_on if closes_early else move.ended_on,
         move=str(move.pk),
         closes_early=closes_early,
+        was_written_off=was_written_off,
     )
     parts = _share_out(repayment)
     _tell_loan(loan, "payment_arrived", amount=plain(move.amount))
@@ -557,11 +561,14 @@ def _repayment_arrived(move: MoneyMove):
         if part.amount:
             _pay_lender(move.request, part)
     if principal_left(loan) == 0:
-        note = "Paid back early" if closes_early else "Every instalment is paid"
-        loans.move(loan, Loan.Status.CLOSED, note=note)
+        if not was_written_off:  # that stays, for staff and for Mifos
+            note = "Paid back early" if closes_early else "Every instalment is paid"
+            loans.move(loan, Loan.Status.CLOSED, note=note)
         _tell_loan(loan, "closed", amount=plain(loan.amount))
         for part in parts:
             _tell_lent_closed(part.share)
+    elif loan.status == Loan.Status.LATE:
+        loans.follow_late_days(loan)
 
 
 def holdings_of(loan: Loan) -> tuple[list[LenderShare], list[Holding]]:
@@ -622,9 +629,10 @@ def _tell_loan(loan: Loan, what: str, **data):
 
 
 def _tell_lent(part: LenderPart):
+    was_written_off = part.share.loan.status == Loan.Status.WRITTEN_OFF
     notify.tell(
         part.share.lender,
-        "lent_paid",
+        "lent_recovered" if was_written_off else "lent_paid",
         about="lent",
         about_id=part.share.pledge_id,
         amount=plain(part.amount),
@@ -702,7 +710,7 @@ def _remind_borrowers():
     now = today()
     until = now + timedelta(days=platform_settings()["repay_reminder_days"])
     coming = Instalment.objects.filter(
-        loan__status=Loan.Status.ACTIVE, due_date__gte=now, due_date__lte=until
+        loan__status__in=loans.RUNNING, due_date__gte=now, due_date__lte=until
     ).exclude(repayments__move__status__in=[Status.ASKED, Status.DONE])
     for loan_id in set(coming.values_list("loan", flat=True)):
         # Locked, so two programs at the same moment do not both remind.

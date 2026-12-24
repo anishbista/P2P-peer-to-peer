@@ -3092,6 +3092,36 @@ abstract class AppLocalizations {
   /// **'An instalment was not paid on its day. Please pay it as soon as you can.'**
   String get loanLateHelp;
 
+  /// No description provided for @loanDefaulted.
+  ///
+  /// In en, this message translates to:
+  /// **'Very late'**
+  String get loanDefaulted;
+
+  /// No description provided for @loanDefaultedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payments are late for a long time. Please pay as soon as you can. One instalment at a time is fine.'**
+  String get loanDefaultedHelp;
+
+  /// No description provided for @loanWrittenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Written off'**
+  String get loanWrittenOff;
+
+  /// No description provided for @loanWrittenOffHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lenders count this money as lost. You still owe it, and you can still pay it here.'**
+  String get loanWrittenOffHelp;
+
+  /// No description provided for @loanWrittenOffPaidHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan was written off, but you have paid back all of it since. Nothing is owed any more.'**
+  String get loanWrittenOffPaidHelp;
+
   /// No description provided for @loanClosed.
   ///
   /// In en, this message translates to:
@@ -3115,6 +3145,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The borrower has not paid an instalment on its day.'**
   String get lentLateHelp;
+
+  /// No description provided for @lentDefaulted.
+  ///
+  /// In en, this message translates to:
+  /// **'Defaulted'**
+  String get lentDefaulted;
+
+  /// No description provided for @lentDefaultedHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower has not paid for a long time. You may lose the money that is still out.'**
+  String get lentDefaultedHelp;
+
+  /// No description provided for @lentWrittenOffHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan was given up, so the money under \"Lost\" is gone. If the borrower still pays, you get your part.'**
+  String get lentWrittenOffHelp;
 
   /// No description provided for @lentClosedHelp.
   ///
@@ -3422,6 +3470,30 @@ abstract class AppLocalizations {
   /// **'You have paid back your whole loan of {amount}. Thank you.'**
   String messageLoanClosed(String amount);
 
+  /// No description provided for @messageLoanLate.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} of your loan is late. The oldest payment was due on {until}. Please pay as soon as you can.'**
+  String messageLoanLate(String amount, String until);
+
+  /// No description provided for @messageLoanCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Your late payments have arrived, and your loan is up to date.'**
+  String get messageLoanCaughtUp;
+
+  /// No description provided for @messageLoanDefaulted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your loan is more than {days} days late. Please pay as soon as you can. You can still pay one instalment at a time.'**
+  String messageLoanDefaulted(String days);
+
+  /// No description provided for @messageLoanWrittenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Your lenders now count {amount} of your loan as lost. You still owe it, and you can still pay it in the app.'**
+  String messageLoanWrittenOff(String amount);
+
   /// No description provided for @messageLentPaid.
   ///
   /// In en, this message translates to:
@@ -3433,6 +3505,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The borrower has paid back the whole loan that you lent {amount} for.'**
   String messageLentClosed(String amount);
+
+  /// No description provided for @messageLentLate.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower has not paid the instalment of {until} for the loan you lent {amount} for. We remind them. You can lose money if they do not pay.'**
+  String messageLentLate(String amount, String until);
+
+  /// No description provided for @messageLentCaughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The borrower has paid what was late for the loan you lent {amount} for.'**
+  String messageLentCaughtUp(String amount);
+
+  /// No description provided for @messageLentDefaulted.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan you lent {amount} for is more than {days} days late. {left} of your money is still out, and you may lose it.'**
+  String messageLentDefaulted(String amount, String days, String left);
+
+  /// No description provided for @messageLentWrittenOff.
+  ///
+  /// In en, this message translates to:
+  /// **'The loan you lent {amount} for was written off. You have lost {lost}. If the borrower still pays, you get your part.'**
+  String messageLentWrittenOff(String amount, String lost);
+
+  /// No description provided for @messageLentRecovered.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} from the loan that was written off is in your bank account: {principal} of the money you lent and {interest} interest.'**
+  String messageLentRecovered(String amount, String principal, String interest);
 
   /// No description provided for @errorAmountChanged.
   ///

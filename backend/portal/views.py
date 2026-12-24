@@ -26,8 +26,10 @@ from demo import services as demo_tools
 from integrations import services as integrations
 from los import services as los
 from market import services as market
+from money import overview
 from money import services as money
 from money.models import MoneyMove
+from recovery import services as recovery
 from registration import services as registration
 from registration.models import Application
 
@@ -36,6 +38,7 @@ from .forms import (
     SECTION_FORMS,
     ApproveForm,
     LoginForm,
+    LossForm,
     PersonalForm,
     PhoneForm,
     RolesForm,
@@ -68,7 +71,7 @@ user_page, settings_page = page_for("users"), page_for("settings")
 requests_page = page_for("requests")
 audit_page, staff_page = page_for("audit"), page_for("staff")
 mifos_page, escrow_page = page_for("mifos"), page_for("escrow")
-demo_page = page_for("demo")
+demo_page, late_page = page_for("demo"), page_for("late")
 rules_page = page_for("rules")
 
 SECTION_TITLES = {
@@ -713,6 +716,87 @@ def escrow_retry(request, pk):
         "The bank was asked again. The answer is in the list below.",
     )
     return redirect("portal:escrow")
+
+
+@late_page
+@require_GET
+def late(request):
+    groups = recovery.late_groups()
+    chosen = next((g for g in groups if g.key == request.GET.get("group")), None)
+    # Without a choice: the first group with a loan in it.
+    chosen = chosen or next((g for g in groups if g.loans), groups[0])
+    context = {
+        "groups": groups,
+        "group": chosen,
+        "page": Paginator(chosen.loans, 20).get_page(request.GET.get("page")),
+    }
+    return render(request, "portal/late.html", context)
+
+
+@late_page
+@require_GET
+def late_loan(request, pk):
+    shown = recovery.page_of(pk)
+    if shown is None:
+        raise Http404
+    loan = shown.late.loan
+    context = {
+        "shown": shown,
+        "loan": loan,
+        "personal": loan.borrower.registration.personal,
+        "view": overview.loan_view(loan),
+        "is_mine": shown.waiting and shown.waiting.asked_by_id == request.user.pk,
+        "is_theirs": recovery.is_theirs(loan, request.user),
+    }
+    return render(request, "portal/late_loan.html", context)
+
+
+def _on_late_loan(request, pk, action, success):
+    _attempt(request, action, success)
+    return redirect("portal:late-loan", pk)
+
+
+@late_page
+@require_POST
+def late_ask(request, pk):
+    shown = recovery.page_of(pk)
+    if shown is None:
+        raise Http404
+    reason = request.POST.get("reason", "")
+    return _on_late_loan(
+        request,
+        pk,
+        lambda: recovery.ask_write_off(shown.late.loan, reason=reason, actor=request.user),
+        "Asked. Another person must approve it. Until then nothing changes.",
+    )
+
+
+@late_page
+@require_POST
+def late_approve(request, pk, write_off):
+    form = LossForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Look at the amount again.")
+        return redirect("portal:late-loan", pk)
+    amount = form.cleaned_data["amount"]
+    return _on_late_loan(
+        request,
+        pk,
+        lambda: recovery.approve_write_off(write_off, amount=amount, actor=request.user),
+        "Written off. The borrower and the lenders get a message in the app.",
+    )
+
+
+@late_page
+@require_POST
+def late_reject(request, pk, write_off):
+    reason = request.POST.get("reason", "")
+    return _on_late_loan(
+        request,
+        pk,
+        lambda: recovery.reject_write_off(write_off, reason=reason, actor=request.user),
+        "Not written off. The loan stays as it is.",
+    )
 
 
 @mifos_page

@@ -57,6 +57,10 @@ BASE_FIELDS = {
     "escrow_max_days": SettingField(
         "Most days money may stay in escrow (never more than 1)", "whole", LOAN, high=1
     ),
+    "late_reminder_days": SettingField(
+        "Days between two reminders to a late borrower", "whole", LOAN, high=90
+    ),
+    "late_group_days": SettingField("Days late in the first group for staff", "whole", LOAN),
     "default_after_days_late": SettingField("Days late before default", "whole", LOAN),
     "max_burden_pct": SettingField(
         "Decline when instalments take more of the income than", "percent", DECISION
@@ -98,6 +102,7 @@ ORDER = [
     ("min_term_months", "max_term_months"),
     ("min_loan_amount", "borrower_cap_other"),
     ("borrower_cap_other", "borrower_cap_with_salary_or_business_account"),
+    ("late_group_days", "default_after_days_late"),
     ("min_pledge", "lender_cap_per_borrower"),
     ("lender_cap_per_borrower", "lender_cap_total"),
     ("review_burden_pct", "max_burden_pct"),

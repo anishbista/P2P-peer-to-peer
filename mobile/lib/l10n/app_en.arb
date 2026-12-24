@@ -1000,10 +1000,18 @@
   "loanActiveHelp": "Pay each instalment on its day or before.",
   "loanLate": "Payment is late",
   "loanLateHelp": "An instalment was not paid on its day. Please pay it as soon as you can.",
+  "loanDefaulted": "Very late",
+  "loanDefaultedHelp": "Your payments are late for a long time. Please pay as soon as you can. One instalment at a time is fine.",
+  "loanWrittenOff": "Written off",
+  "loanWrittenOffHelp": "Your lenders count this money as lost. You still owe it, and you can still pay it here.",
+  "loanWrittenOffPaidHelp": "This loan was written off, but you have paid back all of it since. Nothing is owed any more.",
   "loanClosed": "Paid back",
   "loanClosedHelp": "You have paid back the whole loan. Nothing is owed any more.",
   "lentActiveHelp": "The borrower pays once a month. You get your part each time.",
   "lentLateHelp": "The borrower has not paid an instalment on its day.",
+  "lentDefaulted": "Defaulted",
+  "lentDefaultedHelp": "The borrower has not paid for a long time. You may lose the money that is still out.",
+  "lentWrittenOffHelp": "This loan was given up, so the money under \"Lost\" is gone. If the borrower still pays, you get your part.",
   "lentClosedHelp": "The borrower has paid back the whole loan.",
   "instalmentPaid": "Paid",
   "instalmentUnderWay": "On its way",
@@ -1182,6 +1190,34 @@
       }
     }
   },
+  "messageLoanLate": "{amount} of your loan is late. The oldest payment was due on {until}. Please pay as soon as you can.",
+  "@messageLoanLate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLoanCaughtUp": "Thank you. Your late payments have arrived, and your loan is up to date.",
+  "messageLoanDefaulted": "Your loan is more than {days} days late. Please pay as soon as you can. You can still pay one instalment at a time.",
+  "@messageLoanDefaulted": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLoanWrittenOff": "Your lenders now count {amount} of your loan as lost. You still owe it, and you can still pay it in the app.",
+  "@messageLoanWrittenOff": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "messageLentPaid": "{amount} is in your bank account: {principal} of the money you lent and {interest} interest.",
   "@messageLentPaid": {
     "placeholders": {
@@ -1200,6 +1236,64 @@
   "@messageLentClosed": {
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLentLate": "The borrower has not paid the instalment of {until} for the loan you lent {amount} for. We remind them. You can lose money if they do not pay.",
+  "@messageLentLate": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLentCaughtUp": "The borrower has paid what was late for the loan you lent {amount} for.",
+  "@messageLentCaughtUp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLentDefaulted": "The loan you lent {amount} for is more than {days} days late. {left} of your money is still out, and you may lose it.",
+  "@messageLentDefaulted": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "days": {
+        "type": "String"
+      },
+      "left": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLentWrittenOff": "The loan you lent {amount} for was written off. You have lost {lost}. If the borrower still pays, you get your part.",
+  "@messageLentWrittenOff": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "lost": {
+        "type": "String"
+      }
+    }
+  },
+  "messageLentRecovered": "{amount} from the loan that was written off is in your bank account: {principal} of the money you lent and {interest} interest.",
+  "@messageLentRecovered": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "principal": {
+        "type": "String"
+      },
+      "interest": {
         "type": "String"
       }
     }

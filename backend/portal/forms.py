@@ -222,3 +222,9 @@ class ApproveForm(forms.Form):
 
     amount = forms.DecimalField(max_digits=14, decimal_places=2)
     reason = forms.CharField(required=False)
+
+
+class LossForm(forms.Form):
+    """The loss that the second person saw on the page."""
+
+    amount = forms.DecimalField(max_digits=14, decimal_places=2)

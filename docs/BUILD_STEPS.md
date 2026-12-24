@@ -23,7 +23,7 @@ Type `/clear` between steps so each one starts fresh.
 | 9 | Agreement and signing | Done |
 | 10 | Funding and payout | Done |
 | 11 | Repayment and sharing it out | Done |
-| 12 | Late loans, default and loss | Not started |
+| 12 | Late loans, default and loss | Done |
 | 13 | Staff dashboard and daily check | Not started |
 | 14 | Full demo run and user guides | Not started |
 

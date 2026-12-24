@@ -87,6 +87,21 @@ STATUS = {
     "money_DONE": ("completed", "Done"),
     "money_FAILED": ("failed", "Failed"),
     "money_DROPPED": ("muted", "Not needed"),
+    # Loans that run or ended
+    "loan_ACTIVE": ("completed", "Running"),
+    "loan_LATE": ("pending", "Late"),
+    "loan_DEFAULTED": ("failed", "Defaulted"),
+    "loan_WRITTEN_OFF": ("failed", "Written off"),
+    "loan_CLOSED": ("completed", "Paid back"),
+    "write_off_WAITING": ("pending", "Waiting for a second person"),
+    "write_off_APPROVED": ("completed", "Approved"),
+    "write_off_REJECTED": ("muted", "Not written off"),
+    # Their instalments
+    "instalment_PAID": ("completed", "Paid"),
+    "instalment_UNDER_WAY": ("pending", "On its way"),
+    "instalment_LATE": ("pending", "Late"),
+    "instalment_OPEN": ("muted", "To pay"),
+    "instalment_NOT_NEEDED": ("muted", "Not needed"),
     # Agreements
     "signed": ("completed", "Signed"),
     "unsigned": ("pending", "Not signed yet"),
@@ -135,6 +150,21 @@ def request_badge(status):
 @register.filter
 def pledge_badge(status):
     return status_badge(f"pledge_{status}")
+
+
+@register.filter
+def loan_badge(status):
+    return status_badge(f"loan_{status}")
+
+
+@register.filter
+def instalment_badge(state):
+    return status_badge(f"instalment_{state}")
+
+
+@register.filter
+def write_off_badge(status):
+    return status_badge(f"write_off_{status}")
 
 
 @register.filter

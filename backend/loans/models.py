@@ -13,9 +13,16 @@ class Loan(models.Model):
 
     class Status(models.TextChoices):
         ACTIVE = "ACTIVE"
+        LATE = "LATE"  # an instalment was not paid on its day
+        DEFAULTED = "DEFAULTED"  # late for longer than the settings allow
+        WRITTEN_OFF = "WRITTEN_OFF"  # counted as lost; whatever still comes is shared out
         CLOSED = "CLOSED"  # paid back completely
 
-    MOVES = {Status.ACTIVE: {Status.CLOSED}}
+    MOVES = {
+        Status.ACTIVE: {Status.LATE, Status.CLOSED},
+        Status.LATE: {Status.ACTIVE, Status.DEFAULTED, Status.CLOSED},
+        Status.DEFAULTED: {Status.WRITTEN_OFF, Status.CLOSED},
+    }
 
     # The id of the borrow request, so both are easy to follow. Also our reference in Mifos.
     id = models.UUIDField(primary_key=True, editable=False)

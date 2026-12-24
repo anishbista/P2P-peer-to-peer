@@ -1,6 +1,6 @@
 # Repayment and sharing it out
 
-**Status:** Done. What happens when a loan stays late comes in step 12
+**Status:** Done. When a payment is late: see [Late loans, default and loss](20-late-loans.md)
 **Last updated:** 2026-12-24
 **Used by:** Borrower, Lender, Finance, Admin
 **Where:** Mobile app: "My loans" and "My earnings". Staff web portal: "Escrow" in the menu
@@ -33,7 +33,7 @@ The borrower pays the loan back month by month in the app. Each payment is divid
 - After an instalment was paid before its due date, paying everything back has to wait until that date.
 - Loan and interest are divided separately, by each lender's share. Paisa that cannot be divided go to the lenders who are furthest behind. Lenders with equal shares are never more than 1 paisa apart in one payment, and the same one does not miss it every time. After the last payment everyone has exactly their share back, plus interest.
 - "Still to come" is what a lender gets if the borrower pays everything. It is not certain.
-- "Late" is the part that should have come already. "Lost" is always 0 for now: writing off a loan comes in step 12.
+- "Late" is the part that should have come already. "Lost" is what was [written off](20-late-loans.md) and has not come back since.
 - What is paid back no longer counts towards the limits of the borrower and the lenders. A closed loan counts as "Loans repaid here" in the [credit rules](12-credit-decisions.md).
 - Pressing "Pay" twice pays once. A message from the bank that comes twice changes nothing.
 
@@ -92,4 +92,5 @@ Start `uv run python manage.py send_outbox --watch` first, or the payment table 
 
 ## Changes
 
+- 2026-12-24: Late loans and losses have their own page (step 12).
 - 2026-12-24: Built in step 11.

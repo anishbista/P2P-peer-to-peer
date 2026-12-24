@@ -13,7 +13,9 @@ from integrations.mifos.interface import (
     ESCROW_DEPOSIT,
     LENDERS_ESCROW,
     LOAN_PAY_OFF,
+    LOAN_RECOVER,
     LOAN_REPAY,
+    LOAN_WRITE_OFF,
     MifosRefused,
     MifosUnavailable,
 )
@@ -174,3 +176,18 @@ def test_paying_off_early_closes_the_loan_with_the_interest_so_far(mifos):
     _, path, _, body = mifos.calls[1]
     assert path.endswith("/loans/external-id/loan-1/transactions?command=foreclosure")
     assert "transactionAmount" not in body
+
+
+def test_writing_off_and_money_that_comes_later(mifos):
+    mifos.answers = [(200, {}, {"loanId": 3}), PAYMENT_TYPES, (200, {}, {"loanId": 3})]
+    write_off = {"loan": "loan-1", "date": "2027-07-24", "reference": "loan-1"}
+    assert LiveMifos().apply(LOAN_WRITE_OFF, write_off, key="loan-1-w") == {"loanId": 3}
+    _, path, headers, body = mifos.calls[0]
+    assert path.endswith("/loans/external-id/loan-1/transactions?command=writeoff")
+    assert headers["Idempotency-Key"] == "loan-1-w"
+    assert body["transactionDate"] == "2027-07-24"
+    assert "transactionAmount" not in body  # Mifos knows what is left
+    LiveMifos().apply(LOAN_RECOVER, LOAN, key="move-1-l-1")
+    _, path, _, body = mifos.calls[2]
+    assert path.endswith("/loans/external-id/loan-1/transactions?command=recoverypayment")
+    assert (body["transactionAmount"], body["paymentTypeId"]) == ("17583.18", 1)

@@ -30,7 +30,9 @@ from .mifos.interface import (
     LOAN_CREATE,
     LOAN_DISBURSE,
     LOAN_PAY_OFF,
+    LOAN_RECOVER,
     LOAN_REPAY,
+    LOAN_WRITE_OFF,
     PRODUCT_TERMS,
     MifosLoan,
     MifosRefused,
@@ -178,13 +180,26 @@ def queue_loan(
 
 
 def queue_repayment(
-    reference: str, *, user_id: int, amount: Decimal, on: date, move: str, closes_early: bool
+    reference: str,
+    *,
+    user_id: int,
+    amount: Decimal,
+    on: date,
+    move: str,
+    closes_early: bool,
+    was_written_off: bool,
 ):
     """The borrower paid the next instalment, or everything that was left. `move` is the id of our
     money record, `on` the day of the amount."""
     payload = {"loan": reference, "amount": amount, "date": on, "reference": move}
-    action = LOAN_PAY_OFF if closes_early else LOAN_REPAY
+    action = LOAN_PAY_OFF if closes_early else LOAN_RECOVER if was_written_off else LOAN_REPAY
     enqueue(action, payload, key=f"{move}-l", group=_customer_group(user_id))
+
+
+def queue_write_off(reference: str, *, user_id: int, on: date):
+    """Two staff members gave the loan up. In Mifos too, and after everything that was paid."""
+    payload = {"loan": reference, "date": on, "reference": reference}
+    enqueue(LOAN_WRITE_OFF, payload, key=f"{reference}-w", group=_customer_group(user_id))
 
 
 def loan_is_up_to_date(user_id: int) -> bool:

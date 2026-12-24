@@ -57,6 +57,9 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Paying back early | "Using the amount Mifos gives" | The `foreclosure` of Mifos: interest up to today. Its `prepayLoan` asks for the interest of all months |
 | `money` | LenderShare, MoneyMove, BankMessage | Also `Repayment`, and `LenderPart` for how one was divided |
 | Leftover paisa | Largest remainders of each instalment | The remainders are counted from the first payment on, so everyone ends with exactly their share |
+| `recovery` | LateCase, LossRecord | `WriteOff` (one asks, another decides) and `LossRecord`. No LateCase: the late days follow from the instalments, and the history is in the audit log |
+| Caught up after a default | Not said | The loan stays `DEFAULTED` until it is paid in full or written off |
+| Money after a write-off | Not said | The same instalments, sent to Mifos as `recoverypayment`. The loan stays `WRITTEN_OFF`, as in Mifos |
 | List of settings | `.env.example` | `env.example`, because `.env.*` is git-ignored |
 
 ## 1. The big picture

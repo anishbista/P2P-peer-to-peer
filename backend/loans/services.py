@@ -4,19 +4,23 @@ from datetime import date
 from decimal import Decimal
 
 from django.db import connection, transaction
-from django.db.models import Q, Sum
+from django.db.models import F, OuterRef, Q, Subquery, Sum
 
 from core.clock import today
 from core.exceptions import Conflict
-from core.services import record
+from core.services import platform_settings, record
 from integrations import services as integrations
 from integrations.mifos.interface import MifosRefused, MifosUnavailable
 from los.models import BorrowRequest
 
 from .models import Instalment, Loan
+from .signals import loan_moved
 
-# Still owed, so it counts towards the limits.
-RUNNING = [Loan.Status.ACTIVE]
+Status = Loan.Status
+# Lenders expect money from it, so it counts towards their limits.
+RUNNING = [Status.ACTIVE, Status.LATE, Status.DEFAULTED]
+# The borrower owes it. After a write-off they still do.
+OWED = [*RUNNING, Status.WRITTEN_OFF]
 
 
 def open_loan(request: BorrowRequest, *, paid_on: date) -> Loan:
@@ -43,15 +47,16 @@ def open_loan(request: BorrowRequest, *, paid_on: date) -> Loan:
     return loan
 
 
-def move(loan: Loan, new: str, *, note: str = ""):
+def move(loan: Loan, new: str, *, note: str = "", actor=None):
     """The only way a loan gets another status. The caller holds the lock of the borrow request."""
     old = loan.status
     if new not in Loan.MOVES.get(old, set()):
         raise Conflict("move_not_allowed", "This loan can no longer be changed like that.")
     loan.status = new
-    loan.closed_on = today() if new == Loan.Status.CLOSED else None
+    loan.closed_on = today() if new == Status.CLOSED else None
     loan.save(update_fields=["status", "closed_on"])
-    record(None, "loan.status", str(loan), old=str(old), new=str(new), note=note)
+    record(actor, "loan.status", str(loan), old=str(old), new=str(new), note=note)
+    loan_moved.send(Loan, loan=loan, old=old)
 
 
 def copy_schedules():
@@ -86,8 +91,79 @@ def _save_schedule(loan: Loan, schedule):
     )
 
 
-def _running(user):
-    return Loan.objects.filter(borrower=user, status__in=RUNNING)
+# --- Late days ---
+
+
+def with_late_days(loans):
+    """Adds `late_since`: the day the oldest unpaid instalment was due, when that is over."""
+    # Asked for in time, and only the bank is slow. That is not the borrower's fault.
+    in_time = Q(repayments__move__status="ASKED", repayments__made_on__lte=F("due_date"))
+    everything_in_time = Q(
+        loan__repayments__instalment=None,
+        loan__repayments__move__status="ASKED",
+        loan__repayments__made_on__lte=F("due_date"),
+    )
+    unpaid = (
+        Instalment.objects.filter(loan=OuterRef("pk"), due_date__lt=today())
+        .exclude(repayments__move__status="DONE")
+        .exclude(pk__in=Instalment.objects.filter(in_time).values("pk"))
+        .exclude(pk__in=Instalment.objects.filter(everything_in_time).values("pk"))
+        .order_by("due_date")
+    )
+    return loans.annotate(late_since=Subquery(unpaid.values("due_date")[:1]))
+
+
+def late_loans():
+    """Every loan that is still owed and has an unpaid instalment, the longest first."""
+    owed = with_late_days(Loan.objects.filter(status__in=OWED))
+    return owed.exclude(late_since=None).order_by("late_since", "created_at")
+
+
+def days_since(day: date | None) -> int:
+    return (today() - day).days if day else 0
+
+
+def late_since(loan: Loan) -> date | None:
+    return (
+        with_late_days(Loan.objects.filter(pk=loan.pk, status__in=OWED))
+        .values_list("late_since", flat=True)
+        .first()
+    )
+
+
+def days_late(loan: Loan) -> int:
+    return days_since(late_since(loan))
+
+
+def days_late_of(user) -> int | None:
+    """Of the borrower's latest loan. None: this person never had a loan here."""
+    if not Loan.objects.filter(borrower=user).exists():
+        return None
+    return days_since(
+        late_loans().filter(borrower=user).values_list("late_since", flat=True).first()
+    )
+
+
+def follow_late_days(loan: Loan):
+    """Give the loan the status that fits its late days. The caller holds the lock of the borrow
+    request. A defaulted loan stays that way until it is paid back or written off."""
+    if loan.status not in (Status.ACTIVE, Status.LATE):
+        return
+    days, longest = days_late(loan), platform_settings()["default_after_days_late"]
+    note = f"{days} days late" if days != 1 else "1 day late"
+    if days and loan.status == Status.ACTIVE:
+        move(loan, Status.LATE, note=note)
+    if days > longest:
+        move(loan, Status.DEFAULTED, note=note)
+    elif not days and loan.status == Status.LATE:
+        move(loan, Status.ACTIVE, note="Up to date again")
+
+
+# --- Of one borrower ---
+
+
+def _owed(user):
+    return Loan.objects.filter(borrower=user, status__in=OWED)
 
 
 # Of a loan's repayments: those the bank confirmed.
@@ -96,19 +172,19 @@ ARRIVED = Q(repayments__move__status="DONE")
 
 def owed_by(user) -> Decimal:
     """What a borrower still has to pay back, without interest."""
-    lent = _running(user).aggregate(total=Sum("amount"))["total"] or Decimal(0)
-    repaid = _running(user).aggregate(total=Sum("repayments__principal", filter=ARRIVED))["total"]
+    lent = _owed(user).aggregate(total=Sum("amount"))["total"] or Decimal(0)
+    repaid = _owed(user).aggregate(total=Sum("repayments__principal", filter=ARRIVED))["total"]
     return lent - (repaid or Decimal(0))
 
 
 def repaid_count(user) -> int:
     """Loans this person has paid back completely."""
-    return Loan.objects.filter(borrower=user, status=Loan.Status.CLOSED).count()
+    return Loan.objects.filter(borrower=user, status=Status.CLOSED).count()
 
 
 def monthly_of(user) -> Decimal:
-    """The monthly payments of all running loans of a borrower."""
-    return _running(user).aggregate(total=Sum("monthly_amount"))["total"] or Decimal(0)
+    """The monthly payments of all loans that a borrower still owes."""
+    return _owed(user).aggregate(total=Sum("monthly_amount"))["total"] or Decimal(0)
 
 
 def forget_loans(ids):

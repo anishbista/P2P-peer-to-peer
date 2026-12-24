@@ -29,10 +29,12 @@ from integrations import services as integrations
 from integrations.models import Consent, MockFailure, MockPayment, MockPerson
 from integrations.outside.mocks import FAILURES, NO_REPLY
 from loans.models import Loan
+from loans.services import RUNNING
 from los import services as los
 from market import services as market
 from money import services as money
 from notify import services as notify
+from recovery import services as recovery
 from registration import services as registration
 from registration.exceptions import RegistrationError
 from registration.models import (
@@ -108,6 +110,7 @@ def move_clock(*, months: int = 0, actor):
         record(actor, "demo.clock", "Demo clock", old=str(old), new=str(new))
         money.daily_work()
         _pay_as_in_their_story()
+        recovery.daily_work()  # after that, or people who pay on time would be late
     # So the books of Mifos have the payments of the new day before it closes that day.
     integrations.send_outbox()
     try:
@@ -126,7 +129,7 @@ def _pay_as_in_their_story():
         row["id"]: row["repayment_script"] for row in json.loads(SEED_FILE.read_text())["borrowers"]
     }
     running = Loan.objects.filter(
-        status=Loan.Status.ACTIVE, borrower__mock_person__code__in=scripts, borrower__is_active=True
+        status__in=RUNNING, borrower__mock_person__code__in=scripts, borrower__is_active=True
     )
     for loan in running.select_related("borrower__mock_person", "request"):
         script = scripts[loan.borrower.mock_person.code]
@@ -401,6 +404,7 @@ def _forget_what_they_did():
     ):
         if row.user.registration.personal.full_name != names[row.code]:
             integrations.queue_customer_update(row.user_id)  # Mifos gets the old name back
+    recovery.forget_write_offs(users)
     money.forget_money(users)
     market.end_loans_with(users)
     agreements.forget_agreements(users)

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Loan of {{ personal.full_name }} · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:late' %}">{% icon "back" %} Late loans</a>
+<div class="row spread">
+  <div>
+    <h1>{{ personal.full_name }}</h1>
+    <p class="help">{% if shown.late.days %}{{ shown.late.days }} day{{ shown.late.days|pluralize }} late, since {{ shown.since|date:"j M Y" }}{% else %}Nothing is late now{% endif %}</p>
+  </div>
+  {{ loan.status|loan_badge }}
+</div>
+{% endblock %}
+{% block content %}
+<div class="desk">
+  <div class="stack">
+    <h2 class="section-title">The loan</h2>
+    <section class="card">
+      <dl>
+        <div><dt>Amount</dt><dd>NPR {{ loan.amount|floatformat:"2g" }}</dd></div>
+        <div><dt>For</dt><dd>{{ loan.request.purpose }}</dd></div>
+        <div><dt>Paid out on</dt><dd>{{ loan.paid_out_on|date:"j M Y" }}</dd></div>
+        <div><dt>Paid back so far, with interest</dt><dd>NPR {{ view.paid|floatformat:"2g" }}</dd></div>
+        <div><dt>Late now, with interest</dt><dd>NPR {{ shown.late.late|floatformat:"2g" }}</dd></div>
+        <div><dt>{% if loan.status == "WRITTEN_OFF" %}Still lost{% else %}Money lent that is still out{% endif %}</dt><dd><strong>NPR {{ shown.late.left|floatformat:"2g" }}</strong></dd></div>
+      </dl>
+    </section>
+
+    <h2 class="section-title">Lenders</h2>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Lender</th><th>Lent</th><th>Came back</th><th>{% if loan.status == "WRITTEN_OFF" %}Still lost{% else %}Still out{% endif %}</th></tr></thead>
+        <tbody>
+          {% for item in shown.lenders %}
+          <tr>
+            <td>{{ item.share.lender.registration.personal.full_name }}</td>
+            <td class="keep">NPR {{ item.share.amount|floatformat:"2g" }}</td>
+            <td class="keep">NPR {{ item.back|floatformat:"2g" }}</td>
+            <td class="keep">NPR {{ item.left|floatformat:"2g" }}</td>
+          </tr>
+          {% endfor %}
+          <tr><td><strong>Together</strong></td><td class="keep">NPR {{ loan.amount|floatformat:"2g" }}</td><td></td><td class="keep"><strong>NPR {{ shown.lenders_left|floatformat:"2g" }}</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Without interest. Each payment is divided by share, so each lender carries their part of the loss.</p>
+
+    <h2 class="section-title">Instalments</h2>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Number</th><th>Due on</th><th>Amount</th><th>Paid on</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for line in view.instalments %}
+          <tr>
+            <td>{{ line.instalment.number }}</td>
+            <td class="keep">{{ line.instalment.due_date|date:"j M Y" }}</td>
+            <td class="keep">NPR {{ line.instalment.amount|floatformat:"2g" }}</td>
+            <td class="keep">{{ line.paid_on|date:"j M Y" }}</td>
+            <td>{{ line.state|instalment_badge }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title">History</h2>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>When</th><th>Status</th><th>Who</th><th>Note</th></tr></thead>
+        <tbody>
+          {% for step in shown.history %}
+          <tr><td class="keep">{{ step.at|date:"j M Y, H:i" }}</td><td>{{ step.new_value|loan_badge }}</td><td>{{ step.actor }}</td><td>{{ step.note }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <aside class="stack">
+    <h2 class="section-title">Write-off</h2>
+    {% if is_theirs %}
+    <p class="notice notice-error">{% icon "block" %} You borrowed or lent money in this loan. Others must decide.</p>
+    {% elif shown.waiting %}
+    <section class="card stack">
+      <dl>
+        <div><dt>Asked by</dt><dd>{{ shown.waiting.asked_by.username|default:"a removed account" }}, {{ shown.waiting.asked_on|date:"j M Y" }}</dd></div>
+        <div><dt>Why</dt><dd>{{ shown.waiting.reason }}</dd></div>
+        <div><dt>The lenders lose</dt><dd><strong>NPR {{ shown.late.left|floatformat:"2g" }}</strong></dd></div>
+      </dl>
+      {% if is_mine %}
+      <p class="notice" role="note">{% icon "lock" %} You asked for this, so another person must approve it. You can take it back.</p>
+      {% elif not shown.waiting.asked_by %}
+      <p class="notice notice-error">{% icon "lock" %} The account of the first person is gone. Turn this down, and ask again.</p>
+      {% elif shown.problem %}
+      <p class="notice notice-error">{% icon "block" %} {{ shown.problem }}</p>
+      {% else %}
+      <form method="post" action="{% url 'portal:late-approve' loan.pk shown.waiting.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="amount" value="{{ shown.late.left }}">
+        <p class="caption field">This cannot be undone. The borrower still owes the money, and whatever they pay later goes to the lenders.</p>
+        <button class="btn btn-danger btn-wide">{% icon "check" %} Approve the write-off</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{% url 'portal:late-reject' loan.pk shown.waiting.pk %}">
+        {% csrf_token %}
+        <div class="field"><label for="reject-reason">Reason</label><textarea id="reject-reason" name="reason" rows="2" maxlength="500" required></textarea></div>
+        <button class="btn btn-secondary btn-wide">{% icon "cancel" %} {% if is_mine %}Take it back{% else %}Turn it down{% endif %}</button>
+      </form>
+    </section>
+    {% elif loan.status == "WRITTEN_OFF" %}
+    <p class="notice">{% icon "check" %} This loan is written off. Whatever the borrower still pays is shared out among the lenders.</p>
+    {% elif shown.problem %}
+    <p class="notice">{% icon "hourglass" %} {{ shown.problem }}</p>
+    {% else %}
+    <section class="card stack">
+      <p>The lenders would lose <strong>NPR {{ shown.late.left|floatformat:"2g" }}</strong>. Two people are needed: you ask, and another person approves.</p>
+      <form method="post" action="{% url 'portal:late-ask' loan.pk %}">
+        {% csrf_token %}
+        <div class="field"><label for="reason">Reason</label><textarea id="reason" name="reason" rows="3" maxlength="500" required></textarea></div>
+        <button class="btn btn-primary btn-wide">Ask to write off</button>
+      </form>
+      <p class="caption">What you write stays in the audit log for good. Leave out names, numbers and other personal details.</p>
+    </section>
+    {% endif %}
+    {% for item in shown.write_offs %}{% if item.status != "WAITING" %}
+    <section class="card stack">
+      {{ item.status|write_off_badge }}
+      <dl>
+        <div><dt>Loss</dt><dd>NPR {{ item.amount|floatformat:"2g" }}</dd></div>
+        <div><dt>Asked by</dt><dd>{{ item.asked_by.username|default:"a removed account" }}, {{ item.asked_on|date:"j M Y" }}</dd></div>
+        <div><dt>Why</dt><dd>{{ item.reason }}</dd></div>
+        <div><dt>Decided by</dt><dd>{{ item.decided_by.username|default:"a removed account" }}, {{ item.decided_on|date:"j M Y" }}</dd></div>
+        {% if item.decision_note %}<div><dt>Note</dt><dd>{{ item.decision_note }}</dd></div>{% endif %}
+      </dl>
+    </section>
+    {% endif %}{% endfor %}
+  </aside>
+</div>
+{% endblock %}

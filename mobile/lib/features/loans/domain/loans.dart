@@ -11,6 +11,15 @@ List<T> _list<T>(Object? json, T Function(Map<String, dynamic>) read) => [
 
 enum LoanStatus {
   active('ACTIVE'),
+
+  /// An instalment was not paid on its day.
+  late('LATE'),
+
+  /// Late for a long time.
+  defaulted('DEFAULTED'),
+
+  /// Counted as lost. The borrower still owes it and can still pay.
+  writtenOff('WRITTEN_OFF'),
   closed('CLOSED');
 
   const LoanStatus(this.key);

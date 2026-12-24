@@ -37,7 +37,11 @@ LOAN_APPROVE = "loan.approve"
 LOAN_DISBURSE = "loan.disburse"
 LOAN_REPAY = "loan.repay"
 LOAN_PAY_OFF = "loan.pay_off"
-LOAN_ACTIONS = [LOAN_CREATE, LOAN_APPROVE, LOAN_DISBURSE, LOAN_REPAY, LOAN_PAY_OFF]
+LOAN_WRITE_OFF = "loan.write_off"
+LOAN_RECOVER = "loan.recover"
+# Money from the borrower.
+LOAN_PAYMENTS = [LOAN_REPAY, LOAN_PAY_OFF, LOAN_RECOVER]
+LOAN_ACTIONS = [LOAN_CREATE, LOAN_APPROVE, LOAN_DISBURSE, *LOAN_PAYMENTS, LOAN_WRITE_OFF]
 ACTIONS = {
     PRODUCT_TERMS: "Loan limits and highest rate",
     ESCROW_DEPOSIT: "Money into escrow",
@@ -50,6 +54,8 @@ ACTIONS = {
     LOAN_DISBURSE: "Loan paid out",
     LOAN_REPAY: "Instalment paid",
     LOAN_PAY_OFF: "Whole loan paid back early",
+    LOAN_WRITE_OFF: "Loan written off",
+    LOAN_RECOVER: "Instalment paid after the write-off",
 }
 
 
@@ -123,6 +129,7 @@ class MifosLoan:
     schedule: Schedule
     # Paid back completely.
     is_closed: bool = False
+    is_written_off: bool = False
 
 
 @dataclass(frozen=True)

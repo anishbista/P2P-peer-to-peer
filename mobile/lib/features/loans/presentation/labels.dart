@@ -15,10 +15,23 @@ bool isSome(String amount) => (toPaisa(amount) ?? BigInt.zero) > BigInt.zero;
     badge: l10n.loanClosed,
     help: l10n.loanClosedHelp,
   ),
-  LoanStatus.active when loan.next?.isLate ?? false => (
+  LoanStatus.late => (
     colour: AppStatus.pending,
     badge: l10n.loanLate,
     help: l10n.loanLateHelp,
+  ),
+  // Not red, and without hard words: reminders stay polite.
+  LoanStatus.defaulted => (
+    colour: AppStatus.pending,
+    badge: l10n.loanDefaulted,
+    help: l10n.loanDefaultedHelp,
+  ),
+  LoanStatus.writtenOff => (
+    colour: AppStatus.pending,
+    badge: l10n.loanWrittenOff,
+    help: isSome(loan.left)
+        ? l10n.loanWrittenOffHelp
+        : l10n.loanWrittenOffPaidHelp,
   ),
   LoanStatus.active => (
     colour: AppStatus.completed,
@@ -36,10 +49,20 @@ bool isSome(String amount) => (toPaisa(amount) ?? BigInt.zero) > BigInt.zero;
     badge: l10n.loanClosed,
     help: l10n.lentClosedHelp,
   ),
-  LoanStatus.active when isSome(loan.totals.late) => (
+  LoanStatus.late => (
     colour: AppStatus.pending,
     badge: l10n.loanLate,
     help: l10n.lentLateHelp,
+  ),
+  LoanStatus.defaulted => (
+    colour: AppStatus.failed,
+    badge: l10n.lentDefaulted,
+    help: l10n.lentDefaultedHelp,
+  ),
+  LoanStatus.writtenOff => (
+    colour: AppStatus.failed,
+    badge: l10n.loanWrittenOff,
+    help: l10n.lentWrittenOffHelp,
   ),
   LoanStatus.active => (
     colour: AppStatus.completed,

@@ -2,8 +2,9 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from money.services import daily_work
+from money import services as money
 from notify import services
+from recovery import services as recovery
 
 from . import serializers as s
 
@@ -22,7 +23,8 @@ class NotificationsView(APIView):
     @extend_schema(responses=s.NotificationListSerializer, operation_id="notifications_list")
     def get(self, request):
         """The latest messages, newest first."""
-        daily_work()  # a reminder or a message from the bank can be due
+        money.daily_work()  # a reminder or a message from the bank can be due
+        recovery.daily_work()
         return _list(request.user)
 
 

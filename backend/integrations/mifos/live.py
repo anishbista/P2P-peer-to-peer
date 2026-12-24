@@ -32,9 +32,12 @@ from .interface import (
     LOAN_CREATE,
     LOAN_DISBURSE,
     LOAN_PAY_OFF,
+    LOAN_PAYMENTS,
     LOAN_PRODUCT,
     LOAN_PRODUCT_NAME,
+    LOAN_RECOVER,
     LOAN_REPAY,
+    LOAN_WRITE_OFF,
     PREVIEW_PRODUCT,
     PREVIEW_PRODUCT_NAME,
     PRODUCT_TERMS,
@@ -411,7 +414,12 @@ class LiveMifos(MifosClient):
             return None
         status = found["status"]
         schedule = self._schedule(found["repaymentSchedule"])
-        return MifosLoan(status["active"], schedule, status["closedObligationsMet"])
+        return MifosLoan(
+            status["active"],
+            schedule,
+            is_closed=status["closedObligationsMet"],
+            is_written_off=status["closedWrittenOff"],
+        )
 
     def payoff(self, reference: str, on: date) -> Payoff:
         """Mifos calls it a foreclosure. Its "prepayLoan" asks for the interest of all months."""
@@ -475,11 +483,15 @@ class LiveMifos(MifosClient):
             body["externalId"] = payload["loan"]
             return {"loanId": self._change("POST", "loans", body, key=key)["loanId"]}
         path = f"loans/external-id/{urllib.parse.quote(payload['loan'], safe='')}"
-        if action in (LOAN_REPAY, LOAN_PAY_OFF):
+        if action in (*LOAN_PAYMENTS, LOAN_WRITE_OFF):
             body = {"transactionDate": payload["date"], "note": payload["reference"], **FORMAT}
-            command = "foreclosure"  # Mifos works out the amount itself, for that day
-            if action == LOAN_REPAY:
-                command = "repayment"
+            command = {
+                LOAN_REPAY: "repayment",
+                LOAN_PAY_OFF: "foreclosure",  # Mifos works out the amount itself, for that day
+                LOAN_WRITE_OFF: "writeoff",  # all that is left, with the interest to come
+                LOAN_RECOVER: "recoverypayment",  # it refuses a "repayment" after a write-off
+            }[action]
+            if action in (LOAN_REPAY, LOAN_RECOVER):
                 body["transactionAmount"] = payload["amount"]
                 body["paymentTypeId"] = self._payment_type()
             answer = self._change("POST", f"{path}/transactions?command={command}", body, key=key)

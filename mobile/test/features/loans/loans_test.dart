@@ -245,7 +245,11 @@ void main() {
     tester,
   ) async {
     final loans = FakeLoans()
-      ..mine = aLoan(next: next(isLate: true), failedBefore: true);
+      ..mine = aLoan(
+        status: LoanStatus.late,
+        next: next(isLate: true),
+        failedBefore: true,
+      );
     await open(tester, loans);
     expect(find.text('Payment is late'), findsOneWidget);
     expect(find.text(l10n.paymentFailedBefore), findsOneWidget);
@@ -330,6 +334,7 @@ void main() {
 
   testWidgets('a late loan, and money on its way', (tester) async {
     final late = lentLoan(
+      status: LoanStatus.late,
       totals: const LentTotals(
         lent: '25000.00',
         received: '0.00',
@@ -365,6 +370,45 @@ void main() {
     expect(find.text('On its way'), findsOneWidget);
   });
 
+  testWidgets('a borrower can still pay after a write-off', (tester) async {
+    final loans = FakeLoans()
+      ..mine = aLoan(
+        status: LoanStatus.writtenOff,
+        next: next(number: 4, isLate: true),
+        canPayOff: false,
+      );
+    await open(tester, loans, path: ['My loans', 'NPR 200,000.00']);
+    expect(find.text(l10n.loanWrittenOff), findsOneWidget);
+    expect(find.text(l10n.loanWrittenOffHelp), findsOneWidget);
+    expect(find.text(l10n.payOffTitle), findsNothing); // only instalments
+    await tapText(tester, 'Pay NPR 17,583.18 now');
+    await tapText(tester, l10n.payYes);
+    expect(loans.sent, ['pay b1 4']);
+  });
+
+  testWidgets('a lender sees what is lost', (tester) async {
+    final lost = lentLoan(
+      status: LoanStatus.writtenOff,
+      totals: const LentTotals(
+        lent: '25000.00',
+        received: '6593.70',
+        interest: '575.12',
+        toCome: '0.00',
+        late: '0.00',
+        lost: '18981.42',
+      ),
+    );
+    await open(
+      tester,
+      FakeLoans()..lentOne = lost,
+      role: 'Lender',
+      path: ['My earnings', 'Sita · Home repair'],
+    );
+    expect(find.text(l10n.lentWrittenOffHelp), findsOneWidget);
+    expect(find.text('NPR 18,981.42'), findsOneWidget);
+    expect(find.text(l10n.toComeRisk), findsNothing); // nothing is to come
+  });
+
   testWidgets('nothing lent yet', (tester) async {
     await open(
       tester,
@@ -389,6 +433,9 @@ void main() {
       'until': '2027-01-24',
       'principal': '1,989.57',
       'interest': '208.33',
+      'days': '90',
+      'left': '18,981.43',
+      'lost': '18,981.43',
     },
   );
 
@@ -503,12 +550,28 @@ void main() {
         'loan_payment_arrived',
         'loan_payment_failed',
         'loan_closed',
+        'loan_late',
+        'loan_written_off',
         'lent_paid',
         'lent_closed',
+        'lent_late',
+        'lent_caught_up',
+        'lent_defaulted',
+        'lent_written_off',
+        'lent_recovered',
       ]) {
         final text = messageText(texts, message(code, 'loan'), 'today');
         expect(text, isNot('plain'), reason: code);
         expect(text, contains('NPR 2,197.90'), reason: code);
+      }
+      for (final code in ['loan_caught_up', 'loan_defaulted']) {
+        final text = messageText(texts, message(code, 'loan'));
+        expect(text, isNot('plain'), reason: code);
+        expect(text, isNot(contains('null')), reason: code);
+      }
+      for (final status in LoanStatus.values) {
+        expect(loanText(texts, aLoan(status: status)).help, isNotEmpty);
+        expect(lentText(texts, lentLoan(status: status)).help, isNotEmpty);
       }
       for (final state in InstalmentState.values) {
         expect(instalmentText(texts, state).label, isNotEmpty);

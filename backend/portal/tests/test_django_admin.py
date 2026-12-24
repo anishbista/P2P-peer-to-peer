@@ -24,6 +24,7 @@ from los.models import BorrowRequest, LendRequest, Question, RequestDocument, St
 from market.models import Listing, Pledge
 from money.models import BankMessage, LenderPart, LenderShare, MoneyMove, Repayment
 from notify.models import Notification
+from recovery.models import LossRecord, WriteOff
 from registration import services as registration
 from registration.models import Application, NidDocument, OtpRequest
 from registration.tests.conftest import TDS, advance, checked_image
@@ -160,6 +161,21 @@ MAKE = {
         ),
         "principal": 1,
         "interest": 1,
+    },
+    WriteOff: lambda user: {
+        "loan": Loan.objects.create(**MAKE[Loan](user)),
+        "reason": "x",
+        "amount": 1,
+        "days_late": 91,
+        "asked_by": user,
+        "asked_on": TODAY,
+    },
+    LossRecord: lambda user: {
+        "share": (share := LenderShare.objects.create(**MAKE[LenderShare](user))),
+        "write_off": WriteOff.objects.create(
+            loan=share.loan, reason="x", amount=1, days_late=91, asked_on=TODAY
+        ),
+        "amount": 1,
     },
     Notification: lambda user: {"user": user, "code": "borrow_question", "sent_on": TODAY},
     IdempotencyRecord: lambda user: {"scope": "public", "key": "k" * 16},

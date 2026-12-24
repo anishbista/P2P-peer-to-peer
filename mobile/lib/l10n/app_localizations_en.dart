@@ -1731,6 +1731,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'An instalment was not paid on its day. Please pay it as soon as you can.';
 
   @override
+  String get loanDefaulted => 'Very late';
+
+  @override
+  String get loanDefaultedHelp =>
+      'Your payments are late for a long time. Please pay as soon as you can. One instalment at a time is fine.';
+
+  @override
+  String get loanWrittenOff => 'Written off';
+
+  @override
+  String get loanWrittenOffHelp =>
+      'Your lenders count this money as lost. You still owe it, and you can still pay it here.';
+
+  @override
+  String get loanWrittenOffPaidHelp =>
+      'This loan was written off, but you have paid back all of it since. Nothing is owed any more.';
+
+  @override
   String get loanClosed => 'Paid back';
 
   @override
@@ -1744,6 +1762,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lentLateHelp =>
       'The borrower has not paid an instalment on its day.';
+
+  @override
+  String get lentDefaulted => 'Defaulted';
+
+  @override
+  String get lentDefaultedHelp =>
+      'The borrower has not paid for a long time. You may lose the money that is still out.';
+
+  @override
+  String get lentWrittenOffHelp =>
+      'This loan was given up, so the money under \"Lost\" is gone. If the borrower still pays, you get your part.';
 
   @override
   String get lentClosedHelp => 'The borrower has paid back the whole loan.';
@@ -1938,6 +1967,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String messageLoanLate(String amount, String until) {
+    return '$amount of your loan is late. The oldest payment was due on $until. Please pay as soon as you can.';
+  }
+
+  @override
+  String get messageLoanCaughtUp =>
+      'Thank you. Your late payments have arrived, and your loan is up to date.';
+
+  @override
+  String messageLoanDefaulted(String days) {
+    return 'Your loan is more than $days days late. Please pay as soon as you can. You can still pay one instalment at a time.';
+  }
+
+  @override
+  String messageLoanWrittenOff(String amount) {
+    return 'Your lenders now count $amount of your loan as lost. You still owe it, and you can still pay it in the app.';
+  }
+
+  @override
   String messageLentPaid(String amount, String principal, String interest) {
     return '$amount is in your bank account: $principal of the money you lent and $interest interest.';
   }
@@ -1945,6 +1993,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String messageLentClosed(String amount) {
     return 'The borrower has paid back the whole loan that you lent $amount for.';
+  }
+
+  @override
+  String messageLentLate(String amount, String until) {
+    return 'The borrower has not paid the instalment of $until for the loan you lent $amount for. We remind them. You can lose money if they do not pay.';
+  }
+
+  @override
+  String messageLentCaughtUp(String amount) {
+    return 'The borrower has paid what was late for the loan you lent $amount for.';
+  }
+
+  @override
+  String messageLentDefaulted(String amount, String days, String left) {
+    return 'The loan you lent $amount for is more than $days days late. $left of your money is still out, and you may lose it.';
+  }
+
+  @override
+  String messageLentWrittenOff(String amount, String lost) {
+    return 'The loan you lent $amount for was written off. You have lost $lost. If the borrower still pays, you get your part.';
+  }
+
+  @override
+  String messageLentRecovered(
+    String amount,
+    String principal,
+    String interest,
+  ) {
+    return '$amount from the loan that was written off is in your bank account: $principal of the money you lent and $interest interest.';
   }
 
   @override

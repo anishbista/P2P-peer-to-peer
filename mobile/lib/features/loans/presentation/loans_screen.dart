@@ -167,7 +167,7 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
     final paid = toPaisa(loan.paid) ?? BigInt.zero;
     final left = toPaisa(loan.left) ?? BigInt.zero;
     return [
-      if (loan.status == LoanStatus.active) ...[
+      if (loan.status != LoanStatus.closed) ...[
         if (loan.instalments.isEmpty)
           Notice(
             l10n.loanTableNotReady,
@@ -273,11 +273,13 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
         icon: Icons.event_outlined,
       ),
     const SizedBox(height: AppSpacing.s4),
-    FormSection(l10n.payOffTitle),
-    Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.s3),
-      child: Text(l10n.payOffHelp),
-    ),
+    if (loan.canPayOff || loan.paysOffFrom != null) ...[
+      FormSection(l10n.payOffTitle),
+      Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.s3),
+        child: Text(l10n.payOffHelp),
+      ),
+    ],
     if (loan.canPayOff)
       OutlinedButton(
         onPressed: _busy ? null : _payOff,

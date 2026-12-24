@@ -4,7 +4,8 @@ from django.core.management.base import BaseCommand
 from django.db import DatabaseError, close_old_connections
 
 from integrations.services import send_outbox
-from money.services import daily_work
+from money import services as money
+from recovery import services as recovery
 
 
 class Command(BaseCommand):
@@ -25,7 +26,8 @@ class Command(BaseCommand):
                 close_old_connections()
                 try:
                     self._send()
-                    daily_work()
+                    money.daily_work()
+                    recovery.daily_work()
                 except DatabaseError as error:
                     self.stderr.write(f"Database problem, trying again soon: {error}")
                 time.sleep(every)
