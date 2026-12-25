@@ -120,6 +120,10 @@ class Bank(PaymentService):
     @abstractmethod
     def report(self, person: Person) -> BankReport: ...
 
+    @abstractmethod
+    def owns(self, person: Person, *, provider: str, number: str, holder: str) -> bool:
+        """Is there such an account, and is it in the name of `holder`?"""
+
 
 class Wallet(PaymentService):
     pass

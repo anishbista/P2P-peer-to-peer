@@ -10,6 +10,7 @@ from integrations.outside.interface import Service
 from loans.models import Instalment, Loan
 from los.models import BorrowRequest
 from market.models import Pledge
+from payment_accounts.models import PaymentAccount
 
 
 class MoneyMove(models.Model):
@@ -56,6 +57,10 @@ class MoneyMove(models.Model):
     part = models.ForeignKey(
         "LenderPart", on_delete=models.PROTECT, null=True, blank=True, related_name="moves"
     )
+    # The account of the person, from the moment the bank is asked. Empty on old transfers.
+    account = models.ForeignKey(
+        PaymentAccount, on_delete=models.PROTECT, null=True, blank=True, related_name="moves"
+    )
     amount = models.DecimalField(max_digits=14, decimal_places=2)
     status = models.CharField(max_length=10, choices=Status)
     # The last day to press "Send".
@@ -99,8 +104,7 @@ class MoneyMove(models.Model):
 
     @property
     def service(self) -> Service:
-        is_fee = self.kind in (self.Kind.FEE, self.Kind.FEE_REFUND)
-        return Service.WALLET if is_fee else Service.BANK
+        return self.account.service if self.account else Service.BANK
 
 
 class BankMessage(models.Model):

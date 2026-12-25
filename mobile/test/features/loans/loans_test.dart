@@ -202,7 +202,7 @@ void main() {
     }
 
     await tapText(tester, 'Pay NPR 17,583.18 now');
-    expect(find.text(l10n.payInstalmentBody), findsOneWidget);
+    expect(find.textContaining(l10n.payInstalmentBody), findsOneWidget);
     await answer(tester, 'Go back');
     expect(loans.sent, isEmpty);
 
@@ -267,7 +267,7 @@ void main() {
     await tapText(tester, l10n.payOffAsk);
     expect(find.text('Pay NPR 200,053.76?'), findsOneWidget);
     expect(
-      find.text(l10n.payOffBody('NPR 200,000.00', 'NPR 53.76')),
+      find.textContaining(l10n.payOffBody('NPR 200,000.00', 'NPR 53.76')),
       findsOneWidget,
     );
     await answer(tester, 'Go back');

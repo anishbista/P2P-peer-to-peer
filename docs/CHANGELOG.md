@@ -2,6 +2,11 @@
 
 Newest change first.
 
+## 2026-12-25
+
+- **Bank account:** the app asks for the user's bank account before their first payment: the fee, a lender's share or an instalment. It can be seen and changed under "My bank account", and staff see the bank and the last 4 digits. The platform fee now comes from the bank account too, no longer from the wallet (mock). See [Bank account of a user](features/24-payment-accounts.md).
+- **Corrected:** "Prepare Maya's loan" no longer hangs when payments fail on purpose.
+
 ## 2026-12-24
 
 - **New PDF:** [How it works](guides/how-it-works.pdf) explains the whole platform in 8 pages, in simple words. It is made from `guides/how-it-works.html`; the command is at the top of that file.

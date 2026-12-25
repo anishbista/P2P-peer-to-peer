@@ -2885,7 +2885,7 @@ abstract class AppLocalizations {
   /// No description provided for @payFeeBody.
   ///
   /// In en, this message translates to:
-  /// **'The money goes from your wallet to the platform. If the loan does not happen, you get it back.'**
+  /// **'The money goes from your bank account to the platform. If the loan does not happen, you get it back.'**
   String get payFeeBody;
 
   /// No description provided for @sendYes.
@@ -3799,6 +3799,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lost so far: {part}'**
   String figuresMonthLost(String part);
+
+  /// No description provided for @bankAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My bank account'**
+  String get bankAccountTitle;
+
+  /// No description provided for @bankAccountHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payments come from this account, and money for you goes to it.'**
+  String get bankAccountHelp;
+
+  /// No description provided for @bankAccountFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your bank account first. Your payments come from it, and money for you goes to it.'**
+  String get bankAccountFirst;
+
+  /// No description provided for @bankLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get bankLabel;
+
+  /// No description provided for @accountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Account number'**
+  String get accountNumber;
+
+  /// No description provided for @accountHolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Account holder'**
+  String get accountHolder;
+
+  /// No description provided for @accountHolderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'This is the name on your ID. You can only use an account in your own name.'**
+  String get accountHolderHelp;
+
+  /// No description provided for @bankAccountConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree that the bank checks whether this account is mine.'**
+  String get bankAccountConsent;
+
+  /// No description provided for @saveAndContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and continue'**
+  String get saveAndContinue;
+
+  /// No description provided for @saveBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Save account'**
+  String get saveBankAccount;
+
+  /// No description provided for @changeBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another account'**
+  String get changeBankAccount;
+
+  /// No description provided for @keepBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the old account'**
+  String get keepBankAccount;
+
+  /// No description provided for @errorAccountNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 8 to 20 digits.'**
+  String get errorAccountNumber;
+
+  /// No description provided for @errorAccountNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your bank account first.'**
+  String get errorAccountNeeded;
+
+  /// No description provided for @errorAccountNotYours.
+  ///
+  /// In en, this message translates to:
+  /// **'The bank says that this account is not in your name. Check the bank and the number.'**
+  String get errorAccountNotYours;
+
+  /// No description provided for @errorAccountInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'A transfer of yours is under way. Try again when it has arrived.'**
+  String get errorAccountInUse;
+
+  /// No description provided for @accountEnding.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending {ending}'**
+  String accountEnding(String ending);
+
+  /// No description provided for @payFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From: {bank}, ending {ending}'**
+  String payFrom(String bank, String ending);
 }
 
 class _AppLocalizationsDelegate

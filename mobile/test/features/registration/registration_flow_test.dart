@@ -20,6 +20,7 @@ import 'package:p2p_mobile/features/money/data/money_repository.dart';
 import 'package:p2p_mobile/core/localization/locale_controller.dart';
 import 'package:p2p_mobile/core/platform/platform_settings.dart';
 import 'package:p2p_mobile/core/storage/session_store.dart';
+import 'package:p2p_mobile/features/payment_account/data/payment_account_repository.dart';
 import 'package:p2p_mobile/features/registration/data/registration_repository.dart';
 import 'package:p2p_mobile/features/registration/domain/registration.dart';
 import 'package:p2p_mobile/features/registration/presentation/steps/face_step.dart';
@@ -46,6 +47,7 @@ Future<void> pumpApp(
   LoansRepository? loans,
   ComplaintsRepository? complaints,
   FiguresRepository? figures,
+  FakePaymentAccount? paymentAccount,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -70,6 +72,9 @@ Future<void> pumpApp(
           figuresRepositoryProvider.overrideWithValue(figures),
         if (agreements != null)
           agreementsRepositoryProvider.overrideWithValue(agreements),
+        paymentAccountRepositoryProvider.overrideWithValue(
+          paymentAccount ?? FakePaymentAccount(account: nabil),
+        ),
         // The real one needs a phone.
         pdfViewerProvider.overrideWithValue(FakePdfViewer.build),
         messagesRepositoryProvider.overrideWithValue(

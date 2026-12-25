@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/format/money.dart';
@@ -6,12 +7,13 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../requests/presentation/requests_page.dart';
+import '../../payment_account/presentation/before_payment.dart';
+import '../../registration/presentation/error_text.dart';
 import '../domain/payment.dart';
 
 /// The fee of a borrower or the share of a lender: the button to send it, and
 /// where it is afterwards.
-class PaymentCard extends StatelessWidget {
+class PaymentCard extends ConsumerStatefulWidget {
   const PaymentCard({
     super.key,
     required this.payment,
@@ -29,16 +31,40 @@ class PaymentCard extends StatelessWidget {
   final VoidCallback onPay;
   final VoidCallback onLookAgain;
 
-  Future<void> _ask(BuildContext context, String title) async {
+  @override
+  ConsumerState<PaymentCard> createState() => _PaymentCardState();
+}
+
+class _PaymentCardState extends ConsumerState<PaymentCard> {
+  /// While the account is looked up and the person decides.
+  bool _asking = false;
+  Object? _error;
+
+  Payment get payment => widget.payment;
+  bool get isFee => widget.isFee;
+  bool get busy => widget.busy || _asking;
+
+  Future<void> _ask(String title) async {
     final l10n = AppLocalizations.of(context);
-    final sure = await confirm(
-      context,
-      title: '$title?',
-      body: isFee ? l10n.payFeeBody : l10n.sendShareBody,
-      no: l10n.keepLooking,
-      yes: isFee ? l10n.payYes : l10n.sendYes,
-    );
-    if (sure && context.mounted) onPay();
+    setState(() {
+      _asking = true;
+      _error = null;
+    });
+    var sure = false;
+    try {
+      sure = await confirmPayment(
+        context,
+        ref,
+        title: '$title?',
+        body: isFee ? l10n.payFeeBody : l10n.sendShareBody,
+        yes: isFee ? l10n.payYes : l10n.sendYes,
+      );
+    } catch (error) {
+      _error = error;
+    }
+    if (!mounted) return;
+    setState(() => _asking = false);
+    if (sure) widget.onPay();
   }
 
   @override
@@ -50,7 +76,7 @@ class PaymentCard extends StatelessWidget {
       PaymentStatus.asked => [
         _notice(l10n.payAsked(amount), Icons.schedule, AppStatus.pending),
         OutlinedButton(
-          onPressed: busy ? null : onLookAgain,
+          onPressed: busy ? null : widget.onLookAgain,
           child: Text(l10n.lookAgain),
         ),
       ],
@@ -91,6 +117,7 @@ class PaymentCard extends StatelessWidget {
   ) {
     final label = isFee ? l10n.payFee(amount) : l10n.sendShare(amount);
     return [
+      if (_error case final error?) Notice.error(errorText(l10n, error)),
       if (payment.failedBefore) Notice.error(l10n.feeCancelled),
       if (payment.payUntil case final date?)
         _notice(
@@ -99,7 +126,7 @@ class PaymentCard extends StatelessWidget {
           AppStatus.pending,
         ),
       FilledButton(
-        onPressed: busy || !payment.canPay ? null : () => _ask(context, label),
+        onPressed: busy || !payment.canPay ? null : () => _ask(label),
         child: Text(label, textAlign: TextAlign.center),
       ),
     ];

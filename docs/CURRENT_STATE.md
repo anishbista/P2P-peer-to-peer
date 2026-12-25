@@ -79,6 +79,7 @@ cd mobile && flutter analyze
 | `loans` | Loans that run, and the copy of their payment table | `Loan`, `Instalment` |
 | `recovery` | Late loans: reminders, write-off by two people, losses of lenders | `WriteOff`, `LossRecord` |
 | `reports` | Dashboard, daily check, public figures, CSV files | `DailyCheck`, `MonthlyFigure` |
+| `payment_accounts` | The bank account of each user, asked for at the first payment | `PaymentAccount` |
 | `complaints` | Complaints of users, and the answers | `Complaint` |
 | `notify` | Messages in the app | `Notification` |
 | `demo` | Demo people, demo clock, failures on purpose, reset | (none of its own) |
@@ -136,6 +137,7 @@ All under `http://localhost:8000/`:
 | `api/loans/<id>/pay/` | POST | Token | Pay the next instalment |
 | `api/loans/<id>/payoff/` | GET, POST | Token | What closing the loan costs today; pay it |
 | `api/lender/portfolio/`, `.../<pledge id>/` | GET | Token | What I lent and what came back; one loan of it |
+| `api/payment-account/` | GET, POST | Token | My bank account and the banks to choose from; add or replace it |
 | `api/complaints/`, `api/complaints/<id>/` | GET, POST | Token | My complaints; send one |
 | `api/platform-figures/` | GET | None | Late loans and losses of the whole platform |
 | `api/notifications/`, `api/notifications/read/` | GET, POST | Token | My messages; mark them as read |

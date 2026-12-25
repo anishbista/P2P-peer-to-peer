@@ -55,9 +55,11 @@ def test_a_refund_that_failed(paid, finance, fail):  # noqa: F811
     assert retry in page
     fail("bank", "")
     assert "The bank was asked again" in text(finance.post(retry, follow=True))
+    fee = MoneyMove.objects.get(kind="FEE_REFUND", status="FAILED")  # it went the same way
+    finance.post(reverse("portal:escrow-retry", args=[fee.pk]))
     services.work()
     page = text(finance.get(PAGE))
     assert "Money that did not reach its person" not in page
     assert services.balance() == 0
-    assert AuditLog.objects.filter(action="money.retried").count() == 1
+    assert AuditLog.objects.filter(action="money.retried").count() == 2
     assert "does not need a new try" in text(finance.post(retry, follow=True))

@@ -472,6 +472,12 @@ def check_bank_account(user, *, consent: Consent) -> BankReport:
     return _check(Service.BANK, user, consent, lambda s, who: s.report(who))
 
 
+def owns_account(user, *, consent: Consent, provider: str, number: str, holder: str) -> bool:
+    """Whether this bank account is in the name of `holder`."""
+    account = {"provider": provider, "number": number, "holder": holder}
+    return _check(Service.BANK, user, consent, lambda s, who: s.owns(who, **account))
+
+
 def demo_reports(user) -> tuple[BureauReport, IncomeReport, BankReport]:
     """What the mocks say about a demo person, for "Try a person".
 
@@ -505,7 +511,8 @@ def send_code(phone: str, lifetime: timedelta) -> SentCode:
 
 
 def bank_account(user) -> str:
-    """How the bank names a user's account."""
+    """How the mock bank names a user's money, whichever account they added. A live bank needs the
+    number of the payment account instead."""
     return f"user-{user.pk}"
 
 

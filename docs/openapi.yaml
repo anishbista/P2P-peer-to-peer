@@ -446,7 +446,7 @@ paths:
   /api/borrow-requests/{id}/pay-fee/:
     post:
       operationId: borrow_requests_pay_fee_create
-      description: Pay the platform fee from the borrower's wallet (a mock).
+      description: Pay the platform fee from the borrower's bank account (a mock).
       parameters:
       - in: header
         name: Idempotency-Key
@@ -1315,6 +1315,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/payment-account/:
+    get:
+      operationId: payment_account_retrieve
+      description: The account that money comes from and goes to, and the banks to
+        choose from.
+      tags:
+      - payment-account
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyPaymentAccount'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: payment_account_create
+      description: Add the account, or put a new one in place of the old one.
+      tags:
+      - payment-account
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentAccountInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PaymentAccountInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PaymentAccountInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyPaymentAccount'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/platform-figures/:
     get:
       operationId: platform_figures_retrieve
@@ -2075,6 +2129,16 @@ components:
         * `submitted` - Submitted
         * `approved` - Approved
         * `rejected` - Rejected
+    Bank:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+      required:
+      - code
+      - name
     Biometric:
       type: object
       properties:
@@ -2598,6 +2662,11 @@ components:
       - paid_on
       - principal
       - state
+    KindEnum:
+      enum:
+      - BANK
+      type: string
+      description: '* `BANK` - Bank account'
     LendInput:
       type: object
       properties:
@@ -3192,6 +3261,26 @@ components:
       - running
       - still_out
       - written_off_loans
+    MyPaymentAccount:
+      type: object
+      properties:
+        account:
+          allOf:
+          - $ref: '#/components/schemas/PaymentAccount'
+          nullable: true
+          description: 'Null: none was added yet.'
+        holder:
+          type: string
+          description: The account must be in this name, as on the ID.
+        banks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Bank'
+          description: The banks to choose from.
+      required:
+      - account
+      - banks
+      - holder
     NextPayment:
       type: object
       properties:
@@ -3466,6 +3555,43 @@ components:
       - failed_before
       - pay_until
       - status
+    PaymentAccount:
+      type: object
+      description: Never the whole number.
+      properties:
+        kind:
+          $ref: '#/components/schemas/KindEnum'
+        provider:
+          type: string
+          description: The name of the bank.
+        ending:
+          type: string
+          description: The last 4 digits.
+        holder:
+          type: string
+      required:
+      - ending
+      - holder
+      - kind
+      - provider
+    PaymentAccountInput:
+      type: object
+      properties:
+        provider:
+          type: string
+          description: The code of a bank.
+          maxLength: 30
+        number:
+          type: string
+          description: Spaces and - are ignored.
+          maxLength: 40
+        consent:
+          type: boolean
+          description: The user agrees that the bank checks who owns the account.
+      required:
+      - consent
+      - number
+      - provider
     PaymentStatusEnum:
       enum:
       - DUE

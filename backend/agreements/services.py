@@ -24,6 +24,7 @@ from los import services as los
 from los.models import BorrowRequest
 from market.services import active_pledges
 from notify import services as notify
+from payment_accounts import services as payment_accounts
 from registration import services as registration
 
 from .models import Agreement, Signature
@@ -208,12 +209,21 @@ def _purpose(signature: Signature) -> str:
     return f"sign:{signature.pk}"
 
 
+def _check_account(view):
+    """People add their account when they first pay. A borrower without a fee pays nothing before
+    the payout, so they need one to sign."""
+    request = view.agreement.request
+    if view.mine.pledge is None and not request.fee:
+        payment_accounts.needed_from(request.user)
+
+
 def ask_code(user, agreement: Agreement):
     view = view_for(user, agreement)
     if view.mine.signed_at:
         raise Conflict("already_signed", "You have already signed this agreement.")
     if view.problem:
         raise view.problem
+    _check_account(view)
     registration.create_otp(user.username, purpose=_purpose(view.mine))
 
 
@@ -228,6 +238,7 @@ def sign(user, agreement: Agreement, *, code: str, fingerprint: str, has_read: b
         return view
     if view.problem:
         raise view.problem
+    _check_account(view)
     if not has_read:
         raise DomainError("agreement_not_read", "Read the agreement first.", field="has_read")
     if fingerprint != view.agreement.fingerprint:

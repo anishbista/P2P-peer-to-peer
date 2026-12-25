@@ -36,7 +36,7 @@ These tools make it possible to show the platform without waiting and without re
 - A failure applies to everyone.
 - The helpers follow all rules, because they use the same functions as the app. They never act as Prakash or Sita: those are yours to play.
 
-**What "Reset demo" puts back:** the demo people and everything they did (also their [requests](13-borrow-and-lend-requests.md), [pledges](16-listings-and-pledges.md), [agreements](17-agreement-and-signing.md), [payments and loans](18-funding-and-payout.md), [repayments](19-repayment.md), added files and [messages](15-messages.md)), the date, the failures, the scenario, all limits and the [credit rules](12-credit-decisions.md).
+**What "Reset demo" puts back:** the demo people and everything they did (also their [requests](13-borrow-and-lend-requests.md), [pledges](16-listings-and-pledges.md), [agreements](17-agreement-and-signing.md), [payments and loans](18-funding-and-payout.md), [repayments](19-repayment.md), added files, [bank accounts](24-payment-accounts.md) and [messages](15-messages.md)), the date, the failures, the scenario, all limits and the [credit rules](12-credit-decisions.md).
 **Others who met a demo person:** if another user pledged to a demo borrower, their amount comes back. If a demo lender pledged to a full loan of another user, that loan ends.
 **What stays:** staff accounts, users who signed up themselves, and the audit log.
 

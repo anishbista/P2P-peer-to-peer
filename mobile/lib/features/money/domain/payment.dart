@@ -5,7 +5,7 @@ enum PaymentStatus {
   /// The person has to press "Send".
   due('DUE'),
 
-  /// The bank or wallet has not confirmed it yet.
+  /// The bank has not confirmed it yet.
   asked('ASKED'),
   done('DONE'),
   failed('FAILED'),

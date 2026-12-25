@@ -90,7 +90,8 @@ def test_a_repeated_bank_message_changes_nothing(paid, fail):
     assert my_loan(maya)["status"] == "PAID_OUT"
     assert services.balance() == 0
     used = BankMessage.objects.filter(service="bank", outcome="USED").count()
-    assert used == BankMessage.objects.filter(outcome="REPEATED").count() == 5
+    assert used == 6  # with the fee, which came before
+    assert BankMessage.objects.filter(outcome="REPEATED").count() == 5
     # Days later once more, and after everything has ended.
     before = MoneyMove.objects.count(), OutboxItem.objects.count(), Loan.objects.count()
     MockPayment.objects.filter(service="bank").update(copies=3)
@@ -164,12 +165,12 @@ def test_mifos_stops_in_the_middle_of_a_payout(paid, fail):
 
 def test_a_cancelled_fee_can_be_paid_again(signed, fail):
     maya, lenders = signed()
-    fail("wallet", "failed")
+    fail("bank", "failed")
     pay_fee(maya)
     payment = my_loan(maya)["fee_payment"]
     assert (payment["status"], payment["failed_before"], payment["can_pay"]) == ("DUE", True, True)
     assert my_pledge(lenders[0])["payment"] is None
-    fail("wallet", "")
+    fail("bank", "")
     pay_fee(maya)
     assert my_loan(maya)["fee_payment"]["status"] == "DONE"
     assert statuses("FEE") == ["DONE", "FAILED"]
@@ -227,7 +228,7 @@ def test_the_bank_does_not_answer(paid, fail):
     fail("bank", "no_reply")
     send(lenders[0])
     assert my_pledge(lenders[0])["payment"]["status"] == "ASKED"
-    assert not MockPayment.objects.filter(service="bank").exists()
+    assert MockPayment.objects.count() == 1  # only the fee
     fail("bank", "")
     services.work()
     assert my_pledge(lenders[0])["payment"]["status"] == "DONE"
@@ -317,7 +318,7 @@ def test_the_payout_fails(paid, fail):
     assert services.balance() == 100000
     fail("bank", "")
     failed = services.undelivered()
-    assert len(failed) == 4
+    assert len(failed) == 5  # with the fee
     for move in failed:
         services.try_again(move.pk, actor=None)
     services.work()
@@ -360,6 +361,7 @@ def test_messages_that_do_not_fit_are_kept_and_do_nothing(paid, monkeypatch):
     assert sorted(BankMessage.objects.filter(service="bank").values_list("outcome", flat=True)) == [
         "UNKNOWN",
         "UNKNOWN",
+        "USED",  # the fee
         "WRONG_AMOUNT",
     ]
     move.refresh_from_db()

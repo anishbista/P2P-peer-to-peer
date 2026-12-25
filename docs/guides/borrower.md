@@ -54,7 +54,7 @@ You and all lenders have 3 days to sign. Read the agreement first: it lists ever
 
 ![Pay the fee](img/borrow-4-fee.png)
 
-When everyone has signed, tap "Pay the fee of NPR ...". You have 2 days. Then the lenders send their money. As soon as all of it is there, it goes to your bank account.
+When everyone has signed, tap "Pay the fee of NPR ...". You have 2 days. The first time, the app asks for your bank account. It must be in your own name: the loan goes there, and your payments come from it. You can change it later under "My bank account" on the home screen. Then the lenders send their money. As soon as all of it is there, it goes to your bank account.
 
 ## 5. Pay it back
 

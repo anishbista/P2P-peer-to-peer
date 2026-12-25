@@ -29,4 +29,5 @@ A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. H
 | [Dashboard, daily check, public figures and downloads](features/21-dashboard-and-daily-check.md) | Done | Reviewer, Finance (staff); Auditor only downloads the audit log; everyone sees the public figures | Web portal, mobile app |
 | [Complaints](features/22-complaints.md) | Done | Users; Reviewer, Finance (staff) | Mobile app, web portal |
 | [Staff portal: menu and search](features/23-staff-portal.md) | Done | All staff | Web portal |
+| [Bank account of a user](features/24-payment-accounts.md) | Done | Borrower, Lender; staff see it | Mobile app, web portal |
 | [Demo script](DEMO_SCRIPT.md) and guides for [borrowers](guides/borrower.md), [lenders](guides/lender.md) and [staff](guides/staff.md) | Done | Everyone | — |

@@ -25,6 +25,7 @@ from los.models import BorrowRequest, LendRequest, Question, RequestDocument, St
 from market.models import Listing, Pledge
 from money.models import BankMessage, LenderPart, LenderShare, MoneyMove, Repayment
 from notify.models import Notification
+from payment_accounts.models import PaymentAccount
 from recovery.models import LossRecord, WriteOff
 from registration import services as registration
 from registration.models import Application, NidDocument, OtpRequest
@@ -128,6 +129,13 @@ MAKE = {
         "due_date": TODAY,
         "principal": 1,
         "interest": 1,
+    },
+    PaymentAccount: lambda user: {
+        "user": user,
+        "provider": "nabil",
+        "number": "12345678",
+        "holder": "x",
+        "added_on": TODAY,
     },
     MoneyMove: lambda user: {
         "request": BorrowRequest.objects.create(**MAKE[BorrowRequest](user)),

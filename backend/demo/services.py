@@ -28,6 +28,7 @@ from core.models import DemoClock, IdempotencyRecord
 from core.services import record, restore_settings
 from integrations import services as integrations
 from integrations.models import Consent, MockFailure, MockPayment, MockPerson
+from integrations.outside.interface import Service
 from integrations.outside.mocks import FAILURES, NO_REPLY
 from loans.models import Loan
 from loans.services import RUNNING
@@ -35,6 +36,7 @@ from los import services as los
 from market import services as market
 from money import services as money
 from notify import services as notify
+from payment_accounts import services as payment_accounts
 from recovery import services as recovery
 from registration import services as registration
 from registration.exceptions import RegistrationError
@@ -57,6 +59,7 @@ FAILURE_CHOICES = {
     **{
         service.value: (service.label, {NO_REPLY: "No reply"} | failures)
         for service, failures in FAILURES.items()
+        if service != Service.WALLET  # nothing uses it yet
     },
     "mifos": ("Mifos (only the mock)", {NO_REPLY: "No reply", "refused": "Refuses every change"}),
 }
@@ -135,6 +138,12 @@ def move_clock(*, months: int = 0, actor):
         ) from error
 
 
+def add_account(user):
+    """An invented bank account for a demo person who acts by themselves, if they have none."""
+    if payment_accounts.account_of(user) is None:
+        payment_accounts.add(user, provider="nabil", number=f"{user.pk:014d}", consent=True)
+
+
 def _pay_as_in_their_story():
     """Demo borrowers pay what is due by themselves, as "repayment_script" in the seed file says:
     PAYS_ON_TIME, STOPS_AFTER_3 or NONE. Anyone can also pay by hand before that."""
@@ -153,6 +162,10 @@ def _pay_as_in_their_story():
                 break
             if due.instalment.number > last:
                 break
+            try:
+                add_account(loan.borrower)
+            except DomainError:
+                break  # the bank does not answer now
             money.pay_instalment(loan, number=due.instalment.number, actor=loan.borrower)
             money.work()
             loan.refresh_from_db()
@@ -421,6 +434,7 @@ def _forget_what_they_did():
     complaints.forget(users)
     recovery.forget_write_offs(users)
     money.forget_money(users)
+    payment_accounts.forget(users)
     market.end_loans_with(users)
     agreements.forget_agreements(users)
     market.forget_market(users)

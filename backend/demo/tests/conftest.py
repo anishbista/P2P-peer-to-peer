@@ -21,6 +21,7 @@ from integrations.models import MockPerson
 from los.tests.conftest import App
 from money import services as money
 from money.models import MoneyMove
+from money.tests.conftest import add_account
 from registration.tests.conftest import image_file
 
 D = Decimal
@@ -123,6 +124,7 @@ class World:
         agreement = Agreement.objects.get(request=request["id"])
         for signer in [borrower, *lenders]:
             assert sign(signer, agreement).status_code == 200
+        add_account(borrower)
         assert borrower.post(f"borrow-requests/{request['id']}/pay-fee/").status_code == 200
         money.work()
         for lender in lenders:
@@ -151,6 +153,7 @@ def send(lender: App):
     pledges = lender.get("pledges/").json()["results"]
     waiting = [pledge for pledge in pledges if (pledge["payment"] or {}).get("can_pay")]
     assert waiting
+    add_account(lender)
     assert lender.post(f"pledges/{waiting[0]['id']}/pay/").status_code == 200
     money.work()
 

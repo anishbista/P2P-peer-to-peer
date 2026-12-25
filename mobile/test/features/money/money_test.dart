@@ -86,7 +86,11 @@ void main() {
       findsOneWidget,
     );
     await tapText(tester, 'Send NPR 25,000 now');
-    expect(find.text(l10n.sendShareBody), findsOneWidget);
+    expect(find.textContaining(l10n.sendShareBody), findsOneWidget);
+    expect(
+      find.textContaining('From: Nabil Bank, ending 4321'),
+      findsOneWidget,
+    );
     await sayYes(tester, 'Go back');
     expect(money.sent, isEmpty);
 

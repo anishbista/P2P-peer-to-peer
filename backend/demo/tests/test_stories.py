@@ -8,6 +8,7 @@ from decimal import Decimal
 from loans.models import Loan
 from los.models import BorrowRequest, LendRequest
 from los.tests.conftest import ROWS
+from money.tests.conftest import add_account
 from recovery.models import WriteOff
 
 from .conftest import (
@@ -212,6 +213,7 @@ def test_saritas_transfer_fails_and_everyone_gets_their_money_back(world):
     for signer in [maya, *lenders]:
         assert sign(signer, agreement).status_code == 200
     (request,) = maya.get("borrow-requests/").json()["results"]
+    add_account(maya)
     maya.post(f"borrow-requests/{request['id']}/pay-fee/")
     work()
     for lender in others:

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/api_client.dart';
 import '../../../core/device/pdf_viewer.dart';
 import '../../../core/format/dates.dart';
 import '../../../core/format/money.dart';
@@ -10,6 +11,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../payment_account/presentation/before_payment.dart';
 import '../../registration/presentation/error_text.dart';
 import '../../registration/presentation/step_form.dart';
 import '../../requests/domain/requests.dart';
@@ -74,7 +76,15 @@ class _AgreementScreenState extends ConsumerState<AgreementScreen> {
   }
 
   Future<void> _sendCode() async {
-    await ref.read(agreementActionsProvider).sendCode(widget.id);
+    final all = ref.read(agreementActionsProvider);
+    try {
+      await all.sendCode(widget.id);
+    } on ApiException catch (error) {
+      // Only a borrower without a fee: nothing asked for the account before.
+      if (error.code != 'payment_account_needed' || !mounted) rethrow;
+      if (await addAccount(context) == null) rethrow;
+      await all.sendCode(widget.id);
+    }
     if (mounted) setState(() => _codeSent = true);
   }
 

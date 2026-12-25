@@ -9,6 +9,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/part_bar.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../payment_account/presentation/before_payment.dart';
 import '../../registration/presentation/error_text.dart';
 import '../../requests/presentation/requests_page.dart';
 import '../data/loans_repository.dart';
@@ -105,21 +106,21 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
 
   Future<bool> _sure(String amount, String body) {
     final l10n = AppLocalizations.of(context);
-    return confirm(
+    return confirmPayment(
       context,
+      ref,
       title: l10n.payQuestion(amount),
       body: body,
-      no: l10n.keepLooking,
       yes: l10n.payYes,
     );
   }
 
-  Future<void> _pay(NextPayment next) async {
+  Future<void> _pay(NextPayment next) => _run((all) async {
     final l10n = AppLocalizations.of(context);
     if (await _sure(formatMoney(next.amount), l10n.payInstalmentBody)) {
-      if (mounted) await _run((all) => all.pay(widget.id, next.number));
+      await all.pay(widget.id, next.number);
     }
-  }
+  });
 
   /// First asks what it costs today, then whether to pay it.
   Future<void> _payOff() => _run((all) async {

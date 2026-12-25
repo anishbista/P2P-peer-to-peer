@@ -105,6 +105,7 @@ def test_docs_check(monkeypatch, tmp_path):
         "integrations",
         "cde",
         "notify",
+        "payment_accounts",
         "los",
         "market",
         "agreements",

@@ -16,11 +16,12 @@ from core.exceptions import DomainError
 from core.models import AuditLog
 from demo import helpers, people
 from demo import services as demo_tools
-from integrations.models import MockPerson
+from integrations.models import MockPayment, MockPerson
 from los.models import BorrowRequest, LendRequest
 from los.tests.conftest import App
 from market.models import Pledge
 from money.services import work
+from money.tests.conftest import add_account
 from recovery.models import WriteOff
 
 from .conftest import World, everything_is_right, only_listing, send, total
@@ -66,7 +67,10 @@ def the_script(world: World):
     assert admin.press("demo-lenders") == "The other lenders: 7 signed the agreement."
     # 4. Sita signs and pays the fee
     assert sign(sita, agreement).status_code == 200
-    assert sita.post(f"borrow-requests/{request['id']}/pay-fee/").status_code == 200
+    fee = f"borrow-requests/{request['id']}/pay-fee/"
+    assert sita.post(fee).json()["code"] == "payment_account_needed"  # the app asks for it now
+    add_account(sita)
+    assert sita.post(fee).status_code == 200
     work()
     assert admin.press("demo-lenders") == "The other lenders: 7 sent their money."
     send(prakash)
@@ -118,13 +122,13 @@ def test_mayas_loan_goes_on_where_it_stopped(ready, fail):
     with pytest.raises(DomainError) as error:
         helpers.prepare_maya(actor=None)
     assert error.value.code == "not_approved"
-    fail("bank", "")
-    fail("wallet", "no_reply")
+    fail("bank", "late")  # her fee arrives tomorrow
     with pytest.raises(DomainError) as error:
         helpers.prepare_maya(actor=None)
     assert error.value.code == "demo_stuck"
     assert BorrowRequest.objects.get().status == "FUNDING"
-    fail("wallet", "")
+    fail("bank", "")
+    MockPayment.objects.update(message_on=today())
     helpers.prepare_maya(actor=None)
     assert BorrowRequest.objects.get().status == "PAID_OUT"
     with pytest.raises(DomainError) as error:

@@ -15,7 +15,8 @@ The mocks of outside services work only while development mode is on (`DJANGO_DE
 | **Credit bureau** | Invented scores and histories | Credit Information Bureau (Karja Suchana Kendra) | Membership. By its own pages, only registered members get reports. A partner bank may have to ask |
 | **Income check** | Invented income | Bank statements, the tax office or an employer | Which proof counts, and the user's permission |
 | **Bank and escrow** | Moves invented money between invented accounts. The two escrow accounts exist only in our books | A partner bank with two real escrow accounts, and messages for each transfer | Who owns the escrow accounts, who may move money, what happens if the platform closes |
-| **Wallet, for the fee** | Always pays | A licensed payment company | A merchant contract |
+| **Check of a user's own bank account** | Says yes to every number, unless a failure is switched on | A name check by the partner bank | Permission to ask, and an earlier moment to ask for the account: the credit check needs it |
+| **Wallet** | Not used today. The mock is kept for later | A licensed payment company | A merchant contract |
 
 ## Inside the platform
 

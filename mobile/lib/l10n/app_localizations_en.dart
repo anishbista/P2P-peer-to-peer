@@ -1590,7 +1590,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payFeeBody =>
-      'The money goes from your wallet to the platform. If the loan does not happen, you get it back.';
+      'The money goes from your bank account to the platform. If the loan does not happen, you get it back.';
 
   @override
   String get sendYes => 'Send';
@@ -2174,5 +2174,69 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String figuresMonthLost(String part) {
     return 'Lost so far: $part';
+  }
+
+  @override
+  String get bankAccountTitle => 'My bank account';
+
+  @override
+  String get bankAccountHelp =>
+      'Your payments come from this account, and money for you goes to it.';
+
+  @override
+  String get bankAccountFirst =>
+      'Add your bank account first. Your payments come from it, and money for you goes to it.';
+
+  @override
+  String get bankLabel => 'Bank';
+
+  @override
+  String get accountNumber => 'Account number';
+
+  @override
+  String get accountHolder => 'Account holder';
+
+  @override
+  String get accountHolderHelp =>
+      'This is the name on your ID. You can only use an account in your own name.';
+
+  @override
+  String get bankAccountConsent =>
+      'I agree that the bank checks whether this account is mine.';
+
+  @override
+  String get saveAndContinue => 'Save and continue';
+
+  @override
+  String get saveBankAccount => 'Save account';
+
+  @override
+  String get changeBankAccount => 'Use another account';
+
+  @override
+  String get keepBankAccount => 'Keep the old account';
+
+  @override
+  String get errorAccountNumber => 'Enter 8 to 20 digits.';
+
+  @override
+  String get errorAccountNeeded => 'Add your bank account first.';
+
+  @override
+  String get errorAccountNotYours =>
+      'The bank says that this account is not in your name. Check the bank and the number.';
+
+  @override
+  String get errorAccountInUse =>
+      'A transfer of yours is under way. Try again when it has arrived.';
+
+  @override
+  String accountEnding(String ending) {
+    return 'Ending $ending';
+  }
+
+  @override
+  String payFrom(String bank, String ending) {
+    return 'From: $bank, ending $ending';
   }
 }

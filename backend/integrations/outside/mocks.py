@@ -47,6 +47,7 @@ FAILURES = {
         "failed": "Transfer fails",
         "late": "Message comes a day late",
         "twice": "Same message twice",
+        "not_theirs": "Account is in another name",
     },
     Service.WALLET: {"failed": "Payment cancelled", "twice": "Paid message comes twice"},
     Service.SMS: {"wrong_code": "The code is refused", "expired_code": "The code has expired"},
@@ -199,11 +200,14 @@ class MockBank(MockPayments, Bank):
             positive_months_6m=facts["positive_months_6m"],
         )
 
+    def owns(self, person: Person, *, provider: str, number: str, holder: str) -> bool:
+        return self.failure != "not_theirs"
+
     def _has_money(self, payer: str, amount: Decimal) -> bool:
         return self.balance(payer) >= amount
 
     def balance(self, account: str) -> Decimal:
-        """`user-12`, or one of our escrow accounts, which start empty."""
+        """`user-12`, or one of our own accounts, which start empty."""
         start = 0
         if account.startswith("user-"):
             start = self._opening_balance(int(account.removeprefix("user-")))

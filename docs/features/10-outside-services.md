@@ -1,8 +1,8 @@
 # Outside services and consent
 
 **Status:** Done
-**Last updated:** 2026-12-24
-**Used by:** New users (National ID check), borrowers (credit history, income, bank account), lenders (bank account)
+**Last updated:** 2026-12-25
+**Used by:** New users (National ID check), borrowers (credit history, income, bank account), lenders (bank account), everyone who pays ([their own account](24-payment-accounts.md))
 **Where:** Mobile app, step 5 of sign-up and [borrow and lend requests](13-borrow-and-lend-requests.md). Records: staff web portal, "All records"
 
 ## What it does
@@ -25,7 +25,7 @@ The platform needs answers from others: is this person who they say they are, do
 - One National ID number can belong to only one account.
 - A user whose ID does not match stays at step 5. They can correct the details and try again, but cannot submit.
 - The same person always gets the same answers.
-- A bank transfer or wallet payment has its own key, so asking twice pays once.
+- A bank transfer has its own key, so asking twice pays once.
 - A transfer fails when there is too little money in the account. Who pays what is in [Funding and payout](18-funding-and-payout.md).
 
 ## What happens behind the scenes
@@ -36,7 +36,8 @@ Each service has one fixed list of questions that our code may ask. Today only a
 
 | Part | Real or mock |
 | --- | --- |
-| National ID, credit bureau, income check, bank and escrow, wallet, SMS codes | Mock. They work only on a development computer |
+| National ID, credit bureau, income check, bank and escrow, SMS codes | Mock. They work only on a development computer |
+| Wallet | Mock, kept for later. Nothing uses it today |
 | Consent and check records | Real |
 
 What the mocks answer: for a [demo person](11-demo-tools.md), what `seed/demo_people.json` says. For anyone else, answers worked out from their phone number, and their ID always matches.
@@ -63,5 +64,6 @@ Kiran Demo has another name in the register. In the app, enter his number `97900
 
 ## Changes
 
+- 2026-12-25: The bank also says if an account is in the user's name. The wallet is not in use any more.
 - 2026-12-24: Bank transfers and the wallet are in use (step 10).
 - 2026-12-23: Built in step 4.

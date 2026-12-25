@@ -60,7 +60,7 @@ If a service or Mifos does not answer, the request stays `SUBMITTED` and nothing
 
 Everyone has `signing_days` (3) to sign, with a reminder each day. A request reaches `FUNDING` only when everyone has signed and the file is unchanged.
 
-The borrower can cancel (`CANCELLED`) at any point before `FUNDING`. In `FUNDING` the borrower pays the fee first, then the lenders send their shares, each within `funding_days` (2). When a request reaches `PAID_OUT`, the LOS is finished and a loan starts.
+The borrower can cancel (`CANCELLED`) at any point before `FUNDING`. In `FUNDING` the borrower adds a bank account and pays the fee first, then the lenders send their shares, each within `funding_days` (2). When a request reaches `PAID_OUT`, the LOS is finished and a loan starts.
 
 ## Lend request
 

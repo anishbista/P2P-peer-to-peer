@@ -16,6 +16,7 @@ import '../../market/presentation/browse_screen.dart';
 import '../../market/presentation/pledges_screen.dart';
 import '../../messages/data/messages_repository.dart';
 import '../../messages/presentation/messages_screen.dart';
+import '../../payment_account/presentation/payment_account_screen.dart';
 import '../../registration/data/registration_controller.dart';
 import '../../registration/domain/registration.dart';
 import '../../registration/presentation/error_text.dart';
@@ -243,6 +244,13 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
                     Icons.home_outlined,
                     l10n.municipality,
                     '${personal.municipality}-${personal.ward}, ${personal.district}',
+                  ),
+                  const Divider(),
+                  _link(
+                    Icons.account_balance_outlined,
+                    l10n.bankAccountTitle,
+                    l10n.bankAccountHelp,
+                    const PaymentAccountScreen(),
                   ),
                 ],
               ),

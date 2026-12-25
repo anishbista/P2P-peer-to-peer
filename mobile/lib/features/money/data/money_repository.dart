@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/api/api_client.dart';
 
-/// Asks our server to move money. The bank and the wallet are mocks.
+/// Asks our server to move money. The bank is a mock.
 class MoneyRepository {
   MoneyRepository(this._api);
   final ApiClient _api;
@@ -11,7 +11,7 @@ class MoneyRepository {
   Future<void> sendShare(String pledgeId) =>
       _api.postJson('/api/pledges/$pledgeId/pay/', const {}, true);
 
-  /// The platform fee, from the borrower's wallet.
+  /// The platform fee, from the borrower's bank account.
   Future<void> payFee(String requestId) =>
       _api.postJson('/api/borrow-requests/$requestId/pay-fee/', const {}, true);
 }

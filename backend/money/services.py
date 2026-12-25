@@ -1,4 +1,4 @@
-"""Funding, payout and paying back. The bank and the wallet are mocks; the books in Mifos follow.
+"""Funding, payout and paying back. The bank is a mock; the books in Mifos follow.
 
 The order: the borrower pays the fee, every lender sends their share to Lenders' escrow, the
 borrower is paid, the loan starts. If anything fails, everything goes back.
@@ -42,13 +42,14 @@ from los import services as los
 from los.models import BorrowRequest
 from market.models import Pledge
 from notify import services as notify
+from payment_accounts import services as payment_accounts
 
 from .models import BankMessage, LenderPart, LenderShare, MoneyMove, Repayment
 from .split import Holding, split
 
 Kind, Status, Outcome = MoneyMove.Kind, MoneyMove.Status, BankMessage.Outcome
 Borrow = BorrowRequest.Status
-# How the wallet names our own account.
+# How the bank names our own account, for the fee.
 PLATFORM = "platform"
 # Kinds that the person of the move pays. The others go to that person.
 PAID_BY_PERSON = (Kind.FEE, Kind.SHARE, Kind.REPAYMENT)
@@ -58,6 +59,8 @@ ESCROW_KINDS = {
     BORROWERS_ESCROW: {Kind.REPAYMENT: 1, Kind.PAYBACK: -1},
 }
 OPEN = (Status.DUE, Status.ASKED)
+# Who moves money for us. A wallet comes here once people can add one.
+SERVICES = (Service.BANK,)
 
 
 # --- What happens to a borrow request ---
@@ -117,7 +120,7 @@ def _set(move: MoneyMove, status: str, *, actor=None):
         move.asked_on = today()
     else:
         move.ended_on = today()
-    move.save(update_fields=["status", "asked_on", "ended_on"])
+    move.save(update_fields=["status", "asked_on", "ended_on", "account"])
     note = f"{move.get_kind_display()}, NPR {rupees(move.amount)}"
     record(actor, "money.status", str(move), old=str(old), new=str(status), note=note)
 
@@ -126,6 +129,7 @@ def _ask(
     request: BorrowRequest, kind: str, person, amount: Decimal, *, actor=None, **about
 ) -> MoneyMove:
     """A transfer that starts now. `work` hands it to the bank. `about`: what it belongs to."""
+    about.setdefault("account", payment_accounts.account_of(person))
     move = MoneyMove.objects.create(
         request=request,
         kind=kind,
@@ -147,15 +151,16 @@ def send(move: MoneyMove, *, actor) -> MoneyMove:
     move = MoneyMove.objects.select_related("person", "request").get(pk=move.pk)
     if request.status != Borrow.FUNDING or move.status != Status.DUE or move.pay_until < today():
         raise Conflict("payment_not_due", "This payment is not needed now.")
+    move.account = payment_accounts.needed_from(move.person)
     _set(move, Status.ASKED, actor=actor)
     transaction.on_commit(work, robust=True)
     return move
 
 
 def _accounts(move: MoneyMove) -> tuple[str, str]:
-    """(payer, payee) as the bank or the wallet names them."""
+    """(payer, payee) as the bank names them."""
     person = integrations.bank_account(move.person)
-    ours = PLATFORM if move.service == Service.WALLET else _escrow_of(move)
+    ours = PLATFORM if move.kind in (Kind.FEE, Kind.FEE_REFUND) else _escrow_of(move)
     return (person, ours) if move.kind in PAID_BY_PERSON else (ours, person)
 
 
@@ -163,7 +168,7 @@ def _escrow_of(move: MoneyMove) -> str:
     return next(name for name, kinds in ESCROW_KINDS.items() if move.kind in kinds)
 
 
-# --- The bank and the wallet ---
+# --- The bank ---
 
 
 def work():
@@ -173,13 +178,13 @@ def work():
     """
     for _ in range(10):  # far more than one loan needs; the rest comes the next time
         _hand_over()
-        if not sum(_read_messages(service) for service in (Service.WALLET, Service.BANK)):
+        if not sum(_read_messages(service) for service in SERVICES):
             break
 
 
 def _hand_over():
     """Every move without an answer, also when it was handed over before: the key stays the same."""
-    for move in MoneyMove.objects.filter(status=Status.ASKED).select_related("person"):
+    for move in MoneyMove.objects.filter(status=Status.ASKED).select_related("person", "account"):
         payer, payee = _accounts(move)
         try:
             integrations.request_payment(
@@ -282,7 +287,7 @@ def _book(kind: str, move: MoneyMove):
 
 
 def _offer_again(fee: MoneyMove):
-    """The borrower closed the wallet, or it said no. They may try again until the last day."""
+    """The bank said no. The borrower may try again until the last day."""
     MoneyMove.objects.create(
         request=fee.request,
         kind=Kind.FEE,
@@ -366,7 +371,10 @@ def _give_everything_back(request: BorrowRequest):
 
 def _give_back(move: MoneyMove) -> MoneyMove:
     kind = Kind.FEE_REFUND if move.kind == Kind.FEE else Kind.REFUND
-    return _ask(move.request, kind, move.person, move.amount, pledge=move.pledge, gives_back=move)
+    about = {"pledge": move.pledge, "gives_back": move}
+    if move.account:  # back to where it came from, also when they use another one now
+        about["account"] = move.account
+    return _ask(move.request, kind, move.person, move.amount, **about)
 
 
 @transaction.atomic
@@ -498,6 +506,7 @@ def _to_pay(loan: Loan) -> tuple[BorrowRequest, Loan]:
 
 
 def _start_repayment(request, loan: Loan, *, instalment=None, owed: Instalment | Payoff, actor):
+    account = payment_accounts.needed_from(loan.borrower)
     repayment = Repayment.objects.create(
         loan=loan,
         instalment=instalment,
@@ -512,6 +521,7 @@ def _start_repayment(request, loan: Loan, *, instalment=None, owed: Instalment |
         repayment.amount,
         actor=actor,
         repayment=repayment,
+        account=account,
     )
     transaction.on_commit(work, robust=True)
     return repayment

@@ -63,10 +63,11 @@ The password of all three is `demo-himal-2083`. Every code is `123456`.
 
 ## Minute 6 to 7: the money moves (phone and computer)
 
-1. **Phone, still Sita:** "Back". "Pay the fee of NPR 4,000", then "Pay".
+1. **Phone, still Sita:** "Back". "Pay the fee of NPR 4,000". The app asks for her bank account: choose "Nabil Bank", type `01234567890123`, tick the box, "Save and continue". Then "Pay".
+   > **Say:** We ask for the bank account only now, when money moves. It must be in her own name, and nobody at our company sees the whole number.
 2. **Computer:** "Let the other lenders act". It says "7 sent their money". Open "Escrow".
    > **Say:** NPR 175,000 waits in an escrow account. The platform never owns this money, and it may stay for one day at most. One share is missing.
-3. **Phone:** change to **Prakash**. "My pledges", Sita's loan, "Send NPR 25,000 now", "Send". It says "Lent".
+3. **Phone:** change to **Prakash**. "My pledges", Sita's loan, "Send NPR 25,000 now". His bank account: "NMB Bank", `98765432109876`, tick, "Save and continue". Then "Send". It says "Lent".
    > **Say:** With the last share, Sita is paid at once. If one share had failed, everyone would have their money back.
 
 ## Minute 7 to 8: seven months pass (computer and phone)

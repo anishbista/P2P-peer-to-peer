@@ -32,6 +32,7 @@ from market import services as market
 from money import overview
 from money import services as money
 from money.models import MoneyMove
+from payment_accounts import services as payment_accounts
 from recovery import services as recovery
 from registration import services as registration
 from registration.models import Application
@@ -295,6 +296,7 @@ def user_detail(request, pk):
         "photos": photos,
         "roles": sorted(core.roles_of(application.user)),
         "customer": integrations.customer_state(application.user_id),
+        "payment_account": payment_accounts.account_of(application.user),
         "can_set_roles": application.status == Application.Status.APPROVED
         and may_open(request.user, "staff"),
     }

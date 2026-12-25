@@ -8,6 +8,8 @@ import 'package:p2p_mobile/core/device/photo_picker.dart';
 import 'package:p2p_mobile/core/storage/session_store.dart';
 import 'package:p2p_mobile/features/messages/data/messages_repository.dart';
 import 'package:p2p_mobile/features/messages/domain/messages.dart';
+import 'package:p2p_mobile/features/payment_account/data/payment_account_repository.dart';
+import 'package:p2p_mobile/features/payment_account/domain/payment_account.dart';
 import 'package:p2p_mobile/features/registration/data/registration_repository.dart';
 import 'package:p2p_mobile/features/registration/domain/registration.dart';
 
@@ -308,4 +310,39 @@ class _FakePdfViewerState extends State<FakePdfViewer> {
   @override
   Widget build(BuildContext context) =>
       Text('PDF of ${widget.bytes.length} bytes');
+}
+
+const nabil = PaymentAccount(
+  provider: 'Nabil Bank',
+  ending: '4321',
+  holder: 'Sita Sharma',
+);
+
+class FakePaymentAccount implements PaymentAccountRepository {
+  FakePaymentAccount({this.account});
+  PaymentAccount? account;
+  Object? error;
+  final sent = <String>[];
+
+  @override
+  Future<MyPaymentAccount> mine() async {
+    if (error != null) throw error!;
+    return MyPaymentAccount(
+      account: account,
+      holder: 'Sita Sharma',
+      banks: const {'nabil': 'Nabil Bank', 'nmb': 'NMB Bank'},
+    );
+  }
+
+  @override
+  Future<MyPaymentAccount> add(String provider, String number) async {
+    sent.add('$provider $number');
+    if (error != null) throw error!;
+    account = PaymentAccount(
+      provider: provider == 'nmb' ? 'NMB Bank' : 'Nabil Bank',
+      ending: number.substring(number.length - 4),
+      holder: 'Sita Sharma',
+    );
+    return mine();
+  }
 }

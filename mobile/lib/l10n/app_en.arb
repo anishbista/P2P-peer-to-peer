@@ -861,7 +861,7 @@
     }
   },
   "sendShareBody": "The money goes from your bank account to an escrow account, and from there to the borrower. If the loan does not happen, you get it back.",
-  "payFeeBody": "The money goes from your wallet to the platform. If the loan does not happen, you get it back.",
+  "payFeeBody": "The money goes from your bank account to the platform. If the loan does not happen, you get it back.",
   "sendYes": "Send",
   "payYes": "Pay",
   "feeCancelled": "The last payment did not work. You can try again.",
@@ -1387,6 +1387,41 @@
   "@figuresMonthLost": {
     "placeholders": {
       "part": {
+        "type": "String"
+      }
+    }
+  },
+  "bankAccountTitle": "My bank account",
+  "bankAccountHelp": "Your payments come from this account, and money for you goes to it.",
+  "bankAccountFirst": "Add your bank account first. Your payments come from it, and money for you goes to it.",
+  "bankLabel": "Bank",
+  "accountNumber": "Account number",
+  "accountHolder": "Account holder",
+  "accountHolderHelp": "This is the name on your ID. You can only use an account in your own name.",
+  "bankAccountConsent": "I agree that the bank checks whether this account is mine.",
+  "saveAndContinue": "Save and continue",
+  "saveBankAccount": "Save account",
+  "changeBankAccount": "Use another account",
+  "keepBankAccount": "Keep the old account",
+  "errorAccountNumber": "Enter 8 to 20 digits.",
+  "errorAccountNeeded": "Add your bank account first.",
+  "errorAccountNotYours": "The bank says that this account is not in your name. Check the bank and the number.",
+  "errorAccountInUse": "A transfer of yours is under way. Try again when it has arrived.",
+  "accountEnding": "Ending {ending}",
+  "@accountEnding": {
+    "placeholders": {
+      "ending": {
+        "type": "String"
+      }
+    }
+  },
+  "payFrom": "From: {bank}, ending {ending}",
+  "@payFrom": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      },
+      "ending": {
         "type": "String"
       }
     }

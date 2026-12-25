@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "integrations",
     "cde",
     "notify",
+    "payment_accounts",
     "los",
     "market",
     "agreements",

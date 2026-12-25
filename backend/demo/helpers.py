@@ -24,7 +24,7 @@ from money.models import MoneyMove
 from registration.models import OtpRequest
 
 from .people import seed_row
-from .services import _only_in_demo
+from .services import _only_in_demo, add_account
 
 Status = BorrowRequest.Status
 MAYA = "DEMO-B06"
@@ -93,6 +93,7 @@ def _send(lender, request: BorrowRequest) -> bool:
     ).first()
     if share is None:
         return False
+    add_account(lender)
     money.send(share, actor=lender)
     return True
 
@@ -135,6 +136,10 @@ def let_lenders_act(*, actor) -> Done:
     return total
 
 
+def _stuck() -> Conflict:
+    return Conflict("demo_stuck", "Maya's loan does not go on. Is a failure switched on below?")
+
+
 def prepare_maya(*, actor):
     """Bring Maya's loan to "Paid out", with four of the helpers. Continues where it stopped."""
     _only_in_demo()
@@ -156,14 +161,17 @@ def prepare_maya(*, actor):
             _sign(maya, Agreement.objects.get(request=request))
         fees = MoneyMove.objects.filter(request=request, kind=MoneyMove.Kind.FEE)
         if fee := fees.filter(status=MoneyMove.Status.DUE).first():
+            add_account(maya)
             money.send(fee, actor=maya)
             money.work()
+            fee.refresh_from_db()
+            if fee.status == MoneyMove.Status.FAILED:
+                raise _stuck()  # or she would try again for ever
         _lenders_act(request)
         money.work()
         request.refresh_from_db()
         if (request.status, AuditLog.objects.count()) == before:
-            text = "Maya's loan does not go on. Is a failure switched on below?"
-            raise Conflict("demo_stuck", text)
+            raise _stuck()
     if request.status != Status.PAID_OUT:
         text = f"Maya's loan ended as {request.get_status_display()}. Reset the demo to try again."
         raise Conflict("demo_stuck", text)

@@ -9,6 +9,7 @@ from market.models import Listing
 from market.services import left_of
 from market.tests.conftest import LENDERS, lender, listed, pledge  # noqa: F401
 from money import services
+from payment_accounts import services as payment_accounts
 
 MAYA = "DEMO-B06"  # her loan of 100,000 needs four lenders
 
@@ -25,6 +26,8 @@ def signed(app, listed, lender, monkeypatch):  # noqa: F811
         for sender in senders:
             left = left_of(Listing.objects.get(pk=listing.pk))
             assert pledge(sender, listing, str(min(left, 25000))).status_code == 201
+        if not listing.request.fee:
+            add_account(app(borrower))  # nothing to pay, so it is needed to sign
         agreement = Agreement.objects.get(request=listing.request)
         for sender in [app(borrower), *senders]:
             assert sign(sender, agreement).status_code == 200
@@ -41,13 +44,22 @@ def my_pledge(sender):
     return sender.get("pledges/").json()["results"][0]
 
 
+def add_account(sender):
+    """As the app asks for it before the first payment."""
+    if payment_accounts.account_of(sender.user) is None:
+        data = {"provider": "nmb", "number": f"{sender.user.pk:014d}", "consent": True}
+        assert sender.post("payment-account/", data).status_code == 200
+
+
 def pay_fee(borrower):
+    add_account(borrower)
     response = borrower.post(f"borrow-requests/{my_loan(borrower)['id']}/pay-fee/")
     services.work()  # after the answer, as on a real server
     return response
 
 
 def send(sender):
+    add_account(sender)
     response = sender.post(f"pledges/{my_pledge(sender)['id']}/pay/")
     services.work()
     return response
@@ -60,6 +72,8 @@ def paid(signed):
     def make(*args, **kwargs):
         borrower, senders = signed(*args, **kwargs)
         assert pay_fee(borrower).status_code == 200
+        for sender in senders:
+            add_account(sender)
         return borrower, senders
 
     return make

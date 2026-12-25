@@ -52,7 +52,7 @@ You can cancel a pledge until the loan is full.
 
 1. When the loan is full, open it under "My pledges". Tap "Read and sign". You have 3 days.
 2. The borrower pays the platform fee. Then you get a message.
-3. Tap "Send NPR ... now". You have 2 days, and less when others have sent already.
+3. Tap "Send NPR ... now". The first time, the app asks for your bank account. It must be in your own name, and what you earn goes there too. You can change it later under "My bank account" on the home screen. You have 2 days, and less when others have sent already.
 
 If anyone's money does not come, there is no loan, and yours comes back.
 

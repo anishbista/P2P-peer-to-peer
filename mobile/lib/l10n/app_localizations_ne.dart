@@ -1585,7 +1585,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get payFeeBody =>
-      'पैसा तपाईंको वालेटबाट प्लेटफर्ममा जान्छ। ऋण नभए तपाईंले फिर्ता पाउनुहुन्छ।';
+      'पैसा तपाईंको बैंक खाताबाट प्लेटफर्ममा जान्छ। ऋण नभए तपाईंले फिर्ता पाउनुहुन्छ।';
 
   @override
   String get sendYes => 'पठाउनुहोस्';
@@ -2166,5 +2166,69 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String figuresMonthLost(String part) {
     return 'अहिलेसम्म डुबेको: $part';
+  }
+
+  @override
+  String get bankAccountTitle => 'मेरो बैंक खाता';
+
+  @override
+  String get bankAccountHelp =>
+      'तपाईंको भुक्तानी यही खाताबाट जान्छ, र तपाईंले पाउने पैसा यहीँ आउँछ।';
+
+  @override
+  String get bankAccountFirst =>
+      'पहिले आफ्नो बैंक खाता थप्नुहोस्। तपाईंको भुक्तानी यहाँबाट जान्छ, र तपाईंले पाउने पैसा यहीँ आउँछ।';
+
+  @override
+  String get bankLabel => 'बैंक';
+
+  @override
+  String get accountNumber => 'खाता नम्बर';
+
+  @override
+  String get accountHolder => 'खातावालाको नाम';
+
+  @override
+  String get accountHolderHelp =>
+      'यो तपाईंको परिचयपत्रमा भएको नाम हो। आफ्नै नामको खाता मात्र प्रयोग गर्न सक्नुहुन्छ।';
+
+  @override
+  String get bankAccountConsent =>
+      'यो खाता मेरो हो कि होइन भनी बैंकले जाँच गर्न म सहमत छु।';
+
+  @override
+  String get saveAndContinue => 'सुरक्षित गरी अगाडि बढ्नुहोस्';
+
+  @override
+  String get saveBankAccount => 'खाता सुरक्षित गर्नुहोस्';
+
+  @override
+  String get changeBankAccount => 'अर्को खाता प्रयोग गर्नुहोस्';
+
+  @override
+  String get keepBankAccount => 'पुरानै खाता राख्नुहोस्';
+
+  @override
+  String get errorAccountNumber => '८ देखि २० अंक राख्नुहोस्।';
+
+  @override
+  String get errorAccountNeeded => 'पहिले आफ्नो बैंक खाता थप्नुहोस्।';
+
+  @override
+  String get errorAccountNotYours =>
+      'बैंकका अनुसार यो खाता तपाईंको नाममा छैन। बैंक र नम्बर जाँच्नुहोस्।';
+
+  @override
+  String get errorAccountInUse =>
+      'तपाईंको एउटा भुक्तानी बाटोमा छ। त्यो पुगेपछि फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String accountEnding(String ending) {
+    return 'अन्तिम अंक $ending';
+  }
+
+  @override
+  String payFrom(String bank, String ending) {
+    return 'खाता: $bank, अन्तिम अंक $ending';
   }
 }

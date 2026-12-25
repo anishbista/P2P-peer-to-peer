@@ -1,7 +1,7 @@
 # Repayment and sharing it out
 
 **Status:** Done. When a payment is late: see [Late loans, default and loss](20-late-loans.md)
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 **Used by:** Borrower, Lender, Finance, Admin
 **Where:** Mobile app: "My loans" and "My earnings". Staff web portal: "Escrow" in the menu
 
@@ -13,7 +13,7 @@ The borrower pays the loan back month by month in the app. Each payment is divid
 
 **Borrower**
 1. Open "My loans" and tap the loan. You see the next payment, its due date, all instalments, and what you have paid.
-2. Tap "Pay NPR ... now", then "Pay".
+2. Tap "Pay NPR ... now", then "Pay". The money comes from your [bank account](24-payment-accounts.md).
 3. To finish early, tap "See what it costs today". You see the amount first. Tap "Pay" to close the loan, or "Go back".
 
 **Lender**
@@ -92,5 +92,6 @@ Start `uv run python manage.py send_outbox --watch` first, or the payment table 
 
 ## Changes
 
+- 2026-12-25: The payment names the bank account it comes from.
 - 2026-12-24: Late loans and losses have their own page (step 12).
 - 2026-12-24: Built in step 11.

@@ -113,7 +113,7 @@ class RequestsActions {
   }
 
   /// Pays the platform fee. Reads the request again afterwards, because the
-  /// wallet often answers at once.
+  /// bank often answers at once.
   Future<MyRequest> payFee(String requestId) => send((repository) async {
     await _ref.read(moneyRepositoryProvider).payFee(requestId);
     return repository.request('borrow', requestId);

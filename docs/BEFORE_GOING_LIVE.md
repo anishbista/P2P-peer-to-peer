@@ -89,6 +89,9 @@ By its own pages, only registered members get reports from the [Credit Informati
 | Missing | Why it matters |
 | --- | --- |
 | Live connections to SMS, ID register, bank, wallet and bureau | Only the mocks exist |
+| The bank account before the credit check | The app asks for it at the first payment, but the checks of the bank account run earlier, on invented data |
+| A code by SMS when a bank account is changed | Someone with a stolen phone could send the money elsewhere |
+| Account numbers encrypted | They are saved as plain text today |
 | Tax on interest | Lenders must pay it |
 | Paying a part of an instalment, or a new payment plan | A late borrower can only pay whole instalments |
 | A server set-up for real use | The project starts only on a developer's computer |

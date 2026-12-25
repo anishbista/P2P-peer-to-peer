@@ -27,7 +27,7 @@ class PayFeeView(APIView):
     @extend_schema(request=None, responses=BorrowRequestSerializer)
     @idempotent(required=True)
     def post(self, request, pk):
-        """Pay the platform fee from the borrower's wallet (a mock)."""
+        """Pay the platform fee from the borrower's bank account (a mock)."""
         mine = los.borrow_requests(request.user)
         services.pay_fee(get_object_or_404(mine, pk=pk), actor=request.user)
         return Response(BorrowRequestSerializer(mine.get(pk=pk)).data)
