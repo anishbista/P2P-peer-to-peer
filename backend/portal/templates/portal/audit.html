@@ -2,8 +2,13 @@
 {% load ui %}
 {% block title %}Audit log · P2P{% endblock %}
 {% block heading %}
-<h1>Audit log</h1>
-<p class="help">Who changed what, and when. Nobody can change or delete a line.</p>
+<div class="row spread">
+  <div>
+    <h1>Audit log</h1>
+    <p class="help">Who changed what, and when. Nobody can change or delete a line.</p>
+  </div>
+  <form method="post" action="{% url 'portal:export' 'audit' %}">{% csrf_token %}<button class="btn btn-secondary btn-small">{% icon "download" %} Download the whole log (CSV)</button></form>
+</div>
 {% endblock %}
 {% block content %}
 <form class="search" role="search">
@@ -11,7 +16,6 @@
   <select name="action" aria-label="Kind of change"><option value="">All changes</option>{% for name in actions %}<option{% if name == action %} selected{% endif %}>{{ name }}</option>{% endfor %}</select>
   <button class="btn btn-secondary">{% icon "search" %} Search</button>
 </form>
-<form method="post" action="{% url 'portal:export' 'audit' %}">{% csrf_token %}<button class="btn btn-secondary btn-small">{% icon "download" %} Download the whole log (CSV)</button></form>
 {% if page.object_list %}
 <div class="card table-wrap">
   <table>
@@ -19,11 +23,11 @@
     <tbody>
       {% for entry in page %}
       <tr>
-        <td>{{ entry.at|date:"j M Y, H:i:s" }}</td>
-        <td>{{ entry.actor }}</td>
+        <td class="keep">{{ entry.at|date:"j M Y, H:i:s" }}</td>
+        <td class="keep">{{ entry.actor }}</td>
         <td>{{ entry.action }}<br><span class="muted">{{ entry.target }}</span></td>
-        <td>{% audit_value entry.old_value %}</td>
-        <td>{% audit_value entry.new_value %}</td>
+        <td class="value">{% audit_value entry.old_value %}</td>
+        <td class="value">{% audit_value entry.new_value %}</td>
         <td>{{ entry.note }}</td>
       </tr>
       {% endfor %}

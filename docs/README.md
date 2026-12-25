@@ -1,6 +1,6 @@
 # P2P lending platform — feature list
 
-A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. How to start it is in the [main README](../README.md). [What is mock](WHAT_IS_MOCK.md) and [Before going live](BEFORE_GOING_LIVE.md) say what is missing for real use.
+A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. How to start it is in the [main README](../README.md). [How it works](guides/how-it-works.pdf) explains the whole platform in 8 pages (PDF). [What is mock](WHAT_IS_MOCK.md) and [Before going live](BEFORE_GOING_LIVE.md) say what is missing for real use.
 
 ## Features
 
@@ -28,4 +28,5 @@ A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. H
 | [Late loans, default and loss](features/20-late-loans.md) | Done | Borrower, Lender, Reviewer, Finance (staff) | Mobile app, web portal |
 | [Dashboard, daily check, public figures and downloads](features/21-dashboard-and-daily-check.md) | Done | Reviewer, Finance (staff); Auditor only downloads the audit log; everyone sees the public figures | Web portal, mobile app |
 | [Complaints](features/22-complaints.md) | Done | Users; Reviewer, Finance (staff) | Mobile app, web portal |
+| [Staff portal: menu and search](features/23-staff-portal.md) | Done | All staff | Web portal |
 | [Demo script](DEMO_SCRIPT.md) and guides for [borrowers](guides/borrower.md), [lenders](guides/lender.md) and [staff](guides/staff.md) | Done | Everyone | — |

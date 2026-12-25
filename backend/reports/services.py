@@ -46,6 +46,11 @@ def last_check() -> DailyCheck | None:
     return DailyCheck.objects.first()
 
 
+def has_problem() -> bool:
+    last = last_check()
+    return last is not None and last.result == Result.PROBLEM
+
+
 def checks_done():
     """All of them, the newest first."""
     return DailyCheck.objects.all()

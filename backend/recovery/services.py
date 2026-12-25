@@ -117,6 +117,12 @@ def waiting_for(loan: Loan) -> WriteOff | None:
     return loan.write_offs.filter(status=WriteOff.Status.WAITING).select_related("asked_by").first()
 
 
+def waiting_for_second(person) -> int:
+    """Write-offs that this person may decide, because someone else asked for them."""
+    waiting = WriteOff.objects.filter(status=WriteOff.Status.WAITING)
+    return waiting.exclude(asked_by=person).count()
+
+
 def _check_can_write_off(loan: Loan):
     if loan.status == Status.WRITTEN_OFF:
         raise Conflict("already_written_off", "This loan is already written off.")

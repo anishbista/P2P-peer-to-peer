@@ -13,7 +13,13 @@ This is a demo: the people and the money are not real.
 | **Admin** | Everything, also rules, limits, staff accounts and the demo tools |
 | **Auditor** | Reads the audit log |
 
-You see only the pages of your role. An Admin gives roles under "Staff". Details: [Roles and access](../features/04-roles-and-access.md).
+The pages are in the bar on the left. You see only those of your role. A small number shows what waits for you. An Admin gives roles under "Staff". Details: [Roles and access](../features/04-roles-and-access.md).
+
+## Find someone
+
+Type a name, a mobile number, or the first letters of a loan number into the search at the top. Pressing `/` takes you there. You find users, requests and loans, but only those your role may open.
+
+![Search](img/staff-search.png)
 
 ## Every morning: the dashboard
 
@@ -83,7 +89,7 @@ The one to answer first is on top. You have 7 days, and one answer. Write simply
 
 | Page | What for |
 | --- | --- |
-| Rules | The 25 credit rules. You ask for a change, and **another** Admin approves it: [Credit decisions](../features/12-credit-decisions.md) |
+| Credit rules | The 25 credit rules. You ask for a change, and **another** Admin approves it: [Credit decisions](../features/12-credit-decisions.md) |
 | Settings | All limits, and the scenario: [Platform settings](../features/05-platform-settings.md) |
 | Staff | Accounts and roles |
 | Audit log | Who did what: [Audit log](../features/06-audit-log.md) |

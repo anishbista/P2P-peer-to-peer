@@ -4,6 +4,9 @@ Newest change first.
 
 ## 2026-12-24
 
+- **New PDF:** [How it works](guides/how-it-works.pdf) explains the whole platform in 8 pages, in simple words. It is made from `guides/how-it-works.html`; the command is at the top of that file.
+- **New look of the staff portal:** the menu is a sidebar on the left, in groups, with numbers for what waits. On top are a search for people, requests and loans, the platform date and who is logged in. Pages show more on one screen, and it works on small screens.
+- **Theme and layout:** the app and the portal share the theme, but no longer the page layout.
 - **Step 14:** A [main README](../README.md) for new people, a 10-minute [demo script](DEMO_SCRIPT.md), and guides with pictures for borrowers, lenders and staff.
 - **Step 14:** Two buttons on the Demo tools page: "Prepare Maya's loan" and "Let the other lenders act". One person with one phone can now show everything.
 - **Step 14:** [What is mock](WHAT_IS_MOCK.md) and [Before going live](BEFORE_GOING_LIVE.md).

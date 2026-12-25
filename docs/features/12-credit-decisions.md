@@ -3,7 +3,7 @@
 **Status:** Done. [Borrow requests](13-borrow-and-lend-requests.md) use it
 **Last updated:** 2026-12-23
 **Used by:** Admin
-**Where:** Staff web portal, "Rules" in the menu
+**Where:** Staff web portal, "Credit rules" in the menu
 
 ## What it does
 
@@ -11,14 +11,14 @@ The credit decision engine (CDE) answers one question: is this borrower acceptab
 
 ## How to use it
 
-**See the rules:** open "Rules". Each rule shows when it passes and what happens if the information is missing.
+**See the rules:** open "Credit rules". Each rule shows when it passes and what happens if the information is missing.
 
 **Change a rule (needs two Admins)**
 1. The first Admin clicks "Change" beside a rule, changes a number or switches the rule off, and says why.
 2. The next page shows the result of each demo borrower now and with the change.
-3. A second Admin signs in, opens "Rules", clicks "See what it does, and decide", and approves or rejects it.
+3. A second Admin signs in, opens "Credit rules", clicks "See what it does, and decide", and approves or rejects it.
 
-**See old versions:** at the bottom of "Rules", click a version.
+**See old versions:** at the bottom of "Credit rules", click a version.
 
 **Try a person:** click "Try a person", choose a demo borrower and a scenario, and click "Run the rules". You can also type another amount or number of months. Nothing is saved.
 

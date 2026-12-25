@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Search · P2P{% endblock %}
+{% block heading %}
+<h1>Search</h1>
+<p class="help">{% if not found %}Type at least {{ shortest }} letters or digits.{% elif count %}Results for "{{ search_text }}"{% else %}Nothing was found for "{{ search_text }}".{% endif %}</p>
+{% endblock %}
+{% block content %}
+{% if found.users.items %}
+<h2 class="section-title">Users</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>User</th><th>Mobile number</th><th>Status</th><th class="wide-only"></th></tr></thead>
+    <tbody>
+      {% for application in found.users.items %}
+      <tr>
+        <td><div class="person"><div><a href="{% url 'portal:user' application.pk %}">{% firstof application.personal.full_name "No name yet" %}</a></div></div></td>
+        <td class="keep">{{ application.user.username }}</td>
+        <td>{% status_badge application.status %}</td>
+        <td class="wide-only go">{% icon "chevron" %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if found.users.more %}<p><a href="{% url 'portal:users' %}?q={{ search_text|urlencode }}">See all users with "{{ search_text }}"</a></p>{% endif %}
+{% endif %}
+{% if found.requests.items %}
+<h2 class="section-title">Requests</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Person</th><th>Request</th><th>Asked on</th><th>Status</th><th class="wide-only"></th></tr></thead>
+    <tbody>
+      {% for item in found.requests.items %}
+      <tr>
+        <td><div class="person"><div><a href="{% url 'portal:request' item.kind item.pk %}">{{ item.user.registration.personal.full_name }}</a><br><span class="muted">{{ item.pk|stringformat:"s"|slice:":8" }}</span></div></div></td>
+        <td class="keep">{% if item.kind == "borrow" %}Borrow{% else %}Lend{% endif %} NPR {{ item.amount|rupees }}</td>
+        <td class="keep">{{ item.asked_on|date:"j M Y" }}</td>
+        <td>{{ item.status|request_badge }}</td>
+        <td class="wide-only go">{% icon "chevron" %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if found.requests.more %}<p class="muted">There are more requests. Type more of the name, or the request number.</p>{% endif %}
+{% endif %}
+{% if found.loans.items %}
+<h2 class="section-title">Loans</h2>
+<div class="card table-wrap">
+  <table>
+    <thead><tr><th>Borrower</th><th>Amount</th><th>Paid out on</th><th>Status</th><th class="wide-only"></th></tr></thead>
+    <tbody>
+      {% for loan in found.loans.items %}
+      <tr>
+        <td><div class="person"><div><a href="{% url 'portal:late-loan' loan.pk %}">{{ loan.borrower.registration.personal.full_name }}</a><br><span class="muted">{{ loan.pk|stringformat:"s"|slice:":8" }}</span></div></div></td>
+        <td class="keep">NPR {{ loan.amount|floatformat:"2g" }}</td>
+        <td class="keep">{{ loan.paid_out_on|date:"j M Y" }}</td>
+        <td>{{ loan.status|loan_badge }}</td>
+        <td class="wide-only go">{% icon "chevron" %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if found.loans.more %}<p class="muted">There are more loans. Type more of the name, or the loan number.</p>{% endif %}
+{% endif %}
+{% if not count %}
+<div class="card empty"><span class="icon-badge">{% icon "search" %}</span><p>You can search for a name, a mobile number, a loan or request number, or a number from the audit log such as "User 12".</p></div>
+{% endif %}
+{% endblock %}

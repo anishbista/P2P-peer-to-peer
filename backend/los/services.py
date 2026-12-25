@@ -617,6 +617,11 @@ def waiting(status: str = "IN_REVIEW") -> list[tuple]:
     ]
 
 
+def waiting_count() -> int:
+    """How many requests wait for staff, for the number in the menu."""
+    return sum(Model.objects.filter(status="IN_REVIEW").count() for Model in MODELS.values())
+
+
 def find_request(kind: str, pk):
     Model = MODELS.get(kind)
     return Model.objects.filter(pk=pk).first() if Model else None

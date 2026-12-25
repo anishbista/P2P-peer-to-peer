@@ -35,6 +35,7 @@ ICONS = {
     "lock": 0xE3B1,
     "logout": 0xE3B3,
     "manage_accounts": 0xE3C6,
+    "menu": 0xE3DC,
     "person": 0xE497,
     "phone": 0xF290,
     "receipt": 0xF2EF,

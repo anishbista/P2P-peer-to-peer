@@ -76,6 +76,12 @@ def find_version(version: int) -> RuleSet | None:
     return rule_history().prefetch_related("rules").filter(version=version).first()
 
 
+def waits_for(person) -> bool:
+    """A change of the rules that this person may decide, because another Admin asked for it."""
+    waiting = RuleSet.objects.filter(status=RuleSet.Status.WAITING)
+    return waiting.exclude(asked_by=person).exists()
+
+
 def waiting_change() -> RuleSet | None:
     return (
         RuleSet.objects.prefetch_related("rules")

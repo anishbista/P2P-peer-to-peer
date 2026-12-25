@@ -8,6 +8,7 @@ app_name = "portal"
 urlpatterns = [
     path("", views.users, name="users"),
     path("home/", views.home, name="home"),
+    path("search/", views.search, name="search"),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("check/", views.check, name="check"),
     path("check/run/", views.check_run, name="check-run"),

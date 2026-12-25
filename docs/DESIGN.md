@@ -1,13 +1,15 @@
 # P2P Design system: "Danphe"
 
-> Shared by the Django templates and the Flutter theme so web and mobile match.
-> Claude reads this before any UI work. A change here is made on both sides in the same task.
+> The theme is shared by the Django templates and the Flutter app: colours, fonts, icons, badges, the diamond and the weave.
+> The layout is not: the app is made for a phone, the staff portal for a computer.
+> Claude reads this before any UI work. A change of the theme is made on both sides in the same task.
 
 ## Idea
 Colours come from the danphe (Himalayan monal, Nepal's national bird): peacock teal, night green, copper. The pattern comes from Dhaka cloth: stepped diamonds. The result should feel woven, calm and official, never like a generic template.
 
 Rules of thumb:
-- Dark woven field at the top, light sheet rising over it. Every page on both sides has this shape.
+- **App:** dark woven field at the top, light sheet rising over it. Every screen has this shape.
+- **Staff portal:** dark woven sidebar on the left, white bar on top, light page. See "Staff portal" below.
 - Copper is the thread that marks progress and brand. It is never a button or a status.
 - The diamond is the one decorative shape: badges, progress, bullets, logo. No other ornaments.
 - One primary (teal) button per screen.
@@ -37,7 +39,7 @@ Rules of thumb:
 4, 8, 12, 16, 24, 32 (px / logical px). Use only these.
 
 ## Radius
-Field and button 14, card 20, sheet 28 (top corners only).
+App: field and button 14, card 20, sheet 28 (top corners only). Staff portal: field and button 10, card 14, because it shows more on one screen.
 
 ## Typography
 Both fonts are open licence (OFL) and contain Latin and Devanagari, so English and Nepali look alike.
@@ -60,7 +62,7 @@ A 14 × 14 cell tile, 3 px per cell. For a cell, `d = |x - 7| + |y - 7|`:
 
 White thread at 8% opacity, copper at 40%. The pattern fades in from the left so text stays readable. Web: `backend/static/img/weave.svg`. Mobile: `mobile/lib/core/widgets/weave.dart`.
 
-**Band** (`band.svg`, `WeaveBand`): one row of copper diamonds between two lines, 12 × 9 cells of 2 px. Used once per page at most: welcome and login pages, the top edge of the web header, the account card.
+**Band** (`band.svg`, `WeaveBand`): one row of copper diamonds between two lines, 12 × 9 cells of 2 px. Used once per page at most: welcome and login pages, the account card.
 
 ## Status names and colours
 | Status | Label | Colour |
@@ -106,14 +108,14 @@ A question from staff is a warning notice. New messages (`Messages` in the app) 
 Rules pages (staff only, so web only): Approve, Passed, In use and On = success. Staff review, "Failed: ask staff" and Waiting = warning. Decline, "Failed: decline" and Rejected = danger. Skipped, Off and Old = muted.
 
 ## Components
-- **Demo strip:** the first thing on every page and screen, above the field header. One centred line on night: a small copper diamond, then "Demo" (डेमो) in copper, caption size, weight 600. While the "cap lifted" scenario is on, " · Scenario: cap lifted (not legal today)" follows. It takes its own space and never covers anything. Web: `.demo-strip` in `base.html` and `admin/base_site.html`. Mobile: `DemoStrip` around the whole app in `main.dart`.
-- **Field header:** woven night field. Holds the brand mark or Back, the language switch (mobile) or navigation (web), then the page title in white and a short help text.
-- **Sheet:** background colour, 28 top radius, rises over the field. Holds all content.
+- **Demo strip:** the first thing on every page and screen, above the field header. One centred line on night: a small copper diamond, then "Demo" (डेमो) in copper, caption size, weight 600. While the "cap lifted" scenario is on, " · Scenario: cap lifted (not legal today)" follows. It takes its own space and never covers anything. In the staff portal the same label is a pill in the top bar. Web: `includes/demo_label.html`, on every page. Mobile: `DemoStrip` around the whole app in `main.dart`.
+- **Field header (app):** woven night field. Holds the brand mark or Back, the language switch, then the page title in white and a short help text.
+- **Sheet (app):** background colour, 28 top radius, rises over the field. Holds all content.
 - **Step progress:** ten diamonds on a thread. Done = filled copper, current = larger with a white centre, later = outline. Always with "Step x of 10" in words.
 - **Icon badge:** upright icon in a rounded diamond, primary on primary-soft; copper outline on the night field. Large version has two outer diamond lines.
-- **Button:** primary / secondary / danger; 14 radius, at least 52 high.
-- **Card:** surface, 1px border, no shadow, 20 radius.
-- **Field:** surface fill, 1px border-strong, 14 radius, muted leading icon. 2px primary when focused.
+- **Button:** primary / secondary / danger. App: at least 52 high. Portal: 44, small ones 38.
+- **Card:** surface, 1px border, no shadow.
+- **Field:** surface fill, 1px border-strong, in the app with a muted leading icon. 2px primary when focused.
 - **Section title:** small copper-deep diamond, then h2.
 - **Notice:** soft background, icon and text in the status colour. Used for errors, reassurance and reasons.
 - **Part bar** (`PartBar`, app only): how much of an amount is there already. Primary on muted-soft, 8 high, with the amount in words below it.
@@ -123,4 +125,17 @@ Rules pages (staff only, so web only): Approve, Passed, In use and On = success.
 - **Icons:** Material Icons on both. The web copies live in `backend/static/fonts/` (made by `backend/static/fonts/build.sh`).
 - **Date:** in both calendars, the user's own first: "23 Dec 2026 (8 Poush 2083 BS)", in Nepali "८ पौष २०८३ (२३ डिसेम्बर २०२६)". Mobile: `bothDates`.
 - **Amount:** always with currency code, 2 decimals, right-aligned in lists.
-- **Motion:** the sheet's content rises 24 px into place, 350 ms, once per page. The sheet itself stays still and nothing fades, or the field shows through it. None when the system asks for reduced motion.
+- **Motion (app):** the sheet's content rises 24 px into place, 350 ms, once per page. The sheet itself stays still and nothing fades, or the field shows through it. None when the system asks for reduced motion.
+
+## Staff portal
+The frame is `backend/templates/base.html`, the styles are in `backend/static/css/site.css`, and the pages in the sidebar in `backend/portal/navigation.py`.
+
+- **Sidebar:** 248 wide, night to night-high, the weave fades in at the bottom. Brand mark on top, then the pages in groups: Dashboard, Daily work, Money, Control, Demo. The page you are on has a lighter background and a copper line on its left. A copper number shows what waits for this person. Everyone sees only their own pages.
+- **Top bar:** white, 64 high, stays when the page scrolls. From left to right: search, the Demo label, the platform date, the person with their role, and "Log out". The key `/` jumps to the search.
+- **Page:** at most 1280 wide on the background colour. Back link, title in Martel, a short help text in muted, and on the right one button or the status. Then the content.
+- **Tabs with a number:** white cards in one row. The chosen one has a primary border and label.
+- **Table:** in a card without padding, with a light head row. The whole row opens the item.
+- **Below 960 wide:** the sidebar hides behind a menu button. Below 640 the name of the person hides too.
+- **Motion:** the content rises 8 px in 250 ms, and the sidebar slides in. None when the system asks for reduced motion.
+- **Login and welcome page:** the dark woven field, as in the app.
+- **"All records" (Django admin):** its own layout with our colours and fonts.

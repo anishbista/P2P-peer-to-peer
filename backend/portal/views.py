@@ -38,6 +38,7 @@ from registration.models import Application
 from reports import exports, figures
 from reports import services as reports
 
+from . import search as finder
 from . import services
 from .forms import (
     SECTION_FORMS,
@@ -53,12 +54,14 @@ from .forms import (
     TryForm,
 )
 
+# Any staff member. The view itself checks the role.
+staff_only = user_passes_test(
+    lambda user: user.is_active and user.is_staff, login_url="portal:login"
+)
+
 
 def page_for(page: str):
     """Only staff whose role may open `page`. Others: the login page, or "no access"."""
-    signed_in = user_passes_test(
-        lambda user: user.is_active and user.is_staff, login_url="portal:login"
-    )
 
     def decorate(view):
         @wraps(view)
@@ -67,7 +70,7 @@ def page_for(page: str):
                 raise PermissionDenied
             return view(request, *args, **kwargs)
 
-        return signed_in(checked)
+        return staff_only(checked)
 
     return decorate
 
@@ -105,6 +108,22 @@ def home(request):
     return redirect(f"portal:{menu[0]}") if menu else render(request, "portal/no_pages.html")
 
 
+@staff_only
+@require_GET
+def search(request):
+    if not finder.can_search(request.user):
+        raise PermissionDenied
+    text = request.GET.get("q", "").strip()[:100]
+    found = finder.find(request.user, text)
+    context = {
+        "search_text": text,
+        "found": found,
+        "shortest": finder.SHORTEST,
+        "count": sum(len(part.items) for part in found.values()),
+    }
+    return render(request, "portal/search.html", context)
+
+
 @dashboard_page
 @require_GET
 def dashboard(request):
@@ -132,7 +151,7 @@ def check_run(request):
     return redirect("portal:check")
 
 
-@user_passes_test(lambda user: user.is_active and user.is_staff, login_url="portal:login")
+@staff_only
 @require_POST
 def export(request, what):
     """A POST, because the audit log keeps who took a file."""

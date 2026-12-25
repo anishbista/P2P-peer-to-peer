@@ -218,6 +218,10 @@ def stuck_items(longest: timedelta) -> list[OutboxItem]:
     return list(OutboxItem.objects.filter(Q(status=OutboxItem.Status.REFUSED) | old).order_by("pk"))
 
 
+def refused_count() -> int:
+    return OutboxItem.objects.filter(status=OutboxItem.Status.REFUSED).count()
+
+
 def unsent_in_group(group: str) -> int:
     return OutboxItem.objects.filter(group=group).exclude(status=OutboxItem.Status.SENT).count()
 

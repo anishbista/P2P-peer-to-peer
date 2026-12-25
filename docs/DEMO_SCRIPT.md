@@ -98,7 +98,7 @@ The password of all three is `demo-himal-2083`. Every code is `123456`.
 | Question | Show |
 | --- | --- |
 | What if a lender's transfer fails? | Tell Sarita's story: she has too little money, so everyone is refunded. Nothing to click, but [Funding and payout](features/18-funding-and-payout.md) explains how to try it another time |
-| How is the credit decision made? | Portal, "Rules", "Try a person". Choose Ramesh and click "Run the rules": declined at 10%. Choose "Scenario: cap lifted" and click again: approved |
+| How is the credit decision made? | Portal, "Credit rules", "Try a person". Choose Ramesh and click "Run the rules": declined at 10%. Choose "Scenario: cap lifted" and click again: approved |
 | What if a service is down? | Demo tools, "Fail on purpose" |
 | How are your loans doing? | App, "How our loans are doing". It needs no login |
 | What is real here? | [What is mock](WHAT_IS_MOCK.md) |

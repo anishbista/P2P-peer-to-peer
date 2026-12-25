@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<!-- Source of how-it-works.pdf. Make the PDF again after a change:
+     cd backend && uv run weasyprint ../docs/guides/how-it-works.html ../docs/guides/how-it-works.pdf -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How the P2P lending platform works</title>
+<style>
+@font-face { font-family: Martel; font-weight: 700; src: url("../../mobile/assets/fonts/Martel-Bold.ttf"); }
+@font-face { font-family: Mukta; font-weight: 400; src: url("../../mobile/assets/fonts/Mukta-Regular.ttf"); }
+@font-face { font-family: Mukta; font-weight: 600; src: url("../../mobile/assets/fonts/Mukta-SemiBold.ttf"); }
+@font-face { font-family: Mukta; font-weight: 700; src: url("../../mobile/assets/fonts/Mukta-Bold.ttf"); }
+@page { size: A4; margin: 20mm 18mm 18mm;
+  @top-left { content: "How the P2P lending platform works"; font: 400 9pt Mukta; color: #536967; }
+  @top-right { content: "Demo"; font: 600 9pt Mukta; color: #A9562A; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 400 9pt Mukta; color: #536967; } }
+@page :first { margin-top: 0; @top-left { content: none; } @top-right { content: none; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 10.5pt/1.5 Mukta; color: #0E2426; }
+h1, h2 { font-family: Martel; font-weight: 700; line-height: 1.4; }
+h2 { font-size: 15pt; margin: 22pt 0 5pt; break-after: avoid; color: #084641; }
+h3 { font: 700 11.5pt/1.4 Mukta; margin: 10pt 0 2pt; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt; padding-left: 15pt; } li { margin-bottom: 2pt; }
+.cover { background: linear-gradient(120deg, #062F33, #0C4A4A); color: #fff; margin: 0 -18mm; padding: 20mm 18mm 11mm; }
+.cover h1 { font-size: 25pt; margin: 8pt 0 4pt; } .cover p { font-size: 12pt; margin: 0; max-width: 145mm; }
+.cover .tag { color: #E9A06B; font-weight: 600; }
+.cover svg { width: 48px; height: 32px; }
+table { width: 100%; border-collapse: collapse; margin: 5pt 0 9pt; font-size: 9.5pt; line-height: 1.4; break-inside: avoid; }
+th { text-align: left; background: #DCEEEA; font-weight: 600; } th, td { padding: 4pt 6pt; border-bottom: .75pt solid #D3DFDC; vertical-align: top; }
+tr { break-inside: avoid; } td.n { text-align: right; white-space: nowrap; }
+thead { display: table-header-group; }
+.new { break-before: page; } h2.new { margin-top: 0; }
+.note { background: #DCEEEA; padding: 6pt 9pt; border-radius: 6pt; margin: 6pt 0 9pt; break-inside: avoid; }
+.warn { background: #FBEFD3; } .risk { background: #FBE5E5; }
+.eg { border: .75pt solid #D3DFDC; border-left: 3pt solid #E9A06B; border-radius: 0 6pt 6pt 0; padding: 6pt 9pt; margin: 6pt 0 9pt; break-inside: avoid; }
+.eg b:first-child { color: #A9562A; }
+.shots { display: flex; gap: 12pt; margin: 7pt 0 9pt; break-inside: avoid; }
+.shots figure { margin: 0; flex: 1; text-align: center; } .shots img { height: 82mm; border: .75pt solid #D3DFDC; border-radius: 6pt; }
+figcaption { font-size: 9pt; color: #536967; line-height: 1.35; margin-top: 2pt; }
+figure.wide { margin: 7pt 0 9pt; break-inside: avoid; text-align: center; } figure.wide img { width: 140mm; border: .75pt solid #D3DFDC; border-radius: 6pt; }
+svg.pic { width: 100%; margin: 5pt 0 4pt; } svg.pic text { font-family: Mukta; }
+.who { font-weight: 600; white-space: nowrap; }
+.num { font: 700 11pt Mukta; color: #0B5D57; width: 16pt; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <svg viewBox="0 0 48 32"><path d="M16 3 29 16 16 29 3 16z" fill="none" stroke="#E9A06B" stroke-width="4"/><path d="M32 3 45 16 32 29 19 16z" fill="none" stroke="#fff" stroke-width="4"/></svg>
+  <h1>How the P2P lending platform works</h1>
+  <p>From the first tap to the last payment, in simple words.</p>
+  <p class="tag">Demo: invented people, invented money. 24 December 2026</p>
+</div>
+
+<h2>The idea in one minute</h2>
+<p>P2P means <b>peer to peer</b>: people lend to people. Someone in Nepal needs a loan. Instead of one bank, many people each lend a small part of it. The borrower pays the loan back every month, and each lender gets their part with interest.</p>
+<p>The platform brings them together. It checks the borrower, makes the agreement, and divides every payment. It never owns the money, and it does not pay for losses. <b>If a borrower stops paying, the lenders lose that money.</b></p>
+
+<h2>The whole journey on one page</h2>
+<table>
+<thead><tr><th></th><th>Step</th><th>Who acts</th><th>What happens</th><th>Time limit</th></tr></thead>
+<tr><td class="num">1</td><td><b>Sign up</b></td><td>User, then staff</td><td>The user gives details, ID photo and selfie. Staff approve the account.</td><td>None</td></tr>
+<tr><td class="num">2</td><td><b>Ask for a loan</b></td><td>Borrower</td><td>Sees the full cost first. Then 25 rules decide, usually at once.</td><td>None</td></tr>
+<tr><td class="num">3</td><td><b>Make a lending plan</b></td><td>Lender</td><td>Says how much, to whom, and for how long. No money moves.</td><td>Open for 30 days</td></tr>
+<tr><td class="num">4</td><td><b>Pledge</b></td><td>Lenders</td><td>Each promises a part, until the loan is full. No money moves.</td><td>7 days</td></tr>
+<tr><td class="num">5</td><td><b>Sign</b></td><td>Borrower and every lender</td><td>All sign one agreement with a code from their phone.</td><td>3 days</td></tr>
+<tr><td class="num">6</td><td><b>Money moves</b></td><td>Borrower, then lenders</td><td>Borrower pays the fee. Lenders send their parts. The borrower gets the whole loan.</td><td>2 days for the fee, then 2 days to send</td></tr>
+<tr><td class="num">7</td><td><b>Pay back</b></td><td>Borrower</td><td>One payment a month. Each is divided among the lenders at once.</td><td>3 to 36 months</td></tr>
+<tr><td class="num">8</td><td><b>The end</b></td><td>Borrower, or staff</td><td>The loan is paid back, or it is given up and the lenders carry the loss.</td><td>Given up only after more than 90 late days</td></tr>
+</table>
+<div class="note"><b>The most important rule:</b> no money moves until the borrower and every lender have signed. Everything before that is only a promise.</div>
+
+<h2 class="new">The parts of the system</h2>
+<svg class="pic" viewBox="0 0 680 262">
+  <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#536967"/></marker></defs>
+  <g fill="#DCEEEA" stroke="#0B5D57">
+    <rect x="1" y="30" width="150" height="62" rx="8"/><rect x="1" y="168" width="150" height="62" rx="8"/></g>
+  <rect x="215" y="4" width="250" height="254" rx="10" fill="#062F33"/>
+  <g fill="#0C4A4A" stroke="#E9A06B"><rect x="231" y="50" width="218" height="58" rx="7"/><rect x="231" y="118" width="218" height="58" rx="7"/><rect x="231" y="186" width="218" height="58" rx="7"/></g>
+  <g fill="#fff" stroke="#8BA39F"><rect x="529" y="30" width="150" height="62" rx="8"/><rect x="529" y="168" width="150" height="62" rx="8"/></g>
+  <g stroke="#536967" stroke-width="1.5" marker-end="url(#a)"><path d="M151 61H212"/><path d="M151 199H212"/><path d="M465 61H526"/><path d="M465 199H526"/></g>
+  <g text-anchor="middle" font-size="13" fill="#0E2426">
+    <text x="76" y="57" font-weight="700">Mobile app</text><text x="76" y="76" font-size="11">Borrowers and lenders</text>
+    <text x="76" y="195" font-weight="700">Staff portal</text><text x="76" y="214" font-size="11">Our team, in a browser</text>
+    <text x="604" y="57" font-weight="700">Mifos</text><text x="604" y="76" font-size="11">Loan accounts and books</text>
+    <text x="604" y="195" font-weight="700">Outside services</text><text x="604" y="214" font-size="11">Bank, ID, credit data</text></g>
+  <g text-anchor="middle" fill="#fff" font-size="13">
+    <text x="340" y="32" font-weight="700" fill="#E9A06B">Our server</text>
+    <text x="340" y="75" font-weight="700">Request process (LOS)</text><text x="340" y="94" font-size="11">Moves each request from step to step</text>
+    <text x="340" y="143" font-weight="700">Decision engine (CDE)</text><text x="340" y="162" font-size="11">Checks 25 rules about the borrower</text>
+    <text x="340" y="211" font-weight="700">Money and shares</text><text x="340" y="230" font-size="11">Who owns how much, to the paisa</text></g>
+</svg>
+<ul>
+<li><b>Mobile app:</b> for borrowers and lenders only. In English and Nepali.</li>
+<li><b>Staff portal:</b> for our team only. Staff cannot use the app with their staff account, and users cannot open the portal.</li>
+<li><b>LOS</b> (loan origination system) guides a request from the first tap until the borrower is paid.</li>
+<li><b>CDE</b> (credit decision engine) answers one question: is this borrower acceptable for this loan?</li>
+<li><b>Mifos</b> is ready-made banking software. It works out the monthly payments and the interest, and keeps the books.</li>
+<li><b>Escrow</b> is a bank account that only passes money on. There are two: one for money going to borrowers, one for money coming back. Money may stay there for one day at most.</li>
+</ul>
+<p>The app talks only to our server, never to Mifos or a bank. If Mifos is down for a while, saved changes wait in a list and are sent later, each one only once.</p>
+
+<h2>Our example: Sita borrows NPR 200,000</h2>
+<p>The orange boxes in the next pages follow one invented loan. Sita needs money for a home repair, for 12 months. She has a salary and a good credit history.</p>
+<table>
+<tr><th>Loan</th><td class="n">NPR 200,000.00</td><th>Lenders</th><td class="n">8, with NPR 25,000 each</td></tr>
+<tr><th>Interest</th><td class="n">10% a year</td><th>Monthly payment</th><td class="n">NPR 17,583.18</td></tr>
+<tr><th>Total interest</th><td class="n">NPR 10,998.15</td><th>Platform fee (2%)</th><td class="n">NPR 4,000.00</td></tr>
+</table>
+
+<h2 class="new">Step 1: Sign up</h2>
+<ol>
+<li>The user chooses a language, enters a mobile number, and types the 6-digit code.</li>
+<li>They fill in their details, take a photo of the National ID card and a selfie, and give their work and income. A tax certificate (TDS) can be skipped.</li>
+<li>The name, birth date and ID number are compared with the National ID register. If they do not match, the user cannot go on.</li>
+<li>The user sends the application. A <b>Reviewer</b> looks at it in the portal and approves it, or rejects it with a reason. A rejected user can correct it and send it again.</li>
+<li>After the approval the user makes a password. They can now borrow and lend, but never lend to themselves.</li>
+</ol>
+<p>The user must be at least 18 to sign up. To borrow, they must be between 18 and 65.</p>
+
+<h2>Step 2: Ask for a loan</h2>
+<p>The borrower types the amount, the number of months and the purpose, and agrees to the checks. The app shows the <b>full cost before anything is sent</b>. Then the 25 rules run:</p>
+<table>
+<thead><tr><th>Kind of rule</th><th>How many</th><th>Examples</th><th>If it fails</th></tr></thead>
+<tr><td><b>Stop</b></td><td>11</td><td>Blacklisted, credit score too low, payment more than half of the income</td><td>Declined</td></tr>
+<tr><td><b>Review</b></td><td>7</td><td>No credit history, income not confirmed, phone shared with another account</td><td>A person decides</td></tr>
+<tr><td><b>Points</b></td><td>7</td><td>Credit score, steady work, pays on time, saves regularly</td><td>Fewer points, up to 100</td></tr>
+</table>
+<svg class="pic" viewBox="0 0 680 128">
+  <defs><marker id="b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#536967"/></marker></defs>
+  <g stroke="#536967" stroke-width="1.5" marker-end="url(#b)" fill="none"><path d="M150 64H184"/><path d="M340 64H372V22H432"/><path d="M340 64H432"/><path d="M340 64H372V106H432"/></g>
+  <rect x="1" y="38" width="149" height="52" rx="8" fill="#DCEEEA" stroke="#0B5D57"/><rect x="187" y="38" width="153" height="52" rx="8" fill="#062F33"/>
+  <rect x="435" y="4" width="244" height="36" rx="8" fill="#DDF2E5"/><rect x="435" y="46" width="244" height="36" rx="8" fill="#FBEFD3"/><rect x="435" y="88" width="244" height="36" rx="8" fill="#FBE5E5"/>
+  <g font-size="12" text-anchor="middle"><text x="75" y="69" font-weight="600">Borrow request</text><text x="263" y="69" fill="#fff" font-weight="600">25 rules</text></g>
+  <g font-size="11.5"><text x="446" y="27"><tspan font-weight="700" fill="#1B7443">Approved:</tspan> 70 points or more</text><text x="446" y="69"><tspan font-weight="700" fill="#8A5208">Staff look:</tspan> 50 to 69, or a review rule</text><text x="446" y="111"><tspan font-weight="700" fill="#B4232F">Declined:</tspan> under 50, or a stop rule</text></g>
+</svg>
+<ul>
+<li>A good result gets a grade: <b>A</b> (85 points or more) or <b>B</b> (70 to 84). A request with 50 to 69 points is a <b>C</b>, and staff must look at it.</li>
+<li>An approved request above NPR 300,000 also goes to staff.</li>
+<li>Staff can approve, approve a smaller amount, ask a question, or decline. They must always give a reason. They can never approve against a stop rule.</li>
+<li>The borrower always sees the reasons for a "no".</li>
+<li>If a service does not answer, nothing is decided. Nobody is declined because a computer was down.</li>
+<li>Caste, religion, ethnicity, gender, marital status and home district are <b>never</b> used.</li>
+</ul>
+<div class="eg"><b>Sita</b> gets 87 points: grade A, approved in seconds, no staff needed.</div>
+<div class="shots">
+<figure><img src="img/borrow-1-form.png" alt=""><figcaption>The borrower fills in the form</figcaption></figure>
+<figure><img src="img/borrow-2-cost.png" alt=""><figcaption>The full cost, before anything is sent</figcaption></figure>
+<figure><img src="img/lend-2-pledge.png" alt=""><figcaption>What a lender sees (step 4)</figcaption></figure>
+</div>
+
+<h2>Step 3: Make a lending plan</h2>
+<p>A lender says how much they want to lend, the lowest grade and the longest loan they accept. This is only a plan. Five checks run:</p>
+<ol>
+<li>The account is approved and not blocked. If not: declined.</li>
+<li>The total stays within NPR 1,000,000. If not: declined.</li>
+<li>The plan is for NPR 300,000 or less. If not: staff ask where the money comes from.</li>
+<li>The name on the bank account matches the ID. If not: staff check.</li>
+<li>The phone is not linked to another account. If it is: staff check.</li>
+</ol>
+
+<h2>Step 4: Pledge</h2>
+<p>An approved loan is shown to lenders for <b>7 days</b>. A <b>pledge</b> is a promise to lend a part of it.</p>
+<ul>
+<li>Lenders see the first name, the purpose, the cost, the grade, and how strong each part of the score is. They never see the last name, phone, address, ID or income.</li>
+<li>A pledge is from NPR 1,000 to <b>NPR 25,000 for one borrower</b>. So one bad loan can cost a lender only a small part.</li>
+<li>The app suggests loans that fit, but the lender confirms every single one. Nothing is pledged automatically.</li>
+<li>A lender can cancel a pledge until the loan is full.</li>
+<li>If the loan is not full after 7 days, it ends, and all pledges are free again.</li>
+</ul>
+<div class="eg"><b>Sita's</b> loan needs at least eight lenders, because each may lend her NPR 25,000 at most.</div>
+
+<h2>Step 5: Sign</h2>
+<p>When the loan is full, the platform makes <b>one agreement for everyone</b>: a PDF in English and Nepali with the amount, the interest, every payment, and each lender's share. People in it are "Lender 1", "Lender 2" and so on.</p>
+<ul>
+<li>Everyone reads it in the app and signs with a 6-digit code. They have <b>3 days</b>, with reminders.</li>
+<li>The platform keeps a <b>fingerprint</b> of the file: a long number that changes if one letter changes. If the file was changed, nobody can sign and no money can move.</li>
+<li>If one person does not sign in time, the loan ends. No money has moved, so nobody lost anything.</li>
+</ul>
+
+<h2>Step 6: The money moves</h2>
+<svg class="pic" viewBox="0 0 680 112">
+  <defs><marker id="c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8z" fill="#536967"/></marker></defs>
+  <g fill="#DCEEEA" stroke="#0B5D57"><rect x="1" y="26" width="148" height="60" rx="8"/><rect x="177" y="26" width="148" height="60" rx="8"/><rect x="354" y="26" width="148" height="60" rx="8"/><rect x="531" y="26" width="148" height="60" rx="8"/></g>
+  <g stroke="#536967" stroke-width="1.5" marker-end="url(#c)"><path d="M149 56H174"/><path d="M325 56H351"/><path d="M502 56H528"/></g>
+  <g text-anchor="middle" font-size="12"><g font-weight="700"><text x="75" y="52">1. Fee</text><text x="251" y="52">2. Shares</text><text x="428" y="52">3. Escrow</text><text x="605" y="52">4. Payout</text></g>
+  <g font-size="10.5"><text x="75" y="70">Sita pays NPR 4,000</text><text x="251" y="70">8 lenders, NPR 25,000 each</text><text x="428" y="70">Waits until all is there</text><text x="605" y="70">Sita gets NPR 200,000</text></g></g>
+</svg>
+<ul>
+<li>The borrower pays the fee first, within 2 days. It is separate, and never taken from the loan.</li>
+<li>Then each lender sends their share, within 2 days. After the first share arrives, the others have until the next day, because money may stay in escrow for only one day.</li>
+<li>When the last share arrives, the borrower gets the whole loan at once.</li>
+<li><b>If one transfer fails or comes too late, there is no loan.</b> Everyone gets their money back, also the fee.</li>
+</ul>
+
+<h2>Step 7: Pay back</h2>
+<ul>
+<li>The borrower pays one instalment a month in the app. A reminder comes 3 days before, and on the day.</li>
+<li>The platform divides each payment among the lenders at once, exactly to the paisa. The money goes to their bank accounts.</li>
+<li>The borrower may pay everything back early, and pays interest only up to that day.</li>
+<li>Lenders see under "My earnings" what came back, what is still to come, what is late and what is lost.</li>
+</ul>
+<div class="eg"><b>Sita</b> pays NPR 17,583.18 each month. Each of her eight lenders gets about NPR 2,197.90 of it. After 12 months she has paid NPR 210,998.15. Each lender has their NPR 25,000 back, plus about NPR 1,374.77 interest.</div>
+<div class="shots">
+<figure><img src="img/borrow-5-loan.png" alt=""><figcaption>The borrower: next payment, and what is paid</figcaption></figure>
+<figure><img src="img/lend-4-earnings.png" alt=""><figcaption>The lender: what came back so far</figcaption></figure>
+<figure><img src="img/lend-5-lost.png" alt=""><figcaption>The lender: a loan that was lost</figcaption></figure>
+</div>
+
+<h2>Step 8: When a borrower does not pay</h2>
+<table>
+<thead><tr><th>When</th><th>Status</th><th>What happens</th></tr></thead>
+<tr><td>Day 1 after the due date</td><td><b>Late</b></td><td>The borrower gets a polite reminder in the app, then one every 7 days. The lenders are told. There is no late fee.</td></tr>
+<tr><td>Everything due is paid</td><td><b>Running</b></td><td>The loan goes on as before.</td></tr>
+<tr><td>More than 90 days late</td><td><b>Defaulted</b></td><td>Staff can ask to give the loan up. This is called a <b>write-off</b>.</td></tr>
+<tr><td>Two staff members agree</td><td><b>Written off</b></td><td>Each lender carries the loss of their own part. It cannot be undone.</td></tr>
+<tr><td>The borrower pays later</td><td><b>Written off</b></td><td>The borrower still owes the money. Each payment is divided among the lenders, and their loss gets smaller.</td></tr>
+</table>
+<p>The app never threatens anyone, and never contacts family or friends. One staff member alone cannot write a loan off, not even an Admin.</p>
+<div class="eg"><b>Maya</b> borrows NPR 100,000 from four lenders, pays three times and stops. The loss is NPR 75,925.71. Hari, one of the four, loses about NPR 18,981.43 of his NPR 25,000.</div>
+
+<h2>What staff do</h2>
+<table>
+<thead><tr><th>Role</th><th>Work</th></tr></thead>
+<tr><td class="who">Reviewer</td><td>Approves new users, decides requests that need a person, looks after late loans, answers complaints</td></tr>
+<tr><td class="who">Finance</td><td>Watches escrow and Mifos, runs the daily check, looks after late loans, answers complaints</td></tr>
+<tr><td class="who">Admin</td><td>Everything, also limits, credit rules, staff accounts and the demo tools</td></tr>
+<tr><td class="who">Auditor</td><td>Only reads the audit log: the list of who did what, which cannot be changed</td></tr>
+</table>
+<p>Once a day the platform compares its own books with Mifos: every loan, every lender's share and both escrow accounts. If something differs, the dashboard says so clearly. It never corrects a number by itself.</p>
+<p>A user can send a complaint in the app. Staff should answer within 7 days.</p>
+<figure class="wide"><img src="img/staff-dashboard.png" alt=""><figcaption>The first page for staff: all loans together, and the daily check</figcaption></figure>
+
+<h2>Rules that are never broken</h2>
+<ol>
+<li>The platform never owns the money. It only passes through escrow.</li>
+<li>No money moves before everyone has signed.</li>
+<li>Each payment runs once, even if someone taps twice or a message comes twice.</li>
+<li>Every payment is divided so that the parts add up exactly.</li>
+<li>Money records and decisions are never changed or deleted. A mistake is put right with a new, opposite record.</li>
+<li>The lenders carry the loss, and the app says this before every pledge.</li>
+</ol>
+
+<h2>The limits</h2>
+<p>An Admin can change these on the "Settings" page. They are suggestions for the demo. Only the 10% interest comes from the law (Civil Code).</p>
+<table>
+<tr><th>Smallest loan</th><td class="n">NPR 10,000</td><th>Smallest pledge</th><td class="n">NPR 1,000</td></tr>
+<tr><th>Largest loan, with salary or business</th><td class="n">NPR 500,000</td><th>Most to one borrower</th><td class="n">NPR 25,000</td></tr>
+<tr><th>Largest loan, others</th><td class="n">NPR 200,000</td><th>Most one lender can lend</th><td class="n">NPR 1,000,000</td></tr>
+<tr><th>First loan without credit history</th><td class="n">NPR 50,000</td><th>Highest interest</th><td class="n">10% a year</td></tr>
+<tr><th>Length</th><td class="n">3 to 36 months</td><th>Platform fee</th><td class="n">2%, paid once</td></tr>
+</table>
+
+<h2>What is real, and what is a stand-in</h2>
+<table>
+<thead><tr><th>Real: the software does it</th><th>Stand-in: only acts like the real one</th></tr></thead>
+<tr><td>The 25 rules, points and limits<br>Requests, staff decisions, pledges<br>The agreement file and its fingerprint<br>Dividing every payment to the paisa<br>Late days, write-offs by two people<br>Daily check, audit log, roles</td>
+<td>SMS: every code is 123456<br>National ID register, reading the ID card, face check<br>Credit bureau and income check<br>Bank, escrow accounts and wallet<br>Mifos: a stand-in by default. The real one can be switched on<br>All demo people, and the date, which can be moved forward</td></tr>
+</table>
+<div class="note warn"><b>Before real people can use it:</b> P2P lending has no clear legal basis in Nepal yet. It also needs a partner bank for the escrow accounts, a lawyer for the agreement, tax rules, and a security test. Today the platform does not calculate tax on interest.</div>
+
+</body>
+</html>
