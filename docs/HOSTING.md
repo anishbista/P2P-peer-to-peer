@@ -9,7 +9,10 @@ How the demo runs on a computer on the internet, and how to look after it. **It 
 | Staff portal | `https://34.60.68.36:8443/portal/` |
 | API for the app | `https://34.60.68.36:8443/api/` |
 
-The server also runs another website, on the usual web ports. That is why our address ends in `:8443`. **Port 8443 must be open in the firewall of Google Cloud**, or nobody can reach the demo.
+The server also runs another website, on the usual web ports. That is why our address ends in `:8443`. **Port 8443 must be open in two firewalls**, or nobody can reach the demo:
+
+- Google Cloud: the rule `p2p-demo-8443`. It works only for a server with the network tag `p2p-demo`.
+- The server itself: `sudo ufw allow 8443/tcp`. `sudo ufw status` shows what is open.
 
 ## What runs there
 
