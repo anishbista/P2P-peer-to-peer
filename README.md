@@ -98,7 +98,7 @@ They get three files: the app (APK), the [submission guide](docs/guides/submissi
 
 When your computer gets another address, build the app again. Your computer must stay on while they test.
 
-**For people somewhere else** you need a server on the internet. The project is not prepared for that yet: with an `https://` address, the login of the portal is refused until a setting is added. See [Before going live](docs/BEFORE_GOING_LIVE.md).
+**For people somewhere else** there is a server on the internet: see [The demo on a server](docs/HOSTING.md).
 
 **Before you send it**
 

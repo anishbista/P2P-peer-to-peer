@@ -1,0 +1,20 @@
+[Unit]
+Description=P2P demo: sends changes to Mifos, reminders and the daily check
+After=network.target postgresql.service docker.service
+
+[Service]
+User=p2p
+Group=www-data
+UMask=0027
+WorkingDirectory=/srv/p2p/app/backend
+ExecStart=/srv/p2p/app/backend/.venv/bin/python manage.py send_outbox --watch
+Restart=always
+RestartSec=10s
+MemoryMax=400M
+OOMScoreAdjust=500
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

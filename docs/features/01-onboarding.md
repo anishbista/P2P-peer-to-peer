@@ -53,7 +53,7 @@ When you enter your phone number, the system creates an OTP record and (in the d
 | TDS text reading (OCR) | Mock — calculates figures from your income step |
 | Data storage | Real — saved in the database |
 
-Mocks only work when the server is in debug mode (`DJANGO_DEBUG=1`).
+Mocks only work while `DEMO_SERVICES` is on. When it is not set, it follows debug mode (`DJANGO_DEBUG`).
 
 ## When something goes wrong
 
@@ -87,7 +87,7 @@ To see someone stopped at the ID check, use Kiran: see [Outside services and con
 - Code (mobile): [mobile/lib/features/registration/](../../mobile/lib/features/registration/)
 - Tests (backend): [backend/registration/tests/](../../backend/registration/tests/)
 - Tests (mobile): [mobile/test/features/registration/](../../mobile/test/features/registration/)
-- Settings used: `REGISTRATION_USE_MOCKS` (follows `DEBUG`), `TERMS_VERSION`
+- Settings used: `REGISTRATION_USE_MOCKS` (follows `DEMO_SERVICES`), `TERMS_VERSION`
 - Dev OTP: `123456`
 
 ## Changes

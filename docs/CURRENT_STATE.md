@@ -310,7 +310,7 @@ The mock of Mifos is in `integrations/mifos/mock.py` and is used unless `MIFOS_M
 
 The credit bureau, National ID, income, bank, wallet and SMS mocks are in `integrations/outside/mocks.py`: see [Outside services](features/10-outside-services.md). They work only while `OUTSIDE_MODE` is `mock`, which follows `DEBUG`.
 
-The mocks for reading photos live in `registration/providers.py` and only work when `REGISTRATION_USE_MOCKS = True` (which follows `DEBUG`).
+The mocks for reading photos live in `registration/providers.py` and only work when `REGISTRATION_USE_MOCKS = True` (which follows `DEMO_SERVICES`).
 
 | Service | Mock behaviour |
 | --- | --- |
@@ -326,12 +326,16 @@ All of them are listed in `env.example` (created in step 1). None is needed on y
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DJANGO_SECRET_KEY` | insecure dev default | Django secret |
-| `DJANGO_DEBUG` | `1` | Debug mode and mock services |
+| `DJANGO_DEBUG` | `1` | Debug mode, and the mocks when `DEMO_SERVICES` is not set |
+| `DEMO_SERVICES` | the same as `DJANGO_DEBUG` | The mocks and the Demo tools |
+| `DJANGO_BEHIND_HTTPS` | `0` | `1` on a server where nginx speaks HTTPS |
+| `DJANGO_STATIC_ROOT` | `backend/staticfiles` | Where `collectstatic` puts the styles of the portal |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1,10.0.2.2` | Hosts Django serves |
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | `p2p`, `p2p`, a development password | Database login |
 | `POSTGRES_HOST`, `POSTGRES_PORT` | `127.0.0.1`, `5433` | Where the database is |
 | `MIFOS_MODE` | `mock` | `mock` or `live` |
 | `MIFOS_URL`, `MIFOS_TENANT`, `MIFOS_USER`, `MIFOS_PASSWORD` | the local Mifos and its test login | Where Mifos is |
+| `MIFOS_VERIFY_TLS` | off in debug mode, else on | Check the certificate of Mifos |
 | `MIFOS_DB_USER`, `MIFOS_DB_PASSWORD` | `mifos`, a development password | Login of the Mifos database |
 
-`REGISTRATION_USE_MOCKS` follows `DEBUG` automatically; there is no separate variable for it today.
+`REGISTRATION_USE_MOCKS`, `OUTSIDE_MODE` and `DEMO_TOOLS` follow `DEMO_SERVICES`.

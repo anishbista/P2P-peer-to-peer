@@ -12,3 +12,11 @@ def load_env(path: Path):
     for name, value in dotenv_values(path).items():
         if value:
             os.environ.setdefault(name, value)
+
+
+def is_on(name: str, *, otherwise: bool) -> bool:
+    """A yes-or-no setting: 1 is on, 0 is off. `otherwise` is used when it is not set."""
+    value = os.environ.get(name) or ("1" if otherwise else "0")
+    if value not in ("0", "1"):
+        raise ValueError(f"{name} must be 1 or 0.")  # a typing mistake must not switch anything
+    return value == "1"

@@ -60,7 +60,7 @@ Kiran Demo has another name in the register. In the app, enter his number `97900
 - Code: `backend/integrations/outside/` (`interface.py`, `mocks.py`), `backend/integrations/services.py` (`give_consent`, `check_...`, `request_payment`, `payment_messages`), `backend/registration/services.py` (`confirm_nid`), `mobile/lib/features/registration/presentation/steps/nid_confirm_step.dart`
 - Do not call a `check_...` function inside a transaction that may be undone: its record would vanish too
 - Tests: `backend/integrations/tests/test_outside.py`, `backend/registration/tests/test_services.py`
-- Settings used: `OUTSIDE_MODE` (follows `DEBUG`)
+- Settings used: `OUTSIDE_MODE` (follows `DEMO_SERVICES`)
 
 ## Changes
 

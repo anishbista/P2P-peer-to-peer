@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
-from config.env import load_env
+from config.env import is_on, load_env
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -194,12 +194,25 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# On a server, `collectstatic` puts the files here and nginx sends them (docs/HOSTING.md).
+STATIC_ROOT = os.environ.get("DJANGO_STATIC_ROOT") or BASE_DIR / "staticfiles"
+
+# On a server, nginx speaks HTTPS and tells Django so in this header. Only turn this on behind a
+# server that always sets the header itself: otherwise a visitor could send it.
+if is_on("DJANGO_BEHIND_HTTPS", otherwise=False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 # KYC images are stored here. Never add a URL that serves this folder.
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Registration: fixed OTP and mock NID/TDS/face checks. Development only.
-REGISTRATION_USE_MOCKS = DEBUG
+# The mocks and the Demo tools. They follow development mode, and a demo on a server turns them on
+# without it. Never turn this on for a real platform.
+DEMO_SERVICES = is_on("DEMO_SERVICES", otherwise=DEBUG)
+
+# Registration: fixed OTP and mock NID/TDS/face checks.
+REGISTRATION_USE_MOCKS = DEMO_SERVICES
 TERMS_VERSION = "2026-12-draft"
 
 # Mifos (core banking). "mock" needs nothing running; "live" needs infra/docker-compose.mifos.yml.
@@ -209,12 +222,12 @@ MIFOS_TENANT = os.environ.get("MIFOS_TENANT") or "default"
 MIFOS_USER = os.environ.get("MIFOS_USER") or "mifos"
 MIFOS_PASSWORD = os.environ.get("MIFOS_PASSWORD") or "password"
 # The local certificate is self-signed.
-MIFOS_VERIFY_TLS = not DEBUG
+MIFOS_VERIFY_TLS = is_on("MIFOS_VERIFY_TLS", otherwise=not DEBUG)
 
-# Credit bureau, National ID, income, bank, wallet and SMS. Only mocks exist, for development.
-OUTSIDE_MODE = "mock" if DEBUG else "off"
+# Credit bureau, National ID, income, bank, wallet and SMS. Only mocks exist.
+OUTSIDE_MODE = "mock" if DEMO_SERVICES else "off"
 # Demo clock, failures on purpose and "Reset demo". Never on a real platform.
-DEMO_TOOLS = DEBUG
+DEMO_TOOLS = DEMO_SERVICES
 
 
 # Email

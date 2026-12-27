@@ -1,6 +1,6 @@
 # P2P lending platform — feature list
 
-A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. How to start it is in the [main README](../README.md). [How it works](guides/how-it-works.pdf) explains the whole platform in 8 pages (PDF). [What is mock](WHAT_IS_MOCK.md) and [Before going live](BEFORE_GOING_LIVE.md) say what is missing for real use.
+A peer-to-peer lending demo for Nepal. Fake people, fake money, mock services. How to start it is in the [main README](../README.md). [How it works](guides/how-it-works.pdf) explains the whole platform in 8 pages (PDF). [What is mock](WHAT_IS_MOCK.md) and [Before going live](BEFORE_GOING_LIVE.md) say what is missing for real use. [The demo on a server](HOSTING.md) says where it runs and how to look after it.
 
 ## Features
 

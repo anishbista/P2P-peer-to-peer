@@ -1,0 +1,24 @@
+[Unit]
+Description=P2P demo: website and API
+After=network.target postgresql.service
+
+[Service]
+Type=notify
+User=p2p
+Group=www-data
+UMask=0027
+WorkingDirectory=/srv/p2p/app/backend
+RuntimeDirectory=p2p
+RuntimeDirectoryMode=0750
+ExecStart=/srv/p2p/app/backend/.venv/bin/gunicorn --workers 2 --timeout 120 \
+          --bind unix:/run/p2p/web.sock --umask 0007 --access-logfile - config.wsgi:application
+Restart=always
+RestartSec=5s
+MemoryMax=600M
+OOMScoreAdjust=500
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

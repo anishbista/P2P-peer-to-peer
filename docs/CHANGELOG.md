@@ -4,6 +4,8 @@ Newest change first.
 
 ## 2026-12-27
 
+- **The demo runs on a server:** the portal, the API and the real Mifos run on a computer on the internet, with HTTPS. See [The demo on a server](HOSTING.md).
+- **New settings:** `DEMO_SERVICES` turns the mocks and Demo tools on without development mode. `DJANGO_BEHIND_HTTPS`, `DJANGO_STATIC_ROOT` and `MIFOS_VERIFY_TLS` are for a server. On your own computer nothing changes. `gunicorn` was added, only for the server.
 - **Check my limit:** borrowers can see their credit score and how much they can borrow before they ask for a loan, or why they cannot. They agree to the check first. See [Check my limit](features/25-borrowing-limit.md).
 - **New PDF:** the [submission guide](guides/submission.pdf) goes to whoever receives the app and the portal: how to install, demo accounts, a tour, what is mock. It is made from `guides/submission.html`. The [main README](../README.md) says how to hand it over.
 

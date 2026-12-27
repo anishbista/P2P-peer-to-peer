@@ -18,6 +18,9 @@ dev = [
     "pytest-django>=4.14.0",
     "ruff>=0.17.8",
 ]
+server = [
+    "gunicorn>=27.0.1",
+]
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"

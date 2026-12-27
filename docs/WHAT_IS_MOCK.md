@@ -2,7 +2,7 @@
 
 A **mock** is a stand-in: it behaves like the real service, but nobody outside is asked and nothing real happens. This page lists all of them. Last checked against the code on 2026-12-24.
 
-The mocks of outside services work only while development mode is on (`DJANGO_DEBUG=1`, and it is on unless someone turns it off). With it off, every one of them refuses to answer, so nobody is approved by accident with invented answers. **One exception:** the mock of Mifos does not look at development mode. For real use, `MIFOS_MODE=live` must be set by hand.
+The mocks of outside services work only while the setting `DEMO_SERVICES` is on. When nobody sets it, it follows development mode (`DJANGO_DEBUG`), which is on unless someone turns it off. The [demo server](HOSTING.md) has the mocks on and development mode off. With the mocks off, every one of them refuses to answer, so nobody is approved by accident with invented answers. **One exception:** the mock of Mifos does not look at this setting. For real use, `MIFOS_MODE=live` must be set by hand.
 
 ## Outside services
 
@@ -22,11 +22,11 @@ The mocks of outside services work only while development mode is on (`DJANGO_DE
 
 | Part | Today | For real use |
 | --- | --- | --- |
-| **Core banking (Mifos)** | A mock is the default. The **real Mifos** also works, on your own computer: `MIFOS_MODE=live`, see [Mifos connection](features/08-mifos.md) | A Mifos on a protected server, with its own passwords, backups and updates |
+| **Core banking (Mifos)** | A mock is the default. The **real Mifos** also works, on your own computer and on the [demo server](HOSTING.md): `MIFOS_MODE=live`, see [Mifos connection](features/08-mifos.md) | A Mifos on a protected server, with its own passwords, backups and updates |
 | **Signing** | The code from the SMS, a fingerprint of the file, and the time. Real records, but no licensed certificate | A lawyer must say if this is enough, or if a certified digital signature is needed |
 | **The agreement** | Our own text, marked "Sample, not reviewed by a lawyer" | A text by a lawyer |
 | **Date** | The demo clock can move it | The calendar |
-| **Demo people, and the lenders who act by themselves** | 319 invented people | None. The Demo tools are off when development mode is off |
+| **Demo people, and the lenders who act by themselves** | 319 invented people | None. The Demo tools are off when `DEMO_SERVICES` is off |
 | **Tax** | TDS on interest is **not calculated and not kept back** | Rules from a tax adviser, then software |
 | **Messages** | Only inside the app | Also phone pop-ups or SMS |
 
@@ -40,4 +40,4 @@ The credit rules and points, all limits, requests and staff decisions, listings 
 
 - Mocks: `backend/integrations/outside/mocks.py`, `backend/registration/providers.py`, `backend/integrations/mifos/mock.py`
 - Each has one interface (`backend/integrations/outside/interface.py`). A real version offers the same functions. Nothing else changes
-- Settings: `OUTSIDE_MODE`, `REGISTRATION_USE_MOCKS` and `DEMO_TOOLS` follow `DJANGO_DEBUG`. `MIFOS_MODE` is separate
+- Settings: `OUTSIDE_MODE`, `REGISTRATION_USE_MOCKS` and `DEMO_TOOLS` follow `DEMO_SERVICES`, which follows `DJANGO_DEBUG` when it is not set. `MIFOS_MODE` is separate

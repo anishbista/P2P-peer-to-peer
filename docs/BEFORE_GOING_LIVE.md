@@ -75,10 +75,10 @@ By its own pages, only registered members get reports from the [Credit Informati
 
 - [ ] A security test by an outside company: app, portal, API and servers
 - [ ] Every finding fixed and tested again
-- [ ] Development mode off (`DJANGO_DEBUG=0`), and a new secret key. The mocks of outside services and the Demo tools stop working then, and that is right
+- [ ] Development mode off (`DJANGO_DEBUG=0`), `DEMO_SERVICES` not set or `0`, and a new secret key. The mocks of outside services and the Demo tools stop working then, and that is right
 - [ ] New passwords for both databases and for Mifos. The ones in the project are known to everyone who has it
 - [ ] `MIFOS_MODE=live`. The mock of Mifos does not switch off by itself
-- [ ] HTTPS everywhere, and the Django settings for it (secure cookies, no plain HTTP). **They are not set today**
+- [ ] HTTPS everywhere. The [demo server](HOSTING.md) has it, with secure cookies (`DJANGO_BEHIND_HTTPS=1`). A real platform also needs its own domain name, and browsers told to use only HTTPS (HSTS)
 - [ ] A second step at login for staff. **There is none today**, only a password and a lock after wrong tries
 - [ ] ID photos encrypted, and a rule for who may open them
 - [ ] Backups every day, and a test that they can be put back
@@ -95,7 +95,7 @@ By its own pages, only registered members get reports from the [Credit Informati
 | Account numbers encrypted | They are saved as plain text today |
 | Tax on interest | Lenders must pay it |
 | Paying a part of an instalment, or a new payment plan | A late borrower can only pay whole instalments |
-| A server set-up for real use | The project starts only on a developer's computer |
+| A server set-up for real use | There is a [demo server](HOSTING.md), shared with another website, without backups |
 | Watching the server, and messages when it stops | Nobody would notice at night |
 | The app in the Play Store, and for iPhone | Only tried on Android |
 | BS dates in the staff portal | The app has them, the portal shows only AD |

@@ -79,7 +79,7 @@ Sign in to the app as Sita (`9790000101`). On the "Demo tools" page, click "Next
 - Ask `core.clock.today()` for the date, never the computer
 - A new kind of record of a user must be added to `_forget_what_they_did` in `backend/demo/services.py`, or a reset leaves it behind
 - Tests: `backend/demo/tests/test_demo.py`. `test_stories.py` takes all 19 people with a story from the sign-up to their end, and `test_demo_script.py` does the demo script twice in a row
-- Settings used: `DEMO_TOOLS` (follows `DEBUG`)
+- Settings used: `DEMO_TOOLS` (follows `DEMO_SERVICES`)
 
 ## Changes
 
