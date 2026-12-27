@@ -21,8 +21,10 @@ import '../../registration/data/registration_controller.dart';
 import '../../registration/domain/registration.dart';
 import '../../registration/presentation/error_text.dart';
 import '../../registration/presentation/registration_scaffold.dart';
+import '../../requests/data/requests_repository.dart';
 import '../../requests/presentation/borrow_screen.dart';
 import '../../requests/presentation/lend_screen.dart';
+import '../../requests/presentation/limit_card.dart';
 import '../../requests/presentation/my_requests_screen.dart';
 import '../../requests/presentation/requests_page.dart';
 import '../data/app_lock.dart';
@@ -64,7 +66,10 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
 
   Future<void> _open(Widget page) async {
     await openPage(context, page);
-    if (mounted) _countMessages();
+    if (!mounted) return;
+    _countMessages();
+    // A request or a payment may have changed what is left to borrow.
+    ref.invalidate(myLimitProvider);
   }
 
   Future<void> _readFingerprint() async {
@@ -147,6 +152,7 @@ class _AccountHomeScreenState extends ConsumerState<AccountHomeScreen> {
                 onTap: () => _open(const MessagesScreen()),
               ),
             ),
+            if (registration.canBorrow) LimitCard(onOpen: _open),
             if (registration.canBorrow || registration.canLend) ...[
               FormSection(l10n.homeLoans),
               Card(

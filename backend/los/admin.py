@@ -2,7 +2,14 @@ from django.contrib import admin
 
 from core.admin import ReadOnlyAdmin
 
-from .models import BorrowRequest, LendRequest, Question, RequestDocument, StatusChange
+from .models import (
+    BorrowRequest,
+    LendRequest,
+    LimitCheck,
+    Question,
+    RequestDocument,
+    StatusChange,
+)
 
 
 @admin.register(BorrowRequest)
@@ -18,6 +25,13 @@ class LendRequestAdmin(ReadOnlyAdmin):
     list_display = ["id", "user", "amount", "lowest_grade", "longest_term_months", "status"]
     list_filter = ["status", "lowest_grade"]
     list_select_related = ["user"]
+    search_fields = ["user__username"]
+
+
+@admin.register(LimitCheck)
+class LimitCheckAdmin(ReadOnlyAdmin):
+    list_display = ["id", "user", "decision"]
+    list_select_related = ["user", "decision"]
     search_fields = ["user__username"]
 
 

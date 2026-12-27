@@ -13,7 +13,13 @@ This is a demo: the people and the money are not real. The pictures show Sita De
 
 You must be at least 18 years old.
 
-## 2. Ask for a loan
+## 2. See how much you can borrow
+
+![Your limit](img/borrow-0-limit.png)
+
+Tap "Check my limit" on the home screen and tick the box. You see your credit score and how much you can borrow, or why you cannot borrow now. This is not a loan request, and lenders do not see your score. The limit is an estimate: the answer still depends on the amount and the length.
+
+## 3. Ask for a loan
 
 | 1. Tap "Borrow" and fill in the form | 2. See the full cost |
 | --- | --- |
@@ -40,7 +46,7 @@ You must be at least 18 years old.
 | We have a question | Open the request and answer. You can add up to 3 files |
 | Declined | The reason is written below |
 
-## 3. Find lenders, and sign
+## 4. Find lenders, and sign
 
 Many people lend you a part each. They have 7 days to fill the loan. The bar in your request shows how far it is.
 
@@ -50,13 +56,13 @@ Many people lend you a part each. They have 7 days to fill the loan. The bar in 
 
 You and all lenders have 3 days to sign. Read the agreement first: it lists every payment.
 
-## 4. Pay the fee, and get your money
+## 5. Pay the fee, and get your money
 
 ![Pay the fee](img/borrow-4-fee.png)
 
 When everyone has signed, tap "Pay the fee of NPR ...". You have 2 days. The first time, the app asks for your bank account. It must be in your own name: the loan goes there, and your payments come from it. You can change it later under "My bank account" on the home screen. Then the lenders send their money. As soon as all of it is there, it goes to your bank account.
 
-## 5. Pay it back
+## 6. Pay it back
 
 | Every month: "My loans", then "Pay ... now" | Or everything at once |
 | --- | --- |

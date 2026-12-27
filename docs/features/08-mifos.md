@@ -1,7 +1,7 @@
 # Mifos connection and outbox
 
 **Status:** Done
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 **Used by:** Finance, Admin
 **Where:** Staff web portal, "Mifos" in the menu
 
@@ -23,7 +23,8 @@ Mifos is ready-made banking software. It keeps the loan accounts, works out the 
 2. In `backend/`: `MIFOS_MODE=live uv run python manage.py setup_mifos`. It creates what is missing, so it can be run again at any time.
 3. Start the server and the sender with the same setting, each in its own window: `MIFOS_MODE=live uv run python manage.py runserver` and `MIFOS_MODE=live uv run python manage.py send_outbox --watch`.
 4. To look at the books, open http://localhost:4200 (Mifos web app). First open https://localhost:8443 once and accept the certificate warning. Login: `mifos` / `password`.
-5. To stop: `docker compose -f infra/docker-compose.mifos.yml stop`.
+5. To not type `MIFOS_MODE=live` each time: put the line `MIFOS_MODE=live` in a file named `.env` in the main folder of the project, and start both programs again. Django reads the file only when it starts.
+6. To stop: `docker compose -f infra/docker-compose.mifos.yml stop`.
 
 ## The rules
 
@@ -76,6 +77,7 @@ No demo person is needed. In `backend/`, run `uv run python manage.py setup_mifo
 
 ## Changes
 
+- 2026-12-25: `MIFOS_MODE` can be set once, in the `.env` file.
 - 2026-12-24: Instalments, early closing and its amount (step 11).
 - 2026-12-24: The outbox also carries escrow entries and loans (step 10).
 - 2026-12-23: The date in Mifos can be moved, and its failures are chosen on the Demo tools page (step 4).

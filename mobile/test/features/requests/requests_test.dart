@@ -7,6 +7,7 @@ import 'package:p2p_mobile/features/messages/domain/messages.dart';
 import 'package:p2p_mobile/features/messages/presentation/messages_screen.dart';
 import 'package:p2p_mobile/features/money/domain/payment.dart';
 import 'package:p2p_mobile/features/requests/data/requests_repository.dart';
+import 'package:p2p_mobile/features/requests/domain/my_limit.dart';
 import 'package:p2p_mobile/features/requests/domain/requests.dart';
 import 'package:p2p_mobile/features/requests/presentation/labels.dart';
 import 'package:p2p_mobile/l10n/app_localizations_en.dart';
@@ -93,6 +94,17 @@ class FakeRequests implements RequestsRepository {
       canAsk: canAsk,
     ),
   );
+
+  MyLimit? limit;
+  MyLimit? limitAfterCheck;
+
+  // Not in [sent]: the home screen asks for it each time.
+  @override
+  Future<MyLimit?> myLimit() async => limit;
+
+  @override
+  Future<MyLimit?> checkMyLimit() async =>
+      limit = _do('check limit', limitAfterCheck);
 
   @override
   Future<LendLimits> lendLimits() async => _do(

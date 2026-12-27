@@ -1,7 +1,7 @@
 # Credit decisions: the CDE and its 25 rules
 
 **Status:** Done. [Borrow requests](13-borrow-and-lend-requests.md) use it
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-27
 **Used by:** Admin
 **Where:** Staff web portal, "Credit rules" in the menu
 
@@ -82,6 +82,7 @@ On "Try a person", choose Ramesh and the 10% legal cap: he is declined, because 
 
 ## Changes
 
+- 2026-12-27: [Check my limit](25-borrowing-limit.md) uses the same rules, for the smallest loan.
 - 2026-12-24: Loans repaid here count, and what is paid back no longer counts as owed (step 11).
 - 2026-12-23 (step 6): Borrow requests use the decisions. Other open requests count too.
 - 2026-12-23: Built in step 5.

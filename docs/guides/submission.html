@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!-- Source of submission.pdf. Fill in the four orange places in "Your access" before you send it, then:
+     cd backend && uv run weasyprint ../docs/guides/submission.html ../docs/guides/submission.pdf
+     How to hand over the app and the portal: README.md, "Give it to someone else". -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>P2P lending demo: submission guide</title>
+<style>
+@font-face { font-family: Martel; font-weight: 700; src: url("../../mobile/assets/fonts/Martel-Bold.ttf"); }
+@font-face { font-family: Mukta; font-weight: 400; src: url("../../mobile/assets/fonts/Mukta-Regular.ttf"); }
+@font-face { font-family: Mukta; font-weight: 600; src: url("../../mobile/assets/fonts/Mukta-SemiBold.ttf"); }
+@font-face { font-family: Mukta; font-weight: 700; src: url("../../mobile/assets/fonts/Mukta-Bold.ttf"); }
+@page { size: A4; margin: 20mm 18mm 18mm;
+  @top-left { content: "P2P lending demo: submission guide"; font: 400 9pt Mukta; color: #536967; }
+  @top-right { content: "Demo"; font: 600 9pt Mukta; color: #A9562A; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 400 9pt Mukta; color: #536967; } }
+@page :first { margin-top: 0; @top-left { content: none; } @top-right { content: none; } }
+* { box-sizing: border-box; }
+body { margin: 0; font: 400 10.5pt/1.5 Mukta; color: #0E2426; }
+h1, h2 { font-family: Martel; font-weight: 700; line-height: 1.4; }
+h2 { font-size: 15pt; margin: 22pt 0 5pt; break-after: avoid; color: #084641; }
+h3 { font: 700 11.5pt/1.4 Mukta; margin: 10pt 0 2pt; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt; padding-left: 15pt; } li { margin-bottom: 2pt; }
+.cover { background: linear-gradient(120deg, #062F33, #0C4A4A); color: #fff; margin: 0 -18mm; padding: 20mm 18mm 11mm; }
+.cover h1 { font-size: 25pt; margin: 8pt 0 4pt; } .cover p { font-size: 12pt; margin: 0; max-width: 145mm; }
+.cover .tag { color: #E9A06B; font-weight: 600; }
+.cover svg { width: 48px; height: 32px; }
+table { width: 100%; border-collapse: collapse; margin: 5pt 0 9pt; font-size: 9.5pt; line-height: 1.4; break-inside: avoid; }
+th { text-align: left; background: #DCEEEA; font-weight: 600; } th, td { padding: 4pt 6pt; border-bottom: .75pt solid #D3DFDC; vertical-align: top; }
+tr { break-inside: avoid; } td.n { text-align: right; white-space: nowrap; }
+thead { display: table-header-group; }
+.new { break-before: page; } h2.new { margin-top: 0; }
+.note { background: #DCEEEA; padding: 6pt 9pt; border-radius: 6pt; margin: 6pt 0 9pt; break-inside: avoid; }
+.warn { background: #FBEFD3; } .risk { background: #FBE5E5; }
+.eg { border: .75pt solid #D3DFDC; border-left: 3pt solid #E9A06B; border-radius: 0 6pt 6pt 0; padding: 6pt 9pt; margin: 6pt 0 9pt; break-inside: avoid; }
+.eg b:first-child { color: #A9562A; }
+.shots { display: flex; gap: 12pt; margin: 7pt 0 9pt; break-inside: avoid; }
+.shots figure { margin: 0; flex: 1; text-align: center; } .shots img { height: 82mm; border: .75pt solid #D3DFDC; border-radius: 6pt; }
+figcaption { font-size: 9pt; color: #536967; line-height: 1.35; margin-top: 2pt; }
+figure.wide { margin: 7pt 0 9pt; break-inside: avoid; text-align: center; } figure.wide img { width: 140mm; border: .75pt solid #D3DFDC; border-radius: 6pt; }
+svg.pic { width: 100%; margin: 5pt 0 4pt; } svg.pic text { font-family: Mukta; }
+.who { font-weight: 600; white-space: nowrap; }
+.num { font: 700 11pt Mukta; color: #0B5D57; width: 16pt; }
+.fill { color: #A9562A; font-weight: 600; } code { font: 600 9.5pt Mukta; color: #084641; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <svg viewBox="0 0 48 32"><path d="M16 3 29 16 16 29 3 16z" fill="none" stroke="#E9A06B" stroke-width="4"/><path d="M32 3 45 16 32 29 19 16z" fill="none" stroke="#fff" stroke-width="4"/></svg>
+  <h1>P2P lending demo for Nepal</h1>
+  <p>Submission guide: install the app, open the staff portal, and try both.</p>
+  <p class="tag">Demo: invented people, invented money. 27 December 2026</p>
+</div>
+
+<h2>What this is</h2>
+<p>P2P means <b>peer to peer</b>: people lend to people. A borrower asks for a loan in a mobile app, many people each lend a small part, and the borrower pays them back every month with interest. The platform checks the borrower, makes the agreement and divides every payment.</p>
+<p>This is a <b>working demo</b>. The people, the money and the outside services (bank, credit bureau, ID register, SMS) are invented. P2P lending has no clear legal basis in Nepal yet, so it is not ready for real customers.</p>
+
+<table>
+<thead><tr><th>You receive</th><th>For whom</th><th>What it does</th></tr></thead>
+<tr><td class="who">Mobile app (Android, APK file)</td><td>Borrowers and lenders</td><td>Sign up, see your limit, borrow, lend, sign, pay, earn. English and Nepali</td></tr>
+<tr><td class="who">Staff portal (website)</td><td>Staff</td><td>Approve users and requests, watch late loans, change limits and credit rules</td></tr>
+<tr><td class="who">How it works (PDF)</td><td>Everyone</td><td>The whole journey of a loan in 8 pages</td></tr>
+</table>
+
+<h2>Your access</h2>
+<table>
+<tr><td class="who">Staff portal</td><td class="fill">[ portal address ]</td></tr>
+<tr><td class="who">Staff user name</td><td class="fill">[ user name ]</td></tr>
+<tr><td class="who">Staff password</td><td class="fill">[ sent separately ]</td></tr>
+<tr><td class="who">Questions to</td><td class="fill">[ name and contact ]</td></tr>
+<tr><td class="who">Demo people in the app</td><td>Mobile numbers below. The password of all of them is <code>demo-himal-2083</code></td></tr>
+<tr><td class="who">Every code by SMS</td><td><code>123456</code>. No SMS is sent</td></tr>
+</table>
+<p class="note">The app and the portal use the same server. It must be running, and your phone must be able to reach it. If the app says "Could not connect", ask the contact above.</p>
+
+<h2 class="new">Install the app</h2>
+<p>You need an Android phone with Android 7 or newer. There is no iPhone version.</p>
+<ol>
+<li>Copy the APK file to the phone and tap it.</li>
+<li>Android asks if this source may install apps. Allow it. The app does not come from the Play Store, so Android may show a warning; choose to install anyway.</li>
+<li>Open the app "P2P" and choose English or Nepali.</li>
+<li>Tap "Already approved? Log in with password" and use a demo person.</li>
+</ol>
+
+<table>
+<thead><tr><th>Person</th><th>Mobile number</th><th>What this person shows</th></tr></thead>
+<tr><td class="who">Sita, borrower</td><td>9790000101</td><td>Good credit history. Approved at once</td></tr>
+<tr><td class="who">Ramesh, borrower</td><td>9790000102</td><td>Credit score too low. Declined, with the reason</td></tr>
+<tr><td class="who">Anita, borrower</td><td>9790000103</td><td>No credit history. Staff decide</td></tr>
+<tr><td class="who">Prakash, lender</td><td>9790000201</td><td>Lends to Sita</td></tr>
+</table>
+<p>To change the person: home screen, scroll down, "Log out", "Use another number", then log in again.</p>
+<p class="note warn">Please do not enter your own ID card, photo or bank details. Use invented ones.</p>
+
+<h2>A tour in four parts</h2>
+<p>Each part works on its own. Words in quotes are what you tap or click.</p>
+
+<h3>1. What can I borrow? (app)</h3>
+<table>
+<tr><td class="num">1</td><td>Log in as <b>Sita</b>. Tap "Check my limit", tick the box, and tap "Check my limit" again. You see NPR 10,000 to NPR 295,000, a score of 790 of 960, and grade A.</td></tr>
+<tr><td class="num">2</td><td>Do the same as <b>Ramesh</b>. His score is 610, and 721 is needed. He learns it before he asks for a loan.</td></tr>
+</table>
+
+<h3>2. A request that needs a person (app and portal)</h3>
+<table>
+<tr><td class="num">1</td><td>App, as <b>Anita</b>: "Borrow", <code>50000</code>, <code>12</code> months, a purpose. Tick the box, "See what it costs", "Send request". It says that the team is checking.</td></tr>
+<tr><td class="num">2</td><td>Portal: "Requests", then Anita. Read "Why it needs a person", and approve, ask a question, or decline.</td></tr>
+<tr><td class="num">3</td><td>App: "Messages" on the home screen shows your answer.</td></tr>
+</table>
+
+<h3>3. A new user (app and portal)</h3>
+<table>
+<tr><td class="num">1</td><td>App: log out, "Use another number", and enter an invented number that starts with 98. The code is <code>123456</code>. Go through the steps. Any picture works as an ID card.</td></tr>
+<tr><td class="num">2</td><td>Portal: "Users", then "Waiting for review". Open the new user and approve.</td></tr>
+<tr><td class="num">3</td><td>App: "Check again". Make a password, and you are in.</td></tr>
+</table>
+
+<h3>4. A whole loan (app and portal, about 10 minutes)</h3>
+<p>Other invented lenders act when you click a button in the portal, so one person can do all of it. You need an Admin account.</p>
+<table>
+<tr><td class="num">1</td><td><b>Sita</b>, app: "Borrow", <code>200000</code>, <code>12</code>, "Home repair". Approved at once.</td></tr>
+<tr><td class="num">2</td><td><b>Prakash</b>, app: "Lend", <code>100000</code>, "B or better", <code>24</code>. Then "Loans that fit", Sita's loan, <code>25000</code>, "Pledge".</td></tr>
+<tr><td class="num">3</td><td>Portal: "Demo tools", "Let the other lenders act". The loan is full.</td></tr>
+<tr><td class="num">4</td><td><b>Prakash</b> signs under "My pledges". Portal: "Let the other lenders act". <b>Sita</b> signs under "My requests", then pays the fee. The app asks for a bank account: choose any bank and type any 14 digits.</td></tr>
+<tr><td class="num">5</td><td>Portal: "Let the other lenders act". <b>Prakash</b> sends his share under "My pledges", also with an invented bank account. Sita is paid.</td></tr>
+<tr><td class="num">6</td><td>Portal: "Demo tools", "Next month", a few times. Prakash sees his money come back under "My earnings".</td></tr>
+</table>
+<p>"Reset demo…" on the same page puts everything back to the start. It signs everyone out of the app.</p>
+
+<h2>The staff portal</h2>
+<figure class="wide"><img src="img/staff-dashboard.png" style="width: 105mm"><figcaption>The first page: the daily check, running loans and late loans</figcaption></figure>
+<table>
+<thead><tr><th>Page</th><th>What for</th></tr></thead>
+<tr><td class="who">Dashboard</td><td>The numbers of today, and a daily check of every loan against the books</td></tr>
+<tr><td class="who">Users, Requests</td><td>New users, and loan requests that need a person. Clear cases are decided by the rules</td></tr>
+<tr><td class="who">Late loans</td><td>Who is late, and writing a loan off. That takes two different people</td></tr>
+<tr><td class="who">Escrow, Mifos</td><td>Money that waits for its loan, and the link to the core banking system</td></tr>
+<tr><td class="who">Complaints</td><td>Messages from users, to answer within 7 days</td></tr>
+<tr><td class="who">Credit rules, Settings</td><td>The 25 credit rules and all limits. A change of a rule needs a second Admin</td></tr>
+<tr><td class="who">Audit log</td><td>Who did what, for good</td></tr>
+</table>
+<p>What you see depends on the role of your account. An Admin sees everything.</p>
+
+<h2>What is real, and what is a stand-in</h2>
+<table>
+<thead><tr><th>Real: the software does it</th><th>Stand-in, or missing</th></tr></thead>
+<tr><td>Credit rules, limits and decisions<br>Listings, pledges and the agreement as a PDF<br>Dividing each payment among the lenders, to the paisa<br>Late days, reminders and write-offs<br>Roles, audit log and protected records<br>English and Nepali, and dates in AD and BS in the app</td>
+<td>SMS, bank and escrow accounts, credit bureau, income check, ID register, reading the ID card, face check<br>The agreement text was not reviewed by a lawyer<br>Tax (TDS) on interest is not calculated<br>No second step at login for staff<br>No iPhone app, not in the Play Store<br>No set-up yet for a server with real users</td></tr>
+</table>
+<p class="note risk"><b>Lenders carry the loss.</b> If a borrower stops paying, the platform does not pay the lenders back. The app says so at every step.</p>
+
+<h2>How it is built</h2>
+<table>
+<tr><td class="who">Mobile app</td><td>Flutter, for Android</td></tr>
+<tr><td class="who">Server and portal</td><td>Django (Python), with a documented interface for the app</td></tr>
+<tr><td class="who">Database</td><td>PostgreSQL</td></tr>
+<tr><td class="who">Core banking</td><td>Mifos (Apache Fineract) keeps the loan accounts and works out the interest. In the demo a stand-in can take its place</td></tr>
+</table>
+
+<h2>If something does not work</h2>
+<table>
+<thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+<tr><td>"Could not connect."</td><td>The phone cannot reach the server. Check the network, then ask the contact</td></tr>
+<tr><td>"App not installed"</td><td>An older version is on the phone. Remove it first</td></tr>
+<tr><td>The app asks for the mobile number again</td><td>The demo was reset. Log in again</td></tr>
+<tr><td>"The other lenders have nothing to do now."</td><td>It is your turn in the app: Sita or Prakash has the next step</td></tr>
+<tr><td>"Your payment table is being prepared." for long</td><td>A helper program on the server has stopped. Tell the contact</td></tr>
+<tr><td>A demo person already has an open request</td><td>Someone else is testing too. Cancel it, or reset the demo</td></tr>
+</table>
+
+</body>
+</html>

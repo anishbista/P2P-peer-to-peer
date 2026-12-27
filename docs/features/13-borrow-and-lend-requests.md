@@ -27,6 +27,7 @@ A borrower asks for a loan, sees what it costs, and gets an answer within second
 **Borrow**
 - From NPR 10,000 ("Smallest loan") up to NPR 500,000 with a salary or business, otherwise NPR 200,000 (the two "Most a borrower..." settings). A larger amount is refused and nothing is saved.
 - From 3 to 36 months ("Shortest loan in months", "Longest loan in months").
+- A borrower can see their own limit first: [Check my limit](25-borrowing-limit.md).
 - One open request at a time. An Admin can change this under "Most open borrow requests one person can have". If more are allowed, they count together: the amounts towards the borrowing limit, and the payments towards the share of income.
 - The [25 credit rules](12-credit-decisions.md) decide. Approved requests above NPR 300,000 go to staff ("Largest borrow request approved without staff").
 - The fee is 2% ("Platform fee"). It is paid separately, never taken from the loan.

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../../money/data/money_repository.dart';
 import '../../registration/data/registration_controller.dart';
+import '../domain/my_limit.dart';
 import '../domain/requests.dart';
 
 /// One method per endpoint of /api/borrow-requests/ and /api/lend-requests/.
@@ -15,6 +16,18 @@ class RequestsRepository {
 
   Future<BorrowLimits> borrowLimits() async =>
       BorrowLimits.fromJson(await _api.getJson('$_borrow/limits/'));
+
+  /// Null: never checked, or the check is out of date.
+  Future<MyLimit?> myLimit() async =>
+      _limit(await _api.getJson('$_borrow/my-limit/'));
+
+  Future<MyLimit?> checkMyLimit() async =>
+      _limit(await _api.postJson('$_borrow/my-limit/', {'consent': true}));
+
+  MyLimit? _limit(Map<String, dynamic> json) => switch (json['limit']) {
+    final Map<String, dynamic> limit => MyLimit.fromJson(limit),
+    _ => null,
+  };
 
   Future<LendLimits> lendLimits() async =>
       LendLimits.fromJson(await _api.getJson('$_lend/limits/'));
@@ -119,12 +132,24 @@ class RequestsActions {
     return repository.request('borrow', requestId);
   });
 
+  /// Only after the user agreed to the check.
+  Future<void> checkMyLimit() async {
+    await _ask(_ref, (repository) => repository.checkMyLimit());
+    _ref.invalidate(myLimitProvider);
+  }
+
   Future<LoanPreview> preview(BorrowDraft draft) =>
       _ask(_ref, (repository) => repository.preview(draft));
 }
 
 final borrowLimitsProvider = FutureProvider.autoDispose<BorrowLimits>(
   (ref) => _ask(ref, (repository) => repository.borrowLimits()),
+  retry: (_, _) => null,
+);
+
+/// Null: the user has not checked it, or has to check again.
+final myLimitProvider = FutureProvider.autoDispose<MyLimit?>(
+  (ref) => _ask(ref, (repository) => repository.myLimit()),
   retry: (_, _) => null,
 );
 

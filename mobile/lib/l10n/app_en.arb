@@ -1425,5 +1425,75 @@
         "type": "String"
       }
     }
-  }
+  },
+  "myLimitTitle": "Your borrowing limit",
+  "myLimitHelp": "See your credit score and how much you can borrow, before you ask for a loan.",
+  "myLimitCheck": "Check my limit",
+  "myLimitCheckHelp": "We look at your credit history, income and bank account. This is not a loan request, and lenders do not see it.",
+  "myLimitConsent": "I agree that my credit history, income and bank account are checked to work out my limit.",
+  "myLimitRange": "{min} to {max}",
+  "@myLimitRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "myLimitEstimate": "An estimate for {months} months, not a promise. The amount and the length can change the answer, and a larger loan can lower your grade.",
+  "@myLimitEstimate": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "myLimitTeam": "Our team looks at your request before you get an answer.",
+  "myLimitNotNow": "You cannot borrow right now.",
+  "myLimitTips": "What can help: pay loans and bills on time, and pay back other loans first.",
+  "myLimitScoreOf": "{score} of {best}",
+  "@myLimitScoreOf": {
+    "placeholders": {
+      "score": {
+        "type": "int"
+      },
+      "best": {
+        "type": "int"
+      }
+    }
+  },
+  "myLimitScoreNeeded": "Score needed today",
+  "myLimitRoom": "Monthly payment you can carry",
+  "myLimitHelps": "What helps you: {parts}",
+  "@myLimitHelps": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "myLimitBetter": "Can be better: {parts}",
+  "@myLimitBetter": {
+    "placeholders": {
+      "parts": {
+        "type": "String"
+      }
+    }
+  },
+  "myLimitDates": "Checked on {checked}. Valid until {until}.",
+  "@myLimitDates": {
+    "placeholders": {
+      "checked": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "myLimitPrivate": "Only you see your score. Lenders see your grade.",
+  "myLimitAsk": "Ask for a loan",
+  "myLimitAgain": "Check again"
 }

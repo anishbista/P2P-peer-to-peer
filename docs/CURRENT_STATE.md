@@ -121,6 +121,7 @@ All under `http://localhost:8000/`:
 | `api/auth/password/reset/` | POST | None | Reset password with OTP |
 | `api/borrow-requests/` | GET, POST | Token | My borrow requests; ask to borrow |
 | `api/borrow-requests/limits/` | GET | Token | What I may ask for |
+| `api/borrow-requests/my-limit/` | GET, POST | Token | My score and borrowing limit; check it (needs consent) |
 | `api/borrow-requests/preview/` | POST | Token | What a loan would cost |
 | `api/borrow-requests/<id>/` | GET | Token | One request, with grade and reasons |
 | `api/borrow-requests/<id>/cancel/`, `.../retry/` | POST | Token | Cancel; finish checks that got no answer |
@@ -217,6 +218,7 @@ Feature: `requests`
 
 | Screen | File |
 | --- | --- |
+| Check my limit: card on the home screen, and the consent | `requests/presentation/limit_card.dart`, `limit_screen.dart` |
 | Borrow: form and cost | `requests/presentation/borrow_screen.dart` |
 | Lend | `requests/presentation/lend_screen.dart` |
 | My requests | `requests/presentation/my_requests_screen.dart` |
@@ -319,7 +321,7 @@ The mocks for reading photos live in `registration/providers.py` and only work w
 
 ## Environment variables
 
-All of them are listed in `env.example` (created in step 1). None is needed on your own computer:
+All of them are listed in `env.example` (created in step 1). None is needed on your own computer. To change one, put it in a file named `.env` in the main folder of the project. Django reads that file when it starts (`backend/config/env.py`). A value typed before a command wins over the file, and the tests always use the mock of Mifos:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |

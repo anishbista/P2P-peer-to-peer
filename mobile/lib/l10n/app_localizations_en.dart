@@ -2239,4 +2239,79 @@ class AppLocalizationsEn extends AppLocalizations {
   String payFrom(String bank, String ending) {
     return 'From: $bank, ending $ending';
   }
+
+  @override
+  String get myLimitTitle => 'Your borrowing limit';
+
+  @override
+  String get myLimitHelp =>
+      'See your credit score and how much you can borrow, before you ask for a loan.';
+
+  @override
+  String get myLimitCheck => 'Check my limit';
+
+  @override
+  String get myLimitCheckHelp =>
+      'We look at your credit history, income and bank account. This is not a loan request, and lenders do not see it.';
+
+  @override
+  String get myLimitConsent =>
+      'I agree that my credit history, income and bank account are checked to work out my limit.';
+
+  @override
+  String myLimitRange(String min, String max) {
+    return '$min to $max';
+  }
+
+  @override
+  String myLimitEstimate(int months) {
+    return 'An estimate for $months months, not a promise. The amount and the length can change the answer, and a larger loan can lower your grade.';
+  }
+
+  @override
+  String get myLimitTeam =>
+      'Our team looks at your request before you get an answer.';
+
+  @override
+  String get myLimitNotNow => 'You cannot borrow right now.';
+
+  @override
+  String get myLimitTips =>
+      'What can help: pay loans and bills on time, and pay back other loans first.';
+
+  @override
+  String myLimitScoreOf(int score, int best) {
+    return '$score of $best';
+  }
+
+  @override
+  String get myLimitScoreNeeded => 'Score needed today';
+
+  @override
+  String get myLimitRoom => 'Monthly payment you can carry';
+
+  @override
+  String myLimitHelps(String parts) {
+    return 'What helps you: $parts';
+  }
+
+  @override
+  String myLimitBetter(String parts) {
+    return 'Can be better: $parts';
+  }
+
+  @override
+  String myLimitDates(String checked, String until) {
+    return 'Checked on $checked. Valid until $until.';
+  }
+
+  @override
+  String get myLimitPrivate =>
+      'Only you see your score. Lenders see your grade.';
+
+  @override
+  String get myLimitAsk => 'Ask for a loan';
+
+  @override
+  String get myLimitAgain => 'Check again';
 }

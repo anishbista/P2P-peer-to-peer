@@ -1,8 +1,9 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from cde.services import why_this_grade
 from core.setting_fields import GRADES
-from los.api.serializers import money, percent
+from los.api.serializers import StrengthSerializer, money, percent
 from market import services
 from market.models import Listing, Pledge
 from money.api.serializers import PaymentSerializer
@@ -79,14 +80,6 @@ class MatchesSerializer(serializers.Serializer):
     results = ListedSerializer(many=True)
 
 
-class StrengthSerializer(serializers.Serializer):
-    code = serializers.CharField(help_text="Stable. The app translates it.")
-    name = serializers.CharField(help_text="The same thing in plain English.")
-    level = serializers.ChoiceField(
-        choices=[services.STRONG, services.FAIR, services.WEAK, services.UNKNOWN]
-    )
-
-
 class ProblemSerializer(serializers.Serializer):
     code = serializers.CharField(help_text="Stable. The app translates it.")
     text = serializers.CharField(source="message", help_text="The same thing in plain English.")
@@ -120,7 +113,7 @@ class ListingDetailSerializer(ListingSerializer):
 
     @extend_schema_field(StrengthSerializer(many=True))
     def get_strengths(self, listing) -> list:
-        parts = services.why_this_grade(listing.request.decision)
+        parts = why_this_grade(listing.request.decision)
         return StrengthSerializer(parts, many=True).data
 
     @extend_schema_field(OfferSerializer)

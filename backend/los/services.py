@@ -5,17 +5,18 @@ It never scores anyone (the CDE does) and Mifos works out every instalment.
 
 import re
 from dataclasses import dataclass, replace
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
 from django.contrib.auth import get_user_model
 from django.db import connection, transaction
-from django.db.models import Q, Sum
+from django.db.models import Q, Sum, TextChoices
 from PIL import Image
 
 from cde import services as cde
-from cde.engine import FAILED, NO_SCORE_GRADE, plain, rupees
+from cde.engine import FAILED, NO_SCORE_GRADE, comfortable_monthly, plain, possible_limit, rupees
 from cde.models import Decision
+from cde.rules import FACTS
 from core.clock import today
 from core.exceptions import Conflict, DomainError, NotAllowed
 from core.models import Role
@@ -31,7 +32,14 @@ from notify import services as notify
 from registration import services as registration
 from registration.models import Application
 
-from .models import BorrowRequest, LendRequest, Question, RequestDocument, StatusChange
+from .models import (
+    BorrowRequest,
+    LendRequest,
+    LimitCheck,
+    Question,
+    RequestDocument,
+    StatusChange,
+)
 from .signals import request_moved
 
 ALWAYS = "ALWAYS"
@@ -252,13 +260,13 @@ def ask_to_borrow(
             asked_on=today(),
             fee=_fee(amount, limits),
         )
-        request.consents.set(_consents(user, BORROW_CHECKS, request))
+        request.consents.set(_consents(user, BORROW_CHECKS, f"To decide on {request}"))
         _write_history(request, "", actor=user, note="")
     return finish_checks(request)
 
 
-def _consents(user, services, request) -> list:
-    return [integrations.give_consent(user, s, f"To decide on {request}") for s in services]
+def _consents(user, services, purpose: str) -> list:
+    return [integrations.give_consent(user, service, purpose) for service in services]
 
 
 def finish_checks(request):
@@ -351,6 +359,110 @@ def _decide_borrow(request: BorrowRequest):
     move(request, status, note=note, **changes)
 
 
+# --- "Check my limit": how much could I borrow? ---
+
+ESTIMATE_MONTHS = 12  # the length of loan the estimate is for, if the settings allow it
+
+
+class LimitOutcome(TextChoices):
+    READY = "READY"
+    TEAM_CHECKS = "TEAM_CHECKS"
+    NOT_NOW = "NOT_NOW"
+
+
+OUTCOMES = {
+    Decision.Result.APPROVE: LimitOutcome.READY,
+    Decision.Result.REVIEW: LimitOutcome.TEAM_CHECKS,
+    Decision.Result.DECLINE: LimitOutcome.NOT_NOW,
+}
+
+
+@dataclass(frozen=True)
+class MyLimit:
+    """What a borrower sees about themselves. An estimate: each request is still decided."""
+
+    outcome: LimitOutcome
+    min_amount: Decimal
+    max_amount: Decimal | None
+    term_months: int
+    monthly_room: Decimal | None
+    score: int | None
+    best_score: int
+    grade: str
+    strengths: list[cde.Strength]
+    reasons: list[dict]
+    checked_on: date
+    valid_until: date
+
+
+def check_my_limit(user, *, consent: bool) -> MyLimit:
+    """Run the credit rules for the smallest loan. No loan is asked for.
+
+    When a service does not answer this raises, and nothing is saved but the consents and the
+    record of the checks. Do not call it inside a transaction: see integrations._check.
+    """
+    _check_consent(consent, "Agree to the credit, income and bank check first.")
+    check_person(user, Role.BORROWER)
+    limits = platform_settings()
+    months = min(max(ESTIMATE_MONTHS, limits["min_term_months"]), limits["max_term_months"])
+    consents = _consents(user, BORROW_CHECKS, "To work out how much this person can borrow")
+    decision = cde.decide_for(
+        user,
+        amount=limits["min_loan_amount"],
+        term_months=months,
+        consents={given.service: given for given in consents},
+        open_here=_open_totals(user),
+    )
+    return _limit_from(LimitCheck.objects.create(user=user, decision=decision))
+
+
+def my_limit(user) -> MyLimit | None:
+    """The last check, with what the person owes here today. None: they have to check again."""
+    check_person(user, Role.BORROWER)
+    close_expired()
+    last = LimitCheck.objects.filter(user=user).select_related("decision").first()
+    limits = platform_settings()
+    if (
+        last is None
+        or _out_of_date(last.decision, limits)
+        or last.decision.amount != limits["min_loan_amount"]
+    ):
+        return None
+    return _limit_from(last)
+
+
+def _limit_from(check: LimitCheck) -> MyLimit:
+    user, limits = check.user, platform_settings()
+    open_here = _open_totals(user)
+    now = cde.look_again(check.decision, open_here=open_here)
+    outcome, reasons = OUTCOMES[now.result], _rule_reasons(now)
+    if outcome == LimitOutcome.READY and limits["borrow_approval_mode"] == ALWAYS:
+        outcome = LimitOutcome.TEAM_CHECKS
+        reasons.append(_reason(*STAFF_ALWAYS))
+    # The same number as after an approved request.
+    most = now.approved_limit or possible_limit(now.facts, limits) or Decimal(0)
+    if _has_no_history(now):
+        starter = limits["starter_limit_no_history"]
+        most = min(most, starter - cde.owed_here(user) - open_here.amount)
+    if outcome == LimitOutcome.NOT_NOW or most < limits["min_loan_amount"]:
+        most = None
+    room = comfortable_monthly(now.facts, limits)
+    return MyLimit(
+        outcome=outcome,
+        min_amount=limits["min_loan_amount"],
+        max_amount=most,
+        term_months=now.term_months,
+        monthly_room=room if room is None else _money(room),
+        score=now.facts["bureau.score"],
+        best_score=FACTS["bureau.score"].high,
+        grade=now.grade,
+        strengths=cde.why_this_grade(now, without=cde.ABOUT_THE_LOAN),
+        reasons=reasons,
+        checked_on=check.decision.made_on,
+        valid_until=check.decision.made_on + timedelta(days=int(limits["decision_valid_days"])),
+    )
+
+
 # --- Lend requests ---
 
 
@@ -427,7 +539,7 @@ def ask_to_lend(
             longest_term_months=longest_term_months,
             asked_on=today(),
         )
-        request.consents.set(_consents(user, [Service.BANK], request))
+        request.consents.set(_consents(user, [Service.BANK], f"To decide on {request}"))
         _write_history(request, "", actor=user, note="")
     return finish_checks(request)
 
@@ -879,5 +991,6 @@ def forget_requests(users):
         RequestDocument.objects.filter(question__in=questions).delete()
         questions.delete()
         BorrowRequest.objects.filter(user__in=users).delete()
+        LimitCheck.objects.filter(user__in=users).delete()
         LendRequest.objects.filter(user__in=users).delete()
         cursor.execute("SET LOCAL p2p.demo_reset = 'off'")

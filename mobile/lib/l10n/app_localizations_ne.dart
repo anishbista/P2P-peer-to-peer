@@ -2231,4 +2231,78 @@ class AppLocalizationsNe extends AppLocalizations {
   String payFrom(String bank, String ending) {
     return 'खाता: $bank, अन्तिम अंक $ending';
   }
+
+  @override
+  String get myLimitTitle => 'तपाईंको ऋण सीमा';
+
+  @override
+  String get myLimitHelp =>
+      'ऋण माग्नुअघि आफ्नो क्रेडिट स्कोर र कति ऋण लिन सकिन्छ हेर्नुहोस्।';
+
+  @override
+  String get myLimitCheck => 'मेरो सीमा जाँच्नुहोस्';
+
+  @override
+  String get myLimitCheckHelp =>
+      'हामी तपाईंको कर्जा इतिहास, आम्दानी र बैंक खाता हेर्छौं। यो ऋणको अनुरोध होइन, र ऋणदाताले यो देख्दैनन्।';
+
+  @override
+  String get myLimitConsent =>
+      'मेरो सीमा निकाल्न मेरो कर्जा इतिहास, आम्दानी र बैंक खाता जाँच गर्न म सहमत छु।';
+
+  @override
+  String myLimitRange(String min, String max) {
+    return '$min देखि $max सम्म';
+  }
+
+  @override
+  String myLimitEstimate(int months) {
+    return 'यो $months महिनाको अनुमान हो, वाचा होइन। रकम र अवधिले जवाफ बदल्न सक्छ, र ठूलो ऋणले ग्रेड घटाउन सक्छ।';
+  }
+
+  @override
+  String get myLimitTeam => 'जवाफ दिनुअघि हाम्रो टोलीले तपाईंको अनुरोध हेर्छ।';
+
+  @override
+  String get myLimitNotNow => 'अहिले तपाईं ऋण लिन सक्नुहुन्न।';
+
+  @override
+  String get myLimitTips =>
+      'के गर्दा मद्दत हुन्छ: ऋण र बिल समयमै तिर्नुहोस्, र पहिले अरू ऋण चुक्ता गर्नुहोस्।';
+
+  @override
+  String myLimitScoreOf(int score, int best) {
+    return '$best मध्ये $score';
+  }
+
+  @override
+  String get myLimitScoreNeeded => 'आज चाहिने स्कोर';
+
+  @override
+  String get myLimitRoom => 'तपाईंले धान्न सक्ने मासिक किस्ता';
+
+  @override
+  String myLimitHelps(String parts) {
+    return 'तपाईंको बलियो पक्ष: $parts';
+  }
+
+  @override
+  String myLimitBetter(String parts) {
+    return 'सुधार गर्न सकिने: $parts';
+  }
+
+  @override
+  String myLimitDates(String checked, String until) {
+    return 'जाँच गरिएको: $checked। मान्य: $until सम्म।';
+  }
+
+  @override
+  String get myLimitPrivate =>
+      'तपाईंको स्कोर तपाईं मात्र देख्नुहुन्छ। ऋणदाताले ग्रेड देख्छन्।';
+
+  @override
+  String get myLimitAsk => 'ऋण माग्नुहोस्';
+
+  @override
+  String get myLimitAgain => 'फेरि जाँच्नुहोस्';
 }

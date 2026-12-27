@@ -22,6 +22,12 @@ def fail(db):
 
 
 @pytest.fixture(autouse=True)
+def mock_mifos(settings):
+    """Also when the settings file of this computer says "live": tests must not touch real books."""
+    settings.MIFOS_MODE = "mock"
+
+
+@pytest.fixture(autouse=True)
 def calendar(monkeypatch):
     """The calendar always shows the same day, so no test depends on the day it runs. Another one:
     TEST_TODAY=2027-09-24 uv run pytest ..."""

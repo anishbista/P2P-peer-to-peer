@@ -7,6 +7,7 @@ app_name = "los-api"
 urlpatterns = [
     path("borrow-requests/", views.BorrowListView.as_view(), name="borrow"),
     path("borrow-requests/limits/", views.BorrowLimitsView.as_view(), name="borrow-limits"),
+    path("borrow-requests/my-limit/", views.MyLimitView.as_view(), name="my-limit"),
     path("borrow-requests/preview/", views.BorrowPreviewView.as_view(), name="borrow-preview"),
     path("borrow-requests/<uuid:pk>/", views.BorrowDetailView.as_view(), name="borrow-detail"),
     path(

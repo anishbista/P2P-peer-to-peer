@@ -68,6 +68,7 @@ By its own pages, only registered members get reports from the [Credit Informati
 - Can a P2P platform become a member? If not, may a partner bank ask for us?
 - What does the report really contain? Our 25 rules expect a score from 60 to 960, late days, the number of loans and the blacklist.
 - Must our loans be reported to the bureau too?
+- Does "Check my limit" count as an application at the bureau? Many checks in a short time make a person look worse (rule R14), so it must be the kind of check that does not count.
 - **The rules were tuned on invented people.** They must be checked with real data before they decide about anyone.
 
 ## 5. Security test

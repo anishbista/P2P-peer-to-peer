@@ -3907,6 +3907,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'From: {bank}, ending {ending}'**
   String payFrom(String bank, String ending);
+
+  /// No description provided for @myLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your borrowing limit'**
+  String get myLimitTitle;
+
+  /// No description provided for @myLimitHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'See your credit score and how much you can borrow, before you ask for a loan.'**
+  String get myLimitHelp;
+
+  /// No description provided for @myLimitCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check my limit'**
+  String get myLimitCheck;
+
+  /// No description provided for @myLimitCheckHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'We look at your credit history, income and bank account. This is not a loan request, and lenders do not see it.'**
+  String get myLimitCheckHelp;
+
+  /// No description provided for @myLimitConsent.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree that my credit history, income and bank account are checked to work out my limit.'**
+  String get myLimitConsent;
+
+  /// No description provided for @myLimitRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{min} to {max}'**
+  String myLimitRange(String min, String max);
+
+  /// No description provided for @myLimitEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate for {months} months, not a promise. The amount and the length can change the answer, and a larger loan can lower your grade.'**
+  String myLimitEstimate(int months);
+
+  /// No description provided for @myLimitTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Our team looks at your request before you get an answer.'**
+  String get myLimitTeam;
+
+  /// No description provided for @myLimitNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot borrow right now.'**
+  String get myLimitNotNow;
+
+  /// No description provided for @myLimitTips.
+  ///
+  /// In en, this message translates to:
+  /// **'What can help: pay loans and bills on time, and pay back other loans first.'**
+  String get myLimitTips;
+
+  /// No description provided for @myLimitScoreOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} of {best}'**
+  String myLimitScoreOf(int score, int best);
+
+  /// No description provided for @myLimitScoreNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Score needed today'**
+  String get myLimitScoreNeeded;
+
+  /// No description provided for @myLimitRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly payment you can carry'**
+  String get myLimitRoom;
+
+  /// No description provided for @myLimitHelps.
+  ///
+  /// In en, this message translates to:
+  /// **'What helps you: {parts}'**
+  String myLimitHelps(String parts);
+
+  /// No description provided for @myLimitBetter.
+  ///
+  /// In en, this message translates to:
+  /// **'Can be better: {parts}'**
+  String myLimitBetter(String parts);
+
+  /// No description provided for @myLimitDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked on {checked}. Valid until {until}.'**
+  String myLimitDates(String checked, String until);
+
+  /// No description provided for @myLimitPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only you see your score. Lenders see your grade.'**
+  String get myLimitPrivate;
+
+  /// No description provided for @myLimitAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a loan'**
+  String get myLimitAsk;
+
+  /// No description provided for @myLimitAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Check again'**
+  String get myLimitAgain;
 }
 
 class _AppLocalizationsDelegate

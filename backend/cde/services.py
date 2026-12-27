@@ -19,7 +19,7 @@ from loans import services as loans
 from registration import services as registration
 from registration.models import IncomeDetail
 
-from .engine import Result, decide
+from .engine import POINTS, Result, as_number, decide
 from .models import Decision, Rule, RuleSet
 from .rules import FACTS, Fact, check_rules, describe, numbers_of, with_numbers
 
@@ -311,6 +311,23 @@ def _ratio(part: Decimal, whole: Decimal) -> Decimal | None:
     return (part / whole).quantize(Decimal("0.01"), ROUND_HALF_UP) if whole else None
 
 
+def _facts_with_loans_here(
+    user, *, amount: Decimal, instalment: Decimal, elsewhere, income, open_here: OpenHere
+) -> dict:
+    """What the person did and owes here, and what this loan would add to it."""
+    platform = _platform_facts(user)
+    # Of requests that may become loans, and of loans that run. The credit bureau knows neither.
+    monthly_here = open_here.monthly + loans.monthly_of(user)
+    return {
+        **platform,
+        # Not loans yet, but together they must not break a limit.
+        "platform.open_requests": open_here.amount,
+        "platform.open_instalments": monthly_here,
+        "application.p2p_total_after": platform["platform.outstanding"] + open_here.amount + amount,
+        "application.burden_pct": _ratio((elsewhere + monthly_here + instalment) * 100, income),
+    }
+
+
 def collect_facts(
     user,
     *,
@@ -325,26 +342,24 @@ def collect_facts(
     rate = limits["max_rate_pct"]
     schedule = integrations.preview_schedule(amount=amount, rate_pct=rate, months=term_months)
     instalment = schedule.monthly_amount
-    platform = _platform_facts(user)
-    # Of requests that may become loans, and of loans that run. The credit bureau knows neither.
-    monthly_here = open_here.monthly + loans.monthly_of(user)
-    all_instalments = bureau.existing_instalments + monthly_here + instalment
     return {
         **_identity_facts(user, limits),
         **{f"bureau.{name}": value for name, value in asdict(bureau).items()},
         **{f"income.{name}": value for name, value in asdict(income).items()},
         **{f"bank.{name}": value for name, value in asdict(bank).items()},
-        **platform,
-        # Not loans yet, but together they must not break a limit.
-        "platform.open_requests": open_here.amount,
-        "platform.open_instalments": monthly_here,
+        **_facts_with_loans_here(
+            user,
+            amount=amount,
+            instalment=instalment,
+            elsewhere=bureau.existing_instalments,
+            income=income.monthly,
+            open_here=open_here,
+        ),
         "device.other_accounts": integrations.other_accounts_on_phone(user),
         "application.amount": amount,
         "application.term_months": term_months,
         "application.rate_pct": rate,
         "application.instalment": instalment,
-        "application.p2p_total_after": platform["platform.outstanding"] + open_here.amount + amount,
-        "application.burden_pct": _ratio(all_instalments * 100, income.monthly),
         "bank.balance_to_instalment": _ratio(bank.average_balance, instalment),
     }
 
@@ -354,6 +369,24 @@ def collect_facts(
 
 def _run(facts: dict, limits: dict, rule_set: RuleSet) -> Result:
     return decide(facts=facts, rules=rule_set.rules.all(), grades=rule_set.grades, limits=limits)
+
+
+def _answer(user, *, facts: dict, limits: dict) -> Decision:
+    """The decision on these facts by the rules in use. Not saved."""
+    rule_set = active_rules()
+    result = asdict(_run(facts, limits, rule_set))
+    del result["failed_stop"], result["failed_review"]  # each rule's own result says it
+    return Decision(
+        user=user,
+        rule_set=rule_set,
+        made_on=today(),
+        amount=facts["application.amount"],
+        term_months=facts["application.term_months"],
+        scenario=limits["active_scenario"],
+        facts=facts,
+        limits=limits,
+        **result,
+    )
 
 
 def decide_for(
@@ -384,20 +417,70 @@ def decide_for(
         reports=reports,
         open_here=open_here,
     )
-    rule_set = active_rules()
-    result = asdict(_run(facts, limits, rule_set))
-    del result["failed_stop"], result["failed_review"]  # each rule's own result says it
-    return Decision.objects.create(
-        user=user,
-        rule_set=rule_set,
-        made_on=today(),
-        amount=amount,
-        term_months=term_months,
-        scenario=limits["active_scenario"],
-        facts=facts,
-        limits=limits,
-        **result,
-    )
+    decision = _answer(user, facts=facts, limits=limits)
+    decision.save()
+    return decision
+
+
+def look_again(decision: Decision, *, open_here: OpenHere) -> Decision:
+    """What the answer would be now, with today's loans, requests, rules and settings.
+
+    Asks no service, so it needs no consent: what the bureau, the income and the bank check said
+    stays as it was. For showing only. It is not saved, and it never decides about a loan.
+    """
+    user, old, limits = decision.user, decision.facts, platform_settings()
+    amounts = ("application.instalment", "bureau.existing_instalments", "income.monthly")
+    instalment, elsewhere, income = (as_number(old[name]) for name in amounts)
+    facts = {
+        **old,
+        "application.amount": decision.amount,
+        **_identity_facts(user, limits),
+        **_facts_with_loans_here(
+            user,
+            amount=decision.amount,
+            instalment=instalment,
+            elsewhere=elsewhere or Decimal(0),
+            income=income,
+            open_here=open_here,
+        ),
+    }
+    return _answer(user, facts=facts, limits=limits)
+
+
+# --- Why this grade ---
+
+
+@dataclass(frozen=True)
+class Strength:
+    code: str  # of the rule; the app translates it
+    name: str
+    level: str
+
+
+STRONG, FAIR, WEAK, UNKNOWN = "STRONG", "FAIR", "WEAK", "UNKNOWN"
+LOANS_HERE = "platform.loans_repaid"
+# These depend on the loan that was asked for, not only on the person.
+ABOUT_THE_LOAN = ("application.burden_pct", "bank.balance_to_instalment")
+
+
+def _level(rule: dict) -> str:
+    # Nobody has a record here before their first loan, so that is not a weakness.
+    if rule["value"] is None or (rule["field"] == LOANS_HERE and not rule["value"]):
+        return UNKNOWN
+    percent = 100 * rule["points"] / rule["max_points"]
+    return STRONG if percent >= 75 else FAIR if percent >= 40 else WEAK
+
+
+def why_this_grade(decision: Decision, *, without: tuple = ()) -> list[Strength]:
+    """How strong each part of the score is, in words. Never the borrower's own numbers.
+
+    `without`: facts to leave out.
+    """
+    return [
+        Strength(rule["code"], rule["name"], _level(rule))
+        for rule in decision.rules
+        if rule["group"] == POINTS and rule["max_points"] and rule["field"] not in without
+    ]
 
 
 def has_decisions(user) -> bool:

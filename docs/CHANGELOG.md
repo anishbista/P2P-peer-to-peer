@@ -2,10 +2,16 @@
 
 Newest change first.
 
+## 2026-12-27
+
+- **Check my limit:** borrowers can see their credit score and how much they can borrow before they ask for a loan, or why they cannot. They agree to the check first. See [Check my limit](features/25-borrowing-limit.md).
+- **New PDF:** the [submission guide](guides/submission.pdf) goes to whoever receives the app and the portal: how to install, demo accounts, a tour, what is mock. It is made from `guides/submission.html`. The [main README](../README.md) says how to hand it over.
+
 ## 2026-12-25
 
 - **Bank account:** the app asks for the user's bank account before their first payment: the fee, a lender's share or an instalment. It can be seen and changed under "My bank account", and staff see the bank and the last 4 digits. The platform fee now comes from the bank account too, no longer from the wallet (mock). See [Bank account of a user](features/24-payment-accounts.md).
 - **Corrected:** "Prepare Maya's loan" no longer hangs when payments fail on purpose.
+- **Settings file:** Django now reads the `.env` file in the main folder by itself, so `MIFOS_MODE=live` no longer has to be typed before each command. It uses the small library `python-dotenv`. The tests always use the mock of Mifos.
 
 ## 2026-12-24
 

@@ -130,20 +130,36 @@ def _run(rule, facts: dict, limits: dict) -> RuleResult:
     return RuleResult(**about, needed=needed, outcome=FAILED, effect=rule.group, reason=reason)
 
 
-def _approved_limit(facts: dict, limits: dict) -> Decimal:
+def comfortable_monthly(facts: dict, limits: dict) -> Decimal | None:
+    """What the income still carries a month, after all instalments. None: income unknown."""
+    fact = {key: as_number(value) for key, value in facts.items()}
+    if fact["income.monthly"] is None:
+        return None
+    room = fact["income.monthly"] * as_number(limits["review_burden_pct"]) / 100
+    room -= fact["bureau.existing_instalments"] or 0
+    room -= fact.get("platform.open_instalments") or 0
+    return max(room, Decimal(0))
+
+
+def possible_limit(facts: dict, limits: dict) -> Decimal | None:
     """The smaller of what the cap leaves and what the income carries comfortably.
 
     An instalment grows evenly with the loan, so no interest formula is needed.
     """
+    room = comfortable_monthly(facts, limits)
+    if room is None:
+        return None
     fact = {key: as_number(value) for key, value in facts.items()}
-    room = fact["income.monthly"] * as_number(limits["review_burden_pct"]) / 100
-    room -= fact["bureau.existing_instalments"] + (fact.get("platform.open_instalments") or 0)
-    amount = fact["application.amount"]
-    by_income = amount * room / fact["application.instalment"]
+    by_income = fact["application.amount"] * room / fact["application.instalment"]
     by_cap = fact["application.borrower_cap"] - fact["platform.outstanding"]
     by_cap -= fact.get("platform.open_requests") or 0
     limit = (min(by_income, by_cap) / LIMIT_STEP).to_integral_value(ROUND_FLOOR) * LIMIT_STEP
-    return max(limit, amount)  # rounding down must not contradict the loan just approved
+    return max(limit, Decimal(0))
+
+
+def _approved_limit(facts: dict, limits: dict) -> Decimal:
+    """Rounding down must not contradict the loan just approved."""
+    return max(possible_limit(facts, limits) or 0, as_number(facts["application.amount"]))
 
 
 def decide(*, facts: dict, rules, grades: dict[str, int], limits: dict) -> Result:

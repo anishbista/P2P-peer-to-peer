@@ -37,7 +37,7 @@ The rest of this page came with the kit and uses its suggested names. Where it d
 | Grade D | `CDE_RULES.md`: not accepted | Staff cannot approve it either |
 | `notify` | App messages and mock SMS | Messages in the app only |
 | Address of a decision | `GET borrow-requests/{id}/decision` | Part of `GET borrow-requests/{id}/`: grade, reasons and limit. Points and rule results stay with staff |
-| Extra addresses for requests | Not mentioned | `.../limits/` (what this person may ask for) and `.../{id}/retry/` (finish the checks after an outage) |
+| Extra addresses for requests | Not mentioned | `.../limits/` (what this person may ask for), `.../my-limit/` (their score and limit, after they agree to the check) and `.../{id}/retry/` (finish the checks after an outage) |
 | History of a request | StatusChange | One table for both kinds. The audit log gets a line too |
 | Dates in BS | In the app | `core/format/dates.dart`, with the package `nepali_utils` 3.0.8. Version 4 needs a newer Flutter. The web still shows AD only |
 | Cancelling a pledge | `DELETE pledges/{id}` | `POST .../pledges/{id}/cancel/`, like the other cancel addresses |

@@ -72,6 +72,41 @@ Choose English. Tap "Already approved? Log in with password". Enter `9790000101`
 
 Start the database, `runserver`, `send_outbox --watch` and the app again. Your data is still there. To begin from zero: portal, "Demo tools", "Reset demo…".
 
+## Give it to someone else
+
+They get three files: the app (APK), the [submission guide](docs/guides/submission.pdf) and [How it works](docs/guides/how-it-works.pdf). The portal is a website, so they get its address.
+
+**The address of the server is fixed inside the APK when you build it.** So first decide where the server runs.
+
+**On your computer, for people on the same Wi-Fi**
+
+1. Find the address of your computer: `ip -4 addr` on Linux, `ipconfig getifaddr en0` on a Mac. Take the one of the Wi-Fi, for example `192.168.1.20`.
+2. Start the server so that others can reach it (in `backend/`). Start the helper program of step 3 too:
+
+   ```
+   DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,192.168.1.20 uv run python manage.py runserver 0.0.0.0:8000
+   ```
+
+3. Build the app (in `mobile/`) with the same address:
+
+   ```
+   flutter build apk --release --dart-define=API_BASE_URL=http://192.168.1.20:8000
+   ```
+
+   The file is `mobile/build/app/outputs/flutter-apk/app-release.apk`.
+4. The portal is at `http://192.168.1.20:8000/portal/`. Open it on another device to test. If it does not open, the firewall of your computer blocks port 8000.
+
+When your computer gets another address, build the app again. Your computer must stay on while they test.
+
+**For people somewhere else** you need a server on the internet. The project is not prepared for that yet: with an `https://` address, the login of the portal is refused until a setting is added. See [Before going live](docs/BEFORE_GOING_LIVE.md).
+
+**Before you send it**
+
+1. Portal, "Demo tools", "Reset demo…", so they begin at the start.
+2. Portal, "Staff", "Add staff": an account of their own with the role Admin. Do not give them yours.
+3. Fill in the four orange places in `docs/guides/submission.html`, and make the PDF again (in `backend/`): `uv run weasyprint ../docs/guides/submission.html ../docs/guides/submission.pdf`
+4. Send the staff password separately, not in the PDF.
+
 ## If something does not work
 
 | What you see | What to do |

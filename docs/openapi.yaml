@@ -534,6 +534,60 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+  /api/borrow-requests/my-limit/:
+    get:
+      operationId: borrow_requests_my_limit_retrieve
+      description: The last check of this borrower, with what they owe here today.
+        Asks no service.
+      tags:
+      - borrow-requests
+      security:
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyLimitAnswer'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: borrow_requests_my_limit_create
+      description: Check how much this borrower can borrow. This is not a loan request.
+      tags:
+      - borrow-requests
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MyLimitInput'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MyLimitInput'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MyLimitInput'
+        required: true
+      security:
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyLimitAnswer'
+          description: ''
+        default:
+          description: Any error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/borrow-requests/preview/:
     post:
       operationId: borrow_requests_preview_create
@@ -3261,6 +3315,94 @@ components:
       - running
       - still_out
       - written_off_loans
+    MyLimit:
+      type: object
+      description: An estimate for the borrower alone. Points and rule results stay
+        with staff.
+      properties:
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/OutcomeEnum'
+          description: |-
+            READY: can borrow. TEAM_CHECKS: a person looks at each request. NOT_NOW: a request would be declined.
+
+            * `READY` - Ready
+            * `TEAM_CHECKS` - Team Checks
+            * `NOT_NOW` - Not Now
+        min_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+        max_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: Null when there is no limit to show.
+        term_months:
+          type: integer
+          description: The limit is worked out for this length.
+        monthly_room:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          description: The monthly payment the income still carries comfortably.
+        score:
+          type: integer
+          nullable: true
+          description: 'Null: no credit history.'
+        best_score:
+          type: integer
+        grade:
+          type: string
+          description: For the smallest loan. A larger one can lower it.
+        strengths:
+          type: array
+          items:
+            $ref: '#/components/schemas/Strength'
+        reasons:
+          type: array
+          items:
+            $ref: '#/components/schemas/Reason'
+        checked_on:
+          type: string
+          format: date
+        valid_until:
+          type: string
+          format: date
+      required:
+      - best_score
+      - checked_on
+      - grade
+      - max_amount
+      - min_amount
+      - monthly_room
+      - outcome
+      - reasons
+      - score
+      - strengths
+      - term_months
+      - valid_until
+    MyLimitAnswer:
+      type: object
+      properties:
+        limit:
+          allOf:
+          - $ref: '#/components/schemas/MyLimit'
+          nullable: true
+          description: 'Null: never checked, or the check is out of date.'
+      required:
+      - limit
+    MyLimitInput:
+      type: object
+      properties:
+        consent:
+          type: boolean
+          description: The user agrees to the check of credit history, income and
+            bank account.
+      required:
+      - consent
     MyPaymentAccount:
       type: object
       properties:
@@ -3510,6 +3652,16 @@ components:
       required:
       - code
       - phone
+    OutcomeEnum:
+      enum:
+      - READY
+      - TEAM_CHECKS
+      - NOT_NOW
+      type: string
+      description: |-
+        * `READY` - Ready
+        * `TEAM_CHECKS` - Team Checks
+        * `NOT_NOW` - Not Now
     PayInput:
       type: object
       properties:

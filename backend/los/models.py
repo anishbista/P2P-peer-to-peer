@@ -89,6 +89,20 @@ class BorrowRequest(Request):
     fee = models.DecimalField(max_digits=14, decimal_places=2)
 
 
+class LimitCheck(models.Model):
+    """A borrower asked how much they could borrow. No loan was asked for."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+")
+    # Made for the smallest loan. Its date is the date of the check.
+    decision = models.OneToOneField(Decision, on_delete=models.PROTECT, related_name="+")
+
+    class Meta:
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"Limit check {self.pk}"
+
+
 class LendRequest(Request):
     kind = "lend"
 

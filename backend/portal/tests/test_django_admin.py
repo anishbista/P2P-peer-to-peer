@@ -21,7 +21,14 @@ from integrations.models import (
     ServiceCall,
 )
 from loans.models import Instalment, Loan
-from los.models import BorrowRequest, LendRequest, Question, RequestDocument, StatusChange
+from los.models import (
+    BorrowRequest,
+    LendRequest,
+    LimitCheck,
+    Question,
+    RequestDocument,
+    StatusChange,
+)
 from market.models import Listing, Pledge
 from money.models import BankMessage, LenderPart, LenderShare, MoneyMove, Repayment
 from notify.models import Notification
@@ -66,6 +73,10 @@ MAKE = {
         "purpose": "Books",
         "fee": 1000,
         "asked_on": TODAY,
+    },
+    LimitCheck: lambda user: {
+        "user": user,
+        "decision": Decision.objects.create(**MAKE[Decision](user)),
     },
     LendRequest: lambda user: {
         "user": user,

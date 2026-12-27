@@ -12,8 +12,7 @@ from decimal import Decimal
 from django.db import connection, transaction
 from django.db.models import Q, Sum
 
-from cde.engine import POINTS, rupees
-from cde.models import Decision
+from cde.engine import rupees
 from core.clock import today
 from core.exceptions import Conflict, DomainError, NotAllowed
 from core.models import Role
@@ -180,34 +179,6 @@ def find_listing(user, pk) -> Listing | None:
         .filter(Q(pk__in=mine) | Q(pk__in=open_now))
         .first()
     )
-
-
-@dataclass(frozen=True)
-class Strength:
-    code: str  # of the rule; the app translates it
-    name: str
-    level: str
-
-
-STRONG, FAIR, WEAK, UNKNOWN = "STRONG", "FAIR", "WEAK", "UNKNOWN"
-LOANS_HERE = "platform.loans_repaid"
-
-
-def _level(rule: dict) -> str:
-    # Nobody has a record here before their first loan, so that is not a weakness.
-    if rule["value"] is None or (rule["field"] == LOANS_HERE and not rule["value"]):
-        return UNKNOWN
-    percent = 100 * rule["points"] / rule["max_points"]
-    return STRONG if percent >= 75 else FAIR if percent >= 40 else WEAK
-
-
-def why_this_grade(decision: Decision) -> list[Strength]:
-    """How strong each part of the score is, in words. Never the borrower's own numbers."""
-    return [
-        Strength(rule["code"], rule["name"], _level(rule))
-        for rule in decision.rules
-        if rule["group"] == POINTS and rule["max_points"]
-    ]
 
 
 # --- Pledging ---

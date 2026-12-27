@@ -28,6 +28,7 @@ import 'package:p2p_mobile/features/requests/data/requests_repository.dart';
 import 'package:p2p_mobile/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../requests/requests_test.dart' show FakeRequests;
 import 'fakes.dart';
 
 Future<void> pumpApp(
@@ -61,8 +62,9 @@ Future<void> pumpApp(
       overrides: [
         sharedPreferencesProvider.overrideWithValue(preferences),
         registrationRepositoryProvider.overrideWithValue(repository),
-        if (requests != null)
-          requestsRepositoryProvider.overrideWithValue(requests),
+        requestsRepositoryProvider.overrideWithValue(
+          requests ?? FakeRequests(),
+        ),
         if (market != null) marketRepositoryProvider.overrideWithValue(market),
         if (money != null) moneyRepositoryProvider.overrideWithValue(money),
         if (loans != null) loansRepositoryProvider.overrideWithValue(loans),

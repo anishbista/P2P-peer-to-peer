@@ -31,6 +31,24 @@ class BorrowLimitsView(BorrowView):
         return Response(s.BorrowLimitsSerializer(services.borrow_limits(request.user)).data)
 
 
+class MyLimitView(BorrowView):
+    def shown(self, limit, status=200):
+        return Response(s.MyLimitAnswerSerializer({"limit": limit}).data, status=status)
+
+    @extend_schema(responses=s.MyLimitAnswerSerializer)
+    def get(self, request):
+        """The last check of this borrower, with what they owe here today. Asks no service."""
+        return self.shown(services.my_limit(request.user))
+
+    # No Idempotency-Key: its transaction would undo the record of the checks when a service
+    # does not answer. Repeating it is harmless, no loan is asked for.
+    @extend_schema(request=s.MyLimitInputSerializer, responses={201: s.MyLimitAnswerSerializer})
+    def post(self, request):
+        """Check how much this borrower can borrow. This is not a loan request."""
+        data = self.validated(s.MyLimitInputSerializer)
+        return self.shown(services.check_my_limit(request.user, **data), status=201)
+
+
 class BorrowPreviewView(BorrowView):
     @extend_schema(request=s.PreviewInputSerializer, responses=s.PreviewSerializer)
     def post(self, request):

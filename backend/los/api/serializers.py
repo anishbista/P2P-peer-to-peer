@@ -1,7 +1,9 @@
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
+from cde import services as cde
 from core.setting_fields import GRADES
+from los import services
 from los.models import BorrowRequest, LendRequest, Question
 from market.services import left_of, pledged
 from money.api.serializers import PaymentSerializer
@@ -64,6 +66,47 @@ class ReasonSerializer(serializers.Serializer):
         child=serializers.CharField(), help_text="The numbers in the text, in order."
     )
     unknown = serializers.BooleanField(help_text="True: we have no information for this check.")
+
+
+class StrengthSerializer(serializers.Serializer):
+    code = serializers.CharField(help_text="Stable. The app translates it.")
+    name = serializers.CharField(help_text="The same thing in plain English.")
+    level = serializers.ChoiceField(choices=[cde.STRONG, cde.FAIR, cde.WEAK, cde.UNKNOWN])
+
+
+class MyLimitInputSerializer(serializers.Serializer):
+    consent = serializers.BooleanField(
+        help_text="The user agrees to the check of credit history, income and bank account."
+    )
+
+
+class MyLimitSerializer(serializers.Serializer):
+    """An estimate for the borrower alone. Points and rule results stay with staff."""
+
+    outcome = serializers.ChoiceField(
+        choices=services.LimitOutcome.choices,
+        help_text="READY: can borrow. TEAM_CHECKS: a person looks at each request. "
+        "NOT_NOW: a request would be declined.",
+    )
+    min_amount = money()
+    max_amount = money(allow_null=True, help_text="Null when there is no limit to show.")
+    term_months = serializers.IntegerField(help_text="The limit is worked out for this length.")
+    monthly_room = money(
+        allow_null=True, help_text="The monthly payment the income still carries comfortably."
+    )
+    score = serializers.IntegerField(allow_null=True, help_text="Null: no credit history.")
+    best_score = serializers.IntegerField()
+    grade = serializers.CharField(help_text="For the smallest loan. A larger one can lower it.")
+    strengths = StrengthSerializer(many=True)
+    reasons = ReasonSerializer(many=True)
+    checked_on = serializers.DateField()
+    valid_until = serializers.DateField()
+
+
+class MyLimitAnswerSerializer(serializers.Serializer):
+    limit = MyLimitSerializer(
+        allow_null=True, help_text="Null: never checked, or the check is out of date."
+    )
 
 
 class QuestionSerializer(serializers.ModelSerializer):

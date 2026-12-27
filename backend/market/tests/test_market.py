@@ -9,6 +9,7 @@ from django.contrib.auth import get_user_model
 from django.db import DatabaseError, connection, transaction
 
 from agreements import services as agreements
+from cde.services import why_this_grade
 from core.clock import today
 from core.models import AuditLog, DemoClock
 from core.services import set_roles, switch_scenario, update_settings
@@ -173,7 +174,7 @@ def test_weak_sides_show_too(listed):
             rule["points"] = 6
         if rule["code"] == "R22":
             rule["value"] = None
-    levels = {part.code: part.level for part in services.why_this_grade(decision)}
+    levels = {part.code: part.level for part in why_this_grade(decision)}
     assert (levels["R23"], levels["R21"], levels["R22"]) == ("WEAK", "FAIR", "UNKNOWN")
 
 
