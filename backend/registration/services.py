@@ -83,6 +83,19 @@ def create_otp(
     )
 
 
+def code_just_sent(phone: str, *, purpose: str) -> bool:
+    """A code for this purpose is less than a minute old and can still be used."""
+    now = timezone.now()
+    return OtpRequest.objects.filter(
+        phone=phone,
+        purpose=purpose,
+        created_at__gt=now - OTP_RESEND_AFTER,
+        expires_at__gt=now,
+        consumed_at=None,
+        attempts__lt=OTP_MAX_ATTEMPTS,
+    ).exists()
+
+
 def check_otp(phone: str, code: str, *, purpose: str = "") -> OtpRequest:
     """Return the matching unused code. Every call counts as an attempt.
 

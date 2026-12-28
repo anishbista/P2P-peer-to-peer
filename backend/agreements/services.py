@@ -224,7 +224,10 @@ def ask_code(user, agreement: Agreement):
     if view.problem:
         raise view.problem
     _check_account(view)
-    registration.create_otp(user.username, purpose=_purpose(view.mine))
+    purpose = _purpose(view.mine)
+    # Someone who left the page and came back types the code they already have.
+    if not registration.code_just_sent(user.username, purpose=purpose):
+        registration.create_otp(user.username, purpose=purpose)
 
 
 def sign(user, agreement: Agreement, *, code: str, fingerprint: str, has_read: bool) -> View:

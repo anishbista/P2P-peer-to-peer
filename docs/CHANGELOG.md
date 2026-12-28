@@ -2,6 +2,10 @@
 
 Newest change first.
 
+## 2026-12-28
+
+- **Corrected:** someone who asked for a signing code, left the page and came back within a minute saw "Wait a minute" and no place to type the code. Now the place appears, and the code they already have works. See [Agreement and signing](features/17-agreement-and-signing.md).
+
 ## 2026-12-27
 
 - **The demo runs on a server:** the portal, the API and the real Mifos run on a computer on the internet, with HTTPS. See [The demo on a server](HOSTING.md).

@@ -10,6 +10,7 @@ import pytest
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.db import DatabaseError, connection, transaction
+from django.utils import timezone
 
 from agreements import pdf, services
 from agreements.models import Agreement, Signature
@@ -262,6 +263,30 @@ def test_the_sms_service_can_fail(full, app, fail, failure, error):
     sita, _, agreement = full(app)
     fail("sms", failure)
     assert code(sign(sita, agreement)) == (400, error)
+
+
+def test_asking_again_after_leaving_the_page_uses_the_same_code(full, app):
+    """The app forgets that it asked when the page closes. It must still show where to type it."""
+    sita, _, agreement = full(app)
+    OtpRequest.objects.all().delete()
+    assert ask_code(sita, agreement).status_code == 200
+    data = {"fingerprint": read(sita, agreement)["fingerprint"], "has_read": True}
+    path = f"agreements/{agreement.pk}/sign/"
+    assert code(sita.post(path, data | {"code": "111111"})) == (400, "otp_invalid")
+
+    assert ask_code(sita, agreement).status_code == 200
+    sent = OtpRequest.objects.get()  # no second SMS
+    assert sent.attempts == 1  # and wrong tries are not forgotten
+    assert sita.post(path, data | {"code": "123456"}).status_code == 200
+
+
+def test_asking_again_still_waits_when_the_code_no_longer_works(full, app):
+    sita, _, agreement = full(app)
+    for change in ({"attempts": 5}, {"expires_at": timezone.now()}, {"purpose": ""}):
+        OtpRequest.objects.all().delete()
+        assert ask_code(sita, agreement).status_code == 200
+        OtpRequest.objects.update(**change)
+        assert code(ask_code(sita, agreement)) == (429, "otp_too_soon")
 
 
 def test_codes_for_signing_and_for_login_are_apart(full, app):

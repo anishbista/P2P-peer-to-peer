@@ -1,7 +1,7 @@
 # Agreement and signing
 
 **Status:** Done. What happens after the last signature is in [Funding and payout](18-funding-and-payout.md)
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-28
 **Used by:** Borrower, Lender. Reviewer and Admin can look
 **Where:** Mobile app: open a message, "My requests" or "My pledges", then "Read and sign". Staff: on the page of a borrow request
 
@@ -35,7 +35,7 @@ When lenders have promised a whole loan, the platform writes one agreement for e
 
 - Everyone has 3 days to sign ("Days to sign the agreement"). From the second day, those who have not signed get a reminder each day.
 - If someone has not signed in time, the loan ends. All pledges end and the amounts go back to the lend requests.
-- A code works for 5 minutes, for one person and one agreement. After 5 wrong tries, ask for a new one. A login code cannot sign, and a signing code cannot log in.
+- A code works for 5 minutes, for one person and one agreement. After 5 wrong tries, ask for a new one. Asking again within a minute sends no second code: the first one still works. A login code cannot sign, and a signing code cannot log in.
 - A signature cannot be taken back. The borrower can still cancel the request until everyone has signed. A lender who does not want to go on does not sign.
 - A loan cannot be signed when its interest is above the highest rate allowed today, or when the borrower's account is blocked.
 
@@ -62,7 +62,7 @@ Signatures and agreements cannot be changed or deleted, not even in the database
 | --- | --- | --- |
 | "The agreement is not ready yet." | Mifos did not answer when the file was made | "Try again" in a moment |
 | "The code is not correct." or "This code has expired..." | Wrong or old code | Type it again, or tap "Send another code" |
-| "Wait a minute before requesting another code." | Only one code a minute, also for logging in | Wait |
+| "Wait a minute before requesting another code." | Only one code a minute, also for logging in or for another agreement | Wait a minute, then tap "Send me a code" again |
 | "This agreement can no longer be signed." | The time is over, or the borrower cancelled | Nothing. Your amount is free again |
 | "Something is wrong with this file..." (app), "The file is missing or has changed..." (staff) | The stored file is not the one that was made | Nobody can sign it. Put the file back from a backup, or the loan ends by itself |
 
