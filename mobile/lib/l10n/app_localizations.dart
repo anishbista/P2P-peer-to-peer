@@ -1382,12 +1382,6 @@ abstract class AppLocalizations {
   /// **'Length in months'**
   String get monthsLabel;
 
-  /// No description provided for @monthsRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Between {min} and {max} months'**
-  String monthsRange(int min, int max);
-
   /// No description provided for @purposeLabel.
   ///
   /// In en, this message translates to:
@@ -1397,8 +1391,68 @@ abstract class AppLocalizations {
   /// No description provided for @purposeHelp.
   ///
   /// In en, this message translates to:
-  /// **'Lenders will see this. Do not write names or numbers.'**
+  /// **'Lenders will see this.'**
   String get purposeHelp;
+
+  /// No description provided for @purposeHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home repair'**
+  String get purposeHome;
+
+  /// No description provided for @purposeShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop stock'**
+  String get purposeShop;
+
+  /// No description provided for @purposeBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get purposeBusiness;
+
+  /// No description provided for @purposeEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get purposeEducation;
+
+  /// No description provided for @purposeMedical.
+  ///
+  /// In en, this message translates to:
+  /// **'Medical treatment'**
+  String get purposeMedical;
+
+  /// No description provided for @purposeFarming.
+  ///
+  /// In en, this message translates to:
+  /// **'Farming'**
+  String get purposeFarming;
+
+  /// No description provided for @purposeVehicle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vehicle'**
+  String get purposeVehicle;
+
+  /// No description provided for @purposeHousehold.
+  ///
+  /// In en, this message translates to:
+  /// **'Household goods'**
+  String get purposeHousehold;
+
+  /// No description provided for @purposeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family event'**
+  String get purposeFamily;
+
+  /// No description provided for @purposeOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get purposeOther;
 
   /// No description provided for @borrowConsent.
   ///

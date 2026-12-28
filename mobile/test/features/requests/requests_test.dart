@@ -200,8 +200,8 @@ void main() {
     String amount = '200000',
   }) async {
     await fill(tester, 'Amount (NPR)', amount);
-    await fill(tester, 'Length in months', '12');
-    await fill(tester, 'What is the loan for?', 'Home repair');
+    await choose(tester, 'Length in months', '12 months');
+    await choose(tester, 'What is the loan for?', 'Home repair');
   }
 
   testWidgets('borrow: form, cost, then the answer', (tester) async {
@@ -217,9 +217,10 @@ void main() {
     expect(find.text('10%'), findsOneWidget);
     expect(requests.sent, isNot(contains('borrow')));
 
-    // Back to the form keeps what was typed.
+    // Back to the form keeps what was filled in.
     await tapText(tester, 'Change it');
     expect(find.text('Home repair'), findsOneWidget);
+    expect(find.text('12 months'), findsOneWidget);
     await tapText(tester, 'See what it costs');
 
     requests.answer = borrow(BorrowStatus.listed, approvedLimit: '295000.00');
@@ -242,10 +243,34 @@ void main() {
     final requests = await open(tester, page: 'Borrow');
     await tapText(tester, l10n.borrowConsent);
     await fillBorrow(tester, amount: '500000.01');
-    await fill(tester, 'Length in months', '37');
     await tapText(tester, 'See what it costs');
     expect(requests.sent, ['limits']);
     expect(find.text('What it costs'), findsNothing);
+  });
+
+  testWidgets('borrow: length and reason must be chosen', (tester) async {
+    final requests = await open(tester, page: 'Borrow');
+    await fill(tester, 'Amount (NPR)', '200000');
+    await tapText(tester, l10n.borrowConsent);
+    await tapText(tester, 'See what it costs');
+    expect(requests.sent, ['limits']);
+    expect(find.text(l10n.fieldRequired), findsNWidgets(2));
+  });
+
+  test('lengths stay within the limits of the platform', () {
+    expect(monthOptions(l10n, 3, 36).keys, ['3', '6', '12', '24', '36']);
+    expect(monthOptions(l10n, 6, 24).keys, ['6', '12', '24']);
+    expect(monthOptions(l10n, 13, 18), {'18': '18 months'});
+  });
+
+  test('a reason is translated, one that was typed stays as it is', () {
+    final ne = AppLocalizationsNe();
+    expect(purposeText(ne, 'Home repair'), ne.purposeHome);
+    expect(purposeText(ne, 'Tailoring machine'), 'Tailoring machine');
+    // The server saves the English text, so both must stay the same.
+    for (final MapEntry(:key, :value) in purposeOptions(l10n).entries) {
+      expect(value, key);
+    }
   });
 
   testWidgets('borrow: an open request comes first', (tester) async {
@@ -290,7 +315,7 @@ void main() {
     // More than the limit may be sent; the server says no with a reason.
     await fill(tester, 'Amount (NPR)', '1200000');
     await choose(tester, 'Lowest grade you accept', 'B or better: good');
-    await fill(tester, 'Longest loan you accept, in months', '24');
+    await choose(tester, 'Longest loan you accept, in months', '24 months');
     await tapText(tester, l10n.lendConsent);
     requests.answer = lend(
       LendStatus.inReview,

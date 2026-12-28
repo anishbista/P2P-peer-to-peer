@@ -34,7 +34,7 @@ The password of all three is `demo-himal-2083`. Every code is `123456`.
 
 ## Minute 0 to 2: Sita asks for a loan (phone)
 
-1. "Borrow". Type `200000`, `12` and `Home repair`. Tick the box. "See what it costs".
+1. "Borrow". Type `200000`, then choose "12 months" and "Home repair". Tick the box. "See what it costs".
    > **Say:** Sita sees the full cost before she sends anything: NPR 17,583.18 a month, NPR 10,998.15 interest in total, and a fee of NPR 4,000. The interest is 10% a year, the highest that the Civil Code allows.
 2. "Send request".
    > **Say:** Twenty-five rules were checked in a second: credit history, income, bank account. Sita is approved with grade A. No staff member was needed. Someone without a credit history would go to a person.
@@ -42,7 +42,7 @@ The password of all three is `demo-himal-2083`. Every code is `123456`.
 ## Minute 2 to 4: Prakash lends (phone)
 
 1. Change to **Prakash**, `9790000201`.
-2. "Lend". Type `100000`, choose "B or better: good", and type `24`. Tick the box. "Send request".
+2. "Lend". Type `100000`, then choose "B or better: good" and "24 months". Tick the box. "Send request".
 3. "Loans that fit", then Sita's loan. Scroll down slowly.
    > **Say:** A lender sees a first name, the purpose and how strong each part of the score is. Never a phone number, an address or an income.
 4. Type `30000`, tick the box, "Pledge". The app refuses.

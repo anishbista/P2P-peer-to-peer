@@ -276,19 +276,18 @@
     }
   },
   "monthsLabel": "Length in months",
-  "monthsRange": "Between {min} and {max} months",
-  "@monthsRange": {
-    "placeholders": {
-      "min": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
   "purposeLabel": "What is the loan for?",
-  "purposeHelp": "Lenders will see this. Do not write names or numbers.",
+  "purposeHelp": "Lenders will see this.",
+  "purposeHome": "Home repair",
+  "purposeShop": "Shop stock",
+  "purposeBusiness": "Business",
+  "purposeEducation": "Education",
+  "purposeMedical": "Medical treatment",
+  "purposeFarming": "Farming",
+  "purposeVehicle": "Vehicle",
+  "purposeHousehold": "Household goods",
+  "purposeFamily": "Family event",
+  "purposeOther": "Other",
   "borrowConsent": "I agree that my credit history, income and bank account are checked for this request.",
   "seeCost": "See what it costs",
   "noRoomToBorrow": "You cannot borrow more at the moment.",

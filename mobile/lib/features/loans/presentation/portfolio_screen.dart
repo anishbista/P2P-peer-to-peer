@@ -8,6 +8,7 @@ import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../requests/presentation/labels.dart' show purposeText;
 import '../../requests/presentation/requests_page.dart';
 import '../data/loans_repository.dart';
 import '../domain/loans.dart';
@@ -60,7 +61,7 @@ class PortfolioScreen extends ConsumerWidget {
     final status = lentText(l10n, loan);
     return LoanTile(
       icon: _icon,
-      title: '${loan.firstName} · ${loan.purpose}',
+      title: '${loan.firstName} · ${purposeText(l10n, loan.purpose)}',
       amount: formatMoney(loan.totals.lent),
       help: l10n.receivedSoFar(formatMoney(loan.totals.received)),
       badge: status.badge,
@@ -130,7 +131,7 @@ class LentLoanScreen extends ConsumerWidget {
                 FormSection(l10n.loanTitle),
                 DetailCard([
                   (l10n.borrowerLabel, loan.firstName),
-                  (l10n.purposeLabel, loan.purpose),
+                  (l10n.purposeLabel, purposeText(l10n, loan.purpose)),
                   (l10n.yearlyRate, formatPercent(loan.ratePct)),
                   (l10n.paidOutOn, bothDates(context, loan.paidOutOn)),
                   if ((loan.nextDate, loan.nextAmount) case (

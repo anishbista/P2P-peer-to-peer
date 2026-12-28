@@ -21,6 +21,7 @@ services:
 
   mifos:
     image: apache/fineract:1.16.1@sha256:697eb36d4ff4f5b7c3b86766c03303cb4ebd1bf35611e3a390297f3af84bac60
+    init: true  # cleans up after each health check
     depends_on:
       mifos-db:
         condition: service_healthy

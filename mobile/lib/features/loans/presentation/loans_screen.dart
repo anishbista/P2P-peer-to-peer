@@ -9,6 +9,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/part_bar.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../requests/presentation/labels.dart' show purposeText;
 import '../../payment_account/presentation/before_payment.dart';
 import '../../registration/presentation/error_text.dart';
 import '../../requests/presentation/requests_page.dart';
@@ -59,7 +60,7 @@ class LoansScreen extends ConsumerWidget {
     final status = loanText(l10n, loan);
     return LoanTile(
       icon: _icon,
-      title: loan.purpose,
+      title: purposeText(l10n, loan.purpose),
       amount: formatMoney(loan.amount),
       help: switch (loan.next) {
         final next? => l10n.nextPaymentLine(
@@ -236,7 +237,7 @@ class _LoanScreenState extends ConsumerState<LoanScreen> {
       FormSection(l10n.loanTitle),
       DetailCard([
         (l10n.loanAmount, formatMoney(loan.amount)),
-        (l10n.purposeLabel, loan.purpose),
+        (l10n.purposeLabel, purposeText(l10n, loan.purpose)),
         (l10n.yearlyRate, formatPercent(loan.ratePct)),
         (l10n.loanLength, l10n.monthsCount(loan.termMonths)),
         (l10n.paidOutOn, bothDates(context, loan.paidOutOn)),

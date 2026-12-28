@@ -23,14 +23,13 @@ class LendScreen extends ConsumerStatefulWidget {
 
 class _LendScreenState extends ConsumerState<LendScreen> {
   final _amount = TextEditingController();
-  final _months = TextEditingController();
+  String? _months;
   String? _grade;
   bool _consent = false;
 
   @override
   void dispose() {
     _amount.dispose();
-    _months.dispose();
     super.dispose();
   }
 
@@ -38,7 +37,7 @@ class _LendScreenState extends ConsumerState<LendScreen> {
     final draft = LendDraft(
       amount: _amount.text.trim(),
       lowestGrade: _grade!,
-      longestTermMonths: int.parse(_months.text),
+      longestTermMonths: int.parse(_months!),
       consent: _consent,
     );
     final request = await ref
@@ -62,7 +61,6 @@ class _LendScreenState extends ConsumerState<LendScreen> {
   }
 
   Widget _form(AppLocalizations l10n, LendLimits limits) {
-    final months = l10n.monthsRange(limits.minTermMonths, limits.maxTermMonths);
     final amountHelp = l10n.lendAmountHelp(
       formatRoundMoney(limits.minAmount),
       formatRoundMoney(limits.maxAmount),
@@ -96,19 +94,16 @@ class _LendScreenState extends ConsumerState<LendScreen> {
           options: gradeOptions(l10n),
           onChanged: (value) => _grade = value,
         ),
-        AppTextField(
-          controller: _months,
+        AppDropdown(
           label: l10n.longestLoan,
-          helper: months,
           icon: Icons.date_range_outlined,
-          digitsOnly: true,
-          maxLength: 3,
-          validator: (_, value) {
-            final count = int.parse(value);
-            return count < limits.minTermMonths || count > limits.maxTermMonths
-                ? months
-                : null;
-          },
+          value: _months,
+          options: monthOptions(
+            l10n,
+            limits.minTermMonths,
+            limits.maxTermMonths,
+          ),
+          onChanged: (value) => _months = value,
         ),
         Notice(
           l10n.lendRisk,

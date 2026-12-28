@@ -397,7 +397,7 @@ void main() {
         await tapText(tester, ne.filterTitle);
         expect(tester.takeException(), isNull);
       }
-      final item = find.text('Sita · Home repair');
+      final item = find.text('Sita · ${ne.purposeHome}');
       await tester.ensureVisible(item);
       await tester.pumpAndSettle();
       await tester.tap(item);

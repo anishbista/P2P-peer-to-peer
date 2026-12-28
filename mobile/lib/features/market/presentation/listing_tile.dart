@@ -5,6 +5,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/part_bar.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../requests/presentation/labels.dart' show purposeText;
 import '../../requests/presentation/requests_page.dart';
 import '../domain/market.dart';
 import 'labels.dart';
@@ -46,7 +47,7 @@ class ListingTile extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                '${listing.firstName} · ${listing.purpose}',
+                '${listing.firstName} · ${purposeText(l10n, listing.purpose)}',
                 style: text.titleMedium,
               ),
               Text(

@@ -695,16 +695,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monthsLabel => 'Length in months';
 
   @override
-  String monthsRange(int min, int max) {
-    return 'Between $min and $max months';
-  }
-
-  @override
   String get purposeLabel => 'What is the loan for?';
 
   @override
-  String get purposeHelp =>
-      'Lenders will see this. Do not write names or numbers.';
+  String get purposeHelp => 'Lenders will see this.';
+
+  @override
+  String get purposeHome => 'Home repair';
+
+  @override
+  String get purposeShop => 'Shop stock';
+
+  @override
+  String get purposeBusiness => 'Business';
+
+  @override
+  String get purposeEducation => 'Education';
+
+  @override
+  String get purposeMedical => 'Medical treatment';
+
+  @override
+  String get purposeFarming => 'Farming';
+
+  @override
+  String get purposeVehicle => 'Vehicle';
+
+  @override
+  String get purposeHousehold => 'Household goods';
+
+  @override
+  String get purposeFamily => 'Family event';
+
+  @override
+  String get purposeOther => 'Other';
 
   @override
   String get borrowConsent =>

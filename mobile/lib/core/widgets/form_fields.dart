@@ -221,9 +221,11 @@ class AppDropdown extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.helper,
   });
 
   final String label;
+  final String? helper;
   final IconData? icon;
   final String? value;
 
@@ -243,6 +245,8 @@ class AppDropdown extends StatelessWidget {
         dropdownColor: AppColors.surface,
         decoration: InputDecoration(
           labelText: label,
+          helperText: helper,
+          helperMaxLines: 3,
           prefixIcon: icon == null ? null : Icon(icon),
         ),
         items: [

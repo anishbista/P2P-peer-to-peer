@@ -220,7 +220,7 @@ class _RequestScreenState extends ConsumerState<RequestScreen> {
     ..._asked(l10n, request),
     (l10n.loanAmount, formatMoney(request.amount)),
     (l10n.loanLength, l10n.monthsCount(request.termMonths)),
-    (l10n.purposeLabel, request.purpose),
+    (l10n.purposeLabel, purposeText(l10n, request.purpose)),
     if (request.monthlyAmount case final monthly?)
       (l10n.monthlyPayment, formatMoney(monthly)),
     if (request.ratePct case final rate?)

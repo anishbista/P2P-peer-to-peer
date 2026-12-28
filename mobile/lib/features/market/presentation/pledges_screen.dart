@@ -9,6 +9,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../requests/presentation/labels.dart' show purposeText;
 import '../../agreements/presentation/agreement_screen.dart';
 import '../../loans/presentation/portfolio_screen.dart';
 import '../../money/presentation/payment_card.dart';
@@ -79,7 +80,7 @@ class _PledgeTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${listing.firstName} · ${listing.purpose}',
+                      '${listing.firstName} · ${purposeText(l10n, listing.purpose)}',
                       style: text.bodySmall,
                     ),
                     Text(formatMoney(pledge.amount), style: text.titleMedium),
@@ -190,7 +191,7 @@ class _PledgeScreenState extends ConsumerState<PledgeScreen> {
               (l10n.pledgeAmount, formatMoney(_pledge.amount)),
               (l10n.pledgedOn, bothDates(context, _pledge.pledgedOn)),
               (l10n.borrowerLabel, listing.firstName),
-              (l10n.purposeLabel, listing.purpose),
+              (l10n.purposeLabel, purposeText(l10n, listing.purpose)),
               (l10n.loanAmount, formatMoney(listing.amount)),
               (l10n.loanLength, l10n.monthsCount(listing.termMonths)),
               (l10n.yearlyRate, formatPercent(listing.ratePct)),

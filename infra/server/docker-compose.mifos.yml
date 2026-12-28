@@ -8,6 +8,9 @@ services:
     # The server's own network, to reach PostgreSQL. Mifos itself answers only on 127.0.0.1.
     network_mode: host
     restart: unless-stopped
+    # Cleans up after the health check. Without it, each check leaves a dead process behind, and
+    # after a day Mifos cannot start new ones.
+    init: true
     mem_limit: 1300m
     memswap_limit: 1900m
     # When memory runs out, Linux stops Mifos first, not the other site.

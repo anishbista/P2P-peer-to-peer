@@ -10,6 +10,7 @@ import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/sheet_page.dart';
 import '../../../core/widgets/status_badge.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../requests/presentation/labels.dart' show purposeText;
 import '../../registration/presentation/error_text.dart';
 import '../../registration/presentation/step_form.dart';
 import '../../requests/presentation/lend_screen.dart';
@@ -113,7 +114,7 @@ class _ListingScreenState extends ConsumerState<ListingScreen> {
     return StepForm(
       icon: Icons.person_outline,
       title: l10n.loanFor(detail.listing.firstName),
-      help: detail.listing.purpose,
+      help: purposeText(l10n, detail.listing.purpose),
       submitLabel: l10n.pledgeButton,
       askFirst: _askFirst,
       onSubmit: _accepts ? () => _pledge(detail.listing) : null,
@@ -164,7 +165,7 @@ class _ListingScreenState extends ConsumerState<ListingScreen> {
     hero: PageHeading(
       icon: Icons.person_outline,
       title: l10n.loanFor(detail.listing.firstName),
-      help: detail.listing.purpose,
+      help: purposeText(l10n, detail.listing.purpose),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

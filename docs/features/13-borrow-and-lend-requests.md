@@ -1,7 +1,7 @@
 # Borrow and lend requests
 
 **Status:** Done. What happens after the approval is in [Listings and pledges](16-listings-and-pledges.md)
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-28
 **Used by:** Borrower, Lender
 **Where:** Mobile app, "Borrow and lend" on the home screen
 
@@ -12,7 +12,7 @@ A borrower asks for a loan, sees what it costs, and gets an answer within second
 ## How to use it
 
 **To borrow**
-1. Tap "Borrow". Type the amount, the number of months and what it is for. Agree to the check and tap "See what it costs".
+1. Tap "Borrow". Type the amount, then choose the number of months and what it is for. Agree to the check and tap "See what it costs".
 2. You see the monthly payment, the total interest, the yearly interest and the platform fee. You also read what lenders will see. Nothing has been sent yet.
 3. Tap "Send request". You see "Approved", "Declined" with the reasons, or "Our team is checking your request".
 
@@ -26,7 +26,9 @@ A borrower asks for a loan, sees what it costs, and gets an answer within second
 
 **Borrow**
 - From NPR 10,000 ("Smallest loan") up to NPR 500,000 with a salary or business, otherwise NPR 200,000 (the two "Most a borrower..." settings). A larger amount is refused and nothing is saved.
-- From 3 to 36 months ("Shortest loan in months", "Longest loan in months").
+- From 3 to 36 months ("Shortest loan in months", "Longest loan in months"). The app offers 3, 6, 12, 24 and 36 months, for borrowers and lenders. It leaves out those outside the two settings.
+- The app offers ten reasons: home repair, shop stock, business, education, medical treatment, farming, vehicle, household goods, family event, other. They are shown in the language of the app. The agreement shows them in English. The reason does not count in the credit decision.
+- The two lists are only in the app. The server still accepts other lengths and reasons, so older versions of the app keep working.
 - A borrower can see their own limit first: [Check my limit](25-borrowing-limit.md).
 - One open request at a time. An Admin can change this under "Most open borrow requests one person can have". If more are allowed, they count together: the amounts towards the borrowing limit, and the payments towards the share of income.
 - The [25 credit rules](12-credit-decisions.md) decide. Approved requests above NPR 300,000 go to staff ("Largest borrow request approved without staff").
@@ -98,6 +100,7 @@ The password of all demo people is `demo-himal-2083`.
 
 ## Changes
 
+- 2026-12-28: The months and the reason are chosen from a list, no longer typed.
 - 2026-12-24: Running loans count towards the limits (step 10).
 - 2026-12-24: Approved requests are listed for lenders. The purpose cannot hold a phone or ID number (step 8).
 - 2026-12-23: Staff can decide and ask questions, see [Requests waiting](14-requests-waiting.md) (step 7).

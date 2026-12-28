@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../registration/presentation/step_form.dart';
 import '../data/requests_repository.dart';
 import '../domain/requests.dart';
+import 'labels.dart';
 import 'my_requests_screen.dart';
 import 'request_screen.dart';
 import 'requests_page.dart';
@@ -24,8 +25,8 @@ class BorrowScreen extends ConsumerStatefulWidget {
 
 class _BorrowScreenState extends ConsumerState<BorrowScreen> {
   final _amount = TextEditingController();
-  final _months = TextEditingController();
-  final _purpose = TextEditingController();
+  String? _months;
+  String? _purpose;
   bool _consent = false;
 
   /// Set while the cost is on screen.
@@ -33,16 +34,14 @@ class _BorrowScreenState extends ConsumerState<BorrowScreen> {
 
   @override
   void dispose() {
-    for (final controller in [_amount, _months, _purpose]) {
-      controller.dispose();
-    }
+    _amount.dispose();
     super.dispose();
   }
 
   BorrowDraft get _draft => BorrowDraft(
     amount: _amount.text.trim(),
-    termMonths: int.parse(_months.text),
-    purpose: _purpose.text.trim(),
+    termMonths: int.parse(_months!),
+    purpose: _purpose!,
     consent: _consent,
   );
 
@@ -108,7 +107,6 @@ class _BorrowScreenState extends ConsumerState<BorrowScreen> {
       formatRoundMoney(limits.minAmount),
       formatRoundMoney(limits.maxAmount),
     );
-    final months = l10n.monthsRange(limits.minTermMonths, limits.maxTermMonths);
     return StepForm(
       key: const ValueKey('form'),
       icon: Icons.south_west,
@@ -129,26 +127,24 @@ class _BorrowScreenState extends ConsumerState<BorrowScreen> {
             return amount < min || amount > max ? range : null;
           },
         ),
-        AppTextField(
-          controller: _months,
+        AppDropdown(
           label: l10n.monthsLabel,
-          helper: months,
           icon: Icons.date_range_outlined,
-          digitsOnly: true,
-          maxLength: 3,
-          validator: (_, value) {
-            final count = int.parse(value);
-            return count < limits.minTermMonths || count > limits.maxTermMonths
-                ? months
-                : null;
-          },
+          value: _months,
+          options: monthOptions(
+            l10n,
+            limits.minTermMonths,
+            limits.maxTermMonths,
+          ),
+          onChanged: (value) => _months = value,
         ),
-        AppTextField(
-          controller: _purpose,
+        AppDropdown(
           label: l10n.purposeLabel,
           helper: l10n.purposeHelp,
           icon: Icons.edit_note,
-          maxLength: 100,
+          value: _purpose,
+          options: purposeOptions(l10n),
+          onChanged: (value) => _purpose = value,
         ),
         CheckboxListTile(
           value: _consent,

@@ -118,6 +118,33 @@ Map<String, String> gradeOptions(AppLocalizations l10n) => {
   'NEW': l10n.gradeNew,
 };
 
+/// The reasons a borrower can choose from. The server saves the English text.
+Map<String, String> purposeOptions(AppLocalizations l10n) => {
+  'Home repair': l10n.purposeHome,
+  'Shop stock': l10n.purposeShop,
+  'Business': l10n.purposeBusiness,
+  'Education': l10n.purposeEducation,
+  'Medical treatment': l10n.purposeMedical,
+  'Farming': l10n.purposeFarming,
+  'Vehicle': l10n.purposeVehicle,
+  'Household goods': l10n.purposeHousehold,
+  'Family event': l10n.purposeFamily,
+  'Other': l10n.purposeOther,
+};
+
+/// Older requests have a reason that the borrower typed. It is shown as it is.
+String purposeText(AppLocalizations l10n, String purpose) =>
+    purposeOptions(l10n)[purpose] ?? purpose;
+
+/// Lengths to choose from, within the limits an Admin has set.
+Map<String, String> monthOptions(AppLocalizations l10n, int min, int max) {
+  final months = [3, 6, 12, 24, 36].where((m) => m >= min && m <= max);
+  return {
+    for (final count in months.isEmpty ? [max] : months)
+      '$count': l10n.monthsCount(count),
+  };
+}
+
 /// The rules (R...) are in docs/CDE_RULES.md, the lend checks (L...) in docs/LOS.md.
 String reasonText(AppLocalizations l10n, Reason reason) {
   if (reason.unknown) return l10n.reasonUnknown;

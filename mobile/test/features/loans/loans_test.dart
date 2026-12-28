@@ -585,7 +585,7 @@ void main() {
     final ne = AppLocalizationsNe();
     for (final (role, path) in [
       ('Borrower', [ne.myLoans, 'NPR 200,000.00']),
-      ('Lender', [ne.myEarnings, 'Sita · Home repair']),
+      ('Lender', [ne.myEarnings, 'Sita · ${ne.purposeHome}']),
     ]) {
       await open(
         tester,

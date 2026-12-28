@@ -25,7 +25,7 @@ Tap "Check my limit" on the home screen and tick the box. You see your credit sc
 | --- | --- |
 | ![The borrow form](img/borrow-1-form.png) | ![What it costs](img/borrow-2-cost.png) |
 
-1. Type the amount, the number of months, and what the loan is for. Lenders will read this, so write no names or numbers.
+1. Type the amount. Choose the number of months (3, 6, 12, 24 or 36) and what the loan is for. Lenders will see the reason.
 2. Tick the box. Then we may check your credit history, your income and your bank account.
 3. Tap "See what it costs". Nothing has been sent yet.
 4. If you agree, tap "Send request".

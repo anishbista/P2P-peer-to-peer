@@ -4,6 +4,8 @@ Newest change first.
 
 ## 2026-12-28
 
+- **Lists instead of typing:** in the app, borrowers choose the reason and the number of months (3, 6, 12, 24 or 36) from a list, and lenders choose the longest loan the same way. See [Borrow and lend requests](features/13-borrow-and-lend-requests.md).
+- **Corrected:** each health check of Mifos left a dead process behind. After about a day, Mifos on the server could no longer start new work. Now they are cleaned up.
 - **Corrected:** someone who asked for a signing code, left the page and came back within a minute saw "Wait a minute" and no place to type the code. Now the place appears, and the code they already have works. See [Agreement and signing](features/17-agreement-and-signing.md).
 
 ## 2026-12-27

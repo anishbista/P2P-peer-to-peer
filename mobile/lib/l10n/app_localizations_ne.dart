@@ -698,15 +698,40 @@ class AppLocalizationsNe extends AppLocalizations {
   String get monthsLabel => 'अवधि (महिना)';
 
   @override
-  String monthsRange(int min, int max) {
-    return '$min देखि $max महिना सम्म';
-  }
-
-  @override
   String get purposeLabel => 'ऋण केका लागि हो?';
 
   @override
-  String get purposeHelp => 'ऋणदाताले यो देख्छन्। नाम वा नम्बर नलेख्नुहोस्।';
+  String get purposeHelp => 'ऋणदाताले यो देख्छन्।';
+
+  @override
+  String get purposeHome => 'घर मर्मत';
+
+  @override
+  String get purposeShop => 'पसलको सामान';
+
+  @override
+  String get purposeBusiness => 'व्यवसाय';
+
+  @override
+  String get purposeEducation => 'शिक्षा';
+
+  @override
+  String get purposeMedical => 'औषधि उपचार';
+
+  @override
+  String get purposeFarming => 'खेतीपाती';
+
+  @override
+  String get purposeVehicle => 'सवारी साधन';
+
+  @override
+  String get purposeHousehold => 'घरायसी सामान';
+
+  @override
+  String get purposeFamily => 'पारिवारिक कार्यक्रम';
+
+  @override
+  String get purposeOther => 'अन्य';
 
   @override
   String get borrowConsent =>
