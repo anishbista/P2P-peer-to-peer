@@ -38,13 +38,12 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 - Mobile checks: `cd mobile && flutter analyze && flutter test`
 - Phone (default for all device testing): `~/Android/Sdk/platform-tools/adb devices` to get its id, then `adb reverse tcp:8000 tcp:8000` so the phone reaches this computer's `runserver`, then `cd mobile && flutter run -d <id> --dart-define=API_BASE_URL=http://localhost:8000`
 - Device test (needs `runserver`; adds a test user to the dev database, and removes the app from the phone when it ends, so install it again afterwards): `cd mobile && flutter drive -d <id> --dart-define=API_BASE_URL=http://localhost:8000 --driver=test_driver/integration_test.dart --target=integration_test/registration_test.dart`
-- Emulator (fallback only): `~/Android/Sdk/emulator/emulator -avd p2p_test`, unlock with PIN `1111`. It reaches the server at the default API address, http://10.0.2.2:8000.
 
 ## Standing rules from the user (always apply, no need to be told again)
 1. **Two looks, two layouts.** Users choose between Danphe and Blue (banknbox, the user's own company). Mobile and web share both looks from `docs/DESIGN.md`: colours, fonts, icons, badges, marks. A change of a look is made on both sides in the same task, and every new page must work in both. The page layout may differ: the app is made for a phone, the staff portal for a computer (sidebar, top bar, search).
 2. **Mobile is for users, web is for admins.** Every user-facing feature goes in the Flutter app. Admin work (review, approve, reject, manage records) goes in the web portal. Do not build user pages on the web or admin screens in the app.
 3. **Every model is registered in Django admin** (`<app>/admin.py`) in the same change that adds the model, with status fields read-only. `backend/portal/tests/test_django_admin.py` must cover it. Money records, decisions and the audit log are fully read-only there: no add, change or delete.
-4. **Test mobile on the connected phone, not the emulator** (it saves memory; the phone is always plugged in by USB). Only use the emulator if no phone is listed by `adb devices`, and say so.
+4. **Test mobile on the connected phone.** There is no emulator on this computer. If `adb devices` lists no phone, ask the user to connect it.
 
 ## Lending rules that must never break
 1. **The platform never holds money.** Money sits only in the two escrow accounts, for one day at most.

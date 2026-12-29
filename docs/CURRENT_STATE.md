@@ -4,7 +4,7 @@
 
 ## How to run the project
 
-**Requirements:** Docker, Python 3.12+, uv, Pango (for the agreement PDF; Linux usually has it), Flutter, an Android phone connected by USB (or the emulator as a fallback).
+**Requirements:** Docker, Python 3.12+, uv, Pango (for the agreement PDF; Linux usually has it), Flutter, an Android phone connected by USB.
 
 **Start the backend:**
 ```
@@ -30,12 +30,6 @@ Create a staff account with `uv run python manage.py createsuperuser`.
 ~/Android/Sdk/platform-tools/adb devices        # find the device id
 adb reverse tcp:8000 tcp:8000                   # so the phone can reach the laptop
 cd mobile && flutter run -d <id> --dart-define=API_BASE_URL=http://localhost:8000
-```
-
-**Run the emulator** (fallback only, when no phone is listed):
-```
-~/Android/Sdk/emulator/emulator -avd p2p_test  # PIN 1111
-cd mobile && flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8000
 ```
 
 ## How to run the tests

@@ -14,6 +14,7 @@ Newest change first.
 - **Rounder shapes:** buttons and fields in the app are pills and cards are rounder. The portal has pill buttons too. The colours did not change.
 - **The app knows the platform's date:** `/api/settings/` also gives `today`, so "Due in 11 days" follows the demo clock.
 - **The demo server takes its code from GitHub:** before, the files were sent from a computer. Now an update is a `git pull` on the server. See [The demo on a server](HOSTING.md).
+- **Only a real phone for testing:** the emulator (a pretend phone on the computer) was removed to save space, so its instructions are gone from [Current state](CURRENT_STATE.md). The app itself did not change.
 
 ## 2026-12-28
 
