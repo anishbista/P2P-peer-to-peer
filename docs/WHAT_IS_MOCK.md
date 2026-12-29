@@ -11,7 +11,7 @@ The mocks of outside services work only while the setting `DEMO_SERVICES` is on.
 | **SMS** | Sends nothing. Every code is `123456` | An SMS company with a Nepali sender name | A contract, a registered sender name, a price for each SMS |
 | **National ID register** | Says yes to everyone except Kiran | The register of the Department of National ID and Civil Registration, or a licensed partner that may ask it | Permission to ask, for which purpose, and how the answer is kept |
 | **Reading the ID card and the TDS certificate** | Invents the text from what the user typed | A text reading service (OCR) that knows Nepali cards | Where the photos are sent and kept |
-| **Selfie and face check** | Always passes | A face check with a real "is this a living person" test | The same, and consent for biometric data |
+| **Selfie and face check** | Always passes. The app shows what to do, but nobody checks if it was done | A face check with a real "is this a living person" test | The same, and consent for biometric data |
 | **Credit bureau** | Invented scores and histories | Credit Information Bureau (Karja Suchana Kendra) | Membership. By its own pages, only registered members get reports. A partner bank may have to ask |
 | **Income check** | Invented income | Bank statements, the tax office or an employer | Which proof counts, and the user's permission |
 | **Bank and escrow** | Moves invented money between invented accounts. An Admin can set the [balance of a user](features/27-bank-balances.md). The two escrow accounts exist only in our books | A partner bank with two real escrow accounts, and messages for each transfer | Who owns the escrow accounts, who may move money, what happens if the platform closes |

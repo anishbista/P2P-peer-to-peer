@@ -36,9 +36,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get phoneTitle => 'Enter your mobile number';
 
   @override
-  String get phoneHelp => 'We will send a 6-digit code to this number.';
-
-  @override
   String get phoneLabel => 'Mobile number';
 
   @override
@@ -62,9 +59,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get otpResend => 'Send a new code';
-
-  @override
-  String get otpChangeNumber => 'Change mobile number';
 
   @override
   String get stepPersonal => 'Personal details';
@@ -2487,4 +2481,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lookBlueHelp => 'Navy and blue, clean and bright';
+
+  @override
+  String get signInHelp =>
+      'Sign up or sign in with your mobile number. We send you a 6-digit code.';
+
+  @override
+  String get faceTitle => 'Face check';
+
+  @override
+  String get faceInside => 'Keep your face inside the outline.';
+
+  @override
+  String get faceHold => 'Hold still for the photo';
+
+  @override
+  String get faceSteps => 'What to do';
+
+  @override
+  String get closeScan => 'Stop the scan';
 }

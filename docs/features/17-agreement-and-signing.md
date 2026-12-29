@@ -1,7 +1,7 @@
 # Agreement and signing
 
 **Status:** Done. What happens after the last signature is in [Funding and payout](18-funding-and-payout.md)
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 **Used by:** Borrower, Lender. Reviewer and Admin can look
 **Where:** Mobile app: open a message, "My requests" or "My pledges", then "Read and sign". Staff: on the page of a borrow request
 
@@ -89,5 +89,6 @@ To see reminders and the end of a loan, leave one signature out. Click "Next day
 
 ## Changes
 
+- 2026-12-29: The signing code has one round box for each digit.
 - 2026-12-24: New agreements say that the borrower may pay everything back early, with interest up to that day (step 11).
 - 2026-12-24: Built in step 9.

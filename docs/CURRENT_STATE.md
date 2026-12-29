@@ -200,7 +200,7 @@ Feature: `registration`
 | Personal details step | `registration/presentation/steps/personal_step.dart` |
 | NID upload step | `registration/presentation/steps/nid_upload_step.dart` |
 | NID confirm step | `registration/presentation/steps/nid_confirm_step.dart` |
-| Face scan step | `registration/presentation/steps/face_step.dart` |
+| Face scan step, and the dark page with the camera | `registration/presentation/steps/face_step.dart`, `face_scan.dart` |
 | Income step | `registration/presentation/steps/income_step.dart` |
 | TDS step | `registration/presentation/steps/tds_step.dart` |
 | Review and submit step | `registration/presentation/steps/review_step.dart` |

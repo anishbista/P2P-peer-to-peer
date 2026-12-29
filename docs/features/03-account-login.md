@@ -85,6 +85,7 @@ Quickest: log in as Sita with `9790000101` and the password on the [Demo tools](
 
 ## Changes
 
+- 2026-12-29: Login, forgotten password and the code have the new look of the sign-in.
 - 2026-12-29: The [new home screen](26-app-home.md): details, fingerprint, password and "Log out" are under "Profile".
 - 2026-12-23 (step 1): Staff accounts are refused in the app. Corrected the messages and the new-phone steps on this page.
 - 2026-12-23: Feature documented in step 0.

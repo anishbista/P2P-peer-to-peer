@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/device/biometric_auth.dart';
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/code_field.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../registration/data/registration_controller.dart';
 import '../../registration/data/registration_repository.dart';
-import '../../registration/presentation/registration_scaffold.dart';
+import '../../registration/presentation/entry_scaffold.dart';
 import '../../registration/presentation/step_form.dart';
 import '../data/app_lock.dart';
 
@@ -106,7 +107,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) back?.call();
       },
-      child: RegistrationScaffold(
+      child: EntryScaffold(
         onBack: back,
         body: switch (_view) {
           _View.login => _loginForm(l10n),
@@ -121,7 +122,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final saved = widget.savedPhone;
     return StepForm(
       key: const ValueKey(_View.login),
-      icon: Icons.lock_outline,
+      isEntry: true,
       title: l10n.loginTitle,
       help: saved == null ? l10n.loginHelp : l10n.loginSavedHelp(saved),
       submitLabel: l10n.loginButton,
@@ -159,6 +160,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Widget _forgotForm(AppLocalizations l10n) => StepForm(
     key: const ValueKey(_View.forgot),
+    isEntry: true,
     icon: Icons.lock_reset,
     title: l10n.forgotTitle,
     help: l10n.forgotHelp,
@@ -166,7 +168,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     onSubmit: _sendCode,
     children: [
       if (widget.savedPhone case final saved?)
-        Text(saved, style: Theme.of(context).textTheme.titleLarge)
+        Text(
+          saved,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.titleMedium,
+        )
       else
         PhoneField(controller: _phone),
       const SizedBox(height: AppSpacing.s4),
@@ -175,6 +181,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Widget _resetForm(AppLocalizations l10n) => StepForm(
     key: const ValueKey(_View.reset),
+    isEntry: true,
     icon: Icons.lock_reset,
     title: l10n.forgotTitle,
     help: l10n.forgotCodeHelp(_number),

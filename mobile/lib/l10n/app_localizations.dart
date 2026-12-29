@@ -152,12 +152,6 @@ abstract class AppLocalizations {
   /// **'Enter your mobile number'**
   String get phoneTitle;
 
-  /// No description provided for @phoneHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'We will send a 6-digit code to this number.'**
-  String get phoneHelp;
-
   /// No description provided for @phoneLabel.
   ///
   /// In en, this message translates to:
@@ -205,12 +199,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send a new code'**
   String get otpResend;
-
-  /// No description provided for @otpChangeNumber.
-  ///
-  /// In en, this message translates to:
-  /// **'Change mobile number'**
-  String get otpChangeNumber;
 
   /// No description provided for @stepPersonal.
   ///
@@ -4297,6 +4285,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Navy and blue, clean and bright'**
   String get lookBlueHelp;
+
+  /// No description provided for @signInHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up or sign in with your mobile number. We send you a 6-digit code.'**
+  String get signInHelp;
+
+  /// No description provided for @faceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Face check'**
+  String get faceTitle;
+
+  /// No description provided for @faceInside.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your face inside the outline.'**
+  String get faceInside;
+
+  /// No description provided for @faceHold.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold still for the photo'**
+  String get faceHold;
+
+  /// No description provided for @faceSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'What to do'**
+  String get faceSteps;
+
+  /// No description provided for @closeScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the scan'**
+  String get closeScan;
 }
 
 class _AppLocalizationsDelegate

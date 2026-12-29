@@ -9,7 +9,6 @@
   "changeLanguage": "Change language",
   "optional": "optional",
   "phoneTitle": "Enter your mobile number",
-  "phoneHelp": "We will send a 6-digit code to this number.",
   "phoneLabel": "Mobile number",
   "termsAgree": "I agree to the terms and conditions",
   "termsRead": "Read the terms and conditions",
@@ -18,7 +17,6 @@
   "otpTitle": "Enter the code",
   "otpLabel": "6-digit code",
   "otpResend": "Send a new code",
-  "otpChangeNumber": "Change mobile number",
   "stepPersonal": "Personal details",
   "stepNidUpload": "National ID card",
   "stepNidConfirm": "Confirm National ID details",
@@ -1590,5 +1588,11 @@
   "lookDanphe": "Danphe",
   "lookDanpheHelp": "Green and copper, with the Dhaka pattern",
   "lookBlue": "Blue",
-  "lookBlueHelp": "Navy and blue, clean and bright"
+  "lookBlueHelp": "Navy and blue, clean and bright",
+  "signInHelp": "Sign up or sign in with your mobile number. We send you a 6-digit code.",
+  "faceTitle": "Face check",
+  "faceInside": "Keep your face inside the outline.",
+  "faceHold": "Hold still for the photo",
+  "faceSteps": "What to do",
+  "closeScan": "Stop the scan"
 }

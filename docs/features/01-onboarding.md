@@ -1,7 +1,7 @@
 # Onboarding (KYC registration)
 
 **Status:** Done
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-29
 **Used by:** New users (Borrower and Lender — before those roles are assigned)
 **Where:** Mobile app only. No web screens for users.
 
@@ -12,12 +12,12 @@ A new user opens the app, enters their mobile number, and fills in personal and 
 ## How to use it
 
 1. Open the app and choose your language (English or Nepali). You can change it at any step.
-2. Enter your Nepali mobile number and tick the Terms and Conditions box, then tap Continue.
-3. Enter the 6-digit code sent to your phone. (In this demo it is always `123456`.)
+2. Enter your Nepali mobile number and tick the Terms and Conditions box, then tap Continue. "Keep these ready" says what you need later.
+3. Enter the 6-digit code sent to your phone, one digit in each round box. "Edit" goes back to the number. (In this demo it is always `123456`.)
 4. Fill in your personal details: name, date of birth, gender, address.
 5. Take a photo of the front of your National ID card, or choose one from the gallery.
 6. Check the details read from the card and correct anything wrong. Tick the box to agree that they are compared with the National ID register, then confirm.
-7. Take a selfie with the front camera. Follow the on-screen prompts (blink, turn your head).
+7. Tap "Start scan". A dark page opens with the front camera. Do what the small face shows: look, blink, turn your head, hold still. Then the photo is taken by itself. The cross stops the scan.
 8. Enter your work and income information. Salaried workers also need their organisation, job title, and PAN.
 9. Take a photo of last year's TDS certificate and check the extracted figures, or tap "Skip for now" if you do not have one.
 10. Review all your steps, tick the box to confirm the information is correct, then tap Submit.
@@ -49,7 +49,7 @@ When you enter your phone number, the system creates an OTP record and (in the d
 | SMS delivery | Mock — code is always `123456`; nothing is sent |
 | NID text reading (OCR) | Mock — echoes your personal details, with an ID number of your own |
 | National ID register | Mock — everyone matches, except the demo person Kiran |
-| Face and liveness check | Mock — always passes |
+| Face and liveness check | Mock — always passes. The movements are not checked: a tick only means that the time for it is over |
 | TDS text reading (OCR) | Mock — calculates figures from your income step |
 | Data storage | Real — saved in the database |
 
@@ -92,6 +92,7 @@ To see someone stopped at the ID check, use Kiran: see [Outside services and con
 
 ## Changes
 
+- 2026-12-29: New look of the first two steps, round boxes for the code, and a dark page with a small moving face for the scan.
 - 2026-12-23 (step 4): Added the National ID check with consent.
 - 2026-12-23 (step 1): Photo uploads, code requests and submitting are safe to repeat if the connection drops. Corrected button names and messages on this page.
 - 2026-12-23: Feature documented in step 0.

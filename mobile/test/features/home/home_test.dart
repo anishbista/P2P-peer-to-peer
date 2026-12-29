@@ -313,6 +313,16 @@ void main() {
     expect(find.text('What you lent, and what came back'), findsOneWidget);
   });
 
+  testWidgets('back from a page, every tab is read again', (tester) async {
+    final requests = FakeRequests()..mine = [borrow(BorrowStatus.signing)];
+    await home(tester, requests: requests);
+    await openFromHome(tester, 'My requests');
+    await tapText(tester, 'Borrow request');
+    requests.mine = [borrow(BorrowStatus.paidOut)];
+    await tapText(tester, 'Back');
+    expect(find.text('Paid out'), findsOneWidget);
+  });
+
   testWidgets('a tab has no Back; the phone\'s back leads home', (
     tester,
   ) async {

@@ -4,6 +4,10 @@ Newest change first.
 
 ## 2026-12-29
 
+- **New sign-in:** the pages for the mobile number, the code and the login are light and calm, with the button at the bottom. The code has one round box for each digit, also when signing.
+- **New face scan:** a dark page with a moving line, a small face that shows what to do, and a list. The check itself is still a mock. See [Onboarding](features/01-onboarding.md).
+- **Corrected:** after coming back from a request or a loan, the lists under "Loans" and "Requests" could show an old status. Now they are read again.
+- **New pictures** in the guides for [borrowers](guides/borrower.md), [lenders](guides/lender.md) and [staff](guides/staff.md), and in both PDFs.
 - **Two looks:** everyone can choose between Danphe (green and copper) and Blue (banknbox), in the app and in the portal. See [Two looks](features/28-looks.md).
 - **Bank balances:** an Admin sees and sets what each user has at the mock bank, one by one or for everyone. A payment that is larger fails. See [Bank balances](features/27-bank-balances.md).
 - **New home screen in the app:** it shows your own money first (left to pay or lent, the next payment, each loan), and a bar at the bottom leads to the rest. Amounts count up, bars fill, and an eye hides the amounts. See [Home screen of the app](features/26-app-home.md).

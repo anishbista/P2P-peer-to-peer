@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/tokens.dart';
+import '../../../core/widgets/code_field.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/presentation/login_screen.dart';
@@ -11,7 +12,7 @@ import '../../figures/presentation/figures_screen.dart';
 import '../../requests/presentation/requests_page.dart';
 import '../data/registration_controller.dart';
 import '../data/registration_repository.dart';
-import 'registration_scaffold.dart';
+import 'entry_scaffold.dart';
 import 'step_form.dart';
 
 /// Steps 1 and 2: mobile number with terms, then the OTP.
@@ -101,7 +102,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _changeNumber();
       },
-      child: RegistrationScaffold(
+      child: EntryScaffold(
         stepNumber: _codeSent ? 2 : 1,
         onBack: _codeSent ? _changeNumber : null,
         body: _codeSent ? _otpForm(l10n) : _phoneForm(l10n),
@@ -111,9 +112,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   Widget _phoneForm(AppLocalizations l10n) => StepForm(
     key: const ValueKey('phone'),
-    icon: Icons.phone_iphone,
+    isEntry: true,
     title: l10n.phoneTitle,
-    help: l10n.phoneHelp,
+    help: l10n.signInHelp,
     submitLabel: l10n.continueButton,
     onSubmit: _termsAccepted ? _continueWithPhone : null,
     secondaryLabel: l10n.loginLink,
@@ -127,44 +128,66 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         controlAffinity: ListTileControlAffinity.leading,
         contentPadding: EdgeInsets.zero,
       ),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton(onPressed: _showTerms, child: Text(l10n.termsRead)),
+      _link(Icons.description_outlined, l10n.termsRead, _showTerms),
+      _link(Icons.checklist, l10n.readyTitle, _showReady),
+      _link(
+        Icons.insights,
+        l10n.figuresTitle,
+        () => openPage(context, const FiguresScreen()),
       ),
-      const SizedBox(height: AppSpacing.s2),
-      FormSection(l10n.readyTitle),
-      Card(
-        child: Column(
-          children: [
-            _ready(Icons.badge_outlined, l10n.stepNidUpload),
-            const Divider(),
-            _ready(Icons.pin_outlined, l10n.pan),
-            const Divider(),
-            _ready(
-              Icons.receipt_long_outlined,
-              '${l10n.tdsCertificate} (${l10n.optional})',
-            ),
-          ],
-        ),
-      ),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton.icon(
-          onPressed: () => openPage(context, const FiguresScreen()),
-          icon: const Icon(Icons.insights),
-          label: Text(l10n.figuresTitle),
-        ),
-      ),
-      const SizedBox(height: AppSpacing.s2),
     ],
   );
+
+  Widget _link(IconData icon, String label, VoidCallback onTap) => Align(
+    alignment: Alignment.centerLeft,
+    child: TextButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 20),
+      label: Text(label),
+    ),
+  );
+
+  /// What a new user should have at hand before they start.
+  void _showReady() {
+    final l10n = AppLocalizations.of(context);
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.s4,
+            0,
+            AppSpacing.s4,
+            AppSpacing.s4,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FormSection(l10n.readyTitle),
+              _ready(Icons.badge_outlined, l10n.stepNidUpload),
+              _ready(Icons.pin_outlined, l10n.pan),
+              _ready(
+                Icons.receipt_long_outlined,
+                '${l10n.tdsCertificate} (${l10n.optional})',
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _ready(IconData icon, String label) =>
       ListTile(leading: Icon(icon), title: Text(label));
 
   Widget _otpForm(AppLocalizations l10n) => StepForm(
     key: const ValueKey('otp'),
-    icon: Icons.sms_outlined,
+    isEntry: true,
+    icon: Icons.phone_iphone,
     title: l10n.otpTitle,
     help: l10n.otpHelp('+977 ${_phone.text}'),
     submitLabel: l10n.continueButton,
@@ -175,15 +198,18 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         ? l10n.otpResendIn(_secondsLeft)
         : l10n.otpResend,
     onSecondary: _secondsLeft > 0 ? null : _sendCode,
+    secondaryIcon: Icons.timer_outlined,
+    isSecondaryInside: true,
     children: [
-      CodeField(controller: _code),
-      Align(
-        alignment: Alignment.centerLeft,
-        child: TextButton(
+      Center(
+        child: TextButton.icon(
           onPressed: _changeNumber,
-          child: Text(l10n.otpChangeNumber),
+          icon: const Icon(Icons.edit_outlined, size: 20),
+          label: Text(l10n.editButton),
         ),
       ),
+      const SizedBox(height: AppSpacing.s3),
+      CodeField(controller: _code, autofocus: true),
     ],
   );
 }

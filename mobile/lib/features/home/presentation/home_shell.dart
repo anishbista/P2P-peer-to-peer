@@ -46,6 +46,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   /// Anything may have happened while the app was in the background.
   late final AppLifecycleListener _lifecycle;
 
+  /// False while another page lies on top.
+  bool _isOnTop = true;
+
   bool get _hasRole =>
       widget.registration.canBorrow || widget.registration.canLend;
 
@@ -53,6 +56,19 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: _readAgain);
+  }
+
+  /// Whatever page was open, from any tab, may have changed something.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final isOnTop = ModalRoute.of(context)?.isCurrent ?? true;
+    if (isOnTop && !_isOnTop) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _readAgain();
+      });
+    }
+    _isOnTop = isOnTop;
   }
 
   @override
@@ -73,13 +89,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       ..invalidate(hourProvider);
   }
 
-  Future<void> _open(Widget page) async {
-    await openPage(context, page);
-    if (mounted) _readAgain();
-  }
+  Future<void> _open(Widget page) => openPage(context, page);
 
   void _choose(_Tab tab) {
-    if (tab == _tab) return;
     setState(() {
       _tab = tab;
       _opened.add(tab);

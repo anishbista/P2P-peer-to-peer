@@ -25,7 +25,7 @@ import 'package:p2p_mobile/core/storage/session_store.dart';
 import 'package:p2p_mobile/features/payment_account/data/payment_account_repository.dart';
 import 'package:p2p_mobile/features/registration/data/registration_repository.dart';
 import 'package:p2p_mobile/features/registration/domain/registration.dart';
-import 'package:p2p_mobile/features/registration/presentation/steps/face_step.dart';
+import 'package:p2p_mobile/features/registration/presentation/steps/face_scan.dart';
 import 'package:p2p_mobile/features/requests/data/requests_repository.dart';
 import 'package:p2p_mobile/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -194,7 +194,7 @@ void main() {
     expect(find.text('Step 2 of 10'), findsOneWidget);
 
     // Going back and forth reuses the code that was just sent.
-    await tapText(tester, 'Change mobile number');
+    await tapText(tester, 'Edit');
     await tapText(tester, 'Continue');
     expect(repository.otpRequests, 1);
 
@@ -366,6 +366,60 @@ void main() {
     await tapText(tester, 'Start scan');
     expect(find.textContaining('camera could not be opened'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
+  });
+
+  testWidgets('the scan shows one action after the other', (tester) async {
+    for (final (language, size, scale) in [
+      ('en', const Size(400, 800), 1.0),
+      ('ne', const Size(320, 568), 1.5),
+    ]) {
+      await pumpApp(tester, FakeRepository(), language: language);
+      var closed = 0;
+      final context = tester.element(find.byType(Scaffold).first);
+      final l10n = AppLocalizations.of(context);
+      tester.view.physicalSize = size;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              FaceScanView(action: FaceAction.turn, onClose: () => closed++),
+        ),
+      );
+      // The line never stops moving, so it does not settle.
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.faceTurn), findsOneWidget);
+      expect(find.text('4. ${l10n.faceHold}'), findsOneWidget);
+      expect(find.byIcon(Icons.check), findsNWidgets(2));
+      await tester.tap(find.byTooltip(l10n.closeScan));
+      expect(closed, 1);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
+  testWidgets('the code boxes show what is typed, digits only', (tester) async {
+    await pumpApp(tester, FakeRepository());
+    await tapText(tester, 'Keep these ready');
+    expect(find.text('PAN number'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await fill(tester, 'Mobile number', '9812345678');
+    await tapText(tester, 'I agree to the terms and conditions');
+    await tapText(tester, 'Continue');
+    expect(
+      find.text('Enter the code sent to +977 9812345678.'),
+      findsOneWidget,
+    );
+    await fill(tester, '6-digit code', '1a2 34567');
+    await tester.pump();
+    for (final digit in ['1', '2', '3', '4', '5', '6']) {
+      expect(find.text(digit), findsOneWidget);
+    }
+    expect(find.text('7'), findsNothing);
+    await fill(tester, '6-digit code', '12');
+    await tapText(tester, 'Continue');
+    expect(find.text(AppLocalizationsEn().fieldInvalid), findsOneWidget);
   });
 
   testWidgets('job fields appear only for salaried users', (tester) async {

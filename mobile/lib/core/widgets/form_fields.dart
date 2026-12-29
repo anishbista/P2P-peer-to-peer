@@ -61,7 +61,7 @@ class AppTextField extends StatelessWidget {
     this.digitsOnly = false,
     this.maxLength,
     this.keyboardType,
-    this.prefixText,
+    this.prefix,
     this.validator,
     this.style,
     this.helper,
@@ -79,7 +79,9 @@ class AppTextField extends StatelessWidget {
   final bool digitsOnly;
   final int? maxLength;
   final TextInputType? keyboardType;
-  final String? prefixText;
+
+  /// Instead of [icon].
+  final Widget? prefix;
   final String? Function(AppLocalizations l10n, String value)? validator;
   final TextStyle? style;
 
@@ -103,8 +105,7 @@ class AppTextField extends StatelessWidget {
           helperText: helper,
           helperMaxLines: 3,
           errorMaxLines: 3,
-          prefixIcon: icon == null ? null : Icon(icon),
-          prefixText: prefixText,
+          prefixIcon: prefix ?? (icon == null ? null : Icon(icon)),
         ),
         validator: (raw) {
           final value = raw?.trim() ?? '';
@@ -178,6 +179,27 @@ class _PasswordFieldState extends State<PasswordField> {
   }
 }
 
+class _CountryCode extends StatelessWidget {
+  const _CountryCode();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(left: AppSpacing.s4, right: AppSpacing.s3),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('+977', style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(width: AppSpacing.s3),
+        SizedBox(
+          width: 1,
+          height: AppSpacing.s5,
+          child: ColoredBox(color: context.look.border),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Nepali mobile number, typed without the country code.
 class PhoneField extends StatelessWidget {
   const PhoneField({super.key, required this.controller});
@@ -187,32 +209,11 @@ class PhoneField extends StatelessWidget {
   Widget build(BuildContext context) => AppTextField(
     controller: controller,
     label: AppLocalizations.of(context).phoneLabel,
-    icon: Icons.phone_outlined,
-    prefixText: '+977 ',
+    prefix: const _CountryCode(),
     digitsOnly: true,
     maxLength: 10,
     validator: (l10n, value) =>
         RegExp(r'^9[78]\d{8}$').hasMatch(value) ? null : l10n.errorPhone,
-  );
-}
-
-/// The 6-digit SMS code.
-class CodeField extends StatelessWidget {
-  const CodeField({super.key, required this.controller});
-  final TextEditingController controller;
-
-  @override
-  Widget build(BuildContext context) => AppTextField(
-    controller: controller,
-    label: AppLocalizations.of(context).otpLabel,
-    icon: Icons.sms_outlined,
-    digitsOnly: true,
-    maxLength: 6,
-    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-      fontSize: 22,
-      letterSpacing: AppSpacing.s2,
-    ),
-    validator: (l10n, value) => value.length == 6 ? null : l10n.fieldInvalid,
   );
 }
 

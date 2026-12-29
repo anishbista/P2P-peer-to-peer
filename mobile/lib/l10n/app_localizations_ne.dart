@@ -36,9 +36,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get phoneTitle => 'आफ्नो मोबाइल नम्बर राख्नुहोस्';
 
   @override
-  String get phoneHelp => 'हामी यो नम्बरमा ६ अंकको कोड पठाउनेछौं।';
-
-  @override
   String get phoneLabel => 'मोबाइल नम्बर';
 
   @override
@@ -61,9 +58,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get otpResend => 'नयाँ कोड पठाउनुहोस्';
-
-  @override
-  String get otpChangeNumber => 'मोबाइल नम्बर परिवर्तन गर्नुहोस्';
 
   @override
   String get stepPersonal => 'व्यक्तिगत विवरण';
@@ -2478,4 +2472,23 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get lookBlueHelp => 'गाढा र हल्का नीलो, सफा र चम्किलो';
+
+  @override
+  String get signInHelp =>
+      'मोबाइल नम्बरबाट दर्ता वा साइन इन गर्नुहोस्। हामी ६ अङ्कको कोड पठाउँछौं।';
+
+  @override
+  String get faceTitle => 'अनुहार जाँच';
+
+  @override
+  String get faceInside => 'अनुहार घेराभित्र राख्नुहोस्।';
+
+  @override
+  String get faceHold => 'फोटोका लागि नहल्लिनुहोस्';
+
+  @override
+  String get faceSteps => 'के गर्ने';
+
+  @override
+  String get closeScan => 'स्क्यान रोक्नुहोस्';
 }

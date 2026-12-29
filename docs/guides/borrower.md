@@ -7,7 +7,7 @@ This is a demo: the people and the money are not real. The pictures show Sita De
 ## 1. Sign up
 
 1. Open the app and choose your language. You can change it at any time with the globe at the top.
-2. Enter your mobile number and agree to the terms. We send you a 6-digit code. (In the demo it is always `123456`.)
+2. Enter your mobile number, agree to the terms and tap "Continue". We send you a 6-digit code. (In the demo it is always `123456`.)
 3. Follow the ten steps: your details, a photo of your National ID card, a selfie, and your work and income.
 4. Our team looks at it. When you are approved, sign in again with a code and make a password.
 

@@ -26,7 +26,7 @@ Where: app `core/theme/look.dart` (`context.look`), portal `css/tokens.css` and 
 Colours come from the danphe (Himalayan monal, Nepal's national bird): peacock teal, night green, copper. The pattern comes from Dhaka cloth: stepped diamonds. The result should feel woven, calm and official, never like a generic template.
 
 Rules of thumb:
-- **App:** dark woven field at the top, light sheet rising over it. Every screen has this shape, except Home and Profile: there the field is a card on a light page.
+- **App:** dark woven field at the top, light sheet rising over it. Every screen has this shape, except Home and Profile (there the field is a card on a light page), the pages to get in, and the face scan.
 - **Staff portal:** dark woven sidebar on the left, white bar on top, light page. See "Staff portal" below.
 - Copper is the thread that marks progress and brand. It is never a button or a status.
 - The diamond is the one decorative shape: badges, progress, bullets, logo. No other ornaments.
@@ -140,6 +140,9 @@ Rules pages (staff only, so web only): Approve, Passed, In use and On = success.
 - **Fact card** (`FactCard`, app only): small icon and name in muted, the value at 20, a caption. The most important one is primary-soft, with the value at 24 and a round arrow.
 - **Parts bar** (`SegmentBar`, app only): one part for each instalment, 6 high, at most 12 parts.
 - **Switch** (Borrowing | Lending, app only): a primary pill that slides on muted-soft.
+- **Pages to get in** (`EntryScaffold` with `StepForm(isEntry: true)`, app only): mobile number, code, login, new password. Light page, the mark or an icon badge in the middle, h1 and help centred, fields, and the main button at the bottom.
+- **Code boxes** (`CodeField`, app only): six circles, 52 or smaller. Filled = primary-soft. The next one has a 2px link border and a soft ring.
+- **Face scan** (`FaceScanView`, app only): black in both looks, so the screen does not colour the face. Green line #3DBE78, because success is too dark on black.
 - **Card:** surface, 1px border, no shadow. A card that opens something (`TapCard`) shrinks to 97% while it is pressed.
 - **Field:** surface fill, 1px border-strong, in the app with a muted leading icon. 2px primary when focused.
 - **Section title:** small copper-deep diamond, then h2.
