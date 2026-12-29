@@ -1,0 +1,80 @@
+{% load ui %}
+<div class="row spread">
+  <h2 class="section-title">Month by month</h2>
+  <nav class="periods" aria-label="How far back">
+    {% for period in periods %}<a href="{{ period.link }}"{% if period.is_chosen %} aria-current="true"{% endif %}>{{ period.label }}</a>{% endfor %}
+  </nav>
+</div>
+<div class="charts">
+  <section class="card">
+    <h3>Money each month</h3>
+    <p class="caption">In NPR, without interest. On the day it was paid out or arrived.</p>
+    {% if shown.figures.loans %}
+    <p class="keys"><span class="key lent">Lent</span><span class="key repaid">Came back</span></p>
+    <div class="plot">
+      {% for height, text in money_axis.ticks %}<span class="tick" style="bottom:{{ height }}%"><span>{{ text }}</span></span>{% endfor %}
+      <div class="columns">
+        {% for column in columns %}{% with month=column.month %}
+        <a class="column" href="{{ column.link }}"{% if column.is_chosen %} aria-current="true"{% endif %} aria-label="{{ month.first|date:"F Y" }}: lent NPR {{ month.lent|floatformat:"2g" }}, came back NPR {{ month.repaid|floatformat:"2g" }}">
+          <span class="bar-mark lent" style="height:{{ column.lent }}%"></span><span class="bar-mark repaid" style="height:{{ column.repaid }}%"></span>
+          {% if column.is_named %}<span class="column-name">{{ month.first|date:"M" }}{% if month.first.month == 1 or forloop.first %}<br>{{ month.first|date:"Y" }}{% endif %}</span>{% endif %}
+          <span class="tip{% if column.tip_left %} tip-left{% endif %}"><span>{{ month.first|date:"F Y" }}</span><strong>NPR {{ month.lent|floatformat:"2g" }}</strong><span class="key lent">Lent in {{ month.loans }} loan{{ month.loans|pluralize }}</span><strong>NPR {{ month.repaid|floatformat:"2g" }}</strong><span class="key repaid">Came back</span></span>
+        </a>
+        {% endwith %}{% endfor %}
+      </div>
+    </div>
+    {% else %}<p class="muted">No loans yet</p>{% endif %}
+  </section>
+  <section class="card">
+    <h3>Money in late loans</h3>
+    <p class="caption">Part of the money still out, at the end of each month. The last point is now.</p>
+    {% if late_line %}
+    <div class="plot">
+      {% for height, text in late_axis.ticks %}<span class="tick" style="bottom:{{ height }}%"><span>{{ text }}</span></span>{% endfor %}
+      <svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="{{ late_line }}"/></svg>
+      <div class="columns">
+        {% for column in columns %}{% with month=column.month %}
+        <a class="column" href="{{ column.link }}"{% if column.is_chosen %} aria-current="true"{% endif %} aria-label="{{ month.first|date:"F Y" }}: {% if month.late_pct is None %}no money was out{% else %}{{ month.late_pct }}% in late loans{% endif %}">
+          {% if column.late is not None %}<span class="point" style="bottom:{{ column.late }}%"></span>{% if forloop.last %}<span class="point-name" style="bottom:{{ column.late }}%">{{ month.late_pct }}%</span>{% endif %}{% endif %}
+          {% if column.is_named %}<span class="column-name">{{ month.first|date:"M" }}{% if month.first.month == 1 or forloop.first %}<br>{{ month.first|date:"Y" }}{% endif %}</span>{% endif %}
+          <span class="tip{% if column.tip_left %} tip-left{% endif %}"><span>{{ month.first|date:"F Y" }}</span>{% if month.late_pct is None %}<span>No money was out</span>{% else %}<strong>{{ month.late_pct }}%</strong><span class="key late">In late loans</span>{% endif %}</span>
+        </a>
+        {% endwith %}{% endfor %}
+      </div>
+    </div>
+    {% else %}<p class="muted">No loans yet</p>{% endif %}
+  </section>
+</div>
+{% if chosen_month %}
+<section class="stack">
+  <div class="row spread"><h3>Loans paid out in {{ chosen_month.first|date:"F Y" }}</h3><a href="{{ chosen_month.close }}">Close the list</a></div>
+  {% if chosen_month.count %}
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Borrower</th><th>Amount</th><th>Paid out on</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for loan in chosen_month.loans %}
+        <tr><td><div class="person"><a href="{% url 'portal:late-loan' loan.pk %}">{{ loan.borrower.registration.personal.full_name }}</a></div></td><td class="keep">NPR {{ loan.amount|floatformat:"2g" }}</td><td class="keep">{{ loan.paid_out_on|date:"j M Y" }}</td><td>{{ loan.status|loan_badge }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if chosen_month.count > most_rows %}<p class="caption">The newest {{ most_rows }} of {{ chosen_month.count }} loans.</p>{% endif %}
+  {% else %}<p class="muted">No loan was paid out in this month.</p>{% endif %}
+</section>
+{% endif %}
+{% if shown.figures.loans %}
+<details id="months-table">
+  <summary class="btn btn-secondary btn-small">Show the months as a table</summary>
+  <div class="card table-wrap">
+    <table>
+      <thead><tr><th>Month</th><th>Loans</th><th>Lent</th><th>Came back</th><th>Interest paid</th><th>In late loans</th></tr></thead>
+      <tbody>
+        {% for column in columns reversed %}{% with month=column.month %}
+        <tr><td class="keep">{{ month.first|date:"M Y" }}</td><td>{{ month.loans }}</td><td class="keep">NPR {{ month.lent|floatformat:"2g" }}</td><td class="keep">NPR {{ month.repaid|floatformat:"2g" }}</td><td class="keep">NPR {{ month.interest|floatformat:"2g" }}</td><td>{% if month.late_pct is None %}No money out{% else %}{{ month.late_pct }}%{% endif %}</td></tr>
+        {% endwith %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
+{% endif %}

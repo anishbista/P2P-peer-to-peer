@@ -10,7 +10,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django.contrib.auth import get_user_model
 from django.db import connection, transaction
-from django.db.models import Q, Sum, TextChoices
+from django.db.models import Count, Q, Sum, TextChoices
 from PIL import Image
 
 from cde import services as cde
@@ -732,6 +732,20 @@ def waiting(status: str = "IN_REVIEW") -> list[tuple]:
 def waiting_count() -> int:
     """How many requests wait for staff, for the number in the menu."""
     return sum(Model.objects.filter(status="IN_REVIEW").count() for Model in MODELS.values())
+
+
+# From the first check until the borrower is paid.
+UNDER_WAY = ["IN_REVIEW", "NEEDS_INFO", "LISTED", "SIGNING", "FUNDING"]
+
+
+def under_way() -> dict[str, int]:
+    """{status: how many requests}, both kinds together. A lend request ends its way when it opens."""
+    counts = dict.fromkeys(UNDER_WAY, 0)
+    for Model in MODELS.values():
+        found = Model.objects.filter(status__in=UNDER_WAY).values_list("status")
+        for status, count in found.annotate(Count("pk")).order_by():
+            counts[status] += count
+    return counts
 
 
 def find_request(kind: str, pk):

@@ -18,6 +18,8 @@
   --text: #14153A;
   --muted: #565D78;
   --muted-soft: #E6E8F1;
+  --chart-1: #2B65A0;
+  --chart-2: #3A9CC4;
   --font-heading: Figtree, Mukta, system-ui, sans-serif; /* Figtree has no Devanagari */
   --font-body: Figtree, Mukta, system-ui, sans-serif;
   --light: linear-gradient(110deg, transparent 58%, rgb(255 255 255 / 0.05) 58% 70%, transparent 70% 78%, rgb(255 255 255 / 0.09) 78% 82%, transparent 82% 87%, rgb(255 255 255 / 0.06) 87%);

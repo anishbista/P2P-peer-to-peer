@@ -120,6 +120,63 @@ def test_days_to_find_all_lenders(running):
     assert (shown.filled, shown.days_to_fill) == (1, D("3.0"))
 
 
+# --- Month by month ---
+
+
+def compare_months(count=None):
+    shown = figures.by_month(count, figures.public_figures())
+    for month in shown:
+        inside = f"date_trunc('month', {{}}) = DATE '{month.first}'"
+        assert (month.loans, month.lent) == sql(
+            "SELECT count(*), coalesce(sum(amount), 0) FROM loans_loan WHERE "
+            + inside.format("paid_out_on")
+        )
+        assert (month.repaid, month.interest) == sql(
+            """SELECT coalesce(sum(r.principal), 0), coalesce(sum(r.interest), 0)
+            FROM money_repayment r JOIN money_moneymove m ON m.repayment_id = r.id
+            WHERE m.status = 'DONE' AND """
+            + inside.format("m.ended_on")
+        )
+    return shown
+
+
+def test_months_without_loans(db):
+    (only,) = compare_months()
+    assert only.first == today().replace(day=1)
+    assert (only.loans, only.lent, only.repaid, only.late_pct) == (0, 0, 0, None)
+    assert len(compare_months(12)) == 12
+
+
+def test_months_equal_a_direct_count(running):
+    running()
+    start = today().replace(day=1)
+    months(5)
+    running("DEMO-B01", LENDERS[5:9], amount="100000")
+    everything = compare_months()
+    assert everything[0].first == services.Loan.objects.earliest("paid_out_on").paid_out_on.replace(
+        day=1
+    )
+    assert everything[0].first <= start
+    assert sum(month.lent for month in everything) == 200000
+    assert sum(month.repaid for month in everything) == figures.dashboard().repaid
+    # Each month as it was saved, and this month as it is now.
+    saved = {row.month: row.late_pct for row in MonthlyFigure.objects.all()}
+    assert [m.late_pct for m in everything[:-1]] == [saved[m.first] for m in everything[:-1]]
+    assert everything[-1].late_pct == figures.public_figures().late_pct
+    # A shorter time is the end of the longer one.
+    assert compare_months(3) == everything[-3:]
+    longer = compare_months(12)
+    assert longer[-len(everything) :] == everything
+    assert [month.first.day for month in longer] == [1] * 12
+
+
+def test_loans_of_a_month(running):
+    running()
+    loan = services.Loan.objects.get()
+    assert list(figures.paid_out_in(loan.paid_out_on)) == [loan]
+    assert not figures.paid_out_in(loan.paid_out_on - timedelta(days=40))
+
+
 # --- Public figures ---
 
 

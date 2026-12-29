@@ -39,11 +39,11 @@ from payment_accounts import services as payment_accounts
 from recovery import services as recovery
 from registration import services as registration
 from registration.models import Application
-from reports import exports, figures
+from reports import exports
 from reports import services as reports
 
+from . import charts, services
 from . import search as finder
-from . import services
 from .forms import (
     SECTION_FORMS,
     ApproveForm,
@@ -148,8 +148,9 @@ def search(request):
 @dashboard_page
 @require_GET
 def dashboard(request):
+    may_see_requests = may_open(request.user, "requests")
     context = {
-        "shown": figures.dashboard(),
+        **charts.dashboard(request.GET, may_see_requests=may_see_requests),
         "check": reports.last_check(),
         "may_check": may_open(request.user, "check"),
         "may_export": may_open(request.user, exports.PAGES["loans"]),

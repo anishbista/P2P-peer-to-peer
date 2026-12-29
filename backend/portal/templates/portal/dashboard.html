@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% load ui %}
+{% load static ui %}
 {% block title %}Dashboard · P2P{% endblock %}
 {% block heading %}
 <h1>Dashboard</h1>
-<p class="help">All loans together, counted now. The date is {{ shown.figures.as_of|date:"j M Y" }}.</p>
+<p class="help">All loans together, counted from the records. Click a month, a late group or a stage to see what is in it.</p>
 {% endblock %}
 {% block content %}
+<div class="stack" id="live" data-day="{{ shown.figures.as_of|date:"Y-m-d" }}">
 {% with now=shown.figures %}
 {% if may_check %}
 <section class="card row spread">
@@ -15,7 +16,10 @@
 </section>
 {% endif %}
 
-<h2 class="section-title">Loans</h2>
+<div class="row spread">
+  <h2 class="section-title">Loans now</h2>
+  <p class="caption">{{ now.as_of|date:"j M Y" }}, counted at {% now "H:i:s" %}<span data-live-note role="status"></span></p>
+</div>
 <div class="figures">
   <section class="card"><span class="muted">Running loans</span><strong>{{ now.running }}</strong><span class="caption">{{ now.loans }} paid out so far, {{ shown.closed }} paid back</span></section>
   <section class="card"><span class="muted">Money lent</span><strong>NPR {{ now.lent|floatformat:"2g" }}</strong><span class="caption">NPR {{ shown.repaid|floatformat:"2g" }} of it came back</span></section>
@@ -25,20 +29,8 @@
   <section class="card"><span class="muted">Lost</span><strong>NPR {{ now.lost|floatformat:"2g" }}</strong><span class="caption">NPR {{ shown.written_off|floatformat:"2g" }} written off, NPR {{ shown.recovered|floatformat:"2g" }} came back since</span></section>
 </div>
 
-<h2 class="section-title">Late loans</h2>
-<div class="card table-wrap">
-  <table>
-    <thead><tr><th>Days late</th><th>Loans</th><th>Money still out</th></tr></thead>
-    <tbody>
-      {% for group in shown.late %}
-      <tr><td><a href="{% url 'portal:late' %}?group={{ group.key }}">{{ group.label }}</a></td><td>{{ group.loans }}</td><td class="keep">NPR {{ group.left|floatformat:"2g" }}</td></tr>
-      {% endfor %}
-      <tr><td><strong>Together</strong></td><td><strong>{{ now.late_loans }}</strong></td><td class="keep"><strong>NPR {{ now.late_out|floatformat:"2g" }}</strong></td></tr>
-      <tr><td><a href="{% url 'portal:late' %}?group=written_off">Written off</a></td><td>{{ now.written_off_loans }}</td><td class="keep">NPR {{ now.lost|floatformat:"2g" }} still lost</td></tr>
-    </tbody>
-  </table>
-</div>
-<p class="caption">Everyone can see the late loans and losses in the app, for today and for each past month.</p>
+{% include "portal/includes/chart_months.html" %}
+{% include "portal/includes/chart_now.html" %}
 {% if may_export %}
 <h2 class="section-title">For a spreadsheet</h2>
 <section class="card row spread">
@@ -47,4 +39,6 @@
 </section>
 {% endif %}
 {% endwith %}
+</div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}" defer></script>{% endblock %}

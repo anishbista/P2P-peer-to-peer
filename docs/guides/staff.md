@@ -28,7 +28,11 @@ Type a name, a mobile number, or the first letters of a loan number into the sea
 - **Daily check:** it should say "All good".
   - "Could not compare everything": a change is still on its way, or Mifos does not answer. Open it and click "Check now" a little later.
   - "Problem found" is urgent: open it and tell a developer. Never try to correct a number yourself.
-- **Late loans:** click a group to see them.
+- **Month by month:** what was lent and what came back, and how much money is in late loans. Choose 3, 6 or 12 months, or everything. Click a month to see its loans.
+- **Running loans:** green is on time. Click a late group to see its loans.
+- **Requests on their way:** how many are at each stage. A Reviewer can click a stage to see them.
+
+The page updates by itself every minute.
 
 Details: [Dashboard and daily check](../features/21-dashboard-and-daily-check.md).
 

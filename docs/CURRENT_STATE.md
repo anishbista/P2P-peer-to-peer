@@ -172,7 +172,7 @@ All under `/portal/`. Every page needs a staff account with the right role: see 
 | `portal/escrow/`, `escrow/<id>/retry/` | Both escrow balances, all transfers, money that did not reach its person (Finance) |
 | `portal/late/`, `late/<loan id>/` (`ask/`, `<write-off>/approve/`, `<write-off>/reject/`) | Late loans in groups; one loan, and its write-off (Reviewer, Finance) |
 | `portal/search/` | Users, requests and loans with this name or number (each part only for its role) |
-| `portal/dashboard/` | All loans together (Reviewer, Finance) |
+| `portal/dashboard/` | All loans together, with charts to click (Reviewer, Finance) |
 | `portal/check/`, `check/run/` | The daily check (Finance) |
 | `portal/complaints/`, `complaints/<id>/`, `.../answer/` | Complaints (Reviewer, Finance) |
 | `portal/export/<loans, transfers or audit>/` | A CSV file (POST) |

@@ -25,6 +25,8 @@
   --success: #1B7443; --success-soft: #DDF2E5;
   --warning: #8A5208; --warning-soft: #FBEFD3;
   --danger: #B4232F; --danger-soft: #FBE5E5;
+  --chart-1: #00806A; --chart-2: #D27C40;
+  --late-1: #E2A92E; --late-2: #C85F14; --late-3: #96182A;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
   --r-button: 26px; --r-notice: 16px; --r-card: 24px; --r-sheet: 28px;
   --font-heading: Martel, Georgia, serif;

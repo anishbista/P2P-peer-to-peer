@@ -1,0 +1,55 @@
+{% load ui %}
+{% with now=shown.figures %}
+<div class="charts charts-even">
+  <div class="stack">
+    <h2 class="section-title">Running loans</h2>
+    <section class="card flush">
+      {% if now.still_out %}
+      <div class="parts">
+        {% for part in running %}{% if part.left %}
+        <{% if part.group %}a href="{% url 'portal:late' %}?group={{ part.group }}"{% else %}span tabindex="0" role="img"{% endif %} class="part {{ part.css }}" style="flex-grow:{{ part.width }}" aria-label="{{ part.label }}: NPR {{ part.left|floatformat:"2g" }}, {{ part.share }}%">{% if part.has_room %}<span>{{ part.share|floatformat }}%</span>{% endif %}<span class="tip"><span>{{ part.label }}</span><strong>NPR {{ part.left|floatformat:"2g" }}</strong><span>{{ part.share }}% of the money still out, {{ part.loans }} loan{{ part.loans|pluralize }}</span></span></{% if part.group %}a{% else %}span{% endif %}>
+        {% endif %}{% endfor %}
+      </div>
+      {% endif %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Days late</th><th>Loans</th><th>Money still out</th></tr></thead>
+        <tbody>
+          {% for part in running %}
+          <tr><td><span class="key {{ part.css }}">{% if part.group %}<a href="{% url 'portal:late' %}?group={{ part.group }}">{{ part.label }}</a>{% else %}{{ part.label }}{% endif %}</span></td><td>{{ part.loans }}</td><td class="keep">NPR {{ part.left|floatformat:"2g" }}</td></tr>
+          {% endfor %}
+          <tr><td><strong>Late together</strong></td><td><strong>{{ now.late_loans }}</strong></td><td class="keep"><strong>NPR {{ now.late_out|floatformat:"2g" }}</strong></td></tr>
+          <tr><td><a href="{% url 'portal:late' %}?group=written_off">Written off</a></td><td>{{ now.written_off_loans }}</td><td class="keep">NPR {{ now.lost|floatformat:"2g" }} still lost</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <p class="caption">Everyone can see the late loans and losses in the app, for today and for each past month.</p>
+  </div>
+  <div class="stack">
+    <h2 class="section-title">Requests on their way</h2>
+    <section class="card">
+      <div class="stages">
+        {% for stage in stages %}
+        <{% if may_see_requests %}a href="{{ stage.link }}"{% if stage.is_chosen %} aria-current="true"{% endif %}{% else %}div{% endif %} class="stage"><span>{{ stage.label }}</span><span class="stage-track"><span class="stage-mark" style="width:{{ stage.width }}%"></span></span><strong>{{ stage.count }}</strong></{% if may_see_requests %}a{% else %}div{% endif %}>
+        {% endfor %}
+      </div>
+    </section>
+    <p class="caption">Borrow and lend requests, from the first check until the borrower is paid.</p>
+    {% if chosen_stage %}
+    <div class="row spread"><h3>{{ chosen_stage.label }}</h3><a href="{{ chosen_stage.close }}">Close the list</a></div>
+    {% if chosen_stage.rows %}
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Person</th><th>Request</th><th>Asked for</th></tr></thead>
+        <tbody>
+          {% for item, days in chosen_stage.rows %}
+          <tr><td><div class="person"><a href="{% url 'portal:request' item.kind item.pk %}">{{ item.user.registration.personal.full_name }}</a></div></td><td>{% if item.kind == "borrow" %}Borrow{% else %}Lend{% endif %} <span class="keep">NPR {{ item.amount|rupees }}</span></td><td class="keep">{% if days %}{{ days }} day{{ days|pluralize }} ago{% else %}Today{% endif %}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if chosen_stage.count > most_rows %}<p class="caption">The oldest {{ most_rows }} of {{ chosen_stage.count }} requests.</p>{% endif %}
+    {% else %}<p class="muted">No request is here now.</p>{% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endwith %}

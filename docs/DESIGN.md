@@ -54,6 +54,11 @@ Rules of thumb:
 | success / success-soft | #1B7443 / #DDF2E5 | the same | completed |
 | warning / warning-soft | #8A5208 / #FBEFD3 | the same | pending |
 | danger / danger-soft | #B4232F / #FBE5E5 | the same | failed, destructive |
+| chart-1 | #00806A | #2B65A0 | charts in the portal: money lent, and counts |
+| chart-2 | #D27C40 | #3A9CC4 | charts in the portal: money that came back |
+| late-1 / late-2 / late-3 | #E2A92E / #C85F14 / #96182A | the same | charts in the portal: a little, longer and very late. On time is success |
+
+The chart colours are a little brighter than the brand colours, so that people who see colours differently can tell them apart. Web only: the app has no such charts.
 
 ## Spacing
 4, 8, 12, 16, 24, 32 (px / logical px). Use only these.
@@ -122,7 +127,7 @@ Transfers (staff only, so web only): Done = success, Waiting for the person and 
 
 Agreements: Signed and Unchanged = success, "Not yet" (web: "Not signed yet") = warning, Changed or missing = danger, Not made yet = muted. The PDF uses the same fonts and colours.
 
-Daily check (staff only): All good = success, Could not compare everything = warning, Problem found = danger. Complaints: Waiting for an answer = warning, Answered = success, Too late (staff only) = danger. The dashboard shows each number on a card of its own (`.figures` in `site.css`): what it is in muted, the number at 26, a caption below.
+Daily check (staff only): All good = success, Could not compare everything = warning, Problem found = danger. Complaints: Waiting for an answer = warning, Answered = success, Too late (staff only) = danger. The dashboard shows each number on a card of its own (`.figures` in `site.css`): what it is in muted, the number at 24, a caption below.
 
 A question from staff is a warning notice. New messages (`Messages` in the app) have a warning badge: "New", and their number on the bell of the home screen. When staff approve less, the reason is a success notice.
 
@@ -164,6 +169,8 @@ The frame is `backend/templates/base.html`, the styles are in `backend/static/cs
 - **Page:** at most 1280 wide on the background colour. Back link, title in Martel, a short help text in muted, and on the right one button or the status. Then the content.
 - **Tabs with a number:** white cards in one row. The chosen one has a primary border and label.
 - **Table:** in a card without padding, with a light head row. The whole row opens the item.
+- **Charts:** in a card, with an h3 and a caption that says what is counted. Bars at most 24 wide with a 4 radius on top, lines 2, points 8 with a white ring, thin solid lines behind. One scale per chart, never two. The words are in text or muted, never in the colour of a mark. Two kinds of marks need a legend. Each mark shows its exact numbers when you point at it or reach it with Tab, and the same numbers are in a table. A chosen month or stage is primary-soft. Colours keep their meaning when the time changes.
+- **Choice of time:** pills in one frame, above the charts they change. The chosen one is primary.
 - **Below 960 wide:** the sidebar hides behind a menu button. Below 640 the name of the person hides too.
 - **Motion:** the content rises 8 px in 250 ms, and the sidebar slides in. None when the system asks for reduced motion.
 - **Login and welcome page:** the dark woven field, as in the app.

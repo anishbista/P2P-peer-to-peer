@@ -1,18 +1,20 @@
 """Numbers about all loans together, counted from the records each time. Only reads."""
 
 from dataclasses import dataclass, fields
-from datetime import date
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
-from django.db.models import Max, Q, Sum
+from django.db.models import Count, Max, Q, Sum
+from django.db.models.functions import TruncMonth
 
 from core.clock import today
 from loans import services as loans
 from loans.models import Loan
 from market.models import Listing, Pledge
+from money.models import Repayment
 from recovery import services as recovery
 
-from .models import Percentages, share_of
+from .models import MonthlyFigure, Percentages, share_of
 
 NOTHING = Decimal(0)
 
@@ -144,4 +146,77 @@ def dashboard() -> Dashboard:
         recovered=written_off - figures.lost,
         filled=len(days),
         days_to_fill=average and average.quantize(Decimal("0.1"), ROUND_HALF_UP),
+    )
+
+
+# --- Month by month, for the charts of staff ---
+
+
+@dataclass(frozen=True)
+class Month:
+    first: date
+    loans: int  # paid out in it
+    lent: Decimal
+    repaid: Decimal  # of the money lent, on the day it arrived
+    interest: Decimal
+    # At its end; for this month: now. None: no money was out, or nothing was saved.
+    late_pct: Decimal | None
+
+
+def _month_before(first: date) -> date:
+    return (first - timedelta(days=1)).replace(day=1)
+
+
+def _last_months(count: int | None) -> list[date]:
+    """The first day of each, the oldest first. None: since the first loan."""
+    month = today().replace(day=1)
+    if count is None:
+        oldest = Loan.objects.order_by("paid_out_on").values_list("paid_out_on", flat=True).first()
+        start = min(oldest.replace(day=1), month) if oldest else month
+    found = [month]
+    while len(found) < count if count else found[-1] > start:
+        found.append(_month_before(found[-1]))
+    return found[::-1]
+
+
+def by_month(count: int | None, now: PublicFigures) -> list[Month]:
+    """The last `count` months with this one, or all since the first loan."""
+    months = _last_months(count)
+    lent = {
+        row["month"]: row
+        for row in Loan.objects.filter(paid_out_on__gte=months[0])
+        .annotate(month=TruncMonth("paid_out_on"))
+        .values("month")
+        .annotate(loans=Count("pk"), total=Sum("amount"))
+        .order_by()
+    }
+    back = {
+        row["month"]: row
+        for row in Repayment.objects.filter(move__status="DONE", move__ended_on__gte=months[0])
+        .annotate(month=TruncMonth("move__ended_on"))
+        .values("month")
+        .annotate(lent=Sum("principal"), extra=Sum("interest"))
+        .order_by()
+    }
+    late = {row.month: row.late_pct for row in MonthlyFigure.objects.filter(month__gte=months[0])}
+    late[months[-1]] = now.late_pct
+    return [
+        Month(
+            first=month,
+            loans=lent[month]["loans"] if month in lent else 0,
+            lent=lent[month]["total"] if month in lent else NOTHING,
+            repaid=back[month]["lent"] if month in back else NOTHING,
+            interest=back[month]["extra"] if month in back else NOTHING,
+            late_pct=late.get(month),
+        )
+        for month in months
+    ]
+
+
+def paid_out_in(month: date):
+    """The loans that started in this month, the newest first."""
+    return (
+        Loan.objects.filter(paid_out_on__year=month.year, paid_out_on__month=month.month)
+        .select_related("borrower__registration__personal")
+        .order_by("-paid_out_on", "-created_at")
     )
