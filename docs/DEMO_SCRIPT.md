@@ -17,7 +17,7 @@ You show how Sita borrows NPR 200,000 from eight people, how her loan is paid ba
 2. Click "Reset demo…", then "Reset demo". Wait for "The demo is back at the start."
 3. Click "Prepare Maya's loan". Wait for "Maya's loan is paid out."
 4. Open the portal in a **second browser, or a private window**, and log in as `finance`. Leave it open.
-5. On the phone, close the app and open it again. The reset has signed everyone out, so the first page shows "Enter your mobile number". Choose English, scroll down and tap "Already approved? Log in with password". Log in as **Sita**: `9790000101`, password `demo-himal-2083`.
+5. On the phone, close the app and open it again. The reset has signed everyone out, so the first page shows "Enter your mobile number". Choose English and tap "Already approved? Log in with password". Log in as **Sita**: `9790000101`, password `demo-himal-2083`.
 6. Look at the terminal of `send_outbox --watch`. It is quiet when all is well. If you see a new command line below its last text, it has stopped: start it again.
 
 | Person | Mobile number | Role in the script |
