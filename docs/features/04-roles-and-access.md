@@ -21,6 +21,7 @@ A role says what a person may do. Borrowers and lenders use only the mobile app.
 
 ## The rules
 
+- One user can be Borrower and Lender at the same time. Everyone gets both roles when staff approve them, and an Admin can take one away. Nobody can lend to their own loan.
 | Role | What they can open today |
 | --- | --- |
 | Borrower, Lender | The mobile app. An approved user gets both |

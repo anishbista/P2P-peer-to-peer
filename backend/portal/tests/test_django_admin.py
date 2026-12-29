@@ -9,7 +9,7 @@ from django.urls import reverse
 from agreements.models import Agreement, Signature
 from cde.models import Decision, Rule, RuleSet
 from complaints.models import Complaint
-from core.models import AuditLog, DemoClock, IdempotencyRecord, PlatformSetting
+from core.models import AuditLog, DemoClock, DemoJob, IdempotencyRecord, PlatformSetting
 from integrations.models import (
     Consent,
     MifosCustomer,
@@ -222,6 +222,7 @@ MAKE = {
     Notification: lambda user: {"user": user, "code": "borrow_question", "sent_on": TODAY},
     IdempotencyRecord: lambda user: {"scope": "public", "key": "k" * 16},
     DemoClock: lambda user: {"date": TODAY},
+    DemoJob: lambda user: {"asked_by": user},
     OutboxItem: lambda user: {"key": "k", "action": "escrow.deposit", "payload": {}},
     MifosCustomer: lambda user: {"user": user, "mode": "mock", "client_id": 5},
     MockMifosRecord: lambda user: {"kind": "client", "reference": "k"},

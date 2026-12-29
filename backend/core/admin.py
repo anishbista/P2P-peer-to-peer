@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import AuditLog, DemoClock, IdempotencyRecord, PlatformSetting
+from .models import AuditLog, DemoClock, DemoJob, IdempotencyRecord, PlatformSetting
 from .services import record
 
 
@@ -56,6 +56,15 @@ class DemoClockAdmin(ReadOnlyAdmin):
     """Move the clock on the portal's Demo tools page: it moves Mifos too."""
 
     list_display = ["date"]
+
+
+@admin.register(DemoJob)
+class DemoJobAdmin(ReadOnlyAdmin):
+    """Ask for the two accounts on the portal's Demo tools page."""
+
+    list_display = ["id", "status", "asked_by", "created_at", "started_at", "ended_at", "problem"]
+    list_filter = ["status"]
+    list_select_related = ["asked_by"]
 
 
 @admin.register(AuditLog)

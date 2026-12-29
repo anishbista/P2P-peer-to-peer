@@ -24,7 +24,7 @@ from money.models import MoneyMove
 from registration.models import OtpRequest
 
 from .people import seed_row
-from .services import _only_in_demo, add_account
+from .services import _not_while_making, _only_in_demo, add_account
 
 Status = BorrowRequest.Status
 MAYA = "DEMO-B06"
@@ -119,6 +119,7 @@ def let_lenders_act(*, actor) -> Done:
     """The next step of the seven helpers, for every loan of a demo borrower that waits for
     lenders. Not in one transaction: signing counts wrong codes, and the bank answers in between."""
     _only_in_demo()
+    _not_while_making()
     total = Done()
     waiting = BorrowRequest.objects.filter(
         user__mock_person__isnull=False, status__in=WAITING
@@ -143,6 +144,7 @@ def _stuck() -> Conflict:
 def prepare_maya(*, actor):
     """Bring Maya's loan to "Paid out", with four of the helpers. Continues where it stopped."""
     _only_in_demo()
+    _not_while_making()
     maya, row = _person(MAYA), seed_row(MAYA)["application"]
     request = BorrowRequest.objects.filter(user=maya).order_by("-created_at").first()
     if request and request.status == Status.SUBMITTED:

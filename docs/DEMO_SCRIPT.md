@@ -117,6 +117,10 @@ The password of all three is `demo-himal-2083`. Every code is `123456`.
 | "Could not compare everything" | A change is still on its way. Click "Check now" again after half a minute |
 | Anything else | Do steps 2 to 6 of "10 minutes before" again |
 
+## To show everything without this script
+
+Portal, "Demo tools": "Reset demo…", then "Make the two accounts". After up to 6 minutes, log in as Bishal (`9790001177`) or Niraj (`9790001165`). What each of them shows: [Demo tools](features/11-demo-tools.md). Before you do this script again, reset the demo: that also deletes the data of these two accounts.
+
 ## For developers
 
 `backend/demo/tests/test_demo_script.py` does the same clicks twice in a row, with a reset in between. Change the script and the test together.

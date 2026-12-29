@@ -60,6 +60,7 @@ urlpatterns = [
     path("demo/", views.demo, name="demo"),
     path("demo/maya/", views.demo_maya, name="demo-maya"),
     path("demo/lenders/", views.demo_lenders, name="demo-lenders"),
+    path("demo/showcase/", views.demo_showcase, name="demo-showcase"),
     path("demo/clock/", views.demo_clock, name="demo-clock"),
     path("demo/failures/", views.demo_failures, name="demo-failures"),
     path("demo/reset/", views.demo_reset, name="demo-reset"),

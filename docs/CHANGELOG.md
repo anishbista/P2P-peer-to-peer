@@ -4,6 +4,7 @@ Newest change first.
 
 ## 2026-12-29
 
+- **Two accounts with data:** a button on the Demo tools page makes two people who borrow and lend, with loans that are running, late, paid back and lost. So everything can be shown without playing it first. See [Demo tools](features/11-demo-tools.md).
 - **New sign-in:** the pages for the mobile number, the code and the login are light and calm, with the button at the bottom. The code has one round box for each digit, also when signing.
 - **New face scan:** a dark page with a moving line, a small face that shows what to do, and a list. The check itself is still a mock. See [Onboarding](features/01-onboarding.md).
 - **Corrected:** after coming back from a request or a loan, the lists under "Loans" and "Requests" could show an old status. Now they are read again.

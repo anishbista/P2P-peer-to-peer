@@ -27,6 +27,16 @@
     <div><dt>During the demo</dt><dd><form method="post" action="{% url 'portal:demo-lenders' %}">{% csrf_token %}<button class="btn btn-primary btn-small">{% icon "group" %} Let the other lenders act</button></form><span class="caption">Seven lenders, from Hari to Binod, take their next step: pledge, sign, or send their money. Click again for the step after that. Prakash is yours to play.</span></dd></div>
   </dl>
 </section>
+<h2 class="section-title">Two accounts with data</h2>
+<section class="card stack">
+  <p>To show everything without playing it first. Two people who borrow and lend get loans that are running, late, paid back and lost, a loan to sign, a share to send, messages and complaints. Staff get people and requests that wait. The date moves seven months on.</p>
+  <dl>
+    {% for application, phone in showcase.accounts %}<div><dt>Account {{ forloop.counter }}</dt><dd><a href="{% url 'portal:user' application.pk %}">{{ application.personal.first_name }}</a>, {{ phone }}</dd></div>{% endfor %}
+    {% if showcase.job %}<div><dt>Now</dt><dd>{{ showcase.job.get_status_display }}{% if showcase.job.status == "DONE" %} since {{ showcase.job.ended_at|date:"H:i" }}{% elif showcase.job.status == "RUNNING" %} since {{ showcase.job.started_at|date:"H:i" }}. Load this page again after a few minutes{% elif showcase.job.problem %}. {{ showcase.job.problem }}{% endif %}</dd></div>{% endif %}
+  </dl>
+  <form method="post" action="{% url 'portal:demo-showcase' %}">{% csrf_token %}<button class="btn btn-secondary">{% icon "group" %} Make the two accounts</button></form>
+  <p class="muted">Works only right after "Reset demo". A reset also deletes what is made here.</p>
+</section>
 <h2 class="section-title">Fail on purpose</h2>
 <form class="card stack" method="post" action="{% url 'portal:demo-failures' %}">
   {% csrf_token %}

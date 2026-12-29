@@ -24,8 +24,8 @@ from agreements import services as agreements
 from cde import services as cde
 from complaints import services as complaints
 from core.clock import add_months, moved_to, today
-from core.exceptions import DomainError, NotAllowed
-from core.models import DemoClock, IdempotencyRecord
+from core.exceptions import Conflict, DomainError, NotAllowed
+from core.models import DemoClock, DemoJob, IdempotencyRecord
 from core.services import record, restore_settings
 from integrations import services as integrations
 from integrations.models import Consent, MockBalance, MockFailure, MockPayment, MockPerson
@@ -71,6 +71,15 @@ def _only_in_demo():
         raise NotAllowed("demo_only", "Demo tools are switched off on this platform.")
 
 
+def _not_while_making():
+    """The two accounts take minutes to make. Another tool in between would spoil them. After half
+    an hour something is wrong, and the tools work again."""
+    since = timezone.now() - timedelta(minutes=30)
+    if DemoJob.objects.filter(status=DemoJob.Status.RUNNING, started_at__gt=since).exists():
+        text = "The two accounts with data are being made. Wait until they are ready."
+        raise Conflict("demo_busy", text)
+
+
 def _one_at_a_time():
     """Two people pressing at once are handled one after the other. Ends with the transaction."""
     with connection.cursor() as cursor:
@@ -108,6 +117,13 @@ def _months_later(day: date, months: int) -> date:
 
 
 def move_clock(*, months: int = 0, actor):
+    """The button "Next day" or "Next month"."""
+    _only_in_demo()
+    _not_while_making()
+    move_date(months=months, actor=actor)
+
+
+def move_date(*, months: int = 0, actor):
     """Move the date by a day, or by `months`, here and in Mifos. Then Mifos closes the day.
 
     Mifos goes first: if it does not answer, nothing moves and both keep the same date.
@@ -486,7 +502,9 @@ def _forget_what_they_did():
 def reset_demo(*, actor):
     """Everything back to the start, except staff, other users and the audit log."""
     _only_in_demo()
+    _not_while_making()
     _one_at_a_time()
+    DemoJob.objects.all().delete()
     MockFailure.objects.all().delete()
     # As with moving the clock: without an answer from Mifos, nothing changes.
     integrations.set_mifos_date(None)

@@ -28,6 +28,7 @@ from core.models import APP_ROLES, STAFF_ROLES
 from core.services import may_open
 from demo import helpers as demo_helpers
 from demo import services as demo_tools
+from demo import showcase
 from integrations import services as integrations
 from los import services as los
 from market import services as market
@@ -1016,7 +1017,9 @@ def balance_all(request):
 @demo_page
 @require_GET
 def demo(request):
-    return render(request, "portal/demo.html", demo_tools.overview())
+    return render(
+        request, "portal/demo.html", demo_tools.overview() | {"showcase": showcase.overview()}
+    )
 
 
 @demo_page
@@ -1038,6 +1041,17 @@ def demo_maya(request):
         request,
         lambda: demo_helpers.prepare_maya(actor=request.user),
         "Maya's loan is paid out. She pays three instalments, and then stops.",
+    )
+    return redirect("portal:demo")
+
+
+@demo_page
+@require_POST
+def demo_showcase(request):
+    _attempt(
+        request,
+        lambda: showcase.ask(actor=request.user),
+        "The two accounts are being made. This takes up to 6 minutes. Then load this page again.",
     )
     return redirect("portal:demo")
 

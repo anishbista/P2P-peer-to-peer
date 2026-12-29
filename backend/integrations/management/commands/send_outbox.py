@@ -4,6 +4,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.core.management.base import BaseCommand
 from django.db import DatabaseError, close_old_connections
 
+from demo import showcase
 from integrations.services import send_outbox
 from money import services as money
 from recovery import services as recovery
@@ -23,6 +24,7 @@ class Command(BaseCommand):
             return
         self.stdout.write("Sending changes to Mifos. Press Ctrl+C to stop.")
         self.stdout.flush()
+        showcase.end_stopped()
         try:
             while True:
                 close_old_connections()
@@ -31,6 +33,7 @@ class Command(BaseCommand):
                     money.daily_work()
                     recovery.daily_work()
                     reports.daily_work()
+                    showcase.work()
                 except DatabaseError as error:
                     self.stderr.write(f"Database problem, trying again soon: {error}")
                 except ObjectDoesNotExist as error:

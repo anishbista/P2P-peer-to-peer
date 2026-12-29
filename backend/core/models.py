@@ -48,6 +48,29 @@ class DemoClock(models.Model):
         return str(self.date)
 
 
+class DemoJob(models.Model):
+    """Somebody asked for the two accounts with data. The helper program makes them."""
+
+    class Status(models.TextChoices):
+        WAITING = "WAITING", "Waiting for the helper program"
+        RUNNING = "RUNNING", "Being made"
+        DONE = "DONE", "Ready"
+        FAILED = "FAILED", "Did not work"
+
+    status = models.CharField(max_length=10, choices=Status, default=Status.WAITING)
+    asked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    problem = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    ended_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"{self.get_status_display()}, {self.pk}"
+
+
 class AuditLog(models.Model):
     """Append-only: a database trigger refuses every update and delete.
 
