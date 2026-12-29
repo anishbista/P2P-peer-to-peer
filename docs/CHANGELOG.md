@@ -4,6 +4,7 @@ Newest change first.
 
 ## 2026-12-29
 
+- **Bank balances:** an Admin sees and sets what each user has at the mock bank, one by one or for everyone. A payment that is larger fails. See [Bank balances](features/27-bank-balances.md).
 - **New home screen in the app:** it shows your own money first (left to pay or lent, the next payment, each loan), and a bar at the bottom leads to the rest. Amounts count up, bars fill, and an eye hides the amounts. See [Home screen of the app](features/26-app-home.md).
 - **Rounder shapes:** buttons and fields in the app are pills and cards are rounder. The portal has pill buttons too. The colours did not change.
 - **The app knows the platform's date:** `/api/settings/` also gives `today`, so "Due in 11 days" follows the demo clock.

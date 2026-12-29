@@ -174,6 +174,20 @@ class TryForm(forms.Form):
 MODE_LABELS = {"WHEN_NEEDED": "Only when needed", "ALWAYS": "Always"}
 
 
+class BalanceForm(forms.Form):
+    amount = forms.DecimalField(
+        label="New balance (NPR)",
+        min_value=0,
+        max_digits=14,
+        decimal_places=2,
+        widget=forms.TextInput(attrs={"inputmode": "decimal", "autocomplete": "off"}),
+    )
+
+
+class BalanceForAllForm(BalanceForm):
+    sure = forms.BooleanField(label="Yes, for every user. This replaces what each of them has now")
+
+
 class SettingsForm(forms.Form):
     """One text box per setting. core.services checks the values."""
 

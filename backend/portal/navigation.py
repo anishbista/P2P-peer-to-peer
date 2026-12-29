@@ -50,7 +50,13 @@ GROUPS = [
             Page("audit", "Audit log", "history", "audit"),
         ],
     ),
-    ("Demo", [Page("demo", "Demo tools", "science", "demo")]),
+    (
+        "Demo",
+        [
+            Page("balances", "Bank balances", "wallet", "balance"),
+            Page("demo", "Demo tools", "science", "demo"),
+        ],
+    ),
 ]
 
 # {page: how much there waits for this person}. Asked only for pages they may open.

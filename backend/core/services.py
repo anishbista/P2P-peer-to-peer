@@ -307,12 +307,13 @@ PAGE_ROLES = {
     "settings": [Role.ADMIN],
     "audit": [Role.AUDITOR],
     "staff": [Role.ADMIN],
+    "balances": [Role.ADMIN],
     "demo": [Role.ADMIN],
 }
 
 
 def may_open(user, page: str) -> bool:
-    if page == "demo" and not settings.DEMO_TOOLS:
+    if page in ("demo", "balances") and not settings.DEMO_TOOLS:
         return False
     return user.is_authenticated and user.is_staff and has_role(user, *PAGE_ROLES[page])
 

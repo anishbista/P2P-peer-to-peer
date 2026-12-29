@@ -13,6 +13,7 @@ from core.models import AuditLog, DemoClock, IdempotencyRecord, PlatformSetting
 from integrations.models import (
     Consent,
     MifosCustomer,
+    MockBalance,
     MockFailure,
     MockMifosRecord,
     MockPayment,
@@ -226,6 +227,7 @@ MAKE = {
     MockMifosRecord: lambda user: {"kind": "client", "reference": "k"},
     MockPerson: lambda user: {"code": "k", "user": user, "date_of_birth": TODAY, "world": {}},
     MockFailure: lambda user: {"service": "bank", "failure": "late"},
+    MockBalance: lambda user: {"user": user, "amount": 1, "after_payment": 0, "set_by": "x"},
     MockPayment: lambda user: {
         "service": "bank",
         "key": "k",

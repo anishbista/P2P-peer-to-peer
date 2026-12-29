@@ -14,6 +14,7 @@ from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection, transaction
+from django.db.models import Max
 from django.utils import timezone
 from PIL import Image, ImageDraw
 from rest_framework.authtoken.models import Token
@@ -27,9 +28,9 @@ from core.exceptions import DomainError, NotAllowed
 from core.models import DemoClock, IdempotencyRecord
 from core.services import record, restore_settings
 from integrations import services as integrations
-from integrations.models import Consent, MockFailure, MockPayment, MockPerson
+from integrations.models import Consent, MockBalance, MockFailure, MockPayment, MockPerson
 from integrations.outside.interface import Service
-from integrations.outside.mocks import FAILURES, NO_REPLY
+from integrations.outside.mocks import FAILURES, NO_REPLY, MockBank
 from loans.models import Loan
 from loans.services import RUNNING
 from los import services as los
@@ -172,6 +173,35 @@ def _pay_as_in_their_story():
             again = money.next_payment(loan)
             if again and again.instalment == due.instalment:
                 break  # it failed, or the bank has not answered yet
+
+
+# --- Balances at the mock bank ---
+
+HIGHEST_BALANCE = Decimal("999999999999.99")  # what the column can hold
+
+
+def balance_of(user) -> Decimal:
+    """What the mock bank has for this person now."""
+    return MockBank.balance_without_asking(integrations.bank_account(user))
+
+
+@transaction.atomic
+def set_balance(users, amount: Decimal, *, actor, about: str) -> int:
+    """From now on each of these users has `amount` at the mock bank. Only payments look at it: the
+    credit check has its own facts. `about` names them in the audit log."""
+    _only_in_demo()
+    if not 0 <= amount <= HIGHEST_BALANCE or amount != amount.quantize(Decimal("0.01")):
+        text = "Enter an amount of 0 or more, with at most two decimals."
+        raise DomainError("invalid_input", text, field="amount")
+    _one_at_a_time()
+    old = str(balance_of(users[0])) if len(users) == 1 else None
+    last = MockPayment.objects.aggregate(last=Max("pk"))["last"] or 0
+    MockBalance.objects.bulk_create(
+        MockBalance(user=user, amount=amount, after_payment=last, set_by=actor.username)
+        for user in users
+    )
+    record(actor, "demo.balance", about, old=old, new=str(amount))
+    return len(users)
 
 
 # --- Failures on purpose ---
@@ -449,6 +479,7 @@ def _forget_what_they_did():
     OtpRequest.objects.filter(phone__in=phones).delete()
     LoginGuard.objects.filter(username__in=phones).delete()
     MockPayment.objects.all().delete()
+    MockBalance.objects.filter(user__in=users).delete()
 
 
 @transaction.atomic

@@ -45,6 +45,7 @@ ICONS = {
     "search": 0xE567,
     "tune": 0xE683,
     "verified": 0xF47D,
+    "wallet": 0xEE33,
     "work": 0xE6F4,
 }
 

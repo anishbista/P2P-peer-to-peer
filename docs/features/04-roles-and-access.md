@@ -26,7 +26,7 @@ A role says what a person may do. Borrowers and lenders use only the mobile app.
 | Borrower, Lender | The mobile app. An approved user gets both |
 | Reviewer | Users: check, approve, reject, edit, delete. [Requests](14-requests-waiting.md): approve, ask, decline. [Late loans](20-late-loans.md): ask for a write-off, or approve one that someone else asked for. [Dashboard](21-dashboard-and-daily-check.md). [Complaints](22-complaints.md): answer |
 | Auditor | The audit log, to read only |
-| Admin | Everything: users, requests, Mifos, credit rules, settings, audit log, staff, demo tools |
+| Admin | Everything: users, requests, Mifos, credit rules, settings, audit log, staff, bank balances, demo tools |
 | Finance | Mifos: the connection and the changes waiting for it. [Escrow](18-funding-and-payout.md): transfers and refunds. [Late loans](20-late-loans.md), dashboard and complaints, as the Reviewer. [Daily check and downloads](21-dashboard-and-daily-check.md) |
 
 - Staff without a role can sign in, but see no pages.

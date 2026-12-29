@@ -93,6 +93,7 @@ The one to answer first is on top. You have 7 days, and one answer. Write simply
 | Settings | All limits, and the scenario: [Platform settings](../features/05-platform-settings.md) |
 | Staff | Accounts and roles |
 | Audit log | Who did what: [Audit log](../features/06-audit-log.md) |
+| Bank balances | How much invented money each user has: [Bank balances](../features/27-bank-balances.md) |
 | Demo tools | Move the date, helpers for a presentation, start again: [Demo tools](../features/11-demo-tools.md) and the [demo script](../DEMO_SCRIPT.md) |
 
 ![Demo tools](img/staff-demo-tools.png)

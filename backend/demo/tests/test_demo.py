@@ -244,6 +244,15 @@ def test_reset_puts_everything_back(
     assert AuditLog.objects.filter(action="demo.reset").count() == 1
 
 
+def test_reset_brings_the_first_balance_back(demo, admin_user):
+    sita = person("DEMO-B01")
+    before = services.balance_of(sita)
+    services.set_balance([sita], before + 1, actor=admin_user, about="x")
+    assert services.balance_of(sita) == before + 1
+    services.reset_demo(actor=admin_user)
+    assert services.balance_of(person("DEMO-B01")) == before
+
+
 def test_reset_needs_mifos(demo, monkeypatch):
     def down(self, date):
         raise integrations.MifosUnavailable("No answer.")

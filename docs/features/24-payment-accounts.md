@@ -43,7 +43,7 @@ The account has a kind. Today there is only "bank account". Wallets can be added
 | --- | --- |
 | Asking for the account, rules, records | Real |
 | The bank's check of the name | Mock. It says yes, unless a failure is switched on |
-| Moving money | Mock. Everyone has an invented balance, whichever number they type |
+| Moving money | Mock. Everyone has an invented balance, whichever number they type. An Admin can [change it](27-bank-balances.md) |
 | List of banks | Names of real banks in Nepal. None of them is connected, and none is a partner |
 
 **Good to know:** the credit check looks at the bank account when someone asks to borrow or lend. At that moment they have not given one yet, so that part is invented. A real platform must ask for the account earlier.

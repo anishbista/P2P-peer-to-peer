@@ -62,5 +62,8 @@ urlpatterns = [
     path("demo/clock/", views.demo_clock, name="demo-clock"),
     path("demo/failures/", views.demo_failures, name="demo-failures"),
     path("demo/reset/", views.demo_reset, name="demo-reset"),
+    path("balances/", views.balances, name="balances"),
+    path("balances/all/", views.balance_all, name="balance-all"),
+    path("balances/<int:pk>/", views.balance_set, name="balance-set"),
     path("audit/", views.audit, name="audit"),
 ]

@@ -176,3 +176,23 @@ class MockPayment(models.Model):
 
     def __str__(self):
         return f"{self.service} {self.key}"
+
+
+class MockBalance(models.Model):
+    """What an Admin put on a user's account at the mock bank. The newest one counts, plus the
+    payments after it. Older ones stay, so it is clear what happened."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="mock_balances"
+    )
+    amount = models.DecimalField(max_digits=14, decimal_places=2)
+    # Number of the last `MockPayment` before it: that one is already in the amount.
+    after_payment = models.PositiveBigIntegerField()
+    set_by = models.CharField(max_length=150)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-pk"]
+
+    def __str__(self):
+        return f"{self.user_id}: {self.amount}"

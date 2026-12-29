@@ -173,6 +173,7 @@ All under `/portal/`. Every page needs a staff account with the right role: see 
 | `portal/rules/try/` | Try a person |
 | `portal/settings/`, `settings/scenario/` | All limits, and the scenario switch |
 | `portal/audit/` | Audit log |
+| `portal/balances/`, `balances/all/`, `balances/<id>/` | Bank balances (Admin, only in the demo) |
 | `portal/demo/`, `demo/maya/`, `demo/lenders/`, `demo/clock/`, `demo/failures/`, `demo/reset/` | Demo tools (Admin) |
 | `portal/escrow/`, `escrow/<id>/retry/` | Both escrow balances, all transfers, money that did not reach its person (Finance) |
 | `portal/late/`, `late/<loan id>/` (`ask/`, `<write-off>/approve/`, `<write-off>/reject/`) | Late loans in groups; one loan, and its write-off (Reviewer, Finance) |

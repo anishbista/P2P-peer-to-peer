@@ -5,6 +5,7 @@ from core.admin import ReadOnlyAdmin
 from .models import (
     Consent,
     MifosCustomer,
+    MockBalance,
     MockFailure,
     MockMifosRecord,
     MockPayment,
@@ -73,3 +74,12 @@ class MockPaymentAdmin(ReadOnlyAdmin):
     list_display = ["service", "key", "payer", "payee", "amount", "succeeded", "message_on"]
     list_filter = ["service", "succeeded"]
     search_fields = ["key", "payer", "payee"]
+
+
+@admin.register(MockBalance)
+class MockBalanceAdmin(ReadOnlyAdmin):
+    """Set a balance on the portal's Bank balances page."""
+
+    list_display = ["user", "amount", "set_by", "created_at"]
+    list_select_related = ["user"]
+    search_fields = ["user__username"]

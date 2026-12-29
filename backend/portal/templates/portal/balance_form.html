@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ title }} · P2P{% endblock %}
+{% block heading %}
+<a class="back" href="{% url 'portal:balances' %}">{% icon "back" %} Bank balances</a>
+<h1>{{ title }}</h1>
+{% endblock %}
+{% block content %}
+<form class="card stack" method="post" novalidate>
+  {% csrf_token %}
+  {% if count %}<p>All {{ count }} users get the same balance, also people who are not approved yet.</p>
+  {% else %}<dl><div><dt>Balance now</dt><dd>NPR {{ now|floatformat:"2g" }}</dd></div></dl>{% endif %}
+  {% include "includes/form_fields.html" %}
+  <p class="muted">Payments that were already made stay as they are. The change is written in the audit log.</p>
+  <button class="btn btn-primary">Save balance</button>
+</form>
+{% endblock %}

@@ -8,9 +8,11 @@ import random
 from datetime import date, timedelta
 from decimal import Decimal
 
+from django.db.models import Sum
+
 from core.clock import today
 
-from ..models import MockFailure, MockPayment, MockPerson
+from ..models import MockBalance, MockFailure, MockPayment, MockPerson
 from .interface import (
     Bank,
     BankReport,
@@ -189,6 +191,10 @@ class MockPayments(Mock, PaymentService):
         return messages
 
 
+def _total(payments) -> Decimal:
+    return payments.aggregate(total=Sum("amount"))["total"] or Decimal(0)
+
+
 class MockBank(MockPayments, Bank):
     service = Service.BANK
 
@@ -206,14 +212,24 @@ class MockBank(MockPayments, Bank):
     def _has_money(self, payer: str, amount: Decimal) -> bool:
         return self.balance(payer) >= amount
 
+    @classmethod
+    def balance_without_asking(cls, account: str) -> Decimal:
+        """For staff: also while the bank "does not answer" on purpose."""
+        bank = cls.__new__(cls)
+        bank.failure = ""
+        return bank.balance(account)
+
     def balance(self, account: str) -> Decimal:
         """`user-12`, or one of our own accounts, which start empty."""
-        start = 0
+        start, moves = 0, MockPayment.objects.filter(service=self.service, succeeded=True)
         if account.startswith("user-"):
-            start = self._opening_balance(int(account.removeprefix("user-")))
-        moves = MockPayment.objects.filter(service=self.service, succeeded=True)
-        received = sum(p.amount for p in moves.filter(payee=account))
-        return start + received - sum(p.amount for p in moves.filter(payer=account))
+            user_id = int(account.removeprefix("user-"))
+            chosen = MockBalance.objects.filter(user_id=user_id).first()
+            if chosen:
+                start, moves = chosen.amount, moves.filter(pk__gt=chosen.after_payment)
+            else:
+                start = self._opening_balance(user_id)
+        return start + _total(moves.filter(payee=account)) - _total(moves.filter(payer=account))
 
     def _opening_balance(self, user_id: int) -> int:
         from django.contrib.auth import get_user_model

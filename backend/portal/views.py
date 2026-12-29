@@ -44,6 +44,8 @@ from . import services
 from .forms import (
     SECTION_FORMS,
     ApproveForm,
+    BalanceForAllForm,
+    BalanceForm,
     LoginForm,
     LossForm,
     PersonalForm,
@@ -81,6 +83,7 @@ requests_page = page_for("requests")
 audit_page, staff_page = page_for("audit"), page_for("staff")
 mifos_page, escrow_page = page_for("mifos"), page_for("escrow")
 demo_page, late_page = page_for("demo"), page_for("late")
+balance_page = page_for("balances")
 rules_page = page_for("rules")
 dashboard_page, check_page = page_for("dashboard"), page_for("check")
 complaints_page = page_for("complaints")
@@ -941,6 +944,57 @@ def outbox_retry(request, pk):
         "The change is back in line. It will be sent in a few seconds.",
     )
     return redirect("portal:mifos")
+
+
+@balance_page
+@require_GET
+def balances(request):
+    search = request.GET.get("q", "").strip()
+    page = Paginator(services.list_users(search=search), 20).get_page(request.GET.get("page"))
+    rows = [(row, demo_tools.balance_of(row.user)) for row in page]
+    return render(request, "portal/balances.html", {"page": page, "rows": rows, "search": search})
+
+
+def _balance_form(request, form, *, users, about, done, **context):
+    if request.method == "POST" and form.is_valid():
+        amount = form.cleaned_data["amount"]
+        try:
+            demo_tools.set_balance(users(), amount, actor=request.user, about=about)
+        except DomainError as error:
+            form.add_error("amount", error.message)
+        else:
+            messages.success(request, f"{done} NPR {amount:,.2f} at the bank now.")
+            return redirect("portal:balances")
+    return render(request, "portal/balance_form.html", {"form": form, **context})
+
+
+@balance_page
+def balance_set(request, pk):
+    application = _find(pk)
+    person, user = getattr(application, "personal", None), application.user
+    name = person.full_name if person else user.username
+    return _balance_form(
+        request,
+        BalanceForm(request.POST or None),
+        users=lambda: [user],
+        about=f"User {user.pk}",
+        done=f"{name} has",
+        title=f"Bank balance of {name}",
+        now=demo_tools.balance_of(user),
+    )
+
+
+@balance_page
+def balance_all(request):
+    return _balance_form(
+        request,
+        BalanceForAllForm(request.POST or None),
+        users=lambda: [row.user for row in services.list_users()],
+        about="All users",
+        done="Every user has",
+        title="The same balance for everyone",
+        count=services.list_users().count(),
+    )
 
 
 @demo_page
