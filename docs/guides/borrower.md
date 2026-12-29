@@ -17,11 +17,11 @@ You must be at least 18 years old.
 
 ![Your limit](img/borrow-0-limit.png)
 
-Tap "Check my limit" on the home screen and tick the box. You see your credit score and how much you can borrow, or why you cannot borrow now. This is not a loan request, and lenders do not see your score. The limit is an estimate: the answer still depends on the amount and the length.
+Tap "Check my limit" at the bottom of the home screen and tick the box. You see your credit score and how much you can borrow, or why you cannot borrow now. This is not a loan request, and lenders do not see your score. The limit is an estimate: the answer still depends on the amount and the length.
 
 ## 3. Ask for a loan
 
-| 1. Tap "Borrow" and fill in the form | 2. See the full cost |
+| 1. Tap + and fill in the form | 2. See the full cost |
 | --- | --- |
 | ![The borrow form](img/borrow-1-form.png) | ![What it costs](img/borrow-2-cost.png) |
 
@@ -60,11 +60,11 @@ You and all lenders have 3 days to sign. Read the agreement first: it lists ever
 
 ![Pay the fee](img/borrow-4-fee.png)
 
-When everyone has signed, tap "Pay the fee of NPR ...". You have 2 days. The first time, the app asks for your bank account. It must be in your own name: the loan goes there, and your payments come from it. You can change it later under "My bank account" on the home screen. Then the lenders send their money. As soon as all of it is there, it goes to your bank account.
+When everyone has signed, tap "Pay the fee of NPR ...". You have 2 days. The first time, the app asks for your bank account. It must be in your own name: the loan goes there, and your payments come from it. You can change it later under "Profile", "My bank account". Then the lenders send their money. As soon as all of it is there, it goes to your bank account.
 
 ## 6. Pay it back
 
-| Every month: "My loans", then "Pay ... now" | Or everything at once |
+| Every month: "Pay now" on the home screen, then "Pay ... now" | Or everything at once |
 | --- | --- |
 | ![Your loan](img/borrow-5-loan.png) | ![Paying everything back early](img/borrow-6-payoff.png) |
 
@@ -81,7 +81,7 @@ When everyone has signed, tap "Pay the fee of NPR ...". You have 2 days. The fir
 
 ## If something is wrong
 
-Home screen, "Complaints", "Send a complaint". A person answers within 7 days. Never write your password or a code in it.
+"Profile", "Complaints", "Send a complaint". A person answers within 7 days. Never write your password or a code in it.
 
 ![Send a complaint](img/complaint.png)
 

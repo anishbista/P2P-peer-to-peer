@@ -7,7 +7,8 @@ import 'package:p2p_mobile/l10n/app_localizations_ne.dart';
 
 import '../market/market_test.dart' show FakeMarket;
 import '../registration/fakes.dart';
-import '../registration/registration_flow_test.dart' show pumpApp, tapText;
+import '../registration/registration_flow_test.dart'
+    show openFromHome, pumpApp, tapText;
 
 final l10n = AppLocalizationsEn();
 
@@ -66,7 +67,7 @@ void main() {
       figures: FakeFigures(),
       size: const Size(800, 3200),
     );
-    await tapText(tester, l10n.findLoans);
+    await openFromHome(tester, l10n.findLoans);
     await tapText(tester, l10n.figuresTitle);
     expect(find.text(l10n.figuresLosses), findsOneWidget);
   });

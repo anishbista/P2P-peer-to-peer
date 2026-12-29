@@ -14,7 +14,7 @@ Before you begin, look at **"How our loans are doing"** on the first page of the
 
 ![A lend request](img/lend-1-plan.png)
 
-1. Tap "Lend". Type how much you want to lend in total, the lowest grade you accept, and the longest loan.
+1. Tap +, then "Lend". Type how much you want to lend in total, the lowest grade you accept, and the longest loan.
 2. Tick the box, so that we may check that the bank account is yours.
 3. Tap "Send request". **No money moves.** This is only a plan, and it stays open for 30 days.
 
@@ -52,7 +52,7 @@ You can cancel a pledge until the loan is full.
 
 1. When the loan is full, open it under "My pledges". Tap "Read and sign". You have 3 days.
 2. The borrower pays the platform fee. Then you get a message.
-3. Tap "Send NPR ... now". The first time, the app asks for your bank account. It must be in your own name, and what you earn goes there too. You can change it later under "My bank account" on the home screen. You have 2 days, and less when others have sent already.
+3. Tap "Send NPR ... now". The first time, the app asks for your bank account. It must be in your own name, and what you earn goes there too. You can change it later under "Profile", "My bank account". You have 2 days, and less when others have sent already.
 
 If anyone's money does not come, there is no loan, and yours comes back.
 
@@ -60,7 +60,7 @@ If anyone's money does not come, there is no loan, and yours comes back.
 
 ![My earnings](img/lend-4-earnings.png)
 
-Each time the borrower pays, your part goes to your bank account at once. "My earnings" shows:
+Each time the borrower pays, your part goes to your bank account at once. "Earnings" shows:
 
 | Line | What it means |
 | --- | --- |
@@ -84,4 +84,4 @@ A borrower may pay everything back early. Then you get your money sooner, and le
 
 ## If something is wrong
 
-Home screen, "Complaints", "Send a complaint". A person answers within 7 days.
+"Profile", "Complaints", "Send a complaint". A person answers within 7 days.

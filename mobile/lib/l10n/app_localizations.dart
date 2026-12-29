@@ -1142,12 +1142,6 @@ abstract class AppLocalizations {
   /// **'Save password'**
   String get savePassword;
 
-  /// No description provided for @homeGreeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello, {name}'**
-  String homeGreeting(String name);
-
   /// No description provided for @homeVerified.
   ///
   /// In en, this message translates to:
@@ -1297,12 +1291,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scenario: cap lifted (not legal today)'**
   String get scenarioCapLifted;
-
-  /// No description provided for @homeLoans.
-  ///
-  /// In en, this message translates to:
-  /// **'Borrow and lend'**
-  String get homeLoans;
 
   /// No description provided for @borrowTitle.
   ///
@@ -4075,6 +4063,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check again'**
   String get myLimitAgain;
+
+  /// No description provided for @greetMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good morning, {name}'**
+  String greetMorning(String name);
+
+  /// No description provided for @greetAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good afternoon, {name}'**
+  String greetAfternoon(String name);
+
+  /// No description provided for @greetEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good evening, {name}'**
+  String greetEvening(String name);
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Loans'**
+  String get navLoans;
+
+  /// No description provided for @navEarnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Earnings'**
+  String get navEarnings;
+
+  /// No description provided for @navRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get navRequests;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @navNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrow or lend'**
+  String get navNew;
+
+  /// No description provided for @modeBorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrowing'**
+  String get modeBorrow;
+
+  /// No description provided for @modeLend.
+  ///
+  /// In en, this message translates to:
+  /// **'Lending'**
+  String get modeLend;
+
+  /// No description provided for @leftToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'Left to pay'**
+  String get leftToPay;
+
+  /// No description provided for @paidBackPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% paid back'**
+  String paidBackPercent(int percent);
+
+  /// No description provided for @payNowShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay now'**
+  String get payNowShort;
+
+  /// No description provided for @hideAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide amounts'**
+  String get hideAmounts;
+
+  /// No description provided for @showAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Show amounts'**
+  String get showAmounts;
+
+  /// No description provided for @startBorrowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start your first loan'**
+  String get startBorrowTitle;
+
+  /// No description provided for @startBorrowHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Borrow from people in Nepal. You see every cost before you send anything.'**
+  String get startBorrowHelp;
+
+  /// No description provided for @allPaidTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is paid back'**
+  String get allPaidTitle;
+
+  /// No description provided for @allPaidHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe nothing now.'**
+  String get allPaidHelp;
+
+  /// No description provided for @startLendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start lending small amounts'**
+  String get startLendTitle;
+
+  /// No description provided for @startLendHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'You choose who gets your money. You can lose what you lend.'**
+  String get startLendHelp;
+
+  /// No description provided for @youHaveLent.
+  ///
+  /// In en, this message translates to:
+  /// **'You have lent'**
+  String get youHaveLent;
+
+  /// No description provided for @dueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Due today} =1{Due tomorrow} other{Due in {days} days}}'**
+  String dueInDays(int days);
+
+  /// No description provided for @expectedInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{Expected today} =1{Expected tomorrow} other{Expected in {days} days}}'**
+  String expectedInDays(int days);
+
+  /// No description provided for @nextToCome.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payment to you'**
+  String get nextToCome;
+
+  /// No description provided for @runningLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Running loan} other{Running loans}}'**
+  String runningLoans(int count);
+
+  /// No description provided for @lastPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Last payment'**
+  String get lastPayment;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @instalmentsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {total} instalments paid'**
+  String instalmentsPaid(int paid, int total);
+
+  /// No description provided for @limitUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'You may be able to borrow up to {amount}'**
+  String limitUpTo(String amount);
+
+  /// No description provided for @limitNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate, not a promise.'**
+  String get limitNote;
+
+  /// No description provided for @seeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get seeDetails;
+
+  /// No description provided for @interestReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest received'**
+  String get interestReceived;
 }
 
 class _AppLocalizationsDelegate

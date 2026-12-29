@@ -28,7 +28,7 @@ class Notice extends StatelessWidget {
     padding: const EdgeInsets.all(AppSpacing.s3),
     decoration: BoxDecoration(
       color: soft,
-      borderRadius: BorderRadius.circular(AppRadius.button),
+      borderRadius: BorderRadius.circular(AppRadius.notice),
     ),
     child: Row(
       children: [

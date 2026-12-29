@@ -13,7 +13,7 @@ import 'package:p2p_mobile/l10n/app_localizations_ne.dart';
 import '../market/market_test.dart' show FakeMarket, pledge;
 import '../registration/fakes.dart';
 import '../registration/registration_flow_test.dart'
-    show isEnabled, pumpApp, tapText;
+    show isEnabled, openFromHome, pumpApp, tapText;
 import '../requests/requests_test.dart' show FakeRequests, borrow;
 
 final l10n = AppLocalizationsEn();
@@ -65,7 +65,7 @@ void main() {
       market: market,
       money: money,
     );
-    await tapText(tester, 'My pledges');
+    await openFromHome(tester, 'My pledges');
     await tapText(tester, 'NPR 25,000.00');
     return (money, market);
   }
@@ -194,7 +194,7 @@ void main() {
       requests: requests,
       money: money,
     );
-    await tapText(tester, 'My requests');
+    await openFromHome(tester, 'My requests');
     await tapText(tester, 'Borrow request');
     expect(find.text(l10n.statusFeeHelp), findsOneWidget);
     requests.answer = request(fee(PaymentStatus.due, again: true));

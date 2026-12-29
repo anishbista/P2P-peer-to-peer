@@ -11,6 +11,7 @@ class SettingsSerializer(serializers.Serializer):
 
     active_scenario = serializers.CharField()
     scenario_label = serializers.CharField()
+    today = serializers.DateField(help_text="The platform's date. The demo clock can move it.")
     currency = serializers.CharField()
     min_loan_amount = serializers.DecimalField(max_digits=14, decimal_places=2)
     borrower_cap_with_salary_or_business_account = serializers.DecimalField(

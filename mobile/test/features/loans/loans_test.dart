@@ -9,12 +9,14 @@ import 'package:p2p_mobile/features/messages/domain/messages.dart';
 import 'package:p2p_mobile/features/messages/presentation/messages_screen.dart';
 import 'package:p2p_mobile/features/registration/presentation/error_text.dart';
 import 'package:p2p_mobile/features/requests/domain/requests.dart';
+import 'package:p2p_mobile/l10n/app_localizations.dart';
 import 'package:p2p_mobile/l10n/app_localizations_en.dart';
 import 'package:p2p_mobile/l10n/app_localizations_ne.dart';
 
 import '../market/market_test.dart' show FakeMarket, pledge;
 import '../registration/fakes.dart';
-import '../registration/registration_flow_test.dart' show pumpApp, tapText;
+import '../registration/registration_flow_test.dart'
+    show openFromHome, pumpApp, tapText;
 import '../requests/requests_test.dart' show FakeRequests, borrow;
 
 final l10n = AppLocalizationsEn();
@@ -110,6 +112,9 @@ class FakeLoans implements LoansRepository {
   bool isEmpty = false;
   Object? error;
 
+  /// Only for the list, as on the home screen.
+  Object? listError;
+
   /// The loan after the next thing that is sent.
   MyLoan? after;
   final sent = <String>[];
@@ -121,7 +126,10 @@ class FakeLoans implements LoansRepository {
   }
 
   @override
-  Future<List<MyLoan>> loans() async => isEmpty ? [] : [mine];
+  Future<List<MyLoan>> loans() async {
+    if (listError != null) throw listError!;
+    return isEmpty ? [] : [mine];
+  }
 
   @override
   Future<MyLoan> loan(String id) async => mine;
@@ -175,7 +183,12 @@ void main() {
       size: size,
       textScale: textScale,
     );
-    for (final text in path) {
+    final texts = lookupAppLocalizations(Locale(language));
+    for (final (index, text) in path.indexed) {
+      if (index == 0) {
+        await openFromHome(tester, text, texts);
+        continue;
+      }
       await tester.ensureVisible(find.text(text).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text(text).first);

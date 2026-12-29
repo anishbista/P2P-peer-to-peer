@@ -61,7 +61,7 @@ class PhotoField extends ConsumerWidget {
                 height: 200,
                 decoration: BoxDecoration(
                   color: AppColors.primarySoft,
-                  borderRadius: BorderRadius.circular(AppRadius.button),
+                  borderRadius: BorderRadius.circular(AppRadius.notice),
                 ),
                 clipBehavior: Clip.antiAlias,
                 alignment: Alignment.center,

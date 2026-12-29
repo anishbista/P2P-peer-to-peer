@@ -4190,6 +4190,10 @@ components:
           type: string
         scenario_label:
           type: string
+        today:
+          type: string
+          format: date
+          description: The platform's date. The demo clock can move it.
         currency:
           type: string
         min_loan_amount:
@@ -4254,6 +4258,7 @@ components:
       - platform_fee_pct
       - scenario_label
       - signing_days
+      - today
     SignInput:
       type: object
       properties:

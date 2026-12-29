@@ -15,7 +15,7 @@ import 'package:p2p_mobile/l10n/app_localizations_ne.dart';
 import '../market/market_test.dart' show FakeMarket, pledge;
 import '../registration/fakes.dart';
 import '../registration/registration_flow_test.dart'
-    show fill, isEnabled, pumpApp, tapText;
+    show fill, isEnabled, openFromHome, pumpApp, tapText;
 import '../requests/requests_test.dart' show FakeRequests, borrow;
 
 final l10n = AppLocalizationsEn();
@@ -103,7 +103,7 @@ void main() {
         ..answer = mine,
       agreements: fake,
     );
-    await tapText(tester, 'My pledges');
+    await openFromHome(tester, 'My pledges');
     await tapText(tester, 'NPR 25,000.00');
     return fake;
   }
@@ -223,7 +223,7 @@ void main() {
       requests: requests,
       agreements: FakeAgreements(agreement(me: 0)),
     );
-    await tapText(tester, 'My requests');
+    await openFromHome(tester, 'My requests');
     await tapText(tester, 'Borrow request');
     await tapText(tester, 'Read and sign');
     expect(find.text('The borrower'), findsOneWidget);
@@ -255,7 +255,7 @@ void main() {
         ),
       ]),
     );
-    await tapText(tester, 'Messages');
+    await openFromHome(tester, 'Messages');
     expect(
       find.textContaining('The last day is 27 Dec 2026 (12 Poush 2083 BS).'),
       findsOneWidget,

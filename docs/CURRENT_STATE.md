@@ -212,13 +212,20 @@ Feature: `account`
 | --- | --- |
 | Login (password or fingerprint) | `account/presentation/login_screen.dart` |
 | Create / change password | `account/presentation/password_screen.dart` |
-| Account home | `account/presentation/account_home_screen.dart` |
+| Profile (a tab of the home screen) | `account/presentation/profile_tab.dart` |
+
+Feature: `home`
+
+| Screen | File |
+| --- | --- |
+| The tabs and the bar at the bottom | `home/presentation/home_shell.dart`, `home_bar.dart` |
+| Home screen: greeting, then the borrower's or the lender's part | `home/presentation/home_tab.dart`, `borrow_home.dart`, `lend_home.dart` |
 
 Feature: `requests`
 
 | Screen | File |
 | --- | --- |
-| Check my limit: card on the home screen, and the consent | `requests/presentation/limit_card.dart`, `limit_screen.dart` |
+| Check my limit: the result, and the consent | `requests/presentation/limit_card.dart`, `limit_screen.dart` |
 | Borrow: form and cost | `requests/presentation/borrow_screen.dart` |
 | Lend | `requests/presentation/lend_screen.dart` |
 | My requests | `requests/presentation/my_requests_screen.dart` |

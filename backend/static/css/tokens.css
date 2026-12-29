@@ -23,7 +23,7 @@
   --warning: #8A5208; --warning-soft: #FBEFD3;
   --danger: #B4232F; --danger-soft: #FBE5E5;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
-  --r-button: 14px; --r-card: 20px; --r-sheet: 28px;
+  --r-button: 26px; --r-notice: 16px; --r-card: 24px; --r-sheet: 28px;
   --font-heading: Martel, Georgia, serif;
   --font-body: Mukta, system-ui, sans-serif;
 }

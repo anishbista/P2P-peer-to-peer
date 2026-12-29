@@ -1,9 +1,9 @@
 # Check my limit: score and borrowing limit
 
 **Status:** Done
-**Last updated:** 2026-12-27
+**Last updated:** 2026-12-29
 **Used by:** Borrower
-**Where:** Mobile app, the card "Your borrowing limit" on the home screen
+**Where:** Mobile app, the dark card at the bottom of the [home screen](26-app-home.md)
 
 ## What it does
 
@@ -13,7 +13,7 @@ A borrower sees their own credit score and how much they can borrow, before they
 
 1. On the home screen, tap "Check my limit".
 2. Tick the box: you agree that your credit history, income and bank account are checked. Tap "Check my limit".
-3. The card shows the result. "Ask for a loan" opens the borrow form. "Check again" makes a new check.
+3. The card shows the most you may be able to borrow. "See details" opens the whole result. "Ask for a loan" opens the borrow form. "Check again" makes a new check.
 
 | You see | It means |
 | --- | --- |
@@ -39,7 +39,7 @@ The card also shows the grade, the monthly payment the income can carry, and whi
 
 The consents are saved, then the [25 credit rules](12-credit-decisions.md) run for the smallest loan. The decision is saved like any other and can never be changed. It is not a loan request: lenders and staff get nothing to do.
 
-Each time the card is shown, open requests, running loans and late payments here are counted again. The credit bureau is not asked for that.
+Each time the limit is shown, open requests, running loans and late payments here are counted again. The credit bureau is not asked for that.
 
 If a service does not answer, there is no result, and nobody gets a "no" because of it.
 
@@ -79,4 +79,5 @@ The password of all demo people is `demo-himal-2083`.
 
 ## Changes
 
+- 2026-12-29: The [home screen](26-app-home.md) shows the highest amount. "See details" opens the rest.
 - 2026-12-27: Built.

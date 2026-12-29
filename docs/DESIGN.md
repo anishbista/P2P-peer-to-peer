@@ -8,11 +8,11 @@
 Colours come from the danphe (Himalayan monal, Nepal's national bird): peacock teal, night green, copper. The pattern comes from Dhaka cloth: stepped diamonds. The result should feel woven, calm and official, never like a generic template.
 
 Rules of thumb:
-- **App:** dark woven field at the top, light sheet rising over it. Every screen has this shape.
+- **App:** dark woven field at the top, light sheet rising over it. Every screen has this shape, except Home and Profile: there the field is a card on a light page.
 - **Staff portal:** dark woven sidebar on the left, white bar on top, light page. See "Staff portal" below.
 - Copper is the thread that marks progress and brand. It is never a button or a status.
 - The diamond is the one decorative shape: badges, progress, bullets, logo. No other ornaments.
-- One primary (teal) button per screen.
+- One primary (teal) button per screen. On a woven card the main button is white.
 
 ## Colours
 | Token | Value | Use |
@@ -39,7 +39,7 @@ Rules of thumb:
 4, 8, 12, 16, 24, 32 (px / logical px). Use only these.
 
 ## Radius
-App: field and button 14, card 20, sheet 28 (top corners only). Staff portal: field and button 10, card 14, because it shows more on one screen.
+App: field and button 26 (one line looks like a pill), notice 16, card 24, sheet 28 (top corners only; also the bar at the bottom). Staff portal: button 26, field 12, card 16, because it shows more on one screen.
 
 ## Typography
 Both fonts are open licence (OFL) and contain Latin and Devanagari, so English and Nepali look alike.
@@ -51,6 +51,7 @@ Both fonts are open licence (OFL) and contain Latin and Devanagari, so English a
 | body | Mukta | 16 | 400 | 1.5 |
 | label / button | Mukta | 16 | 600 | 1.5 |
 | caption | Mukta | 14 | 400 | 1.5 |
+| name in the bottom bar (app) | Mukta | 12 | 600 | 1.5 |
 
 The brand name, amounts, phone numbers and counts use Mukta: Martel's digits drop below the line.
 
@@ -103,7 +104,7 @@ Agreements: Signed and Unchanged = success, "Not yet" (web: "Not signed yet") = 
 
 Daily check (staff only): All good = success, Could not compare everything = warning, Problem found = danger. Complaints: Waiting for an answer = warning, Answered = success, Too late (staff only) = danger. The dashboard shows each number on a card of its own (`.figures` in `site.css`): what it is in muted, the number at 26, a caption below.
 
-A question from staff is a warning notice. New messages (`Messages` in the app) have a warning badge: "New", and "1 new" on the home screen. When staff approve less, the reason is a success notice.
+A question from staff is a warning notice. New messages (`Messages` in the app) have a warning badge: "New", and their number on the bell of the home screen. When staff approve less, the reason is a success notice.
 
 Rules pages (staff only, so web only): Approve, Passed, In use and On = success. Staff review, "Failed: ask staff" and Waiting = warning. Decline, "Failed: decline" and Rejected = danger. Skipped, Off and Old = muted.
 
@@ -114,7 +115,12 @@ Rules pages (staff only, so web only): Approve, Passed, In use and On = success.
 - **Step progress:** ten diamonds on a thread. Done = filled copper, current = larger with a white centre, later = outline. Always with "Step x of 10" in words.
 - **Icon badge:** upright icon in a rounded diamond, primary on primary-soft; copper outline on the night field. Large version has two outer diamond lines.
 - **Button:** primary / secondary / danger. App: at least 52 high. Portal: 44, small ones 38.
-- **Card:** surface, 1px border, no shadow.
+- **Bottom bar** (`HomeBar`, app only): floats over the page, surface, radius 28, the only thing with a shadow. The chosen tab is a white filled icon on a primary pill. In the middle a round + button, primary to night.
+- **Woven card** (`FieldCard`, app only): the woven field as a card, night to primary, with three soft bands of light. For the main amount and the borrowing limit. Its buttons are white, or white at 12% with a thin border.
+- **Fact card** (`FactCard`, app only): small icon and name in muted, the value at 20, a caption. The most important one is primary-soft, with the value at 24 and a round arrow.
+- **Parts bar** (`SegmentBar`, app only): one part for each instalment, 6 high, at most 12 parts.
+- **Switch** (Borrowing | Lending, app only): a primary pill that slides on muted-soft.
+- **Card:** surface, 1px border, no shadow. A card that opens something (`TapCard`) shrinks to 97% while it is pressed.
 - **Field:** surface fill, 1px border-strong, in the app with a muted leading icon. 2px primary when focused.
 - **Section title:** small copper-deep diamond, then h2.
 - **Notice:** soft background, icon and text in the status colour. Used for errors, reassurance and reasons.
@@ -125,7 +131,7 @@ Rules pages (staff only, so web only): Approve, Passed, In use and On = success.
 - **Icons:** Material Icons on both. The web copies live in `backend/static/fonts/` (made by `backend/static/fonts/build.sh`).
 - **Date:** in both calendars, the user's own first: "23 Dec 2026 (8 Poush 2083 BS)", in Nepali "८ पौष २०८३ (२३ डिसेम्बर २०२६)". Mobile: `bothDates`.
 - **Amount:** always with currency code, 2 decimals, right-aligned in lists.
-- **Motion (app):** the sheet's content rises 24 px into place, 350 ms, once per page. The sheet itself stays still and nothing fades, or the field shows through it. None when the system asks for reduced motion.
+- **Motion (app):** the sheet's content rises 24 px into place, 350 ms, once per page. The sheet itself stays still and nothing fades, or the field shows through it. None when the system asks for reduced motion. On Home there is no field behind the content, so there the cards may also fade in, one after the other (60 ms apart). Amounts count up and bars fill in 900 ms, the light on a woven card slides in once in 1200 ms.
 
 ## Staff portal
 The frame is `backend/templates/base.html`, the styles are in `backend/static/css/site.css`, and the pages in the sidebar in `backend/portal/navigation.py`.

@@ -15,8 +15,8 @@ import 'borrow_screen.dart';
 import 'labels.dart';
 import 'limit_screen.dart';
 
-/// On the home screen of a borrower: their score and how much they can borrow.
-/// Before the first check it only offers the check.
+/// The score of a borrower and how much they can borrow. Before the first
+/// check it only offers the check.
 class LimitCard extends ConsumerWidget {
   const LimitCard({super.key, required this.onOpen});
 
@@ -26,15 +26,12 @@ class LimitCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.s4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(l10n.myLimitTitle, style: text.titleMedium),
-            const SizedBox(height: AppSpacing.s2),
             ...ref
                 .watch(myLimitProvider)
                 .when(

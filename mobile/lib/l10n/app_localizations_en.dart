@@ -564,11 +564,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savePassword => 'Save password';
 
   @override
-  String homeGreeting(String name) {
-    return 'Hello, $name';
-  }
-
-  @override
   String get homeVerified => 'Verified account';
 
   @override
@@ -648,9 +643,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scenarioCapLifted => 'Scenario: cap lifted (not legal today)';
-
-  @override
-  String get homeLoans => 'Borrow and lend';
 
   @override
   String get borrowTitle => 'Borrow';
@@ -2338,4 +2330,146 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myLimitAgain => 'Check again';
+
+  @override
+  String greetMorning(String name) {
+    return 'Good morning, $name';
+  }
+
+  @override
+  String greetAfternoon(String name) {
+    return 'Good afternoon, $name';
+  }
+
+  @override
+  String greetEvening(String name) {
+    return 'Good evening, $name';
+  }
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navLoans => 'Loans';
+
+  @override
+  String get navEarnings => 'Earnings';
+
+  @override
+  String get navRequests => 'Requests';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get navNew => 'Borrow or lend';
+
+  @override
+  String get modeBorrow => 'Borrowing';
+
+  @override
+  String get modeLend => 'Lending';
+
+  @override
+  String get leftToPay => 'Left to pay';
+
+  @override
+  String paidBackPercent(int percent) {
+    return '$percent% paid back';
+  }
+
+  @override
+  String get payNowShort => 'Pay now';
+
+  @override
+  String get hideAmounts => 'Hide amounts';
+
+  @override
+  String get showAmounts => 'Show amounts';
+
+  @override
+  String get startBorrowTitle => 'Start your first loan';
+
+  @override
+  String get startBorrowHelp =>
+      'Borrow from people in Nepal. You see every cost before you send anything.';
+
+  @override
+  String get allPaidTitle => 'Everything is paid back';
+
+  @override
+  String get allPaidHelp => 'You owe nothing now.';
+
+  @override
+  String get startLendTitle => 'Start lending small amounts';
+
+  @override
+  String get startLendHelp =>
+      'You choose who gets your money. You can lose what you lend.';
+
+  @override
+  String get youHaveLent => 'You have lent';
+
+  @override
+  String dueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due in $days days',
+      one: 'Due tomorrow',
+      zero: 'Due today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expectedInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Expected in $days days',
+      one: 'Expected tomorrow',
+      zero: 'Expected today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextToCome => 'Next payment to you';
+
+  @override
+  String runningLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Running loans',
+      one: 'Running loan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastPayment => 'Last payment';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String instalmentsPaid(int paid, int total) {
+    return '$paid of $total instalments paid';
+  }
+
+  @override
+  String limitUpTo(String amount) {
+    return 'You may be able to borrow up to $amount';
+  }
+
+  @override
+  String get limitNote => 'An estimate, not a promise.';
+
+  @override
+  String get seeDetails => 'See details';
+
+  @override
+  String get interestReceived => 'Interest received';
 }

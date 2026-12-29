@@ -1,6 +1,6 @@
 /* Components from docs/DESIGN.md. Colours, sizes and fonts come from tokens.css. */
 /* The portal shows much on one screen, so its corners and buttons are smaller than in the app. */
-:root { --r-control: 10px; --r-panel: 14px; --side: 248px; --bar: 64px; --row: color-mix(in srgb, var(--background) 55%, var(--surface)); }
+:root { --r-control: 12px; --r-panel: 16px; --side: 248px; --bar: 64px; --row: color-mix(in srgb, var(--background) 55%, var(--surface)); }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; font: 400 16px/1.5 var(--font-body); color: var(--text); background: var(--background); }
 h1, h2 { margin: 0; font-family: var(--font-heading); font-weight: 700; line-height: 1.4; text-wrap: balance; }
@@ -108,7 +108,7 @@ main#content { max-width: 1280px; padding: var(--s5) var(--s6) 48px; }
 .stack > .section-title, .stack > .row > .section-title { margin-top: var(--s5); }
 .stack > .section-title:first-child { margin-top: 0; }
 .section-title::before { content: ""; width: 8px; height: 8px; rotate: 45deg; background: var(--copper-deep); }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 44px; padding: var(--s2) var(--s4); border: 1px solid transparent; border-radius: var(--r-control); font: 600 16px/1.5 var(--font-body); text-decoration: none; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 44px; padding: var(--s2) var(--s4); border: 1px solid transparent; border-radius: var(--r-button); font: 600 16px/1.5 var(--font-body); text-decoration: none; cursor: pointer; }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover { background: var(--primary-dark); }
 .btn-secondary { border-color: var(--primary); background: var(--surface); color: var(--primary); }

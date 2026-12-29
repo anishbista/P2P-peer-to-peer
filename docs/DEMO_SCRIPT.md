@@ -28,13 +28,13 @@ You show how Sita borrows NPR 200,000 from eight people, how her loan is paid ba
 
 The password of all three is `demo-himal-2083`. Every code is `123456`.
 
-**To change the person on the phone:** go back to the home screen, scroll down, "Log out", "Use another number", "Already approved? Log in with password".
+**To change the person on the phone:** go back to the home screen, "Profile", scroll down, "Log out", "Use another number", "Already approved? Log in with password".
 
 ---
 
 ## Minute 0 to 2: Sita asks for a loan (phone)
 
-1. "Borrow". Type `200000`, then choose "12 months" and "Home repair". Tick the box. "See what it costs".
+1. Tap + at the bottom. The form to borrow opens. Type `200000`, then choose "12 months" and "Home repair". Tick the box. "See what it costs".
    > **Say:** Sita sees the full cost before she sends anything: NPR 17,583.18 a month, NPR 10,998.15 interest in total, and a fee of NPR 4,000. The interest is 10% a year, the highest that the Civil Code allows.
 2. "Send request".
    > **Say:** Twenty-five rules were checked in a second: credit history, income, bank account. Sita is approved with grade A. No staff member was needed. Someone without a credit history would go to a person.
@@ -42,7 +42,7 @@ The password of all three is `demo-himal-2083`. Every code is `123456`.
 ## Minute 2 to 4: Prakash lends (phone)
 
 1. Change to **Prakash**, `9790000201`.
-2. "Lend". Type `100000`, then choose "B or better: good" and "24 months". Tick the box. "Send request".
+2. Tap +, then "Lend". Type `100000`, then choose "B or better: good" and "24 months". Tick the box. "Send request".
 3. "Loans that fit", then Sita's loan. Scroll down slowly.
    > **Say:** A lender sees a first name, the purpose and how strong each part of the score is. Never a phone number, an address or an income.
 4. Type `30000`, tick the box, "Pledge". The app refuses.
@@ -58,7 +58,7 @@ The password of all three is `demo-himal-2083`. Every code is `123456`.
    > **Say:** One agreement for all nine people, in English and Nepali. Lenders know each other only as numbers.
 3. Tick the box, "Send me a code", type `123456`, "Sign".
 4. **Computer:** "Let the other lenders act". It says "7 signed the agreement".
-5. **Phone:** change to **Sita**. "My requests", her request, "Read and sign", "Read the agreement", "Back". Tick, "Send me a code", `123456`, "Sign".
+5. **Phone:** change to **Sita**. "Requests", her request, "Read and sign", "Read the agreement", "Back". Tick, "Send me a code", `123456`, "Sign".
    > **Say:** Until now no money has moved. It cannot, before the last signature.
 
 ## Minute 6 to 7: the money moves (phone and computer)
@@ -74,7 +74,7 @@ The password of all three is `demo-himal-2083`. Every code is `123456`.
 
 1. **Computer:** Demo tools. Click "Next month" **seven times**. Wait each time for "The date moved by a month."
    **Only from August to October:** open "Late loans". If Maya is not "Defaulted" yet, click "Next day" until she is, at most twice. Three months with February in them are too short.
-2. **Phone, still Prakash:** go back to the home screen, "My earnings".
+2. **Phone, still Prakash:** go back to the home screen, "Earnings".
    > **Say:** Prakash has NPR 15,385.29 back, divided to the paisa. "Still to come" is not a promise, and we say so.
 3. **Computer:** "Dashboard".
    > **Say:** Two loans run, and one is late. The daily check compares every loan with the core banking system. All good.
@@ -87,7 +87,7 @@ The password of all three is `demo-himal-2083`. Every code is `123456`.
    > **Say:** One person alone cannot give a loan up. Not even the Admin.
 3. In the **second window**, as `finance`: "Late loans", Maya, "Approve the write-off".
    > **Say:** The loss is NPR 75,925.71. The platform does not pay it. The lenders do, each by their share.
-4. **Phone:** change to **Hari**, `9790000206`. "My earnings".
+4. **Phone:** change to **Hari**, `9790000206`. "Earnings".
    > **Say:** Hari lost NPR 18,981.43 with Maya, and he sees it plainly. If Maya pays later, he gets his part.
 
 > **To finish:** Everything outside is a stand-in: the bank, the credit bureau, the ID register. The rules, the agreement, the division of every paisa and the books are real. What is missing before real people can use it is mostly not software: a legal basis, a partner bank, and a lawyer.

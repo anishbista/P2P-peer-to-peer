@@ -21,4 +21,4 @@ def health(request):
 @permission_classes([AllowAny])
 def platform_settings(request):
     """The limits in force now. Public: the app shows the scenario before sign-in."""
-    return Response(SettingsSerializer(services.platform_settings()).data)
+    return Response(SettingsSerializer(services.public_settings()).data)

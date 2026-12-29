@@ -4,6 +4,7 @@ import 'package:p2p_mobile/core/api/api_client.dart';
 import 'package:p2p_mobile/features/market/domain/market.dart';
 import 'package:p2p_mobile/features/requests/domain/my_limit.dart';
 import 'package:p2p_mobile/features/requests/domain/requests.dart';
+import 'package:p2p_mobile/l10n/app_localizations.dart';
 import 'package:p2p_mobile/l10n/app_localizations_en.dart';
 
 import '../registration/fakes.dart';
@@ -98,6 +99,10 @@ void main() {
     await tapText(tester, l10n.myLimitConsent);
     await tapText(tester, l10n.myLimitCheck);
     expect(requests.sent, ['check limit']);
+    // The home screen shows the most; the page behind it shows the rest.
+    expect(find.text(l10n.limitUpTo('NPR 295,000')), findsOneWidget);
+    expect(find.text(l10n.limitNote), findsOneWidget);
+    await tapText(tester, l10n.seeDetails);
     expect(find.text('NPR 10,000 to NPR 295,000'), findsOneWidget);
     expect(find.text('790 of 960'), findsOneWidget);
     expect(find.text('NPR 26,000'), findsOneWidget);
@@ -134,6 +139,7 @@ void main() {
         ],
       ),
     );
+    await tapText(tester, l10n.seeDetails);
     expect(find.text(l10n.myLimitNotNow), findsOneWidget);
     expect(find.text(l10n.reasonR04), findsOneWidget);
     expect(find.text('610 of 960'), findsOneWidget);
@@ -154,6 +160,7 @@ void main() {
         grade: 'NEW',
       ),
     );
+    await tapText(tester, l10n.seeDetails);
     expect(find.text('NPR 10,000 to NPR 50,000'), findsOneWidget);
     expect(find.text(l10n.myLimitTeam), findsOneWidget);
     expect(find.text(l10n.gradeNoHistory), findsOneWidget);
@@ -176,6 +183,12 @@ void main() {
         size: const Size(320, 640),
         textScale: 1.6,
       );
+      expect(tester.takeException(), isNull);
+      final texts = lookupAppLocalizations(Locale(language));
+      await tester.ensureVisible(find.text(texts.seeDetails));
+      await tester.pumpAndSettle();
+      await tapText(tester, texts.seeDetails);
+      expect(find.text(texts.myLimitAgain), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

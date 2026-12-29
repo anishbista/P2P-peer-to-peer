@@ -15,7 +15,7 @@ import 'package:p2p_mobile/l10n/app_localizations_ne.dart';
 
 import '../registration/fakes.dart';
 import '../registration/registration_flow_test.dart'
-    show choose, fill, isEnabled, pumpApp, tapText;
+    show choose, fill, isEnabled, openFromHome, pumpApp, tapText;
 
 final l10n = AppLocalizationsEn();
 
@@ -83,6 +83,12 @@ class FakeRequests implements RequestsRepository {
     return value;
   }
 
+  /// Not in [sent] either, for the same reason as [myLimit].
+  List<T> _list<T extends MyRequest>() {
+    if (error != null) throw error!;
+    return mine.whereType<T>().toList();
+  }
+
   @override
   Future<BorrowLimits> borrowLimits() async => _do(
     'limits',
@@ -145,12 +151,10 @@ class FakeRequests implements RequestsRepository {
   }
 
   @override
-  Future<List<BorrowRequest>> borrowRequests() async =>
-      _do('list', mine.whereType<BorrowRequest>().toList());
+  Future<List<BorrowRequest>> borrowRequests() async => _list();
 
   @override
-  Future<List<LendRequest>> lendRequests() async =>
-      _do('list', mine.whereType<LendRequest>().toList());
+  Future<List<LendRequest>> lendRequests() async => _list();
 
   @override
   Future<MyRequest> request(String kind, String id) async =>
@@ -191,7 +195,7 @@ void main() {
       requests: fake,
       messages: messages,
     );
-    if (page != null) await tapText(tester, page);
+    if (page != null) await openFromHome(tester, page);
     return fake;
   }
 
@@ -234,7 +238,7 @@ void main() {
       'consent': true,
     });
     await tapText(tester, 'Back');
-    expect(find.text('Hello, Sita'), findsOneWidget);
+    expect(find.text('Good morning, Sita'), findsOneWidget);
   });
 
   testWidgets('borrow: limits are shown before anything is sent', (
@@ -491,8 +495,8 @@ void main() {
     ]);
     final requests = FakeRequests()..answer = borrow(BorrowStatus.listed);
     await open(tester, requests: requests, messages: messages);
-    expect(find.text('2 new'), findsOneWidget);
-    await tapText(tester, 'Messages');
+    expect(find.byTooltip('Messages: 2 new'), findsOneWidget);
+    await openFromHome(tester, 'Messages');
     expect(messages.readUpTo, 3);
     expect(find.text('New'), findsNWidgets(2));
     expect(find.text('Plain English'), findsOneWidget);
@@ -553,16 +557,20 @@ void main() {
 
   testWidgets('only the parts for the user\'s roles are shown', (tester) async {
     await open(tester, roles: {'Borrower'});
-    expect(find.text('Borrow'), findsOneWidget);
-    expect(find.text('Lend'), findsNothing);
+    expect(find.byTooltip('Loans'), findsOneWidget);
+    expect(find.text('Lending'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await open(tester, roles: {});
-    expect(find.text('My requests'), findsNothing);
+    expect(find.byTooltip('Requests'), findsNothing);
+    expect(find.byTooltip('Borrow or lend'), findsNothing);
+    expect(find.text(l10n.errorRole), findsOneWidget);
   });
 
   testWidgets('an ended session leads out of the requests', (tester) async {
-    final requests = FakeRequests()..error = ApiException(401, '{}');
-    await open(tester, page: 'My requests', requests: requests);
+    final requests = await open(tester, page: 'My requests');
+    requests.error = ApiException(401, '{}');
+    await tester.tap(find.byTooltip('Home'));
+    await tester.pumpAndSettle();
     expect(find.text('Enter your mobile number'), findsOneWidget);
   });
 
@@ -620,8 +628,7 @@ void main() {
         size: const Size(320, 568),
         textScale: 1.5,
       );
-      await tester.ensureVisible(find.text(page));
-      await tapText(tester, page);
+      await openFromHome(tester, page, ne);
       expect(tester.takeException(), isNull, reason: page);
       if (page == ne.myRequests) {
         await tester.ensureVisible(find.text(ne.statusInReview));

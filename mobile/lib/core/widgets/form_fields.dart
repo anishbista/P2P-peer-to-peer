@@ -241,7 +241,7 @@ class AppDropdown extends StatelessWidget {
       child: DropdownButtonFormField<String>(
         value: options.containsKey(value) ? value : null,
         isExpanded: true,
-        borderRadius: BorderRadius.circular(AppRadius.button),
+        borderRadius: BorderRadius.circular(AppRadius.notice),
         dropdownColor: AppColors.surface,
         decoration: InputDecoration(
           labelText: label,

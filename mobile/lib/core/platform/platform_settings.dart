@@ -4,12 +4,22 @@ import '../api/api_client.dart';
 
 /// Mirrors the part of `Settings` in docs/openapi.yaml that the app uses.
 class PlatformSettings {
-  const PlatformSettings({required this.activeScenario});
+  const PlatformSettings({required this.activeScenario, this.today});
 
   factory PlatformSettings.fromJson(Map<String, dynamic> json) =>
-      PlatformSettings(activeScenario: json['active_scenario'] as String);
+      PlatformSettings(
+        activeScenario: json['active_scenario'] as String,
+        today: switch (json['today']) {
+          final String day => DateTime.parse(day),
+          _ => null,
+        },
+      );
 
   final String activeScenario;
+
+  /// The platform's date, never the phone's: the demo clock can move it.
+  /// Null when the server is older than this app.
+  final DateTime? today;
 
   /// The demo scenario with rates above today's legal limit.
   bool get isCapLifted => activeScenario == 'CAP_LIFTED';

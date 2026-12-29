@@ -43,7 +43,7 @@ h1, h2, #content h1 { font-family: var(--font-heading); font-weight: 700; }
 #site-name, #branding h1, #branding div { font: 700 1.25rem/1.5 var(--font-body); }
 .module h2, .module caption, .inline-group h2 { background: var(--night-high); color: #fff; }
 .module caption a.section:link, .module caption a.section:visited { color: #fff; }
-.module { border-radius: var(--r-button); overflow: clip; }
+.module { border-radius: var(--r-notice); overflow: clip; }
 input[type="submit"], .button, .submit-row a.deletelink, .object-tools a:link, .object-tools a:visited, input, select, textarea { border-radius: var(--s2); }
 .login #header { justify-content: center; }
 .login #container { border-radius: var(--r-card); overflow: hidden; }

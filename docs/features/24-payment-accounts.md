@@ -1,9 +1,9 @@
 # Bank account of a user
 
 **Status:** Done
-**Last updated:** 2026-12-25
+**Last updated:** 2026-12-29
 **Used by:** Borrower, Lender; Reviewer, Admin (see it)
-**Where:** Mobile app: before the first payment, and "My bank account" on the home screen. Staff web portal: on the page of a user
+**Where:** Mobile app: before the first payment, and "My bank account" under "Profile". Staff web portal: on the page of a user
 
 ## What it does
 
@@ -16,7 +16,7 @@ Before the first money moves, the app asks for the user's bank account. Their pa
 2. If you have no account yet, "My bank account" opens. Choose the bank, type the account number, and tick the box.
 3. Tap "Save and continue". You are back at the payment, which now says "From: Nabil Bank, ending 4321". Confirm it.
 
-**See or change it:** on the home screen, tap "My bank account", then "Use another account".
+**See or change it:** tap "Profile", "My bank account", then "Use another account".
 
 **Staff:** open "Users" and the user. "Bank account" shows the bank and the last 4 digits.
 
@@ -77,4 +77,5 @@ Maya and the seven lenders who act by themselves add an invented account when th
 
 ## Changes
 
+- 2026-12-29: The [new home screen](26-app-home.md) moved this.
 - 2026-12-25: Built. The platform fee now comes from the bank account too, no longer from a wallet.

@@ -29,6 +29,13 @@ BigInt? toPaisa(String amount) {
   return BigInt.parse('${match[1]}${(match[2] ?? '').padRight(2, '0')}');
 }
 
+/// The other way round: 1758318 becomes "17583.18".
+String fromPaisa(BigInt paisa) {
+  final digits = paisa.toString().padLeft(3, '0');
+  final cut = digits.length - 2;
+  return '${digits.substring(0, cut)}.${digits.substring(cut)}';
+}
+
 /// Whole percent, rounded down, so 100 means that really nothing is missing.
 int percentOf(BigInt part, BigInt whole) =>
     whole == BigInt.zero ? 0 : (part * BigInt.from(100) ~/ whole).toInt();

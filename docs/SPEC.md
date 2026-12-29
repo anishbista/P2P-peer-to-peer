@@ -86,7 +86,7 @@ _For each entity with a status: states, allowed transitions, who triggers each, 
 - **Who:** users whose application is `approved`. Everyone else keeps signing in with an SMS code to follow their application.
 - **Flow:**
   1. After approval the app asks the user to create a password. Nothing else opens until they do.
-  2. Home shows their verified details, a fingerprint switch, change password and log out.
+  2. Home shows their loans. "Profile" shows their verified details, a fingerprint switch, change password and log out.
   3. Opening the app again, or logging out, shows the login screen: password, or fingerprint if it is on.
   4. "Use another number" removes the account from the phone. On a new phone the user logs in with number and password.
   5. "Forgot password" sends an SMS code; code + new password logs the user in.
@@ -97,7 +97,7 @@ _For each entity with a status: states, allowed transitions, who triggers each, 
   - A wrong number and a wrong password give the same answer. "Forgot password" gives the same answer for unknown numbers.
   - Changing or resetting the password signs out the user's other phones.
   - The fingerprint only unlocks the login already saved in that phone's secure storage. No fingerprint data is sent.
-- **Mobile screens:** login, forgot password, create / change password, home.
+- **Mobile screens:** login, forgot password, create / change password, home, profile.
 - **API endpoints** (under `/api/auth/`): public `POST login/`, `POST password/forgot/`, `POST password/reset/`; token required `POST password/` (create or change). All but `forgot` return a token and the registration.
 
 ### Feature: Admin portal

@@ -1,9 +1,9 @@
 # Listings and pledges
 
 **Status:** Done. What happens when a loan is full is in [Agreement and signing](17-agreement-and-signing.md)
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-29
 **Used by:** Lender, Borrower. Reviewer and Admin can look
-**Where:** Mobile app, "Find loans" and "My pledges" on the home screen. Staff: on the page of a request
+**Where:** Mobile app, "Find loans" and "My pledges" on the [home screen](26-app-home.md) of a lender. Staff: on the page of a request
 
 ## What it does
 
@@ -94,6 +94,7 @@ To see a loan expire, stop before the eighth lender. Click "Next day" on the [De
 
 ## Changes
 
+- 2026-12-29: The [new home screen](26-app-home.md) moved this.
 - 2026-12-24: Lent money counts towards the limits (step 10).
 - 2026-12-24: A full loan can be signed (step 9).
 - 2026-12-24: Built in step 8.

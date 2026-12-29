@@ -14,7 +14,7 @@ import '../market/market_test.dart' show FakeMarket;
 import '../money/money_test.dart' show FakeMoney, funding;
 import '../registration/fakes.dart';
 import '../registration/registration_flow_test.dart'
-    show fill, isEnabled, pumpApp, tapText;
+    show fill, isEnabled, openFromHome, pumpApp, tapText;
 import '../requests/requests_test.dart' show FakeRequests, borrow;
 
 final l10n = AppLocalizationsEn();
@@ -50,7 +50,7 @@ void main() {
       money: money,
       paymentAccount: account,
     );
-    await tapText(tester, 'My pledges');
+    await openFromHome(tester, 'My pledges');
     await tapText(tester, 'NPR 25,000.00');
     return money;
   }
@@ -121,7 +121,7 @@ void main() {
       loans: loans,
       paymentAccount: FakePaymentAccount(),
     );
-    await tapText(tester, 'My loans');
+    await openFromHome(tester, 'My loans');
     await tapText(tester, 'Home repair');
     await tapText(tester, 'Pay NPR 17,583.18 now');
     expect(find.text(l10n.bankAccountFirst), findsOneWidget);
@@ -145,7 +145,7 @@ void main() {
       agreements: agreements,
       paymentAccount: account,
     );
-    await tapText(tester, 'My requests');
+    await openFromHome(tester, 'My requests');
     await tapText(tester, 'Borrow request');
     await tapText(tester, 'Read and sign');
     agreements.error = null;
@@ -171,7 +171,7 @@ void main() {
       requests: FakeRequests(),
       paymentAccount: account,
     );
-    await tapText(tester, 'My bank account');
+    await openFromHome(tester, 'My bank account');
     expect(find.text('Ending 4321'), findsOneWidget);
     await tapText(tester, 'Use another account');
     await tapText(tester, 'Keep the old account');
@@ -233,9 +233,7 @@ void main() {
       size: const Size(320, 568),
       textScale: 1.5,
     );
-    await tester.ensureVisible(find.text(ne.bankAccountTitle));
-    await tester.pumpAndSettle();
-    await tapText(tester, ne.bankAccountTitle);
+    await openFromHome(tester, ne.bankAccountTitle, ne);
     expect(find.text(ne.accountNumber), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

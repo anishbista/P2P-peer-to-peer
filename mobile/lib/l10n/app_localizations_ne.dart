@@ -565,11 +565,6 @@ class AppLocalizationsNe extends AppLocalizations {
   String get savePassword => 'पासवर्ड सुरक्षित गर्नुहोस्';
 
   @override
-  String homeGreeting(String name) {
-    return 'नमस्ते, $name';
-  }
-
-  @override
   String get homeVerified => 'प्रमाणित खाता';
 
   @override
@@ -651,9 +646,6 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get scenarioCapLifted =>
       'परिदृश्य: ब्याज सीमा हटाइएको (अहिले कानुनी छैन)';
-
-  @override
-  String get homeLoans => 'ऋण लिने र दिने';
 
   @override
   String get borrowTitle => 'ऋण लिनुहोस्';
@@ -2330,4 +2322,145 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get myLimitAgain => 'फेरि जाँच्नुहोस्';
+
+  @override
+  String greetMorning(String name) {
+    return 'शुभ प्रभात, $name';
+  }
+
+  @override
+  String greetAfternoon(String name) {
+    return 'शुभ दिउँसो, $name';
+  }
+
+  @override
+  String greetEvening(String name) {
+    return 'शुभ सन्ध्या, $name';
+  }
+
+  @override
+  String get navHome => 'होम';
+
+  @override
+  String get navLoans => 'ऋण';
+
+  @override
+  String get navEarnings => 'आम्दानी';
+
+  @override
+  String get navRequests => 'अनुरोध';
+
+  @override
+  String get navProfile => 'प्रोफाइल';
+
+  @override
+  String get navNew => 'ऋण लिने वा दिने';
+
+  @override
+  String get modeBorrow => 'ऋण लिने';
+
+  @override
+  String get modeLend => 'ऋण दिने';
+
+  @override
+  String get leftToPay => 'तिर्न बाँकी';
+
+  @override
+  String paidBackPercent(int percent) {
+    return '$percent% तिरियो';
+  }
+
+  @override
+  String get payNowShort => 'अहिले तिर्नुहोस्';
+
+  @override
+  String get hideAmounts => 'रकम लुकाउनुहोस्';
+
+  @override
+  String get showAmounts => 'रकम देखाउनुहोस्';
+
+  @override
+  String get startBorrowTitle => 'पहिलो ऋण सुरु गर्नुहोस्';
+
+  @override
+  String get startBorrowHelp =>
+      'नेपालका मानिसहरूबाट ऋण लिनुहोस्। केही पठाउनुअघि सबै खर्च देख्नुहुन्छ।';
+
+  @override
+  String get allPaidTitle => 'सबै ऋण तिरियो';
+
+  @override
+  String get allPaidHelp => 'अब तपाईंको कुनै ऋण बाँकी छैन।';
+
+  @override
+  String get startLendTitle => 'सानो रकमबाट ऋण दिन सुरु गर्नुहोस्';
+
+  @override
+  String get startLendHelp =>
+      'पैसा कसलाई दिने तपाईं आफैँ छान्नुहुन्छ। दिएको रकम गुम्न सक्छ।';
+
+  @override
+  String get youHaveLent => 'तपाईंले दिएको ऋण';
+
+  @override
+  String dueInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिनमा तिर्ने',
+      one: 'भोलि तिर्ने दिन',
+      zero: 'आज तिर्ने दिन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String expectedInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days दिनमा आउनुपर्ने',
+      one: 'भोलि आउनुपर्ने',
+      zero: 'आज आउनुपर्ने',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get nextToCome => 'तपाईंलाई अर्को भुक्तानी';
+
+  @override
+  String runningLoans(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'चालु ऋण',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lastPayment => 'अन्तिम किस्ता';
+
+  @override
+  String get seeAll => 'सबै हेर्नुहोस्';
+
+  @override
+  String instalmentsPaid(int paid, int total) {
+    return '$total मध्ये $paid किस्ता तिरियो';
+  }
+
+  @override
+  String limitUpTo(String amount) {
+    return 'तपाईंले $amount सम्म ऋण लिन सक्नुहुन्छ होला';
+  }
+
+  @override
+  String get limitNote => 'यो अनुमान मात्र हो, वाचा होइन।';
+
+  @override
+  String get seeDetails => 'विवरण हेर्नुहोस्';
+
+  @override
+  String get interestReceived => 'पाएको ब्याज';
 }

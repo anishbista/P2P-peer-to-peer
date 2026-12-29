@@ -1,9 +1,9 @@
 # Complaints
 
 **Status:** Done
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-29
 **Used by:** Everyone with an approved account; Reviewer, Finance, Admin
-**Where:** Mobile app: "Complaints" on the home screen. Staff web portal: "Complaints" in the menu
+**Where:** Mobile app: "Complaints" under "Profile", and the button beside the bell on the home screen. Staff web portal: "Complaints" in the menu
 
 ## What it does
 
@@ -12,7 +12,7 @@ A user tells us in the app what went wrong. A staff member answers, and the user
 ## How to use it
 
 **User**
-1. On the home screen, tap "Complaints", then "Send a complaint".
+1. Tap "Profile", then "Complaints", then "Send a complaint".
 2. Choose what it is about, write what went wrong, and tap "Send". You see the day by which we answer.
 3. A message tells you when the answer is there. Tap it to read the answer.
 
@@ -61,4 +61,5 @@ The texts are saved only with the complaint, because they can hold personal deta
 
 ## Changes
 
+- 2026-12-29: The [new home screen](26-app-home.md) moved this.
 - 2026-12-24: Built in step 13.

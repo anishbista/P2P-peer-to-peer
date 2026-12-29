@@ -1,7 +1,7 @@
 # Dashboard, daily check, public figures and downloads
 
 **Status:** Done
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-29
 **Used by:** Reviewer, Finance, Admin. Auditor only for the download of the audit log. Everyone for the public figures
 **Where:** Staff web portal: "Dashboard" in the menu. Mobile app: "How our loans are doing"
 
@@ -20,7 +20,7 @@ The dashboard shows how all loans are doing, on one page. The daily check compar
 2. Click "Check now" to compare everything again.
 
 **Public figures (everyone)**
-1. In the app, tap "How our loans are doing". It is on the first page before you sign in, on the home screen, and under "Find loans".
+1. In the app, tap "How our loans are doing". It is on the first page before you sign in, under "Profile", and under "Find loans".
 
 **Downloads**
 1. All loans: on the dashboard (Finance). Transfers: on the Escrow page (Finance). The audit log: on its own page (Auditor).
@@ -105,4 +105,5 @@ A wrong number cannot be entered by hand: the database refuses it. The tests swi
 
 ## Changes
 
+- 2026-12-29: The public figures are under "Profile" in the app.
 - 2026-12-24: Built in step 13.

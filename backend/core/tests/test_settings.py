@@ -1,4 +1,5 @@
 import json
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -7,7 +8,7 @@ from django.urls import reverse
 
 from core import services
 from core.exceptions import DomainError
-from core.models import AuditLog, PlatformSetting
+from core.models import AuditLog, DemoClock, PlatformSetting
 
 PAGE = reverse("portal:settings")
 API = reverse("api-settings")
@@ -108,3 +109,8 @@ def test_switching_the_scenario(admin, client):
 
     client.post(reverse("portal:scenario"), {"scenario": "NOPE"})
     assert PlatformSetting.objects.get(key="active_scenario").value == "CAP_LIFTED"
+
+
+def test_the_app_gets_the_date_of_the_platform(client, db):
+    DemoClock.objects.update_or_create(pk=1, defaults={"date": date(2027, 10, 24)})
+    assert client.get(API).json()["today"] == "2027-10-24"

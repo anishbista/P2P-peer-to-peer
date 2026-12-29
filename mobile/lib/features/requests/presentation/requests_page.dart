@@ -10,7 +10,7 @@ import '../../registration/presentation/error_text.dart';
 import '../../registration/presentation/registration_scaffold.dart';
 
 /// Frame of every page about requests: Back, language, and out when the
-/// session ends.
+/// session ends. As a tab of the home there is nothing to go back to.
 class RequestsPage extends ConsumerWidget {
   const RequestsPage({super.key, required this.body});
   final Widget body;
@@ -23,7 +23,9 @@ class RequestsPage extends ConsumerWidget {
       }
     });
     return RegistrationScaffold(
-      onBack: () => Navigator.of(context).maybePop(),
+      onBack: ModalRoute.of(context)?.canPop ?? false
+          ? () => Navigator.of(context).maybePop()
+          : null,
       body: body,
     );
   }

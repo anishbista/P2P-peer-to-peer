@@ -4,7 +4,7 @@ import 'package:p2p_mobile/features/registration/domain/registration.dart';
 
 import '../registration/fakes.dart';
 import '../registration/registration_flow_test.dart'
-    show fill, pumpApp, tapText;
+    show fill, openFromHome, pumpApp, tapText;
 
 const phone = '+9779812345678';
 
@@ -33,7 +33,7 @@ void main() {
     await fill(tester, 'New password', 'mountain-7-tea');
     await fill(tester, 'Type the new password again', 'mountain-7-tea');
     await tapText(tester, 'Save password');
-    expect(find.text('Hello, Sita'), findsOneWidget);
+    expect(find.text('Good morning, Sita'), findsOneWidget);
     expect(repository.password, 'mountain-7-tea');
     expect(session.token, 'new-token');
     expect(session.loginPhone, phone);
@@ -62,7 +62,7 @@ void main() {
   ) async {
     final repository = FakeRepository(approved(hasPassword: true));
     await pumpApp(tester, repository, session: savedAccount());
-    expect(find.text('Hello, Sita'), findsNothing);
+    expect(find.text('Good morning, Sita'), findsNothing);
     expect(find.text('Log in with fingerprint'), findsNothing);
 
     await fill(tester, 'Password', 'wrong');
@@ -73,7 +73,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
     await tester.pumpAndSettle();
     expect(repository.loginPhone, phone);
-    expect(find.text('Hello, Sita'), findsOneWidget);
+    expect(find.text('Good morning, Sita'), findsOneWidget);
   });
 
   testWidgets('fingerprint opens a saved account; a wrong one does not', (
@@ -90,7 +90,7 @@ void main() {
     expect(find.textContaining('not recognized'), findsOneWidget);
     biometrics.succeeds = true;
     await tapText(tester, 'Log in with fingerprint');
-    expect(find.text('Hello, Sita'), findsOneWidget);
+    expect(find.text('Good morning, Sita'), findsOneWidget);
   });
 
   testWidgets('turn on fingerprint, log out, log in with it', (tester) async {
@@ -100,14 +100,16 @@ void main() {
     await fill(tester, 'Password', repository.password);
     await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
     await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Profile').last);
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(Switch));
     await tester.pumpAndSettle();
     expect(session.biometric, isTrue);
 
-    await tapText(tester, 'Log out');
-    expect(find.text('Hello, Sita'), findsNothing);
+    await openFromHome(tester, 'Log out');
+    expect(find.text('Good morning, Sita'), findsNothing);
     await tapText(tester, 'Log in with fingerprint');
-    expect(find.text('Hello, Sita'), findsOneWidget);
+    expect(find.text('Good morning, Sita'), findsOneWidget);
   });
 
   testWidgets('log in on a new phone with number and password', (tester) async {
@@ -119,7 +121,7 @@ void main() {
     await fill(tester, 'Password', repository.password);
     await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
     await tester.pumpAndSettle();
-    expect(find.text('Hello, Sita'), findsOneWidget);
+    expect(find.text('Good morning, Sita'), findsOneWidget);
     expect(session.loginPhone, phone);
   });
 
@@ -133,14 +135,14 @@ void main() {
     await fill(tester, 'New password', 'mountain-7-tea');
     await fill(tester, 'Type the new password again', 'mountain-7-tea');
     await tapText(tester, 'Save and log in');
-    expect(find.text('Hello, Sita'), findsOneWidget);
+    expect(find.text('Good morning, Sita'), findsOneWidget);
     expect(repository.password, 'mountain-7-tea');
   });
 
   testWidgets('changing the password needs the current one', (tester) async {
     final repository = FakeRepository(approved(hasPassword: true));
     await pumpApp(tester, repository, session: FakeSessionStore(token: 't'));
-    await tapText(tester, 'Change password');
+    await openFromHome(tester, 'Change password');
     await fill(tester, 'Current password', 'nope');
     await fill(tester, 'New password', 'mountain-7-tea');
     await fill(tester, 'Type the new password again', 'mountain-7-tea');
@@ -148,7 +150,7 @@ void main() {
     expect(find.textContaining('current password is not'), findsOneWidget);
     await fill(tester, 'Current password', 'himal-river-42');
     await tapText(tester, 'Save password');
-    expect(find.text('Hello, Sita'), findsOneWidget);
+    expect(find.text('Change password'), findsOneWidget); // the profile again
     expect(repository.password, 'mountain-7-tea');
   });
 

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
-import '../../account/presentation/account_home_screen.dart';
 import '../../account/presentation/password_screen.dart';
+import '../../home/presentation/home_shell.dart';
 import '../data/registration_controller.dart';
 import '../domain/registration.dart';
 import 'registration_scaffold.dart';
@@ -99,7 +99,7 @@ class _RegistrationFlowScreenState
       return switch (registration) {
         Registration(status: RegistrationStatus.approved, hasPassword: false) =>
           const PasswordScreen(),
-        Registration(status: RegistrationStatus.approved) => AccountHomeScreen(
+        Registration(status: RegistrationStatus.approved) => HomeShell(
           registration: registration,
         ),
         _ => StatusScreen(registration: registration),

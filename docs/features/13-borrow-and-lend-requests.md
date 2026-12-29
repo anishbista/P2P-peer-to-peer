@@ -1,9 +1,9 @@
 # Borrow and lend requests
 
 **Status:** Done. What happens after the approval is in [Listings and pledges](16-listings-and-pledges.md)
-**Last updated:** 2026-12-28
+**Last updated:** 2026-12-29
 **Used by:** Borrower, Lender
-**Where:** Mobile app, "Borrow and lend" on the home screen
+**Where:** Mobile app, the + button and "Requests" on the [home screen](26-app-home.md)
 
 ## What it does
 
@@ -12,15 +12,15 @@ A borrower asks for a loan, sees what it costs, and gets an answer within second
 ## How to use it
 
 **To borrow**
-1. Tap "Borrow". Type the amount, then choose the number of months and what it is for. Agree to the check and tap "See what it costs".
+1. Tap +, then "Borrow". Type the amount, then choose the number of months and what it is for. Agree to the check and tap "See what it costs".
 2. You see the monthly payment, the total interest, the yearly interest and the platform fee. You also read what lenders will see. Nothing has been sent yet.
 3. Tap "Send request". You see "Approved", "Declined" with the reasons, or "Our team is checking your request".
 
 **To lend**
-1. Tap "Lend". Type the amount, choose the lowest grade and the longest loan you accept. Agree to the check of your bank account.
+1. Tap +, then "Lend". Type the amount, choose the lowest grade and the longest loan you accept. Agree to the check of your bank account.
 2. Tap "Send request". No money moves: it is only a plan.
 
-**To follow or cancel:** tap "My requests", then a request. If our team has a question, you answer it there. If they approved less than you asked for, you see both amounts. "Cancel request" asks once more before it cancels.
+**To follow or cancel:** tap "Requests", then a request. If our team has a question, you answer it there. If they approved less than you asked for, you see both amounts. "Cancel request" asks once more before it cancels.
 
 ## The rules
 
@@ -100,6 +100,7 @@ The password of all demo people is `demo-himal-2083`.
 
 ## Changes
 
+- 2026-12-29: The [new home screen](26-app-home.md) moved this.
 - 2026-12-28: The months and the reason are chosen from a list, no longer typed.
 - 2026-12-24: Running loans count towards the limits (step 10).
 - 2026-12-24: Approved requests are listed for lenders. The purpose cannot hold a phone or ID number (step 8).

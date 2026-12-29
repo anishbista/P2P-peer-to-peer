@@ -1,9 +1,9 @@
 # Account login
 
 **Status:** Done
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-29
 **Used by:** Approved users (Borrower, Lender)
-**Where:** Mobile app — login screen, password screen, account home
+**Where:** Mobile app — login screen, password screen, Profile on the home screen
 
 ## What it does
 
@@ -13,7 +13,7 @@ After their KYC application is approved, a user creates a password in the app. F
 
 **First login after approval:**
 1. The app shows "Create a password". The user enters and confirms a new password.
-2. The home screen opens.
+2. The [home screen](26-app-home.md) opens.
 
 **Returning login:**
 1. Open the app. The login screen shows the saved phone number.
@@ -31,7 +31,7 @@ After their KYC application is approved, a user creates a password in the app. F
 "Use another number" on the login screen removes the saved account from that phone.
 
 **Change password:**
-1. On the account home screen, tap Change password.
+1. Tap "Profile", then "Change password".
 2. Enter the current password, then the new one twice. All other devices are signed out.
 
 ## The rules
@@ -85,5 +85,6 @@ Quickest: log in as Sita with `9790000101` and the password on the [Demo tools](
 
 ## Changes
 
+- 2026-12-29: The [new home screen](26-app-home.md): details, fingerprint, password and "Log out" are under "Profile".
 - 2026-12-23 (step 1): Staff accounts are refused in the app. Corrected the messages and the new-phone steps on this page.
 - 2026-12-23: Feature documented in step 0.

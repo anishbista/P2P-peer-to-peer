@@ -34,8 +34,10 @@ abstract final class AppSpacing {
 }
 
 abstract final class AppRadius {
-  static const button = 14.0;
-  static const card = 20.0;
+  /// Half the height of a button or field, so one line looks like a pill.
+  static const button = 26.0;
+  static const notice = 16.0;
+  static const card = 24.0;
   static const sheet = 28.0;
 }
 

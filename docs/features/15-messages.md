@@ -1,9 +1,9 @@
 # Messages in the app
 
 **Status:** Done. Messages about staff decisions, pledges, signing, [payments](18-funding-and-payout.md), [repayments](19-repayment.md), [late loans](20-late-loans.md) and [complaints](22-complaints.md)
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-29
 **Used by:** Borrower, Lender
-**Where:** Mobile app, "Messages" on the home screen
+**Where:** Mobile app, the bell on the home screen
 
 ## What it does
 
@@ -12,7 +12,7 @@ When something happens that a user should know, they find a message in the app, 
 ## How to use it
 
 1. The home screen shows how many messages are new.
-2. Tap "Messages". The newest is on top.
+2. Tap the bell. The newest is on top.
 3. Tap a message to open its request, pledge, loan or complaint.
 
 ## The rules
@@ -44,12 +44,12 @@ The message is saved together with the decision: both happen, or neither. It hol
 
 | What the person sees | Why | What to do |
 | --- | --- | --- |
-| No number beside "Messages" | Nothing is new, or there is no connection | Open "Messages" to be sure |
+| No number on the bell | Nothing is new, or there is no connection | Open "Messages" to be sure |
 | A message in English in the Nepali app | The app is older than the server | Update the app |
 
 ## Try it with a demo person
 
-Sign in as Laxmi (9790000202) and ask to lend 400,000. In the portal, ask her a question. Go back to the app's home screen: it shows "1 new".
+Sign in as Laxmi (9790000202) and ask to lend 400,000. In the portal, ask her a question. Go back to the app's home screen: the bell shows 1.
 
 ## For developers
 
@@ -61,6 +61,7 @@ Sign in as Laxmi (9790000202) and ask to lend 400,000. In the portal, ask her a 
 
 ## Changes
 
+- 2026-12-29: The [new home screen](26-app-home.md) has a bell for them.
 - 2026-12-24: Amounts always have two decimals or none, for example NPR 2,197.90 (step 14).
 - 2026-12-24: Messages about late loans and complaints (steps 12 and 13).
 - 2026-12-24: Messages about instalments and closed loans (step 11).

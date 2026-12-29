@@ -5,12 +5,13 @@ import 'package:p2p_mobile/features/complaints/data/complaints_repository.dart';
 import 'package:p2p_mobile/features/complaints/domain/complaints.dart';
 import 'package:p2p_mobile/features/complaints/presentation/complaints_screen.dart';
 import 'package:p2p_mobile/features/messages/domain/messages.dart';
+import 'package:p2p_mobile/l10n/app_localizations.dart';
 import 'package:p2p_mobile/l10n/app_localizations_en.dart';
 import 'package:p2p_mobile/l10n/app_localizations_ne.dart';
 
 import '../registration/fakes.dart';
 import '../registration/registration_flow_test.dart'
-    show choose, fill, pumpApp, tapText;
+    show choose, fill, openFromHome, pumpApp, tapText;
 
 final l10n = AppLocalizationsEn();
 final day = DateTime(2027, 1, 24);
@@ -66,11 +67,11 @@ void main() {
       textScale: textScale,
     );
     if (messages != null) return;
-    final link = find.text(title ?? l10n.complaintsTitle);
-    await tester.ensureVisible(link);
-    await tester.pumpAndSettle();
-    await tester.tap(link);
-    await tester.pumpAndSettle();
+    await openFromHome(
+      tester,
+      title ?? l10n.complaintsTitle,
+      lookupAppLocalizations(Locale(language)),
+    );
   }
 
   testWidgets('sending a complaint', (tester) async {
@@ -115,7 +116,7 @@ void main() {
         ),
       ]),
     );
-    await tapText(tester, 'Messages');
+    await openFromHome(tester, 'Messages');
     await tapText(
       tester,
       l10n.messageComplaintAnswered('24 Jan 2027 (10 Magh 2083 BS)'),

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:p2p_mobile/core/api/api_client.dart';
+import 'package:p2p_mobile/l10n/app_localizations.dart';
 import 'package:p2p_mobile/l10n/app_localizations_en.dart';
 import 'package:p2p_mobile/core/device/biometric_auth.dart';
 import 'package:p2p_mobile/core/device/pdf_picker.dart';
@@ -13,6 +14,7 @@ import 'package:p2p_mobile/core/device/pdf_viewer.dart';
 import 'package:p2p_mobile/features/agreements/data/agreements_repository.dart';
 import 'package:p2p_mobile/features/complaints/data/complaints_repository.dart';
 import 'package:p2p_mobile/features/figures/data/figures_repository.dart';
+import 'package:p2p_mobile/features/home/data/amounts.dart';
 import 'package:p2p_mobile/features/loans/data/loans_repository.dart';
 import 'package:p2p_mobile/features/market/data/market_repository.dart';
 import 'package:p2p_mobile/features/messages/data/messages_repository.dart';
@@ -28,6 +30,7 @@ import 'package:p2p_mobile/features/requests/data/requests_repository.dart';
 import 'package:p2p_mobile/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../loans/loans_test.dart' show FakeLoans;
 import '../requests/requests_test.dart' show FakeRequests;
 import 'fakes.dart';
 
@@ -49,6 +52,7 @@ Future<void> pumpApp(
   ComplaintsRepository? complaints,
   FiguresRepository? figures,
   FakePaymentAccount? paymentAccount,
+  DateTime? today,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -67,7 +71,10 @@ Future<void> pumpApp(
         ),
         if (market != null) marketRepositoryProvider.overrideWithValue(market),
         if (money != null) moneyRepositoryProvider.overrideWithValue(money),
-        if (loans != null) loansRepositoryProvider.overrideWithValue(loans),
+        loansRepositoryProvider.overrideWithValue(
+          loans ?? (FakeLoans()..isEmpty = true),
+        ),
+        hourProvider.overrideWithValue(9),
         if (complaints != null)
           complaintsRepositoryProvider.overrideWithValue(complaints),
         if (figures != null)
@@ -84,7 +91,8 @@ Future<void> pumpApp(
         ),
         pdfPickerProvider.overrideWithValue(FakePdfPicker()),
         platformSettingsProvider.overrideWith(
-          (ref) async => PlatformSettings(activeScenario: scenario),
+          (ref) async =>
+              PlatformSettings(activeScenario: scenario, today: today),
         ),
         sessionStoreProvider.overrideWithValue(
           session ??
@@ -105,6 +113,42 @@ Future<void> pumpApp(
 Future<void> tapText(WidgetTester tester, String text) async {
   await tester.tap(find.text(text));
   await tester.pumpAndSettle();
+}
+
+/// Opens a page by its name from the home screen: over the bar at the bottom,
+/// the round button, the bell or the profile.
+Future<void> openFromHome(
+  WidgetTester tester,
+  String name, [
+  AppLocalizations? texts,
+]) async {
+  final l10n = texts ?? AppLocalizationsEn();
+  Future<void> tap(Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapBar(String label) => tap(find.byTooltip(label).last);
+  final isLending = name == l10n.myEarnings || name == l10n.myPledges;
+  final side = find.text(l10n.modeLend);
+  if (isLending && side.evaluate().isNotEmpty) await tap(side);
+
+  if (name == l10n.myLoans) return tapBar(l10n.navLoans);
+  if (name == l10n.myEarnings) return tapBar(l10n.navEarnings);
+  if (name == l10n.myRequests) return tapBar(l10n.navRequests);
+  if (name == l10n.messagesTitle) {
+    return tap(find.byTooltip(RegExp('^${l10n.messagesTitle}')));
+  }
+  if ([l10n.borrowTitle, l10n.lendTitle, l10n.findLoans].contains(name)) {
+    await tapBar(l10n.navNew);
+    final choice = find.widgetWithText(ListTile, name);
+    if (choice.evaluate().isNotEmpty) await tap(choice);
+    return;
+  }
+  if (name != l10n.myPledges) await tapBar(l10n.navProfile);
+  await tap(find.text(name));
 }
 
 Future<void> agreeToIdCheck(WidgetTester tester) =>

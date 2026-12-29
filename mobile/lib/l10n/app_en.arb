@@ -198,7 +198,6 @@
   "changePasswordTitle": "Change password",
   "passwordSaved": "Password saved.",
   "savePassword": "Save password",
-  "homeGreeting": "Hello, {name}",
   "homeVerified": "Verified account",
   "homeDetails": "Your details",
   "homeSecurity": "Security",
@@ -228,13 +227,6 @@
       }
     }
   },
-  "@homeGreeting": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "@rejectionReason": {
     "placeholders": {
       "reason": {
@@ -252,7 +244,6 @@
   "errorStaff": "Staff accounts cannot use the app. Use the web portal.",
   "demoLabel": "Demo",
   "scenarioCapLifted": "Scenario: cap lifted (not legal today)",
-  "homeLoans": "Borrow and lend",
   "borrowTitle": "Borrow",
   "borrowTileHelp": "Ask for a loan and see the cost first",
   "lendTitle": "Lend",
@@ -1494,5 +1485,105 @@
   },
   "myLimitPrivate": "Only you see your score. Lenders see your grade.",
   "myLimitAsk": "Ask for a loan",
-  "myLimitAgain": "Check again"
+  "myLimitAgain": "Check again",
+  "greetMorning": "Good morning, {name}",
+  "@greetMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "greetAfternoon": "Good afternoon, {name}",
+  "@greetAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "greetEvening": "Good evening, {name}",
+  "@greetEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navHome": "Home",
+  "navLoans": "Loans",
+  "navEarnings": "Earnings",
+  "navRequests": "Requests",
+  "navProfile": "Profile",
+  "navNew": "Borrow or lend",
+  "modeBorrow": "Borrowing",
+  "modeLend": "Lending",
+  "leftToPay": "Left to pay",
+  "paidBackPercent": "{percent}% paid back",
+  "@paidBackPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "payNowShort": "Pay now",
+  "hideAmounts": "Hide amounts",
+  "showAmounts": "Show amounts",
+  "startBorrowTitle": "Start your first loan",
+  "startBorrowHelp": "Borrow from people in Nepal. You see every cost before you send anything.",
+  "allPaidTitle": "Everything is paid back",
+  "allPaidHelp": "You owe nothing now.",
+  "startLendTitle": "Start lending small amounts",
+  "startLendHelp": "You choose who gets your money. You can lose what you lend.",
+  "youHaveLent": "You have lent",
+  "dueInDays": "{days, plural, =0{Due today} =1{Due tomorrow} other{Due in {days} days}}",
+  "@dueInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "expectedInDays": "{days, plural, =0{Expected today} =1{Expected tomorrow} other{Expected in {days} days}}",
+  "@expectedInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "nextToCome": "Next payment to you",
+  "runningLoans": "{count, plural, =1{Running loan} other{Running loans}}",
+  "@runningLoans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lastPayment": "Last payment",
+  "seeAll": "See all",
+  "instalmentsPaid": "{paid} of {total} instalments paid",
+  "@instalmentsPaid": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "limitUpTo": "You may be able to borrow up to {amount}",
+  "@limitUpTo": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "limitNote": "An estimate, not a promise.",
+  "seeDetails": "See details",
+  "interestReceived": "Interest received"
 }

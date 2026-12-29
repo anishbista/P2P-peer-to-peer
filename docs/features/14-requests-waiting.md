@@ -1,7 +1,7 @@
 # Requests waiting for staff
 
 **Status:** Done
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-29
 **Used by:** Reviewer, Admin. Borrowers and lenders answer questions in the app
 **Where:** Staff web portal, "Requests" in the menu. In the app: "Messages", or "My requests"
 
@@ -22,7 +22,7 @@ Most [borrow and lend requests](13-borrow-and-lend-requests.md) are decided with
    - **Decline:** the user sees your reason.
 
 **The user**
-1. The home screen shows "1 new" beside "Messages". Tap it, then the message.
+1. The bell on the home screen shows 1. Tap it, then the message.
 2. Type an answer. Tap "Camera", "Gallery" or "PDF" to add a file. Tap "Send answer".
 
 ## The rules
@@ -90,6 +90,7 @@ Sita and Prakash never appear. Bikash and Kamal are declined at once.
 
 ## Changes
 
+- 2026-12-29: The [new home screen](26-app-home.md) has a bell for messages.
 - 2026-12-24: The page also shows the agreement and its signatures (step 9).
 - 2026-12-24: The page of a request shows its pledges (step 8).
 - 2026-12-23: Built in step 7.

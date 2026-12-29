@@ -8,6 +8,7 @@ from django.contrib.auth.models import Group
 from django.db import transaction
 from django.db.models import Q
 
+from . import clock
 from .exceptions import DomainError
 from .models import APP_ROLES, STAFF_ROLES, AuditLog, PlatformSetting, Role, is_app_user
 from .setting_fields import (
@@ -205,6 +206,11 @@ def platform_settings(scenario: str = "") -> dict:
         else:
             current[key] = value
     return current | {"rate_by_grade": rates}
+
+
+def public_settings() -> dict:
+    """What the app may know, with the platform's date: the phone's own can differ."""
+    return platform_settings() | {"today": clock.today()}
 
 
 def scenario_notice() -> str:

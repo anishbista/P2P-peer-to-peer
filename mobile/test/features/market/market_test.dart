@@ -13,7 +13,7 @@ import 'package:p2p_mobile/l10n/app_localizations_ne.dart';
 
 import '../registration/fakes.dart';
 import '../registration/registration_flow_test.dart'
-    show choose, fill, isEnabled, pumpApp, tapText;
+    show choose, fill, isEnabled, openFromHome, pumpApp, tapText;
 import '../requests/requests_test.dart' show FakeRequests, lend;
 
 final l10n = AppLocalizationsEn();
@@ -139,7 +139,7 @@ void main() {
       messages: messages,
       market: fake,
     );
-    if (page != null) await tapText(tester, page);
+    if (page != null) await openFromHome(tester, page);
     return fake;
   }
 
@@ -302,7 +302,7 @@ void main() {
         ),
       ]),
     );
-    await tapText(tester, 'Messages');
+    await openFromHome(tester, 'Messages');
     await tapText(tester, l10n.messagePledgeFilled('NPR 25,000'));
     expect(market.sent, ['open p1']);
     expect(find.text('Loan is full'), findsOneWidget);
@@ -389,8 +389,7 @@ void main() {
         size: const Size(320, 568),
         textScale: 1.5,
       );
-      await tester.ensureVisible(find.text(page));
-      await tapText(tester, page);
+      await openFromHome(tester, page, ne);
       expect(tester.takeException(), isNull, reason: page);
       if (page == ne.findLoans) {
         await tester.ensureVisible(find.text(ne.filterTitle));
