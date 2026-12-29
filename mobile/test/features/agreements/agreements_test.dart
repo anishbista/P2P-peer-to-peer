@@ -162,9 +162,26 @@ void main() {
     await readIt(tester);
     await tapText(tester, l10n.haveRead);
     await tapText(tester, 'Send me a code');
-    fake.error = ApiException(429, '{"code": "otp_too_soon"}');
+    expect(find.text('Send another code'), findsNothing);
+    await tester.pump(const Duration(seconds: 60));
     await tapText(tester, 'Send another code');
+    expect(fake.sent, ['file a1', 'code a1', 'code a1']);
+  });
+
+  testWidgets('too soon for a code: the button counts down', (tester) async {
+    final fake = await open(tester, agreement());
+    await tapText(tester, 'Read and sign');
+    await readIt(tester);
+    await tapText(tester, l10n.haveRead);
+    fake.error = ApiException(429, '{"code": "otp_too_soon"}');
+    await tapText(tester, 'Send me a code');
     expect(find.text(l10n.errorOtpTooSoon), findsOneWidget);
+    expect(find.text('Send me a code'), findsNothing);
+    expect(find.textContaining('Send a new code in'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 60));
+    fake.error = null;
+    await tapText(tester, 'Send me a code');
+    expect(find.text(l10n.codeSentHelp), findsOneWidget);
   });
 
   testWidgets('a file that cannot be loaded does not count as read', (

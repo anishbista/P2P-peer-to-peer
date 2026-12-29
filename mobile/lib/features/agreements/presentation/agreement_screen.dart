@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -62,6 +64,8 @@ class AgreementScreen extends ConsumerStatefulWidget {
 }
 
 class _AgreementScreenState extends ConsumerState<AgreementScreen> {
+  static const _resendSeconds = 60;
+
   final _code = TextEditingController();
 
   /// Newer than what was loaded when the page opened.
@@ -70,10 +74,24 @@ class _AgreementScreenState extends ConsumerState<AgreementScreen> {
   bool _agrees = false;
   bool _codeSent = false;
 
+  /// Until the server sends another code.
+  int _secondsLeft = 0;
+  Timer? _timer;
+
   @override
   void dispose() {
+    _timer?.cancel();
     _code.dispose();
     super.dispose();
+  }
+
+  void _countDown() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      setState(() => _secondsLeft--);
+      if (_secondsLeft == 0) timer.cancel();
+    });
+    setState(() => _secondsLeft = _resendSeconds);
   }
 
   Future<void> _sendCode() async {
@@ -81,12 +99,15 @@ class _AgreementScreenState extends ConsumerState<AgreementScreen> {
     try {
       await all.sendCode(widget.id);
     } on ApiException catch (error) {
+      if (error.code == 'otp_too_soon' && mounted) _countDown();
       // Only a borrower without a fee: nothing asked for the account before.
       if (error.code != 'payment_account_needed' || !mounted) rethrow;
       if (await addAccount(context) == null) rethrow;
       await all.sendCode(widget.id);
     }
-    if (mounted) setState(() => _codeSent = true);
+    if (!mounted) return;
+    _countDown();
+    setState(() => _codeSent = true);
   }
 
   Future<void> _sign(Agreement agreement) async {
@@ -126,18 +147,26 @@ class _AgreementScreenState extends ConsumerState<AgreementScreen> {
     );
   }
 
+  String _sendLabel(AppLocalizations l10n, String label) =>
+      _secondsLeft > 0 ? l10n.otpResendIn(_secondsLeft) : label;
+
+  Future<void> Function()? get _sendWhenOver =>
+      _secondsLeft > 0 ? null : _sendCode;
+
   Widget _form(AppLocalizations l10n, Agreement agreement) => StepForm(
     icon: Icons.draw_outlined,
     title: l10n.agreementTitle,
     help: l10n.agreementHelp,
-    submitLabel: _codeSent ? l10n.signButton : l10n.sendSigningCode,
+    submitLabel: _codeSent
+        ? l10n.signButton
+        : _sendLabel(l10n, l10n.sendSigningCode),
     onSubmit: !_agrees
         ? null
         : _codeSent
         ? () => _sign(agreement)
-        : _sendCode,
-    secondaryLabel: _codeSent ? l10n.sendAnotherCode : null,
-    onSecondary: _sendCode,
+        : _sendWhenOver,
+    secondaryLabel: _codeSent ? _sendLabel(l10n, l10n.sendAnotherCode) : null,
+    onSecondary: _sendWhenOver,
     children: [
       _details(l10n, agreement),
       if (agreement.myNumber > 0)

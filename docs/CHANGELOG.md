@@ -4,6 +4,7 @@ Newest change first.
 
 ## 2026-12-29
 
+- **Corrected:** signing right after logging in could say "Wait a minute before requesting another code." Now each kind of code has its own minute, and the signing page counts down. See [Agreement and signing](features/17-agreement-and-signing.md).
 - **Dashboard with charts:** staff see the money lent and paid back in each month, how much is in late loans, and where requests are. They can choose the time, click a month, a late group or a stage to see what is in it, and the page updates by itself. See [Dashboard](features/21-dashboard-and-daily-check.md).
 - **Two accounts with data:** a button on the Demo tools page makes two people who borrow and lend, with loans that are running, late, paid back and lost. So everything can be shown without playing it first. See [Demo tools](features/11-demo-tools.md).
 - **New sign-in:** the pages for the mobile number, the code and the login are light and calm, with the button at the bottom. The code has one round box for each digit, also when signing.

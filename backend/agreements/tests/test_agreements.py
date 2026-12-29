@@ -282,11 +282,26 @@ def test_asking_again_after_leaving_the_page_uses_the_same_code(full, app):
 
 def test_asking_again_still_waits_when_the_code_no_longer_works(full, app):
     sita, _, agreement = full(app)
-    for change in ({"attempts": 5}, {"expires_at": timezone.now()}, {"purpose": ""}):
+    for change in (
+        {"attempts": 5},
+        {"expires_at": timezone.now()},
+        {"consumed_at": timezone.now()},
+    ):
         OtpRequest.objects.all().delete()
         assert ask_code(sita, agreement).status_code == 200
         OtpRequest.objects.update(**change)
         assert code(ask_code(sita, agreement)) == (429, "otp_too_soon")
+
+
+def test_a_code_to_log_in_does_not_hold_up_signing(full, app):
+    sita, _, agreement = full(app)
+    OtpRequest.objects.all().delete()
+    login = {"phone": sita.user.username, "terms_accepted": True}
+    assert sita.post("registration/otp/request/", login).status_code == 200
+    assert ask_code(sita, agreement).status_code == 200
+    # The same kind still waits.
+    assert code(sita.post("registration/otp/request/", login)) == (429, "otp_too_soon")
+    assert OtpRequest.objects.count() == 2
 
 
 def test_codes_for_signing_and_for_login_are_apart(full, app):

@@ -69,7 +69,9 @@ def create_otp(
     phone: str, *, terms_version: str = "", purpose: str = "", send: bool = True
 ) -> OtpRequest:
     now = timezone.now()
-    if OtpRequest.objects.filter(phone=phone, created_at__gt=now - OTP_RESEND_AFTER).exists():
+    # Per purpose: a code to log in must not hold up the code to sign.
+    earlier = OtpRequest.objects.filter(phone=phone, purpose=purpose)
+    if earlier.filter(created_at__gt=now - OTP_RESEND_AFTER).exists():
         raise TooManyRequests("otp_too_soon", "Wait a minute before requesting another code.")
     # An unknown number gets no SMS, but is recorded the same way so nobody can tell.
     sent = providers.send_otp(phone, OTP_LIFETIME) if send else None
