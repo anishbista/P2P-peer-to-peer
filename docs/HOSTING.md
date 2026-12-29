@@ -48,22 +48,27 @@ To put the demo back at the start: portal, "Demo tools", "Reset demo…".
 
 ## Put a new version on it
 
-On your computer, in the main folder:
+The server has its own copy of the code, taken from GitHub (the website where the code is kept). It follows the branch (the line of work) `payment-accounts`. **Only work that is pushed (sent) to GitHub can reach the server**, and pushing alone changes nothing there.
 
-```
-git ls-files backend seed infra env.example | tar czf - -T - | ssh amejpay-api-test 'sudo tar xzf - -C /srv/p2p/app --no-same-owner && sudo chown -R p2p:www-data /srv/p2p/app'
-```
+First, on your computer: commit, then `git push origin payment-accounts`.
 
 Then on the server:
 
 ```
-cd /srv/p2p/app/backend
+cd /srv/p2p/app
+sudo -u p2p git pull --ff-only
+cd backend
 sudo -u p2p .venv/bin/python manage.py migrate
 sudo -u p2p .venv/bin/python manage.py collectstatic --noinput
 sudo systemctl restart p2p-web p2p-worker
 ```
 
-This does not add new Python libraries, and does not remove files that were deleted from the project.
+To see which version is there: `sudo -u p2p git -C /srv/p2p/app log -1 --oneline`.
+
+- The data is safe: the databases, the passwords (`.env`) and the photos (`backend/media`) are not part of the code, so an update does not touch them.
+- Never change code on the server. Change it on your computer and push it, or the next update stops with an error.
+- This does not add new Python libraries, and does not restart Mifos.
+- To save space, the server takes only the folders `backend`, `seed` and `infra`, and the loose files of the main folder.
 
 ## The app for the phone
 

@@ -2,6 +2,10 @@
 
 Newest change first.
 
+## 2026-12-29
+
+- **The demo server takes its code from GitHub:** before, the files were sent from a computer. Now an update is a `git pull` on the server. See [The demo on a server](HOSTING.md).
+
 ## 2026-12-28
 
 - **Lists instead of typing:** in the app, borrowers choose the reason and the number of months (3, 6, 12, 24 or 36) from a list, and lenders choose the longest loan the same way. See [Borrow and lend requests](features/13-borrow-and-lend-requests.md).
