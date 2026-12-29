@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../format/dates.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 
 /// Validators return an error message, or null when the value is fine.
@@ -32,14 +33,16 @@ class FormSection extends StatelessWidget {
     ),
     child: Row(
       children: [
-        Transform.rotate(
-          angle: math.pi / 4,
-          child: const SizedBox.square(
-            dimension: AppSpacing.s2,
-            child: ColoredBox(color: AppColors.copperDeep),
+        if (context.look.isWoven) ...[
+          Transform.rotate(
+            angle: math.pi / 4,
+            child: SizedBox.square(
+              dimension: AppSpacing.s2,
+              child: ColoredBox(color: context.look.copperDeep),
+            ),
           ),
-        ),
-        const SizedBox(width: AppSpacing.s3),
+          const SizedBox(width: AppSpacing.s3),
+        ],
         Flexible(
           child: Text(title, style: Theme.of(context).textTheme.titleLarge),
         ),

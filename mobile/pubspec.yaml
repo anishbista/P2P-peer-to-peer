@@ -79,6 +79,7 @@ flutter:
   assets:
     - assets/fonts/OFL-Martel.txt
     - assets/fonts/OFL-Mukta.txt
+    - assets/fonts/OFL-Figtree.txt
   fonts:
     - family: Martel
       fonts:
@@ -90,4 +91,11 @@ flutter:
         - asset: assets/fonts/Mukta-SemiBold.ttf
           weight: 600
         - asset: assets/fonts/Mukta-Bold.ttf
+          weight: 700
+    - family: Figtree
+      fonts:
+        - asset: assets/fonts/Figtree-Regular.ttf
+        - asset: assets/fonts/Figtree-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Figtree-Bold.ttf
           weight: 700

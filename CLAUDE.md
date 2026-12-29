@@ -41,7 +41,7 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 - Emulator (fallback only): `~/Android/Sdk/emulator/emulator -avd p2p_test`, unlock with PIN `1111`. It reaches the server at the default API address, http://10.0.2.2:8000.
 
 ## Standing rules from the user (always apply, no need to be told again)
-1. **One theme, two layouts.** Mobile and web share the theme from `docs/DESIGN.md`: colours, fonts, icons, badges, the diamond and the weave. A change of the theme is made on both sides in the same task. The page layout may differ: the app is made for a phone, the staff portal for a computer (sidebar, top bar, search).
+1. **Two looks, two layouts.** Users choose between Danphe and Blue (banknbox, the user's own company). Mobile and web share both looks from `docs/DESIGN.md`: colours, fonts, icons, badges, marks. A change of a look is made on both sides in the same task, and every new page must work in both. The page layout may differ: the app is made for a phone, the staff portal for a computer (sidebar, top bar, search).
 2. **Mobile is for users, web is for admins.** Every user-facing feature goes in the Flutter app. Admin work (review, approve, reject, manage records) goes in the web portal. Do not build user pages on the web or admin screens in the app.
 3. **Every model is registered in Django admin** (`<app>/admin.py`) in the same change that adds the model, with status fields read-only. `backend/portal/tests/test_django_admin.py` must cover it. Money records, decisions and the audit log are fully read-only there: no add, change or delete.
 4. **Test mobile on the connected phone, not the emulator** (it saves memory; the phone is always plugged in by USB). Only use the emulator if no phone is listed by `adb devices`, and say so.
@@ -81,7 +81,7 @@ Backend uses uv (Python deps in `backend/pyproject.toml`); always prefix with `u
 - Shared look: weave, brand mark and badges are in `mobile/lib/core/widgets/` (`weave.dart`, `brand_mark.dart`) and in `backend/static/img/` + `tokens.css`. The page frame of the app is `sheet_page.dart` (Home and Profile: `features/home/`, with the woven card `field_card.dart` and movement from `motion.dart`), that of the portal `templates/base.html`. Use them; do not restyle single screens.
 - The search in the portal is `portal/search.py`. Each part checks the role, so nobody finds what they may not open.
 - Web icons: `{% icon "name" %}` from `core/templatetags/ui.py`; run `backend/static/fonts/build.sh` after adding one.
-- Design tokens live in three places that must match: `docs/DESIGN.md` (source), `backend/static/css/tokens.css`, `mobile/lib/core/theme/tokens.dart`.
+- Design tokens live in three places that must match: `docs/DESIGN.md` (source), `backend/static/css/tokens.css` + `look-blue.css`, `mobile/lib/core/theme/look.dart` + `tokens.dart`. In the app, colours that differ between the looks come from `context.look`, never from a constant.
 
 ## Market and references
 - The product is for **Nepal**: NPR, +977 mobile numbers, NID (National Identity Card), PAN and TDS from Nepal's IRD, Bikram Sambat (BS) dates and fiscal years, Nepali + English UI.

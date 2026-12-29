@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#062F33">
+  <meta name="theme-color" content="{% if look == 'blue' %}#161841{% else %}#062F33{% endif %}">
   <title>{% block title %}P2P{% endblock %}</title>
-  <link rel="icon" href="{% static 'img/favicon.svg' %}">
+  <link rel="icon" href="{% if look == 'blue' %}{% static 'img/favicon-blue.svg' %}{% else %}{% static 'img/favicon.svg' %}{% endif %}">
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  {% if look == 'blue' %}<link rel="stylesheet" href="{% static 'css/look-blue.css' %}">{% endif %}
 </head>
 <body>
   {% block body %}
@@ -15,7 +16,7 @@
   <a class="skip" href="#content">Skip to the page</a>
   <div class="shell">
     <aside class="side" id="side">
-      <a class="brand" href="{% url 'portal:home' %}"><img src="{% static 'img/mark.svg' %}" alt=""> P2P <small>Staff portal</small></a>
+      <a class="brand" href="{% url 'portal:home' %}">{% include "includes/mark.html" %} P2P <small>Staff portal</small></a>
       <nav aria-label="Main">
         {% for group in frame.groups %}
         {% if group.title %}<p class="side-title">{{ group.title }}</p>{% endif %}
@@ -34,6 +35,7 @@
         {% if frame %}
         <p class="bar-text"><small>Platform date</small>{{ frame.today|date:"j M Y" }}</p>
         <div class="me"><span class="me-mark" aria-hidden="true">{{ user.username|slice:":2"|upper }}</span><p class="bar-text">{{ user.username }}<small>{{ frame.roles }}</small></p></div>
+        {% include "includes/look_button.html" %}
         <form method="post" action="{% url 'portal:logout' %}">{% csrf_token %}<button class="bar-button" title="Log out" aria-label="Log out">{% icon "logout" %}</button></form>
         {% endif %}
       </header>

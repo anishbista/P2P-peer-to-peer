@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format/money.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 
 /// Moves a part of a page up into place once. A higher [order] comes later.
@@ -40,14 +41,14 @@ class TapCard extends StatefulWidget {
     required this.onTap,
     required this.child,
     this.color = AppColors.surface,
-    this.border = AppColors.border,
+    this.border,
     this.padding = const EdgeInsets.all(AppSpacing.s4),
   });
 
   final VoidCallback onTap;
   final Widget child;
   final Color color;
-  final Color border;
+  final Color? border;
   final EdgeInsets padding;
 
   @override
@@ -65,7 +66,7 @@ class _TapCardState extends State<TapCard> {
       color: widget.color,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: widget.border),
+        side: BorderSide(color: widget.border ?? context.look.border),
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       child: InkWell(
@@ -144,8 +145,8 @@ class SegmentBar extends StatelessWidget {
                 value: (value - part).clamp(0, 1).toDouble(),
                 minHeight: 6,
                 borderRadius: BorderRadius.circular(3),
-                color: AppColors.primary,
-                backgroundColor: AppColors.mutedSoft,
+                color: context.look.link,
+                backgroundColor: context.look.mutedSoft,
               ),
             ),
           ],

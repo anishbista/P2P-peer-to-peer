@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/device/biometric_auth.dart';
 import '../../../core/localization/locale_controller.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_mark.dart';
 import '../../../core/widgets/icon_badge.dart';
@@ -123,14 +124,14 @@ class _LoadingScreen extends StatelessWidget {
   const _LoadingScreen();
 
   @override
-  Widget build(BuildContext context) => const WovenField(
+  Widget build(BuildContext context) => WovenField(
     child: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           BrandMark(height: 64),
           SizedBox(height: AppSpacing.s6),
-          CircularProgressIndicator(color: AppColors.copper, strokeWidth: 3),
+          CircularProgressIndicator(color: context.look.copper, strokeWidth: 3),
         ],
       ),
     ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/format/money.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_badge.dart';
 import '../../../core/widgets/notice.dart';
@@ -89,7 +90,7 @@ class _PledgeTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+              Icon(Icons.chevron_right, color: context.look.muted),
             ],
           ),
         ),

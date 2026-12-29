@@ -2,6 +2,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/look.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/widgets/notice.dart';
 import '../../../../core/widgets/sheet_page.dart';
@@ -127,13 +128,13 @@ class _FaceStepState extends ConsumerState<FaceStep> {
               width: 240,
               height: 320,
               clipBehavior: Clip.antiAlias,
-              decoration: const ShapeDecoration(
-                color: AppColors.primarySoft,
+              decoration: ShapeDecoration(
+                color: context.look.primarySoft,
                 shape: OvalBorder(),
               ),
-              foregroundDecoration: const ShapeDecoration(
+              foregroundDecoration: ShapeDecoration(
                 shape: OvalBorder(
-                  side: BorderSide(color: AppColors.copperDeep, width: 4),
+                  side: BorderSide(color: context.look.copperDeep, width: 4),
                 ),
               ),
               child: camera != null && _phase != _Phase.ready
@@ -141,10 +142,10 @@ class _FaceStepState extends ConsumerState<FaceStep> {
                       fit: BoxFit.cover,
                       child: SizedBox(width: 240, child: CameraPreview(camera)),
                     )
-                  : const Icon(
+                  : Icon(
                       Icons.face_outlined,
                       size: 96,
-                      color: AppColors.primary,
+                      color: context.look.primary,
                     ),
             ),
           ),

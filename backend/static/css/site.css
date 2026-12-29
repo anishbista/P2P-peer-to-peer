@@ -7,7 +7,7 @@ h1, h2 { margin: 0; font-family: var(--font-heading); font-weight: 700; line-hei
 h1 { font-size: 26px; }
 h2 { font-size: 18px; }
 p { margin: 0; }
-a { color: var(--primary); }
+a { color: var(--link); }
 form, figure { margin: 0; }
 :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .muted { color: var(--muted); }
@@ -77,7 +77,7 @@ main#content { max-width: 1280px; padding: var(--s5) var(--s6) 48px; }
   .menu-button { display: grid; margin-left: calc(-1 * var(--s3)); }
   .side { position: fixed; z-index: 20; inset: 0 auto 0 0; width: min(280px, 84vw); visibility: hidden; translate: -100% 0; transition: translate 200ms, visibility 200ms; }
   .side-open .side { visibility: visible; translate: 0 0; transition: translate 200ms; } /* visible at once, so it can take the focus */
-  .side-open .shade { display: block; position: fixed; inset: 0; z-index: 15; background: rgb(6 47 51 / 0.5); }
+  .side-open .shade { display: block; position: fixed; inset: 0; z-index: 15; background: color-mix(in srgb, var(--night) 50%, transparent); }
 }
 @media (max-width: 640px) {
   .bar { gap: var(--s2); padding-inline: var(--s4); }
@@ -102,7 +102,7 @@ main#content { max-width: 1280px; padding: var(--s5) var(--s6) 48px; }
 
 /* Components */
 .card { padding: 20px; border: 1px solid var(--border); border-radius: var(--r-panel); background: var(--surface); }
-.icon-badge { position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 48px; height: 48px; color: var(--primary); font-weight: 600; flex: none; }
+.icon-badge { position: relative; isolation: isolate; display: inline-grid; place-items: center; width: 48px; height: 48px; color: var(--link); font-weight: 600; flex: none; }
 .icon-badge::before { content: ""; position: absolute; inset: 7px; z-index: -1; rotate: 45deg; border-radius: 6px; background: var(--primary-soft); }
 .section-title { display: flex; align-items: center; gap: var(--s3); }
 .stack > .section-title, .stack > .row > .section-title { margin-top: var(--s5); }

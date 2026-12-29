@@ -1,0 +1,32 @@
+/* The Blue look, from docs/DESIGN.md: only what differs from tokens.css, site.css and admin.css. */
+@font-face { font-family: Figtree; font-weight: 400; font-display: swap; src: url("../fonts/figtree-400.woff2") format("woff2"); }
+@font-face { font-family: Figtree; font-weight: 600; font-display: swap; src: url("../fonts/figtree-600.woff2") format("woff2"); }
+@font-face { font-family: Figtree; font-weight: 700; font-display: swap; src: url("../fonts/figtree-700.woff2") format("woff2"); }
+:root {
+  --primary: #1D1D53;
+  --primary-dark: #121135;
+  --primary-soft: #E2E9F7;
+  --link: #2B65A0;
+  --night: #161841;
+  --night-high: #22306B;
+  --card-high: #2E4482;
+  --copper: #64BEE0;
+  --copper-deep: #2B65A0;
+  --background: #F5F6FB;
+  --border: #DDE1ED;
+  --border-strong: #858EAA;
+  --text: #14153A;
+  --muted: #565D78;
+  --muted-soft: #E6E8F1;
+  --font-heading: Figtree, Mukta, system-ui, sans-serif; /* Figtree has no Devanagari */
+  --font-body: Figtree, Mukta, system-ui, sans-serif;
+  --light: linear-gradient(110deg, transparent 58%, rgb(255 255 255 / 0.05) 58% 70%, transparent 70% 78%, rgb(255 255 255 / 0.09) 78% 82%, transparent 82% 87%, rgb(255 255 255 / 0.06) 87%);
+}
+/* Bands of light instead of the weave, rounded squares instead of diamonds */
+.side::before { inset: 0; background: var(--light); mask-image: none; opacity: 1; }
+.field-top::before { background: var(--light); mask-image: none; }
+.band { height: 4px; border-radius: 2px; background: var(--copper); }
+.icon-badge::before { inset: 0; rotate: none; border-radius: 14px; }
+.section-title::before { content: none; }
+.welcome > img { width: 72px; }
+#header { background: linear-gradient(90deg, var(--night), var(--night-high)); }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/platform/platform_settings.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/motion.dart';
 import '../../../core/widgets/notice.dart';
@@ -61,7 +62,7 @@ class HomeTabPage extends ConsumerWidget {
     final canBoth = registration.canBorrow && registration.canLend;
     return RefreshIndicator(
       onRefresh: () => _refresh(ref),
-      color: AppColors.primary,
+      color: context.look.primary,
       backgroundColor: AppColors.surface,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -129,12 +130,12 @@ class _Header extends ConsumerWidget {
           child: Ink(
             width: 48,
             height: 48,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [AppColors.primary, AppColors.night],
+                colors: [context.look.primary, context.look.night],
               ),
             ),
             child: InkWell(
@@ -146,7 +147,7 @@ class _Header extends ConsumerWidget {
                   textScaler: TextScaler.noScaling,
                   style: text.titleMedium?.copyWith(
                     fontSize: 20,
-                    color: AppColors.copper,
+                    color: context.look.copper,
                   ),
                 ),
               ),
@@ -170,6 +171,7 @@ class _Header extends ConsumerWidget {
         ),
         const SizedBox(width: AppSpacing.s2),
         _button(
+          context,
           Icons.support_agent,
           l10n.complaintsTitle,
           () => onOpen(const ComplaintsScreen()),
@@ -180,6 +182,7 @@ class _Header extends ConsumerWidget {
           backgroundColor: AppColors.warning,
           label: Text('$unread'),
           child: _button(
+            context,
             Icons.notifications_outlined,
             unread == 0
                 ? l10n.messagesTitle
@@ -191,15 +194,20 @@ class _Header extends ConsumerWidget {
     );
   }
 
-  Widget _button(IconData icon, String label, VoidCallback onTap) => IconButton(
+  Widget _button(
+    BuildContext context,
+    IconData icon,
+    String label,
+    VoidCallback onTap,
+  ) => IconButton(
     tooltip: label,
     onPressed: onTap,
     icon: Icon(icon),
     style: IconButton.styleFrom(
       fixedSize: const Size.square(48),
-      foregroundColor: AppColors.primary,
+      foregroundColor: context.look.link,
       backgroundColor: AppColors.surface,
-      side: const BorderSide(color: AppColors.border),
+      side: BorderSide(color: context.look.border),
     ),
   );
 }
@@ -217,7 +225,7 @@ class _ModeSwitch extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.s1),
         decoration: BoxDecoration(
-          color: AppColors.mutedSoft,
+          color: context.look.mutedSoft,
           borderRadius: BorderRadius.circular(AppRadius.button),
         ),
         child: Stack(
@@ -236,7 +244,7 @@ class _ModeSwitch extends StatelessWidget {
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.primary,
+                      color: context.look.primary,
                       borderRadius: BorderRadius.circular(AppRadius.button),
                     ),
                   ),
@@ -272,7 +280,7 @@ class _ModeSwitch extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              color: isLending == lending ? Colors.white : AppColors.muted,
+              color: isLending == lending ? Colors.white : context.look.muted,
             ),
           ),
         ),

@@ -2472,4 +2472,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get interestReceived => 'Interest received';
+
+  @override
+  String get lookTitle => 'Look';
+
+  @override
+  String get lookDanphe => 'Danphe';
+
+  @override
+  String get lookDanpheHelp => 'Green and copper, with the Dhaka pattern';
+
+  @override
+  String get lookBlue => 'Blue';
+
+  @override
+  String get lookBlueHelp => 'Navy and blue, clean and bright';
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/platform_settings.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../account/presentation/password_screen.dart';
@@ -131,8 +132,8 @@ class _HomeShellState extends ConsumerState<HomeShell> {
               for (final (icon, title, help, page) in choices)
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppColors.primarySoft,
-                    foregroundColor: AppColors.primary,
+                    backgroundColor: context.look.primarySoft,
+                    foregroundColor: context.look.primary,
                     child: Icon(icon),
                   ),
                   title: Text(title),

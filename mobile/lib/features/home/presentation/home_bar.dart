@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 
 typedef HomeTab = ({IconData icon, IconData chosen, String label});
@@ -40,10 +41,10 @@ class HomeBar extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.sheet),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: context.look.border),
           boxShadow: [
             BoxShadow(
-              color: AppColors.night.withValues(alpha: 0.14),
+              color: context.look.night.withValues(alpha: 0.14),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
@@ -63,7 +64,7 @@ class HomeBar extends StatelessWidget {
               child: Row(
                 children: [
                   for (final (index, tab) in tabs.indexed) ...[
-                    if (index == middle && onNew != null) _newButton(),
+                    if (index == middle && onNew != null) _newButton(context),
                     Expanded(child: _tab(context, index, tab)),
                   ],
                 ],
@@ -75,7 +76,7 @@ class HomeBar extends StatelessWidget {
     );
   }
 
-  Widget _newButton() => Padding(
+  Widget _newButton(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s1),
     child: Tooltip(
       message: newLabel,
@@ -85,12 +86,14 @@ class HomeBar extends StatelessWidget {
         child: Ink(
           width: 52,
           height: 52,
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [AppColors.primary, AppColors.night],
+              colors: context.look.isWoven
+                  ? [context.look.primary, context.look.night]
+                  : const [Color(0xFF488AC6), Color(0xFF2B65A0)],
             ),
           ),
           child: InkWell(
@@ -108,7 +111,7 @@ class HomeBar extends StatelessWidget {
 
   Widget _tab(BuildContext context, int index, HomeTab tab) {
     final isChosen = index == current;
-    final color = isChosen ? AppColors.primary : AppColors.muted;
+    final color = isChosen ? context.look.primary : context.look.muted;
     return Tooltip(
       message: tab.label,
       excludeFromSemantics: true,
@@ -131,14 +134,14 @@ class HomeBar extends StatelessWidget {
                 height: 32,
                 decoration: BoxDecoration(
                   color: isChosen
-                      ? AppColors.primary
-                      : AppColors.primary.withValues(alpha: 0),
+                      ? context.look.primary
+                      : context.look.primary.withValues(alpha: 0),
                   borderRadius: BorderRadius.circular(AppSpacing.s4),
                 ),
                 child: Icon(
                   isChosen ? tab.chosen : tab.icon,
                   size: 22,
-                  color: isChosen ? Colors.white : AppColors.muted,
+                  color: isChosen ? Colors.white : context.look.muted,
                 ),
               ),
               FittedBox(

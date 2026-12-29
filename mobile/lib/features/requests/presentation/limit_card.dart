@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/format/money.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../l10n/app_localizations.dart';
@@ -82,7 +83,7 @@ class LimitCard extends ConsumerWidget {
             formatRoundMoney(limit.minAmount),
             formatRoundMoney(most),
           ),
-          style: text.headlineSmall?.copyWith(color: AppColors.primary),
+          style: text.headlineSmall?.copyWith(color: context.look.primary),
         ),
         const SizedBox(height: AppSpacing.s1),
         Text(l10n.myLimitEstimate(limit.termMonths), style: text.bodySmall),

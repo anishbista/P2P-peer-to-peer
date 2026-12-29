@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/device/biometric_auth.dart';
 import '../../../core/localization/locale_controller.dart';
 import '../../../core/storage/session_store.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/form_fields.dart';
 import '../../../l10n/app_localizations.dart';
@@ -125,6 +126,11 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
               onTap: widget.onChangePassword,
             ),
           ]),
+          FormSection(l10n.lookTitle),
+          _card([
+            _look(AppLook.danphe, l10n.lookDanphe, l10n.lookDanpheHelp),
+            _look(AppLook.blue, l10n.lookBlue, l10n.lookBlueHelp),
+          ]),
           FormSection(l10n.homeHelp),
           _card([
             ListTile(
@@ -168,6 +174,38 @@ class _ProfileTabState extends ConsumerState<ProfileTab> {
       ],
     ),
   );
+
+  /// One look to choose, shown by its own colours.
+  Widget _look(AppLook look, String title, String help) {
+    final colors = Look.of(look);
+    final isChosen = ref.watch(lookProvider) == look;
+    return Semantics(
+      selected: isChosen,
+      inMutuallyExclusiveGroup: true,
+      child: ListTile(
+        leading: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              stops: const [0.5, 0.5],
+              colors: [colors.primary, colors.copper],
+            ),
+          ),
+        ),
+        title: Text(title),
+        subtitle: Text(help),
+        trailing: Icon(
+          isChosen ? Icons.check_circle : Icons.circle_outlined,
+          color: isChosen ? context.look.link : context.look.borderStrong,
+        ),
+        onTap: () => ref.read(lookProvider.notifier).choose(look),
+      ),
+    );
+  }
 
   Widget _link(IconData icon, String title, String help, Widget page) =>
       ListTile(

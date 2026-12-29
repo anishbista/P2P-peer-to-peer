@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/dates.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/icon_badge.dart';
 import '../../../core/widgets/sheet_page.dart';
@@ -178,7 +179,7 @@ class _MessageTile extends StatelessWidget {
                 ),
               ),
               if (target != null)
-                const Icon(Icons.chevron_right, color: AppColors.muted),
+                Icon(Icons.chevron_right, color: context.look.muted),
             ],
           ),
         ),

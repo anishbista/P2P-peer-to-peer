@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 
 /// The dark woven background at the top of every page.
@@ -12,24 +13,59 @@ class WovenField extends StatelessWidget {
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
     value: SystemUiOverlayStyle.light,
     child: DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.bottomLeft,
           end: Alignment.topRight,
-          colors: [AppColors.night, AppColors.nightHigh],
+          colors: [context.look.night, context.look.nightHigh],
         ),
       ),
       child: RepaintBoundary(
-        child: CustomPaint(
-          painter: const WeavePainter(
-            thread: Color(0x14FFFFFF),
-            centre: Color(0x66E9A06B),
-          ),
-          child: child,
-        ),
+        child: CustomPaint(painter: clothOf(context.look), child: child),
       ),
     ),
   );
+}
+
+/// What lies on a dark surface: the weave, or soft bands of light.
+CustomPainter clothOf(Look look) => look.isWoven
+    ? WeavePainter(
+        thread: const Color(0x14FFFFFF),
+        centre: look.copper.withValues(alpha: 0.4),
+      )
+    : const LightPainter(1);
+
+/// Three leaning bands of light. They slide in from the left while [t] goes
+/// from 0 to 1.
+class LightPainter extends CustomPainter {
+  const LightPainter(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
+    final lean = size.height * 0.35;
+    for (final (place, width, alpha) in const [
+      (0.62, 0.14, 0.05),
+      (0.80, 0.05, 0.09),
+      (0.90, 0.16, 0.06),
+    ]) {
+      final x = size.width * (place * t - (1 - t) * 0.4);
+      final wide = size.width * width;
+      canvas.drawPath(
+        Path()..addPolygon([
+          Offset(x + lean, 0),
+          Offset(x + lean + wide, 0),
+          Offset(x + wide, size.height),
+          Offset(x, size.height),
+        ], true),
+        Paint()..color = Colors.white.withValues(alpha: alpha),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(LightPainter old) => old.t != t;
 }
 
 /// Dhaka cloth pattern of stepped diamonds that fades in from the left.
@@ -85,17 +121,25 @@ class WeavePainter extends CustomPainter {
       old.thread != thread || old.centre != centre;
 }
 
-/// A woven border: one row of diamonds between two lines.
+/// A woven border: one row of diamonds between two lines. In the blue look a
+/// plain line.
 class WeaveBand extends StatelessWidget {
-  const WeaveBand({super.key, this.color = AppColors.copper});
-  final Color color;
+  const WeaveBand({super.key, this.color});
+
+  /// Null: the thread of the look.
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 18,
-    width: double.infinity,
-    child: CustomPaint(painter: _BandPainter(color)),
-  );
+  Widget build(BuildContext context) {
+    final look = context.look, color = this.color ?? look.copper;
+    return SizedBox(
+      height: look.isWoven ? 18 : AppSpacing.s1,
+      width: double.infinity,
+      child: look.isWoven
+          ? CustomPaint(painter: _BandPainter(color))
+          : ColoredBox(color: color),
+    );
+  }
 }
 
 class _BandPainter extends CustomPainter {

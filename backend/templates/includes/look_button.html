@@ -1,0 +1,1 @@
+{% load ui %}<form method="post" action="{% url 'portal:look' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="bar-button" name="look" value="{{ other_look.key }}" title="Change to the {{ other_look.name }} look" aria-label="Change to the {{ other_look.name }} look">{% icon "palette" %}</button></form>

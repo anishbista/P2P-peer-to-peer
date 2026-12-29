@@ -53,13 +53,17 @@ Future<void> pumpApp(
   FiguresRepository? figures,
   FakePaymentAccount? paymentAccount,
   DateTime? today,
+  String? look,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  SharedPreferences.setMockInitialValues({'language': ?language});
+  SharedPreferences.setMockInitialValues({
+    'language': ?language,
+    'look': ?look,
+  });
   final preferences = await SharedPreferences.getInstance();
   await tester.pumpWidget(
     ProviderScope(

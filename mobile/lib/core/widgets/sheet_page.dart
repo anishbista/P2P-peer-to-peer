@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 import 'icon_badge.dart';
 
@@ -26,7 +27,7 @@ class SheetPage extends StatelessWidget {
           child: hero,
         ),
         CustomPaint(
-          painter: const _SheetPainter(),
+          painter: _SheetPainter(context.look.background),
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.s4,
@@ -49,7 +50,8 @@ class SheetPage extends StatelessWidget {
 /// Paints the sheet past its own height, so it reaches the bottom of the
 /// screen when the content is short.
 class _SheetPainter extends CustomPainter {
-  const _SheetPainter();
+  const _SheetPainter(this.color);
+  final Color color;
 
   static const _extra = 2000.0;
 
@@ -60,11 +62,11 @@ class _SheetPainter extends CustomPainter {
       topLeft: const Radius.circular(AppRadius.sheet),
       topRight: const Radius.circular(AppRadius.sheet),
     ),
-    Paint()..color = AppColors.background,
+    Paint()..color = color,
   );
 
   @override
-  bool shouldRepaint(_SheetPainter old) => false;
+  bool shouldRepaint(_SheetPainter old) => old.color != color;
 }
 
 /// Moves the sheet's content up into place once, when the page opens.

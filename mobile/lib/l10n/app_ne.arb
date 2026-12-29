@@ -694,5 +694,10 @@
   "limitUpTo": "तपाईंले {amount} सम्म ऋण लिन सक्नुहुन्छ होला",
   "limitNote": "यो अनुमान मात्र हो, वाचा होइन।",
   "seeDetails": "विवरण हेर्नुहोस्",
-  "interestReceived": "पाएको ब्याज"
+  "interestReceived": "पाएको ब्याज",
+  "lookTitle": "रूप",
+  "lookDanphe": "डाँफे",
+  "lookDanpheHelp": "हरियो र तामाको रङ, ढाका बुट्टासहित",
+  "lookBlue": "नीलो",
+  "lookBlueHelp": "गाढा र हल्का नीलो, सफा र चम्किलो"
 }

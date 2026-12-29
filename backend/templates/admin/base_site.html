@@ -3,11 +3,12 @@
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title }}{% endblock %}
 {% block dark-mode-vars %}{% endblock %}
 {% block extrastyle %}{{ block.super }}
-<link rel="icon" href="{% static 'img/favicon.svg' %}">
+<link rel="icon" href="{% if look == 'blue' %}{% static 'img/favicon-blue.svg' %}{% else %}{% static 'img/favicon.svg' %}{% endif %}">
 <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
-<link rel="stylesheet" href="{% static 'css/admin.css' %}">{% endblock %}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% if look == 'blue' %}<link rel="stylesheet" href="{% static 'css/look-blue.css' %}">{% endif %}{% endblock %}
 {% block header %}{% include "includes/demo_label.html" %}{{ block.super }}{% endblock %}
-{% block branding %}<img src="{% static 'img/mark.svg' %}" alt=""><div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header }}</a></div>{% endblock %}
+{% block branding %}{% include "includes/mark.html" %}<div id="site-name"><a href="{% url 'admin:index' %}">{{ site_header }}</a></div>{% endblock %}
 {% block userlinks %}
 {% if user.is_active and user.is_staff %}<a href="{% url 'portal:home' %}">Back to portal</a> / {% endif %}
 {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">Change password</a> / {% endif %}

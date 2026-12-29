@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/theme/look.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/registration_controller.dart';
@@ -71,7 +72,7 @@ class _ReviewStepState extends ConsumerState<ReviewStep> {
       ),
       leading: Icon(
         done ? Icons.check_circle : Icons.remove_circle_outline,
-        color: done ? AppColors.success : AppColors.muted,
+        color: done ? AppColors.success : context.look.muted,
       ),
       title: Text(stepLabel(l10n, step)),
       subtitle: skipped ? Text(l10n.skipped) : null,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/sheet_page.dart';
@@ -53,9 +54,8 @@ class Loaded<T> extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return value.when(
       data: data,
-      loading: () => const Center(
-        child: CircularProgressIndicator(color: AppColors.copper),
-      ),
+      loading: () =>
+          Center(child: CircularProgressIndicator(color: context.look.copper)),
       error: (error, _) => SheetPage(
         hero: PageHeading(icon: icon, title: title),
         child: Column(

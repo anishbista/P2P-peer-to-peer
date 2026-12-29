@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/dates.dart';
 import '../../../core/platform/platform_settings.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/field_card.dart';
 import '../../../core/widgets/icon_badge.dart';
@@ -79,7 +80,7 @@ class LendHome extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: AppColors.muted),
+                Icon(Icons.chevron_right, color: context.look.muted),
               ],
             ),
           ),
@@ -133,7 +134,7 @@ class LendHome extends ConsumerWidget {
         ref.watch(homeMoneyProvider)(portfolio.totals.received),
       ),
       first: FilledButton(
-        style: FieldCard.mainButton,
+        style: FieldCard.mainButton(context),
         onPressed: find,
         child: Text(l10n.findLoans, textAlign: TextAlign.center),
       ),
@@ -194,7 +195,7 @@ class LendHome extends ConsumerWidget {
               : '${l10n.expectedInDays(days)}\n$when',
           captionColor: days != null && days < 0
               ? AppColors.warning
-              : AppColors.muted,
+              : context.look.muted,
           isMain: true,
           onTap: onSeeLoans,
         ),
@@ -241,7 +242,7 @@ class _LentCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+              Icon(Icons.chevron_right, color: context.look.muted),
             ],
           ),
           if (loan.status != LoanStatus.active)

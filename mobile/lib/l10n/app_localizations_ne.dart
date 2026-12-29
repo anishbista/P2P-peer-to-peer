@@ -2463,4 +2463,19 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get interestReceived => 'पाएको ब्याज';
+
+  @override
+  String get lookTitle => 'रूप';
+
+  @override
+  String get lookDanphe => 'डाँफे';
+
+  @override
+  String get lookDanpheHelp => 'हरियो र तामाको रङ, ढाका बुट्टासहित';
+
+  @override
+  String get lookBlue => 'नीलो';
+
+  @override
+  String get lookBlueHelp => 'गाढा र हल्का नीलो, सफा र चम्किलो';
 }

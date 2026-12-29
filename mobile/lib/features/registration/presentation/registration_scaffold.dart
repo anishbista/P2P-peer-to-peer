@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/localization/locale_controller.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/brand_mark.dart';
 import '../../../core/widgets/weave.dart';
@@ -96,7 +97,7 @@ class _StepProgress extends StatelessWidget {
                   l10n.stepProgress(stepNumber, RegistrationStep.total),
                   style: Theme.of(
                     context,
-                  ).textTheme.titleMedium?.copyWith(color: AppColors.copper),
+                  ).textTheme.titleMedium?.copyWith(color: context.look.copper),
                 ),
               ),
             ),
@@ -104,7 +105,9 @@ class _StepProgress extends StatelessWidget {
             SizedBox(
               height: AppSpacing.s5,
               width: double.infinity,
-              child: CustomPaint(painter: _ThreadPainter(stepNumber)),
+              child: CustomPaint(
+                painter: _ThreadPainter(stepNumber, context.look),
+              ),
             ),
             const SizedBox(height: AppSpacing.s2),
           ],
@@ -115,8 +118,9 @@ class _StepProgress extends StatelessWidget {
 }
 
 class _ThreadPainter extends CustomPainter {
-  const _ThreadPainter(this.current);
+  const _ThreadPainter(this.current, this.look);
   final int current;
+  final Look look;
 
   static const _radius = 5.0;
   static const _currentRadius = 10.0;
@@ -129,13 +133,7 @@ class _ThreadPainter extends CustomPainter {
     double x(int step) =>
         _currentRadius +
         (size.width - 2 * _currentRadius) * (step - 1) / (total - 1);
-    Path diamond(double x, double radius) => Path()
-      ..addPolygon([
-        Offset(x, y - radius),
-        Offset(x + radius, y),
-        Offset(x, y + radius),
-        Offset(x - radius, y),
-      ], true);
+    Path diamond(double x, double radius) => look.bullet(Offset(x, y), radius);
 
     for (var step = 1; step < total; step++) {
       // The thread stops at each diamond's edge, so outlines stay hollow.
@@ -147,10 +145,10 @@ class _ThreadPainter extends CustomPainter {
         Offset(math.max(start, end), y),
         Paint()
           ..strokeWidth = 2
-          ..color = step < current ? AppColors.copper : faint,
+          ..color = step < current ? look.copper : faint,
       );
     }
-    final fill = Paint()..color = AppColors.copper;
+    final fill = Paint()..color = look.copper;
     for (var step = 1; step <= total; step++) {
       if (step == current) {
         canvas
@@ -171,5 +169,6 @@ class _ThreadPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_ThreadPainter old) => old.current != current;
+  bool shouldRepaint(_ThreadPainter old) =>
+      old.current != current || old.look != look;
 }

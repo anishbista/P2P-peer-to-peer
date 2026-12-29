@@ -19,7 +19,7 @@ It shows a person's own money first: what is left to pay or what was lent, the n
 | Loans | "My loans". When you lend, it is called Earnings and opens "My earnings" |
 | + | Borrow, Lend, or Find loans. If you can only borrow, the form opens at once |
 | Requests | "My requests" |
-| Profile | Your details, "My bank account", fingerprint, password, language, public figures, complaints and "Log out" |
+| Profile | Your details, "My bank account", fingerprint, password, [look](28-looks.md), language, public figures, complaints and "Log out" |
 
 **On the home screen**
 

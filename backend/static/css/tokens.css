@@ -1,4 +1,5 @@
-/* Generated from docs/DESIGN.md — keep in sync with mobile/lib/core/theme/tokens.dart */
+/* Generated from docs/DESIGN.md — keep in sync with look.dart and tokens.dart in mobile/lib/core/theme/.
+   The Danphe look. look-blue.css is loaded after it and changes what differs. */
 @font-face { font-family: Martel; font-weight: 700; font-display: swap; src: url("../fonts/martel-700.woff2") format("woff2"); }
 @font-face { font-family: Mukta; font-weight: 400; font-display: swap; src: url("../fonts/mukta-400.woff2") format("woff2"); }
 @font-face { font-family: Mukta; font-weight: 600; font-display: swap; src: url("../fonts/mukta-600.woff2") format("woff2"); }
@@ -8,8 +9,10 @@
   --primary: #0B5D57;
   --primary-dark: #084641;
   --primary-soft: #DCEEEA;
+  --link: #0B5D57;
   --night: #062F33;
   --night-high: #0C4A4A;
+  --card-high: #0B5D57;
   --copper: #E9A06B;
   --copper-deep: #A9562A;
   --surface: #FFFFFF;

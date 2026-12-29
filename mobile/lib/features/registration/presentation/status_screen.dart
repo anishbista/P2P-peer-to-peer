@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/notice.dart';
 import '../../../core/widgets/sheet_page.dart';
@@ -109,7 +110,7 @@ class _TimelineRow extends StatelessWidget {
         children: [
           SizedBox(
             width: AppSpacing.s5,
-            child: CustomPaint(painter: _StagePainter(stage)),
+            child: CustomPaint(painter: _StagePainter(stage, context.look)),
           ),
           const SizedBox(width: AppSpacing.s4),
           Expanded(
@@ -118,7 +119,7 @@ class _TimelineRow extends StatelessWidget {
               child: Text(
                 label,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: last ? AppColors.muted : null,
+                  color: last ? context.look.muted : null,
                 ),
               ),
             ),
@@ -130,36 +131,26 @@ class _TimelineRow extends StatelessWidget {
 }
 
 class _StagePainter extends CustomPainter {
-  const _StagePainter(this.stage);
+  const _StagePainter(this.stage, this.look);
   final _Stage stage;
+  final Look look;
 
   @override
   void paint(Canvas canvas, Size size) {
     const centre = Offset(12, 12);
-    final color = stage == _Stage.next
-        ? AppColors.borderStrong
-        : AppColors.copperDeep;
+    final color = stage == _Stage.next ? look.borderStrong : look.copperDeep;
     final radius = stage == _Stage.now ? 11.0 : 7.0;
-    Path diamond(double r) => Path()
-      ..addPolygon([
-        centre.translate(0, -r),
-        centre.translate(r, 0),
-        centre.translate(0, r),
-        centre.translate(-r, 0),
-      ], true);
     if (stage != _Stage.next) {
       canvas.drawLine(
         centre.translate(0, radius),
         Offset(centre.dx, size.height),
         Paint()
           ..strokeWidth = 2
-          ..color = stage == _Stage.done
-              ? AppColors.copperDeep
-              : AppColors.border,
+          ..color = stage == _Stage.done ? look.copperDeep : look.border,
       );
     }
     canvas.drawPath(
-      diamond(radius),
+      look.bullet(centre, radius),
       Paint()
         ..color = color
         ..strokeWidth = 2
@@ -168,10 +159,14 @@ class _StagePainter extends CustomPainter {
             : PaintingStyle.fill,
     );
     if (stage == _Stage.now) {
-      canvas.drawPath(diamond(4), Paint()..color = AppColors.surface);
+      canvas.drawPath(
+        look.bullet(centre, 4),
+        Paint()..color = AppColors.surface,
+      );
     }
   }
 
   @override
-  bool shouldRepaint(_StagePainter old) => old.stage != stage;
+  bool shouldRepaint(_StagePainter old) =>
+      old.stage != stage || old.look != look;
 }

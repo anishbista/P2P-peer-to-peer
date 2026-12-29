@@ -1,10 +1,28 @@
-# P2P Design system: "Danphe"
+# P2P Design system: "Danphe" and "Blue"
 
 > The theme is shared by the Django templates and the Flutter app: colours, fonts, icons, badges, the diamond and the weave.
 > The layout is not: the app is made for a phone, the staff portal for a computer.
 > Claude reads this before any UI work. A change of the theme is made on both sides in the same task.
 
-## Idea
+## Two looks
+Everyone chooses for themselves: in the app under Profile, in the portal with the palette button in the top bar. Danphe is the start. A new page must work in both.
+
+| | Danphe | Blue |
+|---|---|---|
+| Idea | Our own, see below | banknbox, the owner's company |
+| Mark | Two linked diamonds | The mark of banknbox, always in its own colours |
+| Dark surfaces | The Dhaka weave | Three soft bands of light |
+| Icon badge | Rounded diamond | Rounded square, 14. Large: circles |
+| Section title | Copper diamond in front | No sign in front |
+| Steps | Diamonds | Dots |
+| Band | One row of diamonds | A plain line, 4 high |
+| Account card | Copper, night text | Night to card-high, white text |
+| Fonts | Martel and Mukta | Figtree; Nepali in Mukta, because Figtree has no Devanagari |
+
+The same in both: spacing, radius, sizes, status colours, motion, layout. The agreement PDF is always Danphe: it is a signed document.
+Where: app `core/theme/look.dart` (`context.look`), portal `css/tokens.css` and `css/look-blue.css`. A test compares them.
+
+## Idea of Danphe
 Colours come from the danphe (Himalayan monal, Nepal's national bird): peacock teal, night green, copper. The pattern comes from Dhaka cloth: stepped diamonds. The result should feel woven, calm and official, never like a generic template.
 
 Rules of thumb:
@@ -15,25 +33,27 @@ Rules of thumb:
 - One primary (teal) button per screen. On a woven card the main button is white.
 
 ## Colours
-| Token | Value | Use |
-|-------|-------|-----|
-| primary | #0B5D57 | main actions, links, selected |
-| primary-dark | #084641 | pressed and hovered primary |
-| primary-soft | #DCEEEA | icon badges, selected and empty areas |
-| night | #062F33 | the woven field (gradient night to night-high) |
-| night-high | #0C4A4A | lighter end of the field |
-| copper | #E9A06B | thread, progress, brand, on night only |
-| copper-deep | #A9562A | copper on light surfaces |
-| surface | #FFFFFF | cards, fields |
-| background | #F1F5F4 | the sheet |
-| border | #D3DFDC | card and divider lines |
-| border-strong | #8BA39F | field outline |
-| text | #0E2426 | body text |
-| muted | #536967 | secondary text |
-| muted-soft | #E3EAE8 | badge of something that is over or not started |
-| success / success-soft | #1B7443 / #DDF2E5 | completed |
-| warning / warning-soft | #8A5208 / #FBEFD3 | pending |
-| danger / danger-soft | #B4232F / #FBE5E5 | failed, destructive |
+| Token | Danphe | Blue | Use |
+|-------|--------|------|-----|
+| primary | #0B5D57 | #1D1D53 | main actions, links, selected |
+| primary-dark | #084641 | #121135 | pressed and hovered primary |
+| primary-soft | #DCEEEA | #E2E9F7 | icon badges, selected and empty areas |
+| link | #0B5D57 | #2B65A0 | icons, links and bars on light surfaces |
+| night | #062F33 | #161841 | the woven field (gradient night to night-high) |
+| night-high | #0C4A4A | #22306B | lighter end of the field |
+| card-high | #0B5D57 | #2E4482 | lighter end of a dark card (app) |
+| copper | #E9A06B | #64BEE0 | thread, progress, brand, on night only |
+| copper-deep | #A9562A | #2B65A0 | copper on light surfaces |
+| surface | #FFFFFF | the same | cards, fields |
+| background | #F1F5F4 | #F5F6FB | the sheet |
+| border | #D3DFDC | #DDE1ED | card and divider lines |
+| border-strong | #8BA39F | #858EAA | field outline |
+| text | #0E2426 | #14153A | body text |
+| muted | #536967 | #565D78 | secondary text |
+| muted-soft | #E3EAE8 | #E6E8F1 | badge of something that is over or not started |
+| success / success-soft | #1B7443 / #DDF2E5 | the same | completed |
+| warning / warning-soft | #8A5208 / #FBEFD3 | the same | pending |
+| danger / danger-soft | #B4232F / #FBE5E5 | the same | failed, destructive |
 
 ## Spacing
 4, 8, 12, 16, 24, 32 (px / logical px). Use only these.
@@ -42,7 +62,7 @@ Rules of thumb:
 App: field and button 26 (one line looks like a pill), notice 16, card 24, sheet 28 (top corners only; also the bar at the bottom). Staff portal: button 26, field 12, card 16, because it shows more on one screen.
 
 ## Typography
-Both fonts are open licence (OFL) and contain Latin and Devanagari, so English and Nepali look alike.
+This is Danphe. In Blue, Figtree takes the place of both, with the same sizes. All fonts are open licence (OFL). Martel and Mukta contain Latin and Devanagari, so English and Nepali look alike.
 | Token | Font | Size | Weight | Line height |
 |-------|------|------|--------|-------------|
 | display (brand name) | Mukta | 40 | 700 | 1.3 |
@@ -137,7 +157,7 @@ Rules pages (staff only, so web only): Approve, Passed, In use and On = success.
 The frame is `backend/templates/base.html`, the styles are in `backend/static/css/site.css`, and the pages in the sidebar in `backend/portal/navigation.py`.
 
 - **Sidebar:** 248 wide, night to night-high, the weave fades in at the bottom. Brand mark on top, then the pages in groups: Dashboard, Daily work, Money, Control, Demo. The page you are on has a lighter background and a copper line on its left. A copper number shows what waits for this person. Everyone sees only their own pages.
-- **Top bar:** white, 64 high, stays when the page scrolls. From left to right: search, the Demo label, the platform date, the person with their role, and "Log out". The key `/` jumps to the search.
+- **Top bar:** white, 64 high, stays when the page scrolls. From left to right: search, the Demo label, the platform date, the person with their role, and "Log out". The key `/` jumps to the search. The palette button changes the look.
 - **Page:** at most 1280 wide on the background colour. Back link, title in Martel, a short help text in muted, and on the right one button or the status. Then the content.
 - **Tabs with a number:** white cards in one row. The chosen one has a primary border and label.
 - **Table:** in a card without padding, with a light head row. The whole row opens the item.

@@ -12,6 +12,7 @@ from django.core.paginator import Paginator
 from django.http import FileResponse, Http404, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.formats import date_format
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET, require_POST
 
@@ -20,6 +21,7 @@ from cde import services as cde
 from cde.rules import FACTS, numbers_of, uses_setting
 from complaints import services as complaint_box
 from complaints.models import Complaint
+from core import looks
 from core import services as core
 from core.exceptions import DomainError, NotAllowed
 from core.models import APP_ROLES, STAFF_ROLES
@@ -101,6 +103,20 @@ class LoginView(DjangoLoginView):
     template_name = "portal/login.html"
     authentication_form = LoginForm
     next_page = "portal:home"
+
+
+@require_POST
+def look(request):
+    """Change the look of this browser, and stay on the same page."""
+    page = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(page, allowed_hosts={request.get_host()}):
+        page = "portal:home"
+    response = redirect(page)
+    if (chosen := request.POST.get("look")) in looks.LOOKS:
+        response.set_cookie(
+            looks.COOKIE, chosen, max_age=looks.A_YEAR, samesite="Lax", secure=request.is_secure()
+        )
+    return response
 
 
 @login_required(login_url="portal:login")

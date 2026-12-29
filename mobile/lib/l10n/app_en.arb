@@ -1585,5 +1585,10 @@
   },
   "limitNote": "An estimate, not a promise.",
   "seeDetails": "See details",
-  "interestReceived": "Interest received"
+  "interestReceived": "Interest received",
+  "lookTitle": "Look",
+  "lookDanphe": "Danphe",
+  "lookDanpheHelp": "Green and copper, with the Dhaka pattern",
+  "lookBlue": "Blue",
+  "lookBlueHelp": "Navy and blue, clean and bright"
 }

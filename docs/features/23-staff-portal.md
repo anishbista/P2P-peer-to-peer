@@ -23,6 +23,7 @@ The bar on the left holds all pages a staff member may open, in groups, and show
 
 ## The rules
 
+- The palette button at the top changes the [look](28-looks.md) of this browser.
 - Everyone sees only the pages of their [role](04-roles-and-access.md).
 - The search shows users and requests to Reviewers, and loans to Reviewers and Finance. An Admin finds all. An Auditor has no search, only the one on the audit log.
 - Only who may open the users finds a person by their National ID number.

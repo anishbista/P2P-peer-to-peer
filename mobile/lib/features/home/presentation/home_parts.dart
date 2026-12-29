@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/format/money.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/field_card.dart';
 import '../../../core/widgets/form_fields.dart' show FormSection;
@@ -141,7 +142,7 @@ class StartCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.s5),
           FilledButton(
-            style: FieldCard.mainButton,
+            style: FieldCard.mainButton(context),
             onPressed: onTap,
             child: Text(button, textAlign: TextAlign.center),
           ),
@@ -160,10 +161,12 @@ class LoadingCard extends StatelessWidget {
   const LoadingCard({super.key});
 
   @override
-  Widget build(BuildContext context) => const FieldCard(
+  Widget build(BuildContext context) => FieldCard(
     child: SizedBox(
       height: 176,
-      child: Center(child: CircularProgressIndicator(color: AppColors.copper)),
+      child: Center(
+        child: CircularProgressIndicator(color: context.look.copper),
+      ),
     ),
   );
 }
@@ -196,7 +199,7 @@ class FactCard extends StatelessWidget {
     required this.value,
     required this.onTap,
     this.caption,
-    this.captionColor = AppColors.muted,
+    this.captionColor,
     this.isMain = false,
   });
 
@@ -204,7 +207,7 @@ class FactCard extends StatelessWidget {
   final String label;
   final String value;
   final String? caption;
-  final Color captionColor;
+  final Color? captionColor;
   final VoidCallback onTap;
 
   /// Stands out from the others.
@@ -215,8 +218,8 @@ class FactCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return TapCard(
       onTap: onTap,
-      color: isMain ? AppColors.primarySoft : AppColors.surface,
-      border: isMain ? AppColors.primarySoft : AppColors.border,
+      color: isMain ? context.look.primarySoft : AppColors.surface,
+      border: isMain ? context.look.primarySoft : context.look.border,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: isMain
@@ -228,7 +231,7 @@ class FactCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(icon, size: 20, color: AppColors.primary),
+                  Icon(icon, size: 20, color: context.look.link),
                   const SizedBox(width: AppSpacing.s2),
                   Expanded(child: Text(label, style: text.bodySmall)),
                 ],
@@ -250,10 +253,10 @@ class FactCard extends StatelessWidget {
             ],
           ),
           if (isMain)
-            const Align(
+            Align(
               alignment: Alignment.centerRight,
               child: CircleAvatar(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.look.primary,
                 foregroundColor: Colors.white,
                 child: Icon(Icons.arrow_forward),
               ),

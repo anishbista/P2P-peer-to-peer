@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/format/dates.dart';
 import '../../../core/format/money.dart';
 import '../../../core/platform/platform_settings.dart';
+import '../../../core/theme/look.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/widgets/field_card.dart';
 import '../../../core/widgets/icon_badge.dart';
@@ -95,7 +96,7 @@ class BorrowHome extends ConsumerWidget {
           ? l10n.loanTableNotReady
           : l10n.paidBackPercent(sums.percent),
       first: FilledButton(
-        style: FieldCard.mainButton,
+        style: FieldCard.mainButton(context),
         onPressed: () => onOpen(LoanScreen(id: loan.id)),
         child: Text(
           next != null && next.payment.canPay ? l10n.payNowShort : l10n.seeLoan,
@@ -163,7 +164,7 @@ class BorrowHome extends ConsumerWidget {
               : '${l10n.dueInDays(daysBetween(today, due))}\n$when',
           captionColor: next.payment.isLate
               ? AppColors.warning
-              : AppColors.muted,
+              : context.look.muted,
           isMain: true,
           onTap: () => onOpen(LoanScreen(id: next.loan.id)),
         ),
@@ -226,7 +227,7 @@ class _LoanCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right, color: AppColors.muted),
+              Icon(Icons.chevron_right, color: context.look.muted),
             ],
           ),
           if (loan.status != LoanStatus.active)

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../format/money.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 
 /// How much of an amount is there already, as a bar with [label] below it.
@@ -24,8 +25,8 @@ class PartBar extends StatelessWidget {
         value: percentOf(part, whole) / 100,
         minHeight: AppSpacing.s2,
         borderRadius: BorderRadius.circular(AppSpacing.s1),
-        color: AppColors.primary,
-        backgroundColor: AppColors.mutedSoft,
+        color: context.look.link,
+        backgroundColor: context.look.mutedSoft,
       ),
       const SizedBox(height: AppSpacing.s1),
       Text(label, style: Theme.of(context).textTheme.bodySmall),

@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% load static ui %}
+{% load ui %}
 {% block title %}Staff login · P2P{% endblock %}
 {% block body %}
 {% include "includes/demo_label.html" %}
 <main class="field-top welcome">
-  <img src="{% static 'img/mark.svg' %}" alt="">
+  {% include "includes/mark.html" %}
   <p class="name">P2P</p>
   <div class="band"></div>
   <form class="card" method="post">

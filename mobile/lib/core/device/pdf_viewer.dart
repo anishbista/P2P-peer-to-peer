@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pdfx/pdfx.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 import '../widgets/notice.dart';
 
@@ -37,9 +38,8 @@ class _PdfViewerState extends State<PdfViewer> {
     onDocumentLoaded: (_) => widget.onShown(),
     builders: PdfViewPinchBuilders<DefaultBuilderOptions>(
       options: const DefaultBuilderOptions(),
-      documentLoaderBuilder: (_) => const Center(
-        child: CircularProgressIndicator(color: AppColors.copper),
-      ),
+      documentLoaderBuilder: (_) =>
+          Center(child: CircularProgressIndicator(color: context.look.copper)),
       errorBuilder: (context, _) => Padding(
         padding: const EdgeInsets.all(AppSpacing.s4),
         child: Notice.error(AppLocalizations.of(context).pdfFailed),

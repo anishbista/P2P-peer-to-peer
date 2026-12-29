@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 import 'weave.dart';
 
-/// The woven night field as a card, for the one most important thing on a
-/// page. Three bands of light slide in over the cloth when it appears.
+/// The dark field as a card, for the one most important thing on a
+/// page. Three bands of light slide in over it when it appears.
 class FieldCard extends StatelessWidget {
   const FieldCard({
     super.key,
@@ -16,9 +17,9 @@ class FieldCard extends StatelessWidget {
   final EdgeInsets padding;
 
   /// The two buttons that fit on it: the important one, then the other.
-  static final mainButton = FilledButton.styleFrom(
+  static ButtonStyle mainButton(BuildContext context) => FilledButton.styleFrom(
     backgroundColor: AppColors.surface,
-    foregroundColor: AppColors.night,
+    foregroundColor: context.look.night,
   );
   static final otherButton = OutlinedButton.styleFrom(
     backgroundColor: Colors.white.withValues(alpha: 0.12),
@@ -31,24 +32,20 @@ class FieldCard extends StatelessWidget {
     clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(AppRadius.card),
-      gradient: const LinearGradient(
+      gradient: LinearGradient(
         begin: Alignment.bottomLeft,
         end: Alignment.topRight,
-        colors: [AppColors.night, AppColors.primary],
+        colors: [context.look.night, context.look.cardHigh],
       ),
     ),
     child: Stack(
       children: [
-        const Positioned.fill(
-          child: RepaintBoundary(
-            child: CustomPaint(
-              painter: WeavePainter(
-                thread: Color(0x14FFFFFF),
-                centre: Color(0x66E9A06B),
-              ),
+        if (context.look.isWoven)
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: CustomPaint(painter: clothOf(context.look)),
             ),
           ),
-        ),
         Positioned.fill(
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0, end: 1),
@@ -56,7 +53,7 @@ class FieldCard extends StatelessWidget {
                 ? Duration.zero
                 : const Duration(milliseconds: 1200),
             curve: Curves.easeOutCubic,
-            builder: (_, t, _) => CustomPaint(painter: _LightPainter(t)),
+            builder: (_, t, _) => CustomPaint(painter: LightPainter(t)),
           ),
         ),
         Material(
@@ -66,37 +63,4 @@ class FieldCard extends StatelessWidget {
       ],
     ),
   );
-}
-
-class _LightPainter extends CustomPainter {
-  const _LightPainter(this.t);
-
-  /// 0: outside on the left. 1: in place on the right.
-  final double t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.clipRect(Offset.zero & size);
-    final lean = size.height * 0.35;
-    for (final (place, width, alpha) in const [
-      (0.62, 0.14, 0.05),
-      (0.80, 0.05, 0.09),
-      (0.90, 0.16, 0.06),
-    ]) {
-      final x = size.width * (place * t - (1 - t) * 0.4);
-      final wide = size.width * width;
-      canvas.drawPath(
-        Path()..addPolygon([
-          Offset(x + lean, 0),
-          Offset(x + lean + wide, 0),
-          Offset(x + wide, size.height),
-          Offset(x, size.height),
-        ], true),
-        Paint()..color = Colors.white.withValues(alpha: alpha),
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LightPainter old) => old.t != t;
 }

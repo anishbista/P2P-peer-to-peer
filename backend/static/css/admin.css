@@ -13,7 +13,7 @@
   --breadcrumbs-fg: var(--muted);
   --breadcrumbs-link-fg: var(--primary);
   --breadcrumbs-bg: var(--primary-soft);
-  --link-fg: var(--primary);
+  --link-fg: var(--link);
   --link-hover-color: var(--primary-dark);
   --link-selected-fg: var(--primary);
   --hairline-color: var(--border);
@@ -36,7 +36,7 @@
 }
 body { font-size: 1rem; }
 h1, h2, #content h1 { font-family: var(--font-heading); font-weight: 700; }
-#header { background: linear-gradient(90deg, var(--night) 28%, rgb(6 47 51 / 0.45)), url("../img/weave.svg"), var(--night-high); }
+#header { background: linear-gradient(90deg, var(--night) 28%, color-mix(in srgb, var(--night) 45%, transparent)), url("../img/weave.svg"), var(--night-high); }
 #branding { display: flex; align-items: center; gap: var(--s3); }
 #branding img { height: 24px; }
 #site-name a:link, #site-name a:visited { color: #fff; }

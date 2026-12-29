@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../device/photo_picker.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 import 'notice.dart';
 
@@ -56,17 +57,17 @@ class PhotoField extends ConsumerWidget {
             Text(label, style: text.titleLarge),
             const SizedBox(height: AppSpacing.s3),
             CustomPaint(
-              foregroundPainter: const _FrameCorners(),
+              foregroundPainter: _FrameCorners(context.look.copperDeep),
               child: Container(
                 height: 200,
                 decoration: BoxDecoration(
-                  color: AppColors.primarySoft,
+                  color: context.look.primarySoft,
                   borderRadius: BorderRadius.circular(AppRadius.notice),
                 ),
                 clipBehavior: Clip.antiAlias,
                 alignment: Alignment.center,
                 child: path == null
-                    ? _empty(text)
+                    ? _empty(context, text)
                     : Image.file(
                         File(path!),
                         fit: BoxFit.contain,
@@ -107,16 +108,12 @@ class PhotoField extends ConsumerWidget {
     );
   }
 
-  Widget _empty(TextTheme text) => Padding(
+  Widget _empty(BuildContext context, TextTheme text) => Padding(
     padding: const EdgeInsets.all(AppSpacing.s5),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const Icon(
-          Icons.add_a_photo_outlined,
-          size: 40,
-          color: AppColors.primary,
-        ),
+        Icon(Icons.add_a_photo_outlined, size: 40, color: context.look.link),
         if (hint != null) ...[
           const SizedBox(height: AppSpacing.s2),
           Flexible(
@@ -135,14 +132,15 @@ class PhotoField extends ConsumerWidget {
 
 /// Viewfinder corners, to show where the whole document should fit.
 class _FrameCorners extends CustomPainter {
-  const _FrameCorners();
+  const _FrameCorners(this.color);
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
     const inset = AppSpacing.s3;
     const arm = AppSpacing.s5;
     final paint = Paint()
-      ..color = AppColors.copperDeep
+      ..color = color
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
     for (final (x, dx) in [(inset, arm), (size.width - inset, -arm)]) {
@@ -159,5 +157,5 @@ class _FrameCorners extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FrameCorners old) => false;
+  bool shouldRepaint(_FrameCorners old) => old.color != color;
 }

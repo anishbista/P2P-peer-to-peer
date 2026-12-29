@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'look.dart';
 import 'tokens.dart';
 
-ThemeData buildAppTheme() {
+/// Figtree has no Devanagari, so Nepali always comes from Mukta there.
+const _devanagari = ['Mukta'];
+
+/// The same shapes and sizes for both looks; colours and fonts from [look].
+ThemeData buildAppTheme(Look look) {
   const buttonPadding = EdgeInsets.symmetric(
     horizontal: AppSpacing.s4,
     vertical: AppSpacing.s3,
@@ -17,39 +22,43 @@ ThemeData buildAppTheme() {
         borderSide: BorderSide(color: color, width: width),
       );
   TextStyle heading(double size) => TextStyle(
-    fontFamily: AppFonts.heading,
+    fontFamily: look.headingFont,
+    fontFamilyFallback: _devanagari,
     fontSize: size,
     fontWeight: FontWeight.w700,
     height: 1.4,
-    color: AppColors.text,
+    color: look.text,
   );
   TextStyle body(
     double size, [
     FontWeight weight = FontWeight.w400,
-    Color color = AppColors.text,
+    Color? color,
   ]) => TextStyle(
-    fontFamily: AppFonts.body,
+    fontFamily: look.bodyFont,
+    fontFamilyFallback: _devanagari,
     fontSize: size,
     fontWeight: weight,
     height: 1.5,
     letterSpacing: 0,
-    color: color,
+    color: color ?? look.text,
   );
   final label = body(16, FontWeight.w600);
 
   return ThemeData(
     useMaterial3: true,
-    fontFamily: AppFonts.body,
-    scaffoldBackgroundColor: AppColors.background,
+    fontFamily: look.bodyFont,
+    fontFamilyFallback: _devanagari,
+    extensions: [look],
+    scaffoldBackgroundColor: look.background,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
-      primary: AppColors.primary,
-      primaryContainer: AppColors.primarySoft,
+      seedColor: look.primary,
+      primary: look.primary,
+      primaryContainer: look.primarySoft,
       surface: AppColors.surface,
-      onSurface: AppColors.text,
-      onSurfaceVariant: AppColors.muted,
-      outline: AppColors.borderStrong,
-      outlineVariant: AppColors.border,
+      onSurface: look.text,
+      onSurfaceVariant: look.muted,
+      outline: look.borderStrong,
+      outlineVariant: look.border,
       error: AppColors.danger,
     ),
     textTheme: TextTheme(
@@ -60,7 +69,7 @@ ThemeData buildAppTheme() {
       titleMedium: label,
       bodyLarge: body(16),
       bodyMedium: body(16),
-      bodySmall: body(14, FontWeight.w400, AppColors.muted),
+      bodySmall: body(14, FontWeight.w400, look.muted),
       labelLarge: label,
     ),
     dialogTheme: DialogThemeData(
@@ -69,52 +78,46 @@ ThemeData buildAppTheme() {
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
     ),
-    datePickerTheme: const DatePickerThemeData(
-      backgroundColor: AppColors.surface,
-    ),
+    datePickerTheme: DatePickerThemeData(backgroundColor: AppColors.surface),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: AppColors.night,
+      backgroundColor: look.night,
       contentTextStyle: body(16, FontWeight.w400, Colors.white),
       shape: buttonShape,
     ),
-    dividerTheme: const DividerThemeData(
-      color: AppColors.border,
-      space: 1,
-      thickness: 1,
-    ),
-    cardTheme: const CardThemeData(
+    dividerTheme: DividerThemeData(color: look.border, space: 1, thickness: 1),
+    cardTheme: CardThemeData(
       color: AppColors.surface,
       elevation: 0,
-      margin: EdgeInsets.only(bottom: AppSpacing.s4),
+      margin: const EdgeInsets.only(bottom: AppSpacing.s4),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: AppColors.border),
-        borderRadius: BorderRadius.all(Radius.circular(AppRadius.card)),
+        side: BorderSide(color: look.border),
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.card)),
       ),
     ),
     listTileTheme: ListTileThemeData(
-      iconColor: AppColors.primary,
+      iconColor: look.link,
       titleTextStyle: label,
-      subtitleTextStyle: body(14, FontWeight.w400, AppColors.muted),
+      subtitleTextStyle: body(14, FontWeight.w400, look.muted),
     ),
-    checkboxTheme: const CheckboxThemeData(
-      side: BorderSide(color: AppColors.borderStrong, width: 2),
+    checkboxTheme: CheckboxThemeData(
+      side: BorderSide(color: look.borderStrong, width: 2),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(AppSpacing.s1)),
+        borderRadius: const BorderRadius.all(Radius.circular(AppSpacing.s1)),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.surface,
-      prefixIconColor: AppColors.muted,
-      suffixIconColor: AppColors.muted,
-      labelStyle: body(16, FontWeight.w400, AppColors.muted),
-      helperStyle: body(14, FontWeight.w400, AppColors.muted),
+      prefixIconColor: look.muted,
+      suffixIconColor: look.muted,
+      labelStyle: body(16, FontWeight.w400, look.muted),
+      helperStyle: body(14, FontWeight.w400, look.muted),
       errorStyle: body(14, FontWeight.w400, AppColors.danger),
-      border: fieldBorder(AppColors.borderStrong),
-      enabledBorder: fieldBorder(AppColors.borderStrong),
-      focusedBorder: fieldBorder(AppColors.primary, 2),
+      border: fieldBorder(look.borderStrong),
+      enabledBorder: fieldBorder(look.borderStrong),
+      focusedBorder: fieldBorder(look.primary, 2),
       errorBorder: fieldBorder(AppColors.danger),
       focusedErrorBorder: fieldBorder(AppColors.danger, 2),
     ),
@@ -132,12 +135,16 @@ ThemeData buildAppTheme() {
         padding: buttonPadding,
         minimumSize: buttonSize,
         shape: buttonShape,
-        side: const BorderSide(color: AppColors.primary),
+        side: BorderSide(color: look.primary),
         textStyle: label,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(textStyle: label, shape: buttonShape),
+      style: TextButton.styleFrom(
+        foregroundColor: look.link,
+        textStyle: label,
+        shape: buttonShape,
+      ),
     ),
   );
 }

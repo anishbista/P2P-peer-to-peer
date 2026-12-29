@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../platform/platform_settings.dart';
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 
 /// Puts the "Demo" line above every screen, dialogs included.
@@ -45,7 +46,7 @@ class _DemoStripState extends ConsumerState<DemoStrip> {
       child: Column(
         children: [
           Material(
-            color: AppColors.night,
+            color: context.look.night,
             child: SafeArea(
               bottom: false,
               child: Padding(
@@ -58,9 +59,9 @@ class _DemoStripState extends ConsumerState<DemoStrip> {
                   children: [
                     Transform.rotate(
                       angle: math.pi / 4,
-                      child: const SizedBox.square(
+                      child: SizedBox.square(
                         dimension: 6,
-                        child: ColoredBox(color: AppColors.copper),
+                        child: ColoredBox(color: context.look.copper),
                       ),
                     ),
                     const SizedBox(width: AppSpacing.s2),
@@ -71,7 +72,7 @@ class _DemoStripState extends ConsumerState<DemoStrip> {
                             : l10n.demoLabel,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppColors.copper,
+                          color: context.look.copper,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rebuilds the web fonts, so web and mobile match: Material Icons from Flutter's own
-# copy (Apache 2.0), Martel and Mukta from mobile/assets/fonts (OFL, licences there).
+# copy (Apache 2.0), Martel, Mukta and Figtree from mobile/assets/fonts (OFL, licences there).
 # Run after adding an icon to core/templatetags/ui.py. Needs uv and Flutter.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -14,4 +14,5 @@ subset "$flutter_fonts/MaterialIcons-Regular.otf" icons.woff2 "$icons"
 subset "$app_fonts/Martel-Bold.ttf" martel-700.woff2 "$text"
 for pair in Regular:400 SemiBold:600 Bold:700; do
   subset "$app_fonts/Mukta-${pair%:*}.ttf" "mukta-${pair#*:}.woff2" "$text"
+  subset "$app_fonts/Figtree-${pair%:*}.ttf" "figtree-${pair#*:}.woff2" "$text"
 done

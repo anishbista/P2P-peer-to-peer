@@ -4267,6 +4267,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Interest received'**
   String get interestReceived;
+
+  /// No description provided for @lookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Look'**
+  String get lookTitle;
+
+  /// No description provided for @lookDanphe.
+  ///
+  /// In en, this message translates to:
+  /// **'Danphe'**
+  String get lookDanphe;
+
+  /// No description provided for @lookDanpheHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Green and copper, with the Dhaka pattern'**
+  String get lookDanpheHelp;
+
+  /// No description provided for @lookBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get lookBlue;
+
+  /// No description provided for @lookBlueHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Navy and blue, clean and bright'**
+  String get lookBlueHelp;
 }
 
 class _AppLocalizationsDelegate

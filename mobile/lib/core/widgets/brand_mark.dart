@@ -1,27 +1,35 @@
 import 'package:flutter/material.dart';
 
+import '../theme/look.dart';
 import '../theme/tokens.dart';
 
-/// Two linked diamonds: one person to another. The web copy is img/mark.svg.
+/// Two linked diamonds: one person to another. In the blue look the mark of
+/// banknbox, always in its own colours. The web copies are img/mark.svg and
+/// img/mark-blue.svg.
 class BrandMark extends StatelessWidget {
   const BrandMark({
     super.key,
     this.height = 24,
     this.color = Colors.white,
-    this.first = AppColors.copper,
+    this.first,
   });
 
   final double height;
 
   /// Colours of the second and first diamond.
   final Color color;
-  final Color first;
+  final Color? first;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size(height * 1.5, height),
-    painter: _MarkPainter(color, first),
-  );
+  Widget build(BuildContext context) => context.look.isWoven
+      ? CustomPaint(
+          size: Size(height * 1.5, height),
+          painter: _MarkPainter(color, first ?? context.look.copper),
+        )
+      : CustomPaint(
+          size: Size(height * 52 / 70, height),
+          painter: const _BlueMarkPainter(),
+        );
 }
 
 class _MarkPainter extends CustomPainter {
@@ -53,6 +61,54 @@ class _MarkPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MarkPainter old) =>
       old.color != color || old.first != first;
+}
+
+class _BlueMarkPainter extends CustomPainter {
+  const _BlueMarkPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.height / 70);
+    void half() => canvas
+      ..drawPath(
+        Path()..addPolygon(const [
+          Offset.zero,
+          Offset(25, 22),
+          Offset(10, 35),
+          Offset(0, 27),
+        ], true),
+        Paint()..color = const Color(0xFF4081C0),
+      )
+      ..drawPath(
+        Path()
+          ..lineTo(32, 0)
+          ..lineTo(48.5, 14.5)
+          ..quadraticBezierTo(55, 21.5, 48.5, 28)
+          ..lineTo(40, 35)
+          ..close(),
+        Paint()..color = const Color(0xFF64BEE0),
+      );
+    half();
+    canvas
+      ..save()
+      ..translate(0, 70)
+      ..scale(1, -1);
+    half();
+    canvas
+      ..restore()
+      ..drawPath(
+        Path()..addPolygon(const [
+          Offset(25, 22),
+          Offset(40, 35),
+          Offset(25, 48),
+          Offset(10, 35),
+        ], true),
+        Paint()..color = const Color(0xFF1D1D53),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_BlueMarkPainter old) => false;
 }
 
 /// The mark with the name beside it.
